@@ -505,7 +505,8 @@ fn killing_a_first_start_or_a_restore() {
             .unwrap_or_else(|error| assert!(matches!(error, StoreError::Stale { .. })));
         let old = store.load().unwrap().encode();
         drop(store);
-        let delay = Some(whole * number / kills);
+        // Twice the time of an undisturbed one, so that some land in and after the replacement on a busy machine.
+        let delay = Some(whole * 2 * number / kills);
         killed_restores += u32::from(run_start(dir.path(), Some(&backup), delay).0);
         store = match Store::open(dir.path(), A, NOW) {
             Ok(store) => store,
@@ -875,7 +876,6 @@ fn one_damaged_page_never_gives_wrong_records() {
     let (dir, store, database) = filled("secondary");
     drop(store);
     let sound = fs::read(file(dir.path())).unwrap();
-    let state = fs::read(dir.path().join("tabula.lock")).unwrap();
     let (mut refused, mut repaired) = (0, 0);
     for page in 0..sound.len() / 4_096 {
         let mut bytes = sound.clone();
@@ -883,10 +883,7 @@ fn one_damaged_page_never_gives_wrong_records() {
         let dir = tempfile::tempdir().unwrap();
         fs::write(file(dir.path()), bytes).unwrap();
         // "1" asks for the full check, as after a crash.
-        let state = String::from_utf8(state.clone())
-            .unwrap()
-            .replace(" 0", " 1");
-        fs::write(dir.path().join("tabula.lock"), state).unwrap();
+        fs::write(dir.path().join("tabula.lock"), "0 1").unwrap();
         match Store::open(dir.path(), A, NOW) {
             Err(StoreError::Damaged(_)) => refused += 1,
             Err(error) => panic!("page {page}: {error:?}"),

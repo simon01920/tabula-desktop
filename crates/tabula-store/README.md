@@ -10,7 +10,11 @@ Licence: AGPL-3.0-only.
 |---|---|
 | Open or create | `Store::open(dir, device, now_ms)`: checks, backup and migration, repair of the search index; then `index_was_repaired()` |
 | Read everything | `store.load()` gives a `tabula_core::Database` |
-| Save edits | `store.apply(&[Change::new(&record), …], &clock)`: all or nothing, on disk when it returns `Ok` |
+| Edit | `store.session()?` gives `database()` and `clock()`; `session.edit(&calendar, now_ms, \|edit\| save_task(edit, …))` runs the functions of the core; `store.save_edit(edited, label, now_ms)` stores the result and gives the next session. All or nothing, on disk when it returns `Ok` |
+| Undo, redo | `store.undo(&session, now_ms)`, `store.redo(…)`, `undo_labels()`, `clear_undo()`, `expire_journals(now_ms)` once a day |
+| A task written in a note | `store.create_linked_task(edited, None, label, now_ms)` |
+| Values that an import replaced | `overwritten_values()`, `restore_overwritten(&session, number, label, now_ms)`, `clear_overwritten_values()` |
+| Store merged records of another device | `store.apply(&[Change::new(&record), …], &clock)`; no undo |
 | The clock to stamp with | `store.clock(&database)` |
 | Import a phone database or a merge result | `store.import(&database, now_ms)` |
 | Search | `store.search(query, limit)` gives `hits` and `is_complete`; `catch_up_search()`, `search_is_complete()`, `rebuild_search()` |
@@ -38,6 +42,7 @@ store.apply(&[Change::new(&deleted)], &clock)?;
 
 - One `Store` per directory, enforced by a lock on `tabula.lock`. It can move between threads but not be shared: put it in a mutex, and give readers their own `Reader`.
 - Records come from `stamp`, `delete`, `restore` or a merge of `tabula_core`. A record that lacks a change the stored one has, because it was edited from an old copy, is refused (`Stale`) together with its whole batch; merge it with `merge_entities` and save again. A record whose future clock was repaired is refused too: that needs its own function, which sync will add.
+- `save_edit`, `undo`, `redo`, `create_linked_task` and `restore_overwritten` refuse a session that is older than the last write or comes from another `Store` (`Changed`): read a new one and make the edit again.
 - `import` never removes records. For a store with data, import `merge_databases(&store.load()?, &file)`.
 - What `open` can answer:
 
@@ -60,14 +65,37 @@ store.apply(&[Change::new(&deleted)], &clock)?;
 - Ranges in a `Hit` are byte offsets in UTF-8. JavaScript counts differently: cut the text in Rust.
 - Search finds every word of the query, in any order, as a whole word or as the beginning of one (from two letters). Accents and case are ignored; at most eight words and 256 characters of a query count; Chinese and Japanese match anywhere in a text. Subjects, tasks and exams are indexed: title, notes, topics.
 
+## Journals
+
+Both belong to this device and are never synced.
+
+| | Edit journal (undo, redo) | Replaced values |
+|---|---|---|
+| Holds | whole records before and after each edit | each value of a stored record that an import replaced, with its field and clock |
+| Kept | the last 50 edits, 30 days, 8 MB together; the newest one stays whatever its size | 90 days, 16 MB together; the oldest import goes first and as a whole, the newest stays whatever its size |
+| Survives a restart | yes | yes |
+| In backups | no; after a restore there is nothing to undo | yes |
+| At an import | emptied; the way back is the backup or the replaced values | filled |
+| Way out | `clear_undo()` | `clear_overwritten_values()` |
+
+- An undo is a new edit with a new clock, so it reaches other devices. It takes back only fields that still have the value of the edit. If none has, the outcome is `NothingLeft`. If the result would not be allowed, it is `Refused` with the reason: tell the student which edit could not be undone. `skipped` names records that were deleted since and stay deleted; `warnings` has new problems, also an old error that came back with a restored record. Show both. After `NothingLeft` and `Refused` nothing changes, the entry is dropped, and the edits before it can still be undone.
+- **Privacy.** Text that the student deleted or replaced stays readable in the edit journal for up to 30 days (less if 50 newer edits push it out), and in the replaced values for up to 90. Old entries go at a start, with an edit or undo, and in `expire_journals`; an app that is never opened keeps them. Clearing a journal overwrites it in the file; `HeldByReader` means that the text stays in `tabula.db-wal` until a reader finishes, and the store tries again by itself. The record itself, as a tombstone, and older backups can still hold the text; the freed pages of the search index too, until they are used again.
+- **A wrong system clock** cannot empty the journals. Ages come from a clock in `tabula.lock` that moves on by the time since the last look, at most **14 days** in one step, and never back. The other side of it: an app that is opened once a year keeps its entries for more than 30 or 90 days.
+- **Never offer a `.db` backup or a file from `set-aside` for sharing.** They can hold deleted and replaced text of the last 90 days and more. The exchange format `.tabulabackup` has none of the journals.
+- The undo journal of a database in `set-aside` is emptied at the next start, unless the file is damaged. The rest of it stays for 30 days, also what was deleted since. The newest folder always stays, until another restore or repair takes its place and it is old enough.
+- `label` is stored: pass a code such as `task.delete`, never a title.
+- **Limits.** The journal holds the undo of the core as JSON, version 1. Entries of an earlier form were never released and are not read: delete such development databases. Replaced root keys of newer versions are not kept. For sync, only real conflicts belong in the journal (SYNC_CONTRACT §7); that filter and its limit of 1,000 entries come with sync.
+- **Undo of an import** has no function yet, but what it needs is stored: `import_batches`, the replaced values with both clocks, and `import_created` with the hash of each new record, which tells whether it was edited since. `file_sha256` is empty until the importer passes it.
+- **Seam for notes.** `create_linked_task` checks that the edit creates exactly one task and that it names its note and block. Other changes in the same edit are stored with it. The note block itself is a `NoteBlock`, a type without values until the note tables have code. It will then carry the operation, and be written in the same transaction.
+
 ## Files
 
 ```text
 <profile>/
   tabula.db, tabula.db-wal, tabula.db-shm    the database
-  tabula.lock                                the writer's lock, number of writes, "check everything" mark
+  tabula.lock                                the writer's lock, number of writes, "check everything" mark, age clock
   backups/<milliseconds>-<reason>.db         complete copies; reason = daily, migration, import, manual
-  set-aside/<milliseconds>/tabula.db*        what a restore or repair replaced; never deleted here
+  set-aside/<milliseconds>/tabula.db*        what a restore or repair replaced; 30 days, the newest 10
 ```
 
 `building.tmp` and `backups/partial.tmp` are left-overs of an interrupted copy and are overwritten. `ready.db` is a finished database on its way to `tabula.db`; the next start puts it there. So a process that dies during the first start, a restore or a repair leaves the old state or the new one. Removing an account's data means removing the whole directory, `backups` and `set-aside` included. Nothing is encrypted.
@@ -88,6 +116,7 @@ Damage outside the records (search index, unused pages) loses nothing: the recor
 | Tables | Status |
 |---|---|
 | `entities` (canonical mobile JSON), `root_values` (root keys of newer versions), `note_ops`, `note_snapshots` | **authoritative** |
+| `edit_journal`, `import_batches`, `overwritten_values`, `import_created` | journals of this device; nothing else depends on them |
 | `sync_state` | device ID and clock are kept; the rest comes from the server |
 | `search_docs`, `search_fts`, `search_pending`, `search_state` | rebuildable at any time |
 

@@ -300,7 +300,7 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 
 **Durable save.** Structured edit: one Rust command → one SQLite transaction (`WAL`, `synchronous=FULL`) → acknowledgement → UI shows saved. Note edit: the editor hands an operation batch to Rust, same transaction rule, "Saved" only after the acknowledgement. `/homework` writes the task and the note operation in **one** transaction. Editor side, batching and retry: [ADR-0003](../adr/0003-editor-persistence-and-authority.md).
 
-**Undo.** In notes the CRDT undo manager in the editor, local edits only (ADR-0003). For planner actions an in-memory list of inverse mutations per window session; undo is a **new** mutation with a new clock. Neither survives a restart; after that use note history, Recently deleted and backups.
+**Undo.** In notes the CRDT undo manager in the editor, local edits only (ADR-0003). For planner actions the store keeps a local journal of the last edits (the inverse mutations): at most 50 edits, 30 days or 8 MB, never synced, not part of backups, emptied by an import or a restore; undo is a **new** mutation with a new clock, so it merges like any other edit. The planner journal survives a restart; the editor's undo does not. Deleted text can stay in the journal until it expires or the student clears it. Beyond that use note history, Recently deleted and backups.
 
 **Rebuild proof.** Drop all derived tables, rebuild, compare: SHA-256 over `entities`, `note_ops` and `note_snapshots` must be identical before and after, and a fixed query set must return the same results.
 

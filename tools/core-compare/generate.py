@@ -5,6 +5,8 @@ Usage: generate.py <fixtures folder> <output folder> <number of cases> <seed>
 
 Every case starts from a database of tests/fixtures and gets random rotations, changes, breaks, rules, tasks, exams,
 grades and absences, many of them odd: blank texts, unknown kinds, missing references, impossible numbers.
+
+`edits.txt` lists as many cases again, each with a sequence of random edits on two devices that meet twice.
 """
 import datetime
 import json
@@ -340,11 +342,282 @@ class Case:
         return (int(midnight.timestamp()) + number(-1, 2) * 86400) * 1000 + number(0, 86399999)
 
 
+class Edits(Case):
+    """Random edits. Which of them are possible is for the two programs to find out."""
+
+    def build(self):
+        """Every other case keeps the sound data of its fixture: a copy of broken data is refused."""
+        if chance(50):
+            return super().build()
+        self.db["tasks"] += some(5, 20, self.task)
+        self.db["exams"] += some(0, 6, self.exam)
+        return self.db
+
+    def tidy(self):
+        """Puts values into the form in which the editors of the mobile app write them. The mobile app does so with every
+        field when it saves, tabula-core only with the fields that the user changed."""
+        def strip(item, *keys):
+            for key in keys:
+                if key in item and not item[key].strip(" \u200b"):
+                    del item[key]
+                elif key in item:
+                    item[key] = item[key].strip()
+        for item in self.db["timetables"]:
+            rotation = item["rotation"]
+            cycle = rotation.get(rotation["kind"])
+            if cycle:
+                if "labels" in cycle:
+                    cycle["labels"] = (cycle["labels"] + [""] * 9)[:cycle["length"]]
+                if "anchorIndex" in cycle:
+                    cycle["anchorIndex"] = max(1, min(cycle["length"], cycle["anchorIndex"]))
+                elif cycle["anchor"]["kind"] == "referenceWeek":
+                    cycle["anchor"]["cycleWeek"] = max(1, min(cycle["length"], cycle["anchor"]["cycleWeek"]))
+                elif cycle["anchor"]["policy"] == "newer":
+                    cycle["anchor"]["policy"] = "strict"
+            days = item["timeStructure"].get("perWeekday", {})
+            own = {bell["id"] for bell in self.db["bellSchedules"] if bell["timetableID"] == item["id"]}
+            own.discard(item["timeStructure"].get("defaultID"))
+            for day in [day for day, bell in days.items() if bell not in own]:
+                del days[day]
+        for item in self.db["bellSchedules"]:
+            item["periods"].sort(key=lambda period: (period["start"], period["end"], period["id"]))
+        for item in self.db["subjects"]:
+            strip(item, "defaultRoom", "defaultTeacher")
+        lengths = {item["id"]: item["rotation"].get("weekCycle", {}).get("length", 0) for item in self.db["timetables"]}
+        for item in self.db["lessons"]:
+            strip(item, "room")
+            item["bringList"] = [text.strip() for text in item.get("bringList", []) if text.strip(" \u200b")]
+            if item["slot"]["kind"] == "period":
+                item["slot"]["span"] = max(1, item["slot"]["span"])
+            weeks = item["occurrence"].get("cycleWeeks")
+            length = lengths.get(item["timetableID"], 0)
+            if length and weeks is not None:
+                weeks = [week for week in weeks if week <= length]
+                item["occurrence"]["cycleWeeks"] = weeks
+                if len(weeks) in (0, length):
+                    del item["occurrence"]["cycleWeeks"]
+        lessons = {item["id"]: item for item in self.db["lessons"]}
+        for item in self.db["tasks"]:
+            due, link = item.get("due", {}), item.get("linkedLesson")
+            if link:
+                if due.get("kind") != "date" or link["lessonID"] not in lessons:
+                    del item["linkedLesson"]
+                else:
+                    link["date"] = due["date"]
+                    item["subjectID"] = lessons[link["lessonID"]]["subjectID"]
+            live = sorted((part for part in item["subtasks"] if not part["meta"]["isDeleted"]),
+                          key=lambda part: (part["sortIndex"], part["id"]))
+            for index, part in enumerate(live):
+                part["sortIndex"] = index
+            rule = item.get("repeatRule")
+            if rule:
+                rule["interval"] = max(1, min(99, rule["interval"]))
+                if rule["frequency"] not in ("weekly", "newer"):
+                    rule["weekdays"] = []
+        for item in self.db["exams"]:
+            strip(item, "room")
+
+    def some_id(self, name):
+        """A record that was there from the start or was made on the way, on this device or the other one."""
+        known = [item["id"] for item in self.db[name]] + self.made.get(name, [])
+        return pick(known) if known and chance(97) else uuid()
+
+    def make(self, name):
+        self.made.setdefault(name, []).append(uuid())
+        return self.made[name][-1]
+
+    def word(self):
+        return pick(["Alfa", " beta ", "", "Čerešňa", "x"])
+
+    def due(self):
+        kind = pick(["none", "date", "date", "dateTime", "nextLesson", "nextLesson"])
+        due = {"kind": kind}
+        if kind in ("date", "dateTime"):
+            due["date"] = self.near()
+        if kind == "dateTime":
+            due["time"] = clock()
+        return due
+
+    def repeat(self):
+        rule = {"frequency": pick(["daily", "weekly", "weekly", "monthly"]), "interval": pick([1, 1, 2, 0, 120]),
+                "weekdays": [day for day in range(1, 8) if chance(25)]}
+        maybe(rule, "until", 30, lambda: self.near(0, 60))
+        return rule
+
+    def save(self, op, name, percent, fields):
+        """The form of a new or an existing record, with some of its fields changed."""
+        is_new = chance(percent)
+        edit = {"op": op, "isNew": is_new, "id": self.make(name) if is_new else self.some_id(name)}
+        for key, (often, value) in fields.items():
+            maybe(edit, key, 95 if is_new and often < 0 else abs(often), value)
+        return edit
+
+    def edit(self):
+        lesson = pick(self.db["lessons"])
+        timetable = self.some_id("timetables")
+        date = self.next_weekday(self.near(-14, 7), lesson["occurrence"]["day"].get("weekday", 1))
+        subject = lambda: pick([self.some_id("subjects"), self.some_id("subjects"), ""])
+        # Every third edit changes the structure of a timetable or a setting.
+        choice = pick([number(0, 102), number(0, 102), pick([60, 61, 94, 95, 96, 97, 98, 98])])
+        if choice < 14:
+            edit = self.save("saveTask", "tasks", 30, {
+                "title": (-30, self.word), "kind": (20, lambda: pick(["homework", "todo", "assignment"])),
+                "notes": (20, self.word), "priority": (20, lambda: pick(["low", "normal", "high"])),
+                "due": (-40, self.due), "repeatRule": (20, self.repeat), "stopsRepeating": (5, lambda: True),
+                "reminder": (15, self.choices), "addSubtask": (25, uuid), "dropSubtask": (15, lambda: number(0, 2)),
+                "toggleSubtask": (20, lambda: number(0, 2)), "reversesSubtasks": (15, lambda: True)})
+            if chance(40):
+                edit["subject"] = subject()
+                edit.setdefault("due", self.due())
+            return edit
+        if choice < 26:
+            return {"op": pick(["completeTask", "completeTask", "completeTask", "reopenTask", "tickSubtask", "deleteTask",
+                                "restoreTask"]), "id": self.some_id("tasks"), "toggleSubtask": number(0, 2)}
+        if choice < 32:
+            return self.save("saveExam", "exams", 30, {
+                "title": (-30, self.word), "subject": (30, subject), "date": (-50, self.near), "start": (20, lambda: pick(["", clock()])),
+                "end": (20, lambda: pick(["", clock()])), "room": (20, self.word),
+                "topics": (-30, lambda: some(0, 4, self.word))})
+        if choice < 44:
+            edit = {"op": pick(["studyPlan"] * 5 + ["completeExam", "completeExam", "reopenExam", "deleteExam"]),
+                    "id": self.some_id("exams")}
+            maybe(edit, "sessions", 50, lambda: pick([1, 3, 7, 20]))
+            maybe(edit, "minutes", 40, lambda: pick([25, 45, 60, 90]))
+            maybe(edit, "freePeriods", 20, lambda: chance(50))
+            maybe(edit, "afterSchool", 20, lambda: chance(50))
+            maybe(edit, "daysOff", 40, lambda: chance(70))
+            maybe(edit, "latestEnd", 20, lambda: clock(900, 1300))
+            return edit
+        if choice < 50:
+            return self.save("saveGrade", "grades", 40, {
+                "subject": (-20, lambda: self.some_id("subjects")), "title": (40, self.word),
+                "value": (-40, lambda: pick(["1", "2,5", " 92.25 ", "1001", "x", "1.234", "0"])),
+                "weight": (20, lambda: pick(["1", "0,5", "0", "100"])), "date": (30, self.near)})
+        if choice < 52:
+            return {"op": "deleteGrade", "id": self.some_id("grades")}
+        if choice < 60:
+            return {"op": pick(["markAbsence", "markAbsence", "clearAbsence"]), "lesson": lesson["id"], "date": date}
+        if choice < 63:
+            edit = {"op": pick(["absenceSettings", "subjectAllowance"]), "id": self.some_id("subjects"), "allowance": number(-1, 4)}
+            maybe(edit, "mode", 50, lambda: pick(["perCourse", "overall"]))
+            maybe(edit, "enabled", 40, lambda: chance(50))
+            maybe(edit, "period", 40, lambda: pick([
+                {"kind": "currentTerm"}, {"kind": "schoolYear"}, {"kind": "range", "range": self.range(-20, 30, 20)},
+                {"kind": "term", "termID": self.some_id("terms")}]))
+            maybe(edit, "allowances", 40, lambda: pick([{}, {"": 1, "lecture": 2}, {"lab": 1000}]))
+            maybe(edit, "untracked", 40, lambda: pick([[], ["lecture", ""]]))
+            maybe(edit, "lessonType", 40, lambda: pick(["lecture", "lab"]))
+            return edit
+        if choice < 73:
+            kind = pick(["cancelLesson", "changeLesson", "changeLesson", "cancelDay", "shortDay", "followDay", "extraLesson"])
+            edit = {"op": "dayChange", "id": self.make("overrides"), "timetable": lesson["timetableID"], "date": date, "kind": kind}
+            if kind in ("cancelLesson", "changeLesson"):
+                edit["lesson"] = lesson["id"]
+            maybe(edit, "subject", 100 if kind == "extraLesson" else 30, lambda: self.some_id("subjects"))
+            maybe(edit, "slot", 100 if kind == "extraLesson" else 30, self.slot)
+            for key in ("room", "teacher", "notes"):
+                maybe(edit, key, 25, self.word)
+            maybe(edit, "bell", 100 if kind == "shortDay" else 0, lambda: self.some_id("bellSchedules"))
+            maybe(edit, "day", 100 if kind == "followDay" else 0, lambda: self.day_key(chance(30)))
+            maybe(edit, "week", 30, lambda: number(1, 3))
+            return edit
+        if choice < 76:
+            return {"op": "deleteDayChange", "id": self.some_id("overrides")}
+        if choice < 83:
+            terms = [term["id"] for term in self.db["terms"]] + self.made.get("terms", [])
+            edit = self.save("saveLesson", "lessons", 30, {
+                "subject": (-30, subject), "weeks": (20, lambda: [week for week in (1, 2, 3) if chance(50)]),
+                "validity": (20, lambda: pick([{"kind": "always"}, {"kind": "range", "range": self.range(-30, 20, 60)},
+                                               {"kind": "terms", "termIDs": [term for term in terms if chance(30)]}])),
+                "room": (20, self.word), "teacher": (20, self.word), "notes": (20, self.word),
+                "lessonType": (10, lambda: "lab"), "bring": (15, lambda: some(0, 3, self.word))})
+            if edit["isNew"] or chance(30):
+                edit["day"], edit["slot"] = self.day_key(chance(30)), self.slot()
+            return {**edit, "timetable": timetable}
+        if choice < 85:
+            return {"op": "deleteLesson", "id": self.some_id("lessons")}
+        if choice < 90:
+            edit = self.save("saveSubject", "subjects", 40, {
+                "title": (-30, self.word), "short": (20, self.word), "color": (20, lambda: pick(["#FF0000", "#00FF0080"])),
+                "room": (20, self.word), "teacher": (20, self.word), "notes": (20, self.word)})
+            return {**edit, "timetable": timetable}
+        if choice < 91:
+            return {"op": "deleteSubject", "id": self.some_id("subjects")}
+        if choice < 92:
+            return {"op": "orderSubjects", "timetable": timetable, "order": [self.some_id("subjects") for _ in range(6)]}
+        if choice < 94:
+            edit = {"op": "saveTerms", "timetable": timetable, "title": pick(["Winter", " x ", "", "Exams"])}
+            is_break = chance(50)
+            maybe(edit, "add", 60, lambda: self.make("breaks" if is_break else "terms"))
+            edit |= {"addsBreak": is_break, "range": self.range(-30, 30, 60)}
+            maybe(edit, "rename", 30, lambda: number(0, 2))
+            maybe(edit, "drop", 40, lambda: number(0, 2))
+            return edit
+        if choice < 96:
+            edit = {"op": "saveBells", "timetable": timetable, "inEntry": number(0, 3), "title": pick(["Short", "Short ", ""])}
+            maybe(edit, "add", 40, lambda: self.make("bellSchedules"))
+            maybe(edit, "weekdays", 60, lambda: [day for day in range(1, 6) if chance(30)])
+            maybe(edit, "rename", 20, lambda: 1)
+            maybe(edit, "times", 30, lambda: {"kind": "time", "start": clock(900, 1100), "end": clock(1000, 1200)})
+            maybe(edit, "kind", 40, lambda: pick(["regenerate", "remove"]))
+            maybe(edit, "drop", 0 if "kind" in edit else 30, lambda: number(0, 9))
+            if "add" not in edit and "times" not in edit and "kind" not in edit:
+                maybe(edit, "setsDays", 50, lambda: True)
+                if "drop" not in edit and chance(50):
+                    edit |= {"changePeriod": number(0, 9), "slot": {"kind": "time", "start": clock(480, 700), "end": clock(500, 900)}}
+                    maybe(edit, "periodKind", 40, lambda: pick(["break", "lunch", "lesson"]))
+            return edit | {"minutes": pick([30, 45, 100]), "sessions": number(1, 12)}
+        if choice < 98:
+            edit = {"op": "saveTimetable", "timetable": timetable}
+            maybe(edit, "title", 30, self.word)
+            maybe(edit, "weekdays", 20, lambda: [day for day in range(1, 8) if chance(80)])
+            maybe(edit, "rotation", 60, self.rotation)
+            if edit.get("rotation", {}).get("weekCycle", {}).get("anchor", {}).get("policy") == "newer":
+                del edit["rotation"]   # no form offers it
+            maybe(edit, "free", 25, lambda: pick([-1, 45, 0, 5000]))
+            maybe(edit, "density", 30, lambda: "compact")
+            maybe(edit, "view", 20, lambda: pick(["grid", "tiles", "timeBlocks"]))
+            maybe(edit, "weekStart", 20, lambda: number(1, 7))
+            maybe(edit, "fields", 20, lambda: pick([[], ["room", "notes"]]))
+            maybe(edit, "emoji", 20, lambda: pick(["", "🎓"]))
+            return edit
+        op = pick(["addTimetable", "duplicateTimetable", "orderTimetables", "activeTimetable", "resetTimetable", "deleteTimetable"])
+        edit = {"op": op, "timetable": timetable, "title": "New ", "order": list({self.some_id("timetables"): 0 for _ in range(3)})}
+        maybe(edit, "copyOf", 40, lambda: self.some_id("timetables"))
+        maybe(edit, "free", 30, lambda: 60)
+        maybe(edit, "like", 60, lambda: self.some_id("timetables"))
+        return edit
+
+    def sequence(self, now):
+        self.made, edits = {}, []
+        for index in range(60):
+            now += pick([0, 1, 1000, 60000, 3600000, -5000])   # the clock of a computer may go back
+            edits.append({"device": number(0, 1), "now": now, **self.edit()})
+            if index in (29, 59):
+                edits.append({"device": 0, "now": now, "op": "meet"})
+        return edits
+
+
 out.mkdir(parents=True, exist_ok=True)
-lines = []
-for index in range(count):
-    case, name = Case(BASES[index % len(BASES)]), f"{index:05}"
-    (out / f"{name}.json").write_text(json.dumps(case.build(), ensure_ascii=False), encoding="utf-8")
-    lines.append(f"{name} {pick(ZONES)} {number(1, 7)} {case.now()} {pick([60, 60, 5, 20])} {pick([10, 10, 1, 0])} "
-                 f"{int(chance(80))} {pick([14, 14, 1, 3])}\n")
-(out / "cases.txt").write_text("".join(lines), encoding="utf-8")
+
+
+def write(kind, prefix, extra=lambda case, name, now: None):
+    lines = []
+    for index in range(count):
+        case, name = kind(BASES[index % len(BASES)]), f"{prefix}{index:05}"
+        case.build()
+        now = case.now()
+        extra(case, name, now)
+        (out / f"{name}.json").write_text(json.dumps(case.db, ensure_ascii=False), encoding="utf-8")
+        lines.append(f"{name} {pick(ZONES)} {number(1, 7)} {now} {pick([60, 60, 5, 20])} {pick([10, 10, 1, 0])} "
+                     f"{int(chance(80))} {pick([14, 14, 1, 3])}\n")
+    return "".join(lines)
+
+
+def edits(case, name, now):
+    case.tidy()
+    (out / f"{name}.edits.json").write_text(json.dumps(case.sequence(now), ensure_ascii=False), encoding="utf-8")
+
+
+(out / "cases.txt").write_text(write(Case, ""), encoding="utf-8")
+(out / "edits.txt").write_text(write(Edits, "E", edits), encoding="utf-8")

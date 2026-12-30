@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::{fmt, io};
 
 use rusqlite::ErrorCode;
+use tabula_core::mutations::EditError;
 use tabula_core::{DecodeError, EntityType};
 
 pub type Result<T, E = StoreError> = std::result::Result<T, E>;
@@ -41,6 +42,14 @@ pub enum StoreError {
         entity: EntityType,
         id: String,
     },
+    /// The database has changed since the session was read. Nothing was stored: read a new session and edit again.
+    Changed,
+    /// The edit itself is refused: see the error of the core.
+    Edit(EditError),
+    /// `create_linked_task` got an edit that does not create one task with a `source_note`.
+    NotALinkedTask,
+    /// A journal has no entry with this number any more, or its record is gone.
+    NoSuchEntry(i64),
     /// An imported database holds two records with one ID. Nothing was imported.
     Duplicate {
         entity: EntityType,
@@ -81,6 +90,12 @@ impl From<io::Error> for StoreError {
     }
 }
 
+impl From<EditError> for StoreError {
+    fn from(error: EditError) -> Self {
+        StoreError::Edit(error)
+    }
+}
+
 impl From<DecodeError> for StoreError {
     fn from(error: DecodeError) -> Self {
         StoreError::Decode(error)
@@ -114,6 +129,10 @@ impl fmt::Display for StoreError {
                     entity.as_str()
                 )
             }
+            Self::Changed => f.write_str("the database has changed since it was read"),
+            Self::Edit(error) => error.fmt(f),
+            Self::NotALinkedTask => f.write_str("the edit does not create one linked task"),
+            Self::NoSuchEntry(number) => write!(f, "no journal entry {number}"),
             Self::Duplicate { entity, id } => {
                 write!(f, "{} {id} occurs more than once", entity.as_str())
             }

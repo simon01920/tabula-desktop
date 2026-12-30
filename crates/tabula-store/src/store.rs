@@ -3,24 +3,33 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
-use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
+use rusqlite::{
+    Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior, params,
+};
 use sha2::{Digest, Sha256};
+use tabula_core::calendar::Calendar;
+use tabula_core::mutations::validation::Issue;
+use tabula_core::mutations::{Applied, ChangedRecord, EditError, Editing, Undo, undo};
 use tabula_core::sync::{HybridLogicalClock, MergeError, merge_records};
 use tabula_core::{
     AppSettings, Database, DecodeError, Entity, EntityMeta, EntityType, Hlc, Json, JsonCodec,
-    Object, Uuid,
+    Object, Uuid, Weekday,
 };
 
 use crate::backup::{self, BackupFile, Reason, Retention};
 use crate::error::{Result, StoreError};
-use crate::files::{self, Lock};
+use crate::files::{self, Lock, State};
+use crate::journal::{self, Overwritten};
 use crate::schema::{self, MIGRATIONS};
 use crate::search::{self, SearchResults};
 
 pub(crate) const FILE: &str = "tabula.db";
+const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+static NEXT_TOKEN: AtomicU64 = AtomicU64::new(0);
 
 /// Who writes: random numbers of the caller, used when the database is created or restored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,9 +41,9 @@ pub struct Device {
 /// One stamped record to store.
 #[derive(Clone, Debug)]
 pub struct Change {
-    entity: EntityType,
-    id: String,
-    record: Json,
+    pub(crate) entity: EntityType,
+    pub(crate) id: String,
+    pub(crate) record: Json,
     is_deleted: bool,
 }
 
@@ -61,7 +70,111 @@ impl Change {
     }
 }
 
-fn meta(record: &Json) -> Result<EntityMeta, DecodeError> {
+impl From<&ChangedRecord> for Change {
+    fn from(record: &ChangedRecord) -> Self {
+        Change {
+            entity: record.entity_type(),
+            id: record.id().to_string(),
+            record: record.to_json(),
+            is_deleted: record.is_deleted(),
+        }
+    }
+}
+
+/// The database at one moment, to be changed with [`Session::edit`]. It is good for one edit of the [`Store`] it came from:
+/// saving gives the next session, and any other write makes it out of date.
+#[derive(Clone, Debug)]
+pub struct Session {
+    database: Database,
+    clock: HybridLogicalClock,
+    writes: i64,
+    /// Which opened store it was read from.
+    store: u64,
+}
+
+impl Session {
+    pub fn database(&self) -> &Database {
+        &self.database
+    }
+
+    pub fn clock(&self) -> &HybridLogicalClock {
+        &self.clock
+    }
+
+    /// Runs functions of `tabula_core::mutations` as one edit and finishes it. Nothing is stored yet: that is
+    /// [`Store::save_edit`].
+    pub fn edit<E: From<EditError>>(
+        &self,
+        calendar: &Calendar,
+        now_ms: i64,
+        change: impl FnOnce(&mut Editing) -> Result<(), E>,
+    ) -> Result<Edited<'_>, E> {
+        let mut edit = Editing::new(&self.database, &self.clock, calendar, now_ms);
+        change(&mut edit)?;
+        Ok(Edited {
+            session: self,
+            applied: edit.finish()?,
+        })
+    }
+}
+
+/// A finished edit together with the session it was made in. Only [`Session::edit`] makes one, so the result of one store
+/// cannot be saved as that of another. Everything of [`Applied`] can be read, for example `changes` and `warnings`.
+#[derive(Clone, Debug)]
+pub struct Edited<'a> {
+    session: &'a Session,
+    applied: Applied,
+}
+
+impl std::ops::Deref for Edited<'_> {
+    type Target = Applied;
+    fn deref(&self) -> &Applied {
+        &self.applied
+    }
+}
+
+/// An edit that was undone or repeated.
+#[derive(Clone, Debug)]
+pub struct Undone {
+    pub session: Session,
+    /// The label of the edit.
+    pub label: String,
+    pub outcome: Outcome,
+    /// Records of the edit that have been deleted since. They stay deleted and as they are.
+    pub skipped: Vec<(EntityType, Uuid)>,
+    /// New problems of the result. An error among them came back with a restored record: show it.
+    pub warnings: Vec<Issue>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    Done,
+    /// Everything the edit did has been changed again since. The edit is gone from the journal; the ones before it can
+    /// still be undone.
+    NothingLeft,
+    /// The result would not be allowed, for example because a timetable was archived. Nothing has changed. The edit is
+    /// gone from the journal, so that it does not block the ones before it.
+    Refused(EditError),
+}
+
+/// Whether deleted text is gone from the database file and its WAL.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[must_use]
+pub enum Cleared {
+    Gone,
+    /// The entries are deleted, but a [`Reader`] in use keeps their text in `tabula.db-wal`. The store tries again after
+    /// every write, in [`Store::expire_journals`] and at the next start.
+    HeldByReader,
+}
+
+/// The note block that refers to a new task, ready to be stored: its operation with `op_id`, `seen` and bytes.
+///
+/// It has no values yet, because no code writes the note tables. The note storage workstream gives it its fields, and
+/// [`Store::create_linked_task`] then writes them in its transaction.
+#[derive(Clone, Debug)]
+pub enum NoteBlock {}
+
+pub(crate) fn meta(record: &Json) -> Result<EntityMeta, DecodeError> {
     EntityMeta::from_json(record.get("meta").unwrap_or(&Json::Null))
 }
 
@@ -74,6 +187,10 @@ pub struct Store {
     dir: PathBuf,
     index_was_repaired: bool,
     check_is_due: bool,
+    /// Tells the sessions of this store from those of others.
+    token: u64,
+    /// Deleted text may still be in the WAL.
+    wal_has_old_text: bool,
     /// Last, so that the connections are closed before another store may start.
     lock: Lock,
 }
@@ -105,7 +222,7 @@ impl Store {
         files::finish_replacement(dir, &lock, now_ms)?;
         files::recover_journal(dir, now_ms)?;
         let check_is_due = files::was_interrupted(dir);
-        let index_failed = lock.state()?.1;
+        let index_failed = lock.state()?.check;
         let index_was_repaired = match examine(dir, &lock, migrations)? {
             Found::Sound => false,
             Found::Nothing => {
@@ -127,8 +244,18 @@ impl Store {
         let path = dir.join(FILE);
         let mut conn = Connection::open(&path)?;
         configure(&conn)?;
+        // Deleted text is overwritten, not only released.
+        conn.pragma_update(None, "secure_delete", true)?;
         schema::migrate(&mut conn, dir, migrations, now_ms)?;
-        lock.set_state(writes(&conn)?, false)?;
+        lock.set_state(State {
+            writes: writes(&conn)?,
+            check: false,
+            ..lock.state()?
+        })?;
+        let age_ms = lock.advance_age(now_ms)?;
+        journal::prune(&conn, age_ms)?;
+        // Not worth failing a start: a program may hold one of the files.
+        let _ = files::tidy_set_aside(dir, age_ms);
 
         let mut index = Connection::open(&path)?;
         configure(&index)?;
@@ -141,8 +268,11 @@ impl Store {
             dir: dir.to_owned(),
             index_was_repaired,
             check_is_due,
+            token: NEXT_TOKEN.fetch_add(1, Ordering::Relaxed),
+            wal_has_old_text: true,
             lock,
         };
+        let _ = store.empty_wal();
         if index_failed || !search::has_current_rules(&store.conn)? {
             // The records are fine without it; the caller sees `search_is_complete`.
             let _ = store.rebuild_search();
@@ -174,12 +304,226 @@ impl Store {
 
     /// Stores all changes and the state of `clock`, or nothing. When this returns `Ok`, they survive a crash.
     pub fn apply(&mut self, changes: &[Change], clock: &HybridLogicalClock) -> Result<()> {
-        self.write(changes, &Object::new(), clock.last())
+        self.write(changes, &Object::new(), clock.last(), |_| Ok(()))?;
+        Ok(())
+    }
+
+    /// The database as it is now, to edit it.
+    pub fn session(&self) -> Result<Session> {
+        let database = self.load()?;
+        Ok(Session {
+            clock: self.clock(&database)?,
+            database,
+            writes: writes(&self.conn)?,
+            store: self.token,
+        })
+    }
+
+    /// Stores a finished edit in one transaction: the records, the clock and the way back. An edit that changed nothing is
+    /// not stored. `label` names the edit for "Undo …"; it is a code like `task.save`, never text of the user. If anything
+    /// was written since its session was read, or if that comes from another store, the answer is `Changed` and nothing is
+    /// stored.
+    pub fn save_edit(&mut self, edit: Edited, label: &str, now_ms: i64) -> Result<Session> {
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.finish_edit(edit, |tx, undo| {
+            journal::add_edit(tx, label, undo, now_ms, age_ms)
+        })
+    }
+
+    /// Creates a task that was written in a note: the task row, which names the note and the block, and the block,
+    /// which names the task, in one transaction. `edit` is one with `save_task` whose form has a `source_note`.
+    /// For now `block` can only be `None`: see [`NoteBlock`].
+    pub fn create_linked_task(
+        &mut self,
+        edit: Edited,
+        block: Option<NoteBlock>,
+        label: &str,
+        now_ms: i64,
+    ) -> Result<Session> {
+        let before = &edit.session.database.tasks;
+        let created: Vec<_> = edit
+            .changes
+            .iter()
+            .filter_map(|change| match change {
+                ChangedRecord::TaskItem(task) => Some(task),
+                _ => None,
+            })
+            .filter(|task| before.iter().all(|old| old.id != task.id))
+            .collect();
+        if !matches!(created[..], [task] if task.source_note.is_some()) {
+            return Err(StoreError::NotALinkedTask);
+        }
+        match block {
+            None => self.save_edit(edit, label, now_ms),
+            Some(block) => match block {},
+        }
+    }
+
+    /// The labels of the edits that [`Store::undo`] and [`Store::redo`] would take next.
+    pub fn undo_labels(&self) -> Result<(Option<String>, Option<String>)> {
+        let label = |is_undone| -> Result<_> { journal::next_label(&self.conn, is_undone) };
+        Ok((label(false)?, label(true)?))
+    }
+
+    /// Takes the last edit back, also one from before a restart; `None` when there is none. It is a new edit with a new
+    /// clock, so other devices follow it, and values changed since stay.
+    pub fn undo(&mut self, session: &Session, now_ms: i64) -> Result<Option<Undone>> {
+        self.take_back(session, false, now_ms)
+    }
+
+    /// Repeats the edit that was undone last. A new edit ends this possibility.
+    pub fn redo(&mut self, session: &Session, now_ms: i64) -> Result<Option<Undone>> {
+        self.take_back(session, true, now_ms)
+    }
+
+    fn take_back(
+        &mut self,
+        session: &Session,
+        is_undone: bool,
+        now_ms: i64,
+    ) -> Result<Option<Undone>> {
+        self.require_current(session)?;
+        let age_ms = self.lock.advance_age(now_ms)?;
+        journal::prune(&self.conn, age_ms)?;
+        let Some(label) = journal::next_label(&self.conn, is_undone)? else {
+            return Ok(None);
+        };
+        let Some(entry) = journal::next(&self.conn, is_undone)? else {
+            return Ok(None);
+        };
+        let skipped = journal::skipped(&entry.undo, &session.database);
+        let edit = session.edit(&no_calendar(), now_ms, |edit| undo(edit, &entry.undo));
+        let (outcome, warnings) = match edit {
+            Ok(edit) if !edit.changes.is_empty() => {
+                let warnings = edit.warnings.clone();
+                let session = self.finish_edit(edit, |tx, undo| {
+                    journal::turn(tx, entry.number, !is_undone, Some(undo))
+                })?;
+                return Ok(Some(Undone {
+                    session,
+                    label,
+                    outcome: Outcome::Done,
+                    skipped,
+                    warnings,
+                }));
+            }
+            Ok(_) => (Outcome::NothingLeft, Vec::new()),
+            Err(error) => (Outcome::Refused(error), Vec::new()),
+        };
+        journal::turn(&self.conn, entry.number, !is_undone, None)?;
+        Ok(Some(Undone {
+            session: session.clone(),
+            label,
+            outcome,
+            skipped,
+            warnings,
+        }))
+    }
+
+    /// Deletes the undo journal and its text from the file. Older backups, freed pages of the search index and the
+    /// tombstones of deleted records can still hold the same text.
+    pub fn clear_undo(&mut self) -> Result<Cleared> {
+        self.clear("DELETE FROM edit_journal")
+    }
+
+    /// The values that imports replaced, the newest first. They are kept for 90 days, or until newer
+    /// imports need the room (16 MB together).
+    pub fn overwritten_values(&self) -> Result<Vec<Overwritten>> {
+        journal::overwritten(&self.conn, None)
+    }
+
+    /// Gives a field the value back that an import replaced. This is an edit like any other and can be undone. The
+    /// entry leaves the journal.
+    pub fn restore_overwritten(
+        &mut self,
+        session: &Session,
+        number: i64,
+        label: &str,
+        now_ms: i64,
+    ) -> Result<Session> {
+        self.require_current(session)?;
+        let value = journal::overwritten(&self.conn, Some(number))?
+            .pop()
+            .ok_or(StoreError::NoSuchEntry(number))?;
+        let edit = session.edit(&no_calendar(), now_ms, |edit| {
+            journal::put_back(edit, &value)
+        })?;
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.finish_edit(edit, |tx, undo| {
+            tx.execute("DELETE FROM overwritten_values WHERE number = ?1", [number])?;
+            journal::add_edit(tx, label, undo, now_ms, age_ms)
+        })
+    }
+
+    /// Deletes the journal of imports with all replaced values and their text from the file. Older backups keep theirs.
+    pub fn clear_overwritten_values(&mut self) -> Result<Cleared> {
+        self.clear("DELETE FROM import_batches")
+    }
+
+    /// Deletes what is too old in the journals and in `set-aside`. Call it once a day while the app stays open; a start
+    /// does the same.
+    pub fn expire_journals(&mut self, now_ms: i64) -> Result<Cleared> {
+        let age_ms = self.lock.advance_age(now_ms)?;
+        journal::prune(&self.conn, age_ms)?;
+        files::tidy_set_aside(&self.dir, age_ms)?;
+        self.wal_has_old_text = true;
+        self.empty_wal()
+    }
+
+    /// Moves the WAL into the database and cuts it to nothing, if no reader is in the way. Does not wait for one.
+    fn empty_wal(&mut self) -> Result<Cleared> {
+        self.conn.busy_timeout(Duration::ZERO)?;
+        let is_busy = self
+            .conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0));
+        self.conn.busy_timeout(BUSY_TIMEOUT)?;
+        self.wal_has_old_text = is_busy?;
+        Ok(if self.wal_has_old_text {
+            Cleared::HeldByReader
+        } else {
+            Cleared::Gone
+        })
+    }
+
+    fn clear(&mut self, delete: &str) -> Result<Cleared> {
+        self.conn.execute(delete, [])?;
+        self.wal_has_old_text = true;
+        self.empty_wal()
+    }
+
+    fn require_current(&self, session: &Session) -> Result<()> {
+        if session.store == self.token && writes(&self.conn)? == session.writes {
+            Ok(())
+        } else {
+            Err(StoreError::Changed)
+        }
+    }
+
+    fn finish_edit(
+        &mut self,
+        edit: Edited,
+        journal: impl FnOnce(&Transaction<'_>, &Undo) -> Result<()>,
+    ) -> Result<Session> {
+        let Edited { session, applied } = edit;
+        self.require_current(session)?;
+        let mut writes = session.writes;
+        if !applied.changes.is_empty() {
+            let changes: Vec<Change> = applied.changes.iter().map(Change::from).collect();
+            writes = self.write(&changes, &Object::new(), applied.clock.last(), |tx| {
+                journal(tx, &applied.undo)
+            })?;
+        }
+        Ok(Session {
+            database: applied.database,
+            clock: applied.clock,
+            writes,
+            store: self.token,
+        })
     }
 
     /// Stores every record and unknown root key of `database`, or nothing. Records that are only in the store stay.
     /// To import into a store with data, merge first: `merge_databases(&store.load()?, &file)`. A backup is taken
-    /// before anything is replaced.
+    /// before anything is replaced, replaced values go to [`Store::overwritten_values`], and the undo journal is emptied.
     pub fn import(&mut self, database: &Database, now_ms: i64) -> Result<()> {
         if database.schema_version != Database::SCHEMA_VERSION {
             return Err(StoreError::UnsupportedDocument(database.schema_version));
@@ -214,14 +558,29 @@ impl Store {
         if self.conn.query_row(has_data, [], |row| row.get(0))? {
             self.backup(Reason::Import, now_ms)?;
         }
-        self.write(&changes, &root, Hlc::ZERO)
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.write(&changes, &root, Hlc::ZERO, |tx| {
+            journal::add_import(tx, &changes, now_ms, age_ms)?;
+            // "Undo" after an import must not take back something from before it.
+            tx.execute("DELETE FROM edit_journal", [])?;
+            Ok(())
+        })?;
+        Ok(())
     }
 
-    fn write(&mut self, changes: &[Change], root_values: &Object, clock: Hlc) -> Result<()> {
+    /// Returns the new number of writes. `journal` runs in the same transaction, before the records change.
+    fn write(
+        &mut self,
+        changes: &[Change],
+        root_values: &Object,
+        clock: Hlc,
+        journal: impl FnOnce(&Transaction<'_>) -> Result<()>,
+    ) -> Result<i64> {
         self.lock.require_in_place(&self.dir)?;
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        journal(&tx)?;
         for change in changes {
             put(&tx, change)?;
             search::mark(&tx, change.entity.as_str(), &change.id)?;
@@ -244,8 +603,10 @@ impl Store {
         )?;
         tx.commit()?;
         // Not worth failing a finished save: without it an old copy of the file may go unnoticed.
-        let check = self.lock.state().map_or(true, |(_, check)| check);
-        let _ = self.lock.set_state(writes, check);
+        let _ = self
+            .lock
+            .state()
+            .and_then(|state| self.lock.set_state(State { writes, ..state }));
 
         // The records are safe from here on, so a failure below must not look like a failed save.
         // `search_is_complete` reports it. Of a large batch, only the first portion is indexed here.
@@ -254,7 +615,10 @@ impl Store {
             .map(|change| (change.entity.as_str(), &*change.id));
         let indexed = search::index(&mut self.index, records);
         let _ = self.note_index_failure(indexed);
-        Ok(())
+        if self.wal_has_old_text {
+            let _ = self.empty_wal();
+        }
+        Ok(writes)
     }
 
     /// The clock to stamp with. `database` is what [`Store::load`] returned.
@@ -417,7 +781,11 @@ enum Found {
 /// Looks at the database read-only: a damaged, newer or older file must not be written to.
 fn examine(dir: &Path, lock: &Lock, migrations: &[&str]) -> Result<Found> {
     let path = dir.join(FILE);
-    let (last, mut check_all) = lock.state()?;
+    let State {
+        writes: last,
+        check: mut check_all,
+        ..
+    } = lock.state()?;
     let mut version = 0;
     if path.try_exists()? {
         let conn = open_read_only(&path)?;
@@ -495,6 +863,11 @@ fn contains(new: &Json, mut stored: Json, entity: EntityType) -> Result<bool> {
     })
 }
 
+/// For edits that ask for no date.
+fn no_calendar() -> Calendar {
+    Calendar::new(|_| 0, Weekday::Monday)
+}
+
 pub(crate) fn node_text(device: Device) -> String {
     format!("{:016x}", device.hlc_node)
 }
@@ -504,12 +877,12 @@ pub(crate) fn open_read_only(path: &Path) -> Result<Connection> {
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )?;
-    conn.busy_timeout(Duration::from_secs(5))?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
     Ok(conn)
 }
 
 pub(crate) fn configure(conn: &Connection) -> Result<()> {
-    conn.busy_timeout(Duration::from_secs(5))?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", "FULL")?;
     conn.pragma_update(None, "foreign_keys", true)?;

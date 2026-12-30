@@ -119,6 +119,8 @@ A lesson has ended at its end minute. With overlaps, the latest started lesson i
 | Quick entry defaults | With a subject: homework, due next lesson. Without: to-do, due tomorrow | `Packages/TimetableUI/Sources/TimetableUI/Tasks/TaskQuickEntry.swift` |
 | Repeats | Daily, weekly (weekdays), monthly; interval; end date. Finishing one creates the next exactly once. Monthly skips months without that day | `Packages/TimetableCore/Sources/TimetableCore/Model/TaskRepetition.swift:6-64`, `Packages/TimetableUI/Sources/TimetableUI/State/CompletionMutations.swift` |
 | Undo of a repeat | The next occurrence stays (mobile decision P10-1) | `docs/gates/PHASE-10.md:129` |
+| Undo or restore of a deleted record that already had an error (for example a lesson whose period another device removed) | Mobile refuses it. The desktop restores the record and shows the old error as a warning, so a deletion can always be undone (known difference) | [reviews/2026-12-30-p1-p2-editing-core.md](reviews/2026-12-30-p1-p2-editing-core.md) |
+| Parts of a task | The desktop refuses more than 1,000 subtasks or attachments on one task; tasks already above that stay editable (desktop limit; mobile has none) | same |
 
 **Exams, revision, grades, absences**
 

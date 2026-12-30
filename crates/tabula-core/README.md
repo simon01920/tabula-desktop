@@ -101,6 +101,76 @@ for resolver in Resolver::all(&database, &calendar) {
 - `next_replan` is the latest moment to plan again; also plan after every change of the data.
 - Text keys of reminders: `reminder.task.*`, `study`, `exam`, `lesson`, `packTonight`, `followUp.title`, `room`. They are the keys of the mobile translations.
 
+### Edits
+
+Every change of the planner goes through `mutations`. An `Editing` works on a copy; `finish` checks the result and gives what to store. An error changes nothing.
+
+```rust
+use tabula_core::calendar::Calendar;
+use tabula_core::mutations::tasks::{TaskForm, complete_task, save_task};
+use tabula_core::mutations::{Editing, undo};
+use tabula_core::sync::HybridLogicalClock;
+use tabula_core::{AppSettings, Database, Hlc, Id, Uuid, Weekday};
+
+let database = Database::new(AppSettings::untouched());
+let clock = HybridLogicalClock::new(0xA11CE, Hlc::ZERO);
+let calendar = Calendar::new(|_| 3600, Weekday::Monday);
+let now = 1_798_000_000_000;
+
+let id = Id::new(Uuid::from_random([7; 16]));
+let mut edit = Editing::new(&database, &clock, &calendar, now);
+let mut form = TaskForm::new(None, false, edit.today());
+form.title = "Essay".to_owned();
+save_task(&mut edit, id, None, &form)?;
+let created = edit.finish()?; // store created.changes and created.clock in one transaction
+
+let mut edit = Editing::new(&created.database, &created.clock, &calendar, now);
+complete_task(&mut edit, id)?;
+let done = edit.finish()?;
+
+let mut edit = Editing::new(&done.database, &done.clock, &calendar, now);
+undo(&mut edit, &done.undo)?;
+assert!(edit.finish()?.database.tasks[0].completed_at.is_none());
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+| Area | Functions |
+|---|---|
+| `tasks` | `save_task`, `complete_task` (with the next one of a repeating task), `reopen_task`, `set_subtask_done`, `delete_task` |
+| `exams` | `save_exam`, `complete_exam`, `reopen_exam`, `delete_exam`, `delete_obsolete_sessions`, `save_grade`, `delete_grade` |
+| `study` | `StudyPlanner` (free time, options, preview), `set_study_plan` |
+| `absences` | `mark_absence`, `clear_absence`, `save_absence_settings`, `set_subject_allowance` |
+| `day_changes` | `add_day_change` (cancel, change, substitute, move, add, day off, other bells, other day), `delete_day_change` |
+| `lessons`, `subjects` | `save_lesson`, `lesson_conflicts`, `delete_lesson`; `save_subject`, `reorder_subjects`, `set_continued_subject`, `delete_subject` |
+| `terms`, `bells` | `save_terms` (terms, holidays, exam periods), `save_bells`, `period_usage`, `BellTemplate` |
+| `timetables` | `save_timetable`, `add_timetable`, `duplicate_timetable`, `reorder_timetables`, `set_active_timetable`, `archive_timetable`, `restore_timetable`, `reset_timetable`, `delete_timetable` |
+| all | `Editing::{put, settings, delete, restore}` for what has no function, like reminder rules; `undo` |
+
+- **Forms.** Keep the form as it was opened and pass it with the changed one. Only the difference is written, so a change that came in meanwhile stays, and a merge with another device keeps both.
+- **Several functions in one `Editing`** are one change: one transaction, one undo. A homework task written in a note is `save_task` with `source_note`, and its row goes into the transaction of the note.
+- **Undo** is an edit with a new clock. It takes back only fields that still have the value of the edit. The next task of a completed repeating one stays, as on mobile, because its tombstone would end the series. `start` and `end` of an exam go back together or not at all, `due` and `linkedLesson` too. What was deleted since stays deleted. A record that comes back may have an error that it had before, or got meanwhile (its period is gone): then `warnings` has it; mobile refuses this. Undoing a creation deletes the record, also when another device has added to it since.
+- **Undo as JSON.** `applied.undo.to_json()` and `Undo::from_json` (trait `JsonCodec`), with a version; another version is an error. It holds whole records of the user.
+- **Before a deletion** finish the edit, count `changes` by type for the question, and drop it if the user says no.
+- **Errors** are typed (`EditError`); `to_json` gives a code and IDs, no text of the user. `Rejected` lists the new errors of `mutations::validation::validate`; new warnings come with the result. A function that fails leaves the `Editing` as it was before that function. A term, break or bell schedule that another device deleted is an error only when the user changed it.
+- **Limit.** A form can give a task 1,000 subtasks and 1,000 attachments (`tasks::MAX_PARTS`). A task that has more already can be edited, but not get even more.
+- Every edit checks the whole database twice, and copies it once for each function with several steps.
+
+## Text for read-aloud
+
+`spoken::expand(text, language)` turns the text of one block into sentences to speak, in Slovak, Czech or English: numbers, dates, times, units, abbreviations and signs become words.
+
+| Need | Use |
+|---|---|
+| What the engine receives | `sentence.spoken()`; it contains no digit and no other number character |
+| What to mark on screen | `sentence.range()`, in UTF-8 bytes of the original; the editor counts UTF-16 units |
+| Each expansion with its place | `sentence.segments()`: `original()` and `spoken()`. All segments together cover the original without a gap |
+
+- Put U+FFFC in place of each formula. Do not pass code blocks.
+- A block in which nothing is spoken, such as a lone emoji, gives no sentence. A sentence is never silent.
+- The language is that of the whole reading; nothing is detected.
+- Rules and limits: documentation of the module, READ_ALOUD §9. A wrong form becomes a fixture first (`tests/fixtures/spoken`), then a noun in `src/spoken/nouns.rs` or a rule.
+- `REVIEW-sk.md` and `REVIEW-cs.md` beside the fixtures are lists for a native speaker. They are written by `UPDATE_REVIEW=1 cargo test -p tabula-core --test spoken`.
+
 ## Rules for callers
 
 - **Every local change goes through `stamp`, `delete` or `restore`.** Never write `meta` by hand. No change gives the old record back and does not move the clock.
@@ -143,9 +213,21 @@ The merge rules and their invariants are at the top of `src/sync/merge.rs`.
 | Week cycles longer than 1,000 weeks are not checked to their end in `template_conflicts` | Damaged files only; mobile would not return |
 | One type `PlannedReminder` for notifications and alarms. A changed kind of a task also counts as a change of its alarm | The alarm is set again |
 
+### Edits
+
+| Difference | Consequence |
+|---|---|
+| Forms write only what the user changed. Mobile keeps the stored completion, and otherwise writes every field as the form was opened | A change made elsewhere while a form is open stays. Mobile also tidies old values on every save (spaces, an interval of 0, an unknown week policy, weekdays of a deleted bell schedule, the numbers of subtasks); here they stay until the user edits that field |
+| The form of a task shows a link to another date than the due date as a plain due date (DATA_MODEL §5.2). Mobile takes the date of the link and moves the due date there when it saves | The due date stays |
+| An archived timetable cannot be changed; archiving or deleting the active one makes the next one in use active (DATA_MODEL §4, §7) | Mobile does not know `archivedAt` |
+| Editing or deleting something that is already deleted is an error. Mobile ignores some of these | Never a different result |
+| `validate` leaves out remarks without a consequence, and an unknown time zone in the settings | This crate has no list of zones |
+| Rules that mobile keeps in its screens are checked here: periods, bell schedules and terms in use, change of the rotation, a usual schedule without a lesson period | The interface gets a reason |
+| An emoji is not cut to one character | The interface does that |
+
 ## Not here yet
 
-Grid and block layouts of the views, study planner, marking of absences, validation, restoring a backup in "replace" mode, delivery and buttons of reminders, share codes, imports and exports.
+Grid and block layouts of the views, first timetable of the onboarding, restoring a backup in "replace" mode, delivery and buttons of reminders, share codes, imports and exports.
 
 ## Provenance
 
@@ -167,9 +249,10 @@ Written for this repository from the owner's specification and the observed beha
 | `grades`, `absences` | STUDENT_TOOLS §5, ABSENCES of the mobile repository | `Schedule/GradeAverage`, `Schedule/AbsenceCounter`, `Model/Absence` | `mobile-golden/*.results.json` |
 | `reminders` | NOTIFICATIONS, STUDENT_TOOLS §2 of the mobile repository | `Reminders/`; `Reminders/ReminderInputBuilder` of the UI package | `mobile-golden/*.plan.json`, `*.plan-quiet.json` |
 | `backup` | description in `Sync/BackupArchive` | `Sync/BackupArchive`, size limit of `BackupSupport` | `mobile-golden` |
+| `spoken` | READ_ALOUD §9, §10 | none | `tests/fixtures/spoken`, property tests |
 
 ## Tests
 
-`cargo test -p tabula-core`. `tests/conformance.rs` and `tests/vectors.rs` compare with files produced by the mobile Swift core and need `tests/fixtures/` of this repository; so do `tests/schedule.rs` and `tests/reminders.rs`. Of the results files the sections `week*`, `templateConflicts`, `nowNext`, `absences`, `grades` and `lessonIntervals` are covered; `grid*`, `blocks*`, `studyPlans` and `share` belong to later work.
+`cargo test -p tabula-core`. `tests/conformance.rs` and `tests/vectors.rs` compare with files produced by the mobile Swift core and need `tests/fixtures/` of this repository; so do `tests/schedule.rs` and `tests/reminders.rs`. Of the results files the sections `week*`, `templateConflicts`, `nowNext`, `absences`, `grades` and `lessonIntervals` are covered; `grid*`, `blocks*` and `share` belong to later work. `tests/mutations.rs` covers `studyPlans` and the edits.
 
-`tools/core-compare` compares the schedule, planner and reminders with the Swift core on random databases; run it after every change of them. On 2026-12-30 all results were identical (author: 2,500 databases, independent review: 6,000 in 18 time zones). `jiff` and Swift Foundation have different clock changes for Havana and Casablanca, so an app and a phone with time-zone data of different age can be an hour apart there; the tool uses the offsets of Swift.
+`tools/core-compare` compares the schedule, planner and reminders with the Swift core on random databases; run it after every change of them and of the edits. On 2026-12-30 all results were identical (author: 2,500 databases, independent review: 6,000 in 18 time zones), and so were all databases after 1,900 sequences of 60 random edits on two devices with merges. `jiff` and Swift Foundation have different clock changes for Havana and Casablanca, so an app and a phone with time-zone data of different age can be an hour apart there; the tool uses the offsets of Swift.

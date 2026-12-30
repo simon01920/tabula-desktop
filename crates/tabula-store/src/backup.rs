@@ -191,6 +191,7 @@ fn copy(from: &Connection, to: &Path) -> Result<()> {
     )?;
     // Without a WAL the backup is complete in this one file.
     target.pragma_update(None, "journal_mode", "DELETE")?;
+    schema::forget_edits(&target)?;
     let mut problems = schema::problems(&target)?;
     let version = schema::version(from)?;
     if schema::fingerprint(from, version)? != schema::fingerprint(&target, version)? {
@@ -232,6 +233,7 @@ pub(crate) fn create(
         clear()?;
         let mut target = Connection::open(&partial)?;
         schema::copy_content(conn, &mut target, migrations)?;
+        schema::forget_edits(&target)?;
         files::close(target, &partial)?;
         Ok(true)
     };

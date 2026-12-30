@@ -12,14 +12,32 @@ use rusqlite::Connection;
 
 use crate::backup;
 use crate::error::{Result, StoreError};
-use crate::store::FILE;
+use crate::schema;
+use crate::store::{FILE, open_read_only};
 
 const LOCK: &str = "tabula.lock";
 const BUILDING: &str = "building.tmp";
 const READY: &str = "ready.db";
 const SET_ASIDE: &str = "set-aside";
+const SINCE: &str = "since";
 /// A database and the files SQLite puts beside it. The database is first: see `finish_replacement`.
 const SUFFIXES: [&str; 4] = ["", "-wal", "-shm", "-journal"];
+
+/// The most that one look at the system clock can add to the age of journals and set-aside files.
+pub(crate) const MAX_STEP_MS: i64 = 14 * DAY_MS;
+
+/// The content of the lock file.
+#[derive(Clone, Copy)]
+pub(crate) struct State {
+    /// Number of batches written.
+    pub writes: i64,
+    /// Whether the next start has to check the whole file.
+    pub check: bool,
+    /// The age clock: see [`Lock::advance_age`].
+    pub age_ms: i64,
+    /// The system time of the last look.
+    pub seen_ms: i64,
+}
 
 /// Held by the one writer of a directory. The file also says what the database must at least contain, so that an
 /// older copy put in its place is noticed.
@@ -60,28 +78,53 @@ impl Lock {
         Ok(())
     }
 
-    /// Number of batches written, and whether the next start has to check the whole file. Unreadable = (0, true).
-    pub(crate) fn state(&self) -> Result<(i64, bool)> {
+    /// Unreadable = the default with a check.
+    pub(crate) fn state(&self) -> Result<State> {
         let mut bytes = Vec::new();
         (&self.0).rewind()?;
-        (&self.0).take(64).read_to_end(&mut bytes)?;
+        (&self.0).take(128).read_to_end(&mut bytes)?;
         let text = String::from_utf8_lossy(&bytes);
-        let state = text
-            .trim_end()
-            .split_once(' ')
-            .and_then(|(writes, check)| Some((writes.parse().ok()?, check != "0")));
-        Ok(state.unwrap_or((0, true)))
+        let mut numbers = text.split_whitespace().map_while(|text| text.parse().ok());
+        let mut next = || numbers.next();
+        Ok(State {
+            writes: next().unwrap_or(0),
+            check: next().unwrap_or(1) != 0,
+            age_ms: next().unwrap_or(0),
+            seen_ms: next().unwrap_or(0),
+        })
     }
 
     /// Always the same length, so one state replaces the other in a single write.
-    pub(crate) fn set_state(&self, writes: i64, check: bool) -> Result<()> {
+    pub(crate) fn set_state(&self, state: State) -> Result<()> {
+        let State {
+            writes,
+            check,
+            age_ms,
+            seen_ms,
+        } = state;
         (&self.0).rewind()?;
-        let line = format!("{writes:020} {}\n", u8::from(check));
+        let check = u8::from(check);
+        let line = format!("{writes:020} {check} {age_ms:020} {seen_ms:020}\n");
         Ok((&self.0).write_all(line.as_bytes())?)
     }
 
     pub(crate) fn request_check(&self) -> Result<()> {
-        self.set_state(self.state()?.0, true)
+        let check = true;
+        self.set_state(State {
+            check,
+            ..self.state()?
+        })
+    }
+
+    /// Moves the age clock on by the time since the last look and returns it. It counts at most `MAX_STEP_MS` for one
+    /// step and never runs back, so a system clock that is wrong for a while cannot make everything expire.
+    pub(crate) fn advance_age(&self, now_ms: i64) -> Result<i64> {
+        let mut state = self.state()?;
+        let now_ms = now_ms.max(0);
+        state.age_ms += now_ms.saturating_sub(state.seen_ms).clamp(0, MAX_STEP_MS);
+        state.seen_ms = now_ms;
+        self.set_state(state)?;
+        Ok(state.age_ms)
     }
 }
 
@@ -168,9 +211,72 @@ pub(crate) fn finish_replacement(dir: &Path, lock: &Lock, now_ms: i64) -> Result
             }
         }
     }
-    lock.set_state(0, false)?;
+    lock.set_state(State {
+        writes: 0,
+        check: false,
+        ..lock.state()?
+    })?;
     fs::rename(ready, dir.join(FILE))?;
     sync_folder(dir)
+}
+
+/// Folders in `set-aside` stay this long, and only the newest `MAX_SET_ASIDE` of them.
+const SET_ASIDE_DAYS: i64 = 30;
+const MAX_SET_ASIDE: usize = 10;
+const DAY_MS: i64 = 86_400_000;
+
+/// Deletes what has been in `set-aside` for too long, but never the newest, and empties the undo journal of the databases
+/// that stay, as far as they can be read. `age_ms` is the age clock; a file in each folder says when it got there.
+pub(crate) fn tidy_set_aside(dir: &Path, age_ms: i64) -> Result<()> {
+    let folder = dir.join(SET_ASIDE);
+    if !folder.try_exists()? {
+        return Ok(());
+    }
+    let mut found = Vec::new();
+    for entry in fs::read_dir(&folder)? {
+        let path = entry?.path();
+        let name = path.file_name().and_then(|name| name.to_str());
+        let Some(number) = name.and_then(|name| name.parse::<i64>().ok()) else {
+            continue;
+        };
+        let since = fs::read_to_string(path.join(SINCE)).ok();
+        let since = since.and_then(|text| text.parse::<i64>().ok());
+        // New here, or the age clock began again with a new lock file.
+        let since = match since.filter(|since| *since <= age_ms) {
+            Some(since) => since,
+            None => {
+                fs::write(path.join(SINCE), age_ms.to_string())?;
+                age_ms
+            }
+        };
+        found.push((since, number, path));
+    }
+    found.sort_by_key(|(since, number, _)| std::cmp::Reverse((*since, *number)));
+    for (place, (since, _, path)) in found.into_iter().enumerate() {
+        let is_old = age_ms - since > SET_ASIDE_DAYS * DAY_MS || place >= MAX_SET_ASIDE;
+        if is_old && place > 0 {
+            fs::remove_dir_all(path)?;
+        } else {
+            // A damaged one stays as it is.
+            let _ = forget_edits_in(&path.join(FILE));
+        }
+    }
+    Ok(())
+}
+
+fn forget_edits_in(database: &Path) -> Result<()> {
+    let conn = open_read_only(database)?;
+    let query = "SELECT EXISTS (SELECT 1 FROM edit_journal)";
+    let has_edits: bool = conn.query_row(query, [], |row| row.get(0))?;
+    let version = schema::version(&conn)?;
+    if !has_edits || !schema::content_problems(&conn, version, "quick_check")?.is_empty() {
+        return Ok(());
+    }
+    drop(conn);
+    let conn = Connection::open(database)?;
+    schema::forget_edits(&conn)?;
+    conn.close().map_err(|(_, error)| error)?;
+    Ok(())
 }
 
 fn new_set_aside(dir: &Path, now_ms: i64) -> Result<PathBuf> {
@@ -218,7 +324,7 @@ pub(crate) fn was_interrupted(dir: &Path) -> bool {
 pub(crate) fn had_data(dir: &Path, lock: &Lock) -> Result<bool> {
     let database = dir.join(FILE);
     Ok(!backup::backups(dir)?.is_empty()
-        || lock.state()?.0 > 0
+        || lock.state()?.writes > 0
         || (!database.try_exists()? && with_suffix(&database, "-wal").try_exists()?))
 }
 

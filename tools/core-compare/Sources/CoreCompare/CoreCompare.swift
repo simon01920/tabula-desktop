@@ -2,7 +2,8 @@ import Foundation
 import TimetableCore
 import TimetableUI
 
-/// Usage: CoreCompare <folder>. Reads `cases.txt` and the databases, writes `swift.txt` and `zones.txt`.
+/// Usage: CoreCompare <folder>. Reads `cases.txt`, `edits.txt` and their files, writes `swift.txt`,
+/// `swift-edits.txt` and `zones.txt`.
 /// The order of the lines is that of `crates/tabula-core/tests/compare.rs`.
 @main
 struct CoreCompare {
@@ -16,6 +17,14 @@ struct CoreCompare {
             output += "## \(scenario.name)\n" + (try scenario.lines()).joined(separator: "\n") + "\n"
         }
         try Data(output.utf8).write(to: folder.appending(path: "swift.txt"))
+        output = ""
+        let edited = try String(contentsOf: folder.appending(path: "edits.txt"), encoding: .utf8)
+        for entry in edited.split(separator: "\n") {
+            let edits = try EditScenario(entry.split(separator: " ").map(String.init), folder: folder)
+            zones[edits.scenario.zone.identifier] = offsets(of: edits.scenario.zone)
+            output += "## \(edits.scenario.name)\n" + (try edits.lines()).joined(separator: "\n") + "\n"
+        }
+        try Data(output.utf8).write(to: folder.appending(path: "swift-edits.txt"))
         let table = zones.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)\n" }.joined()
         try Data(table.utf8).write(to: folder.appending(path: "zones.txt"))
     }

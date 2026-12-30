@@ -2,6 +2,8 @@
 //! The second half of `tools/core-compare`: computes what the mobile Swift core computed for random databases.
 
 mod common;
+#[path = "common/edits.rs"]
+mod edits;
 #[path = "common/lines.rs"]
 mod lines;
 
@@ -18,7 +20,7 @@ use tabula_core::schedule::{Resolver, lesson_blocks};
 use tabula_core::tasks::{
     TaskGroup, TaskOrder, completed_tasks, due_next_lesson, group_tasks, next_task,
 };
-use tabula_core::{Database, LocalDate, LocalTime, Record, TaskDue, TaskItem, Weekday};
+use tabula_core::{Database, Json, LocalDate, LocalTime, Record, TaskDue, TaskItem, Weekday};
 
 /// The changes of the offset from UTC, as `zones.txt` has them.
 type Offsets = Vec<(i64, i32)>;
@@ -75,6 +77,66 @@ fn the_mobile_core_gives_the_same_results() {
     assert_eq!(different, 0);
 }
 
+#[test]
+#[ignore = "needs the files of tools/core-compare/run.sh"]
+fn the_same_edits_give_the_same_databases() {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/core-compare");
+    let read = |name: &str| fs::read_to_string(folder.join(name)).unwrap();
+    let zones = read("zones.txt");
+    let zones: HashMap<&str, Offsets> = zones.lines().map(zone).collect();
+    let (cases, results) = (read("edits.txt"), read("swift-edits.txt"));
+    let results: Vec<&str> = results.split("## ").skip(1).collect();
+    assert!(!results.is_empty());
+    assert_eq!(cases.lines().count(), results.len());
+
+    let (mut lines, mut different) = (0, 0);
+    let mut counts = edits::Counts::new();
+    for (case, expected) in cases.lines().zip(&results) {
+        let columns: Vec<&str> = case.split(' ').collect();
+        let expected: Vec<&str> = expected.lines().collect();
+        assert_eq!(expected[0], columns[0]);
+        let (database, calendar, _) = open(&folder, &columns, &zones[columns[1]]);
+        let script = read(&format!("{}.edits.json", columns[0]));
+        let script = Json::parse(script.as_bytes()).unwrap();
+        let computed = edits::run(expected[1], database, &script, &calendar, &mut counts);
+        lines += computed.len();
+        let expected = &expected[2..];
+        let length = expected.len().max(computed.len());
+        let line = |index: usize| {
+            (
+                expected.get(index).copied(),
+                computed.get(index).map(|line| &line[..]),
+            )
+        };
+        if let Some(index) = (0..length).find(|index| line(*index).0 != line(*index).1) {
+            different += 1;
+            println!("{case}, line {index}");
+            // Records are long: from the first difference on.
+            let (swift, rust) = line(index);
+            let (swift, rust) = (swift.unwrap_or("(end)"), rust.unwrap_or("(end)"));
+            let pairs = swift.chars().zip(rust.chars());
+            let same = pairs.take_while(|(a, b)| a == b).count().saturating_sub(80);
+            for (name, text) in [("Swift", swift), ("Rust", rust)] {
+                let part: String = text.chars().skip(same).take(400).collect();
+                println!("  {name}: {part}");
+            }
+        }
+    }
+    for (name, (tried, changed)) in &counts {
+        println!("{name}: {tried} tried, {changed} changed something");
+    }
+    let total = counts
+        .values()
+        .fold((0, 0), |sum, count| (sum.0 + count.0, sum.1 + count.1));
+    println!(
+        "{} sequences, {} edits, {} changed something, {lines} lines, {different} sequences differ",
+        results.len(),
+        total.0,
+        total.1
+    );
+    assert_eq!(different, 0);
+}
+
 fn zone(line: &str) -> (&str, Offsets) {
     let mut parts = line.split(' ');
     let name = parts.next().unwrap();
@@ -85,34 +147,26 @@ fn zone(line: &str) -> (&str, Offsets) {
     (name, parts.map(change).collect())
 }
 
-/// The lines of one case, in the order of `CoreCompare.swift`.
-fn compute(folder: &Path, columns: &[&str], offsets: &Offsets) -> Vec<String> {
+/// The database and the calendar of a case, and its numbers after the zone.
+fn open(folder: &Path, columns: &[&str], offsets: &Offsets) -> (Database, Calendar, Vec<i64>) {
     let bytes = fs::read(folder.join(format!("{}.json", columns[0]))).unwrap();
     let database = Database::open(&bytes).unwrap();
-    let numbers: Vec<i64> = columns[2..]
-        .iter()
-        .map(|text| text.parse().unwrap())
-        .collect();
-    let [
-        first_weekday,
-        now,
-        max_notifications,
-        max_alarms,
-        can_ring,
-        days,
-    ] = numbers[..]
-    else {
-        panic!("{columns:?}")
-    };
-    let first_weekday = Weekday::from_iso(first_weekday).unwrap();
-    let first_weekday = database
-        .settings
-        .week_start_override
-        .unwrap_or(first_weekday);
+    let numbers = columns[2..].iter().map(|text| text.parse().unwrap());
+    let numbers: Vec<i64> = numbers.collect();
+    let first_weekday = database.settings.week_start_override;
+    let first_weekday = first_weekday.unwrap_or(Weekday::from_iso(numbers[0]).unwrap());
     let offsets = offsets.clone();
     let offset =
         move |seconds| offsets[offsets.partition_point(|(from, _)| *from <= seconds) - 1].1;
-    let calendar = Calendar::new(offset, first_weekday);
+    (database, Calendar::new(offset, first_weekday), numbers)
+}
+
+/// The lines of one case, in the order of `CoreCompare.swift`.
+fn compute(folder: &Path, columns: &[&str], offsets: &Offsets) -> Vec<String> {
+    let (database, calendar, numbers) = open(folder, columns, offsets);
+    let [_, now, max_notifications, max_alarms, can_ring, days] = numbers[..] else {
+        panic!("{columns:?}")
+    };
     let today = calendar.local(now).0;
     let start = calendar.start_of_week(today);
 

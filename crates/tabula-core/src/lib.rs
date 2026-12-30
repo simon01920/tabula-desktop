@@ -8,6 +8,7 @@ pub mod grades;
 pub mod json;
 pub mod lesson_work;
 pub mod model;
+pub mod mutations;
 pub mod reminders;
 pub mod schedule;
 pub mod spoken;
