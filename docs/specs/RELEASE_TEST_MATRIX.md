@@ -101,18 +101,7 @@ Reminder expectation: OS-scheduled notifications should fire with the app quit (
 | Character key shortcuts (WCAG 2.1.4, level A) | single-character shortcuts can be turned off, remapped, or work only while their component has focus |
 | Shortcut collisions | every entry of the single table in [SHORTCUTS.md](SHORTCUTS.md) against OS, WebView, screen reader, editor and global shortcuts; Slovak, Czech and German layouts; AltGr on Windows; VoiceOver modifier (Control+Option) on macOS (**G**); global hotkey opt-in with conflict message |
 | RTL readiness | no RTL language ships in v1 (all 12 mobile languages are left-to-right). Lint for logical CSS properties (`inline-start`, not `left`); run a mirrored pseudo-locale (`dir=rtl`); Arabic or Hebrew mixed with Latin text and numbers inside notes: caret, selection, lists, tables |
-| Spellcheck | checks in the next table; off (`spellcheck="false"`) in code blocks, inline code and formulas, verified per WebView |
-
-### Spellcheck per WebView
-
-| | Windows (WebView2) | macOS (WKWebView) |
-|---|---|---|
-| Checker | the engine's built-in one | macOS system spell checker (UNVERIFIED) |
-| Language choice | one language, from the WebView2 environment `Language`, by default the Windows display language; the page `lang` attribute is ignored. Open reports on Microsoft's tracker: [#5294](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5294) (Microsoft reproduced it), [#5817](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5817) (read 2026-12-29) | system keyboard settings; effect of `lang` UNVERIFIED. One [forum report](https://discuss.prosemirror.net/t/local-spell-check-in-macos-webview/8256) of no underlines in a macOS webview although Safari works |
-| Slovak | PROPOSED: start the WebView with the app language; needs the Slovak dictionary installed in Windows. UNVERIFIED, test at M1 | availability of a Slovak dictionary UNVERIFIED |
-| Mixed Slovak and English note | only one language checked; accept and state it | UNVERIFIED |
-
-A wrong-language checker underlines every word, so Settings gets an off switch. Test on Slovak and English system languages.
+| Spellcheck | checks in §6.2; the app's own checker ([EDITOR §2.2](EDITOR.md#22-spellcheck-and-text-direction)), never in code blocks, inline code or formulas |
 
 ### 6.1 AI features and read-aloud
 
@@ -125,6 +114,56 @@ A wrong-language checker underlines every word, so Settings gets an off switch. 
 | Read-aloud text expansion | all fixtures and property tests pass; each shipped language approved by a native speaker (English: a fluent reader); a note with every number form is read and no digit reaches an engine; the right sentence is marked; the note is unchanged ([READ_ALOUD.md](READ_ALOUD.md) §9, §10) | M2 |
 | Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code blocks, says "formula" for a maths block; does not talk over a screen reader by default | M2 |
 | Ultra-only | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Ultra: preview, generate, charge or release, offline replay; limits reached refused with reset date | M3 |
+
+### 6.2 Spellcheck
+
+Manual, on the built app, M1. The design and why the web view's checker is not used: [EDITOR §2.2](EDITOR.md#22-spellcheck-and-text-direction). Results use the labels of §1; a platform without a machine is **G**.
+
+**Per language** (each row: download the pack; set the note to the language; type its fixture; wrong words marked, listed right words not; the intended word is suggested; add a word, restart, still accepted):
+
+| Language | Windows x64 | Windows ARM64 | macOS ARM64 | Also check |
+|---|---|---|---|---|
+| sk | P | **G** | **G** | ľ š č ť ž ô ä ĺ ŕ; inflected forms; native speaker |
+| cs | P | **G** | **G** | ř ě ů; inflected forms; native speaker |
+| en | P | **G** | **G** | "colour" and "color" both accepted; typographic apostrophe |
+| de | P | **G** | **G** | compounds, ß |
+| fr | P | **G** | **G** | elisions (l’, d’), accents on capitals |
+| hu | P | **G** | **G** | long compounds and suffix chains, load time |
+| pl | P | **G** | **G** | inflected forms |
+| ro | P | **G** | **G** | ș ț with comma, and the cedilla look-alikes |
+| sr | P | **G** | **G** | Cyrillic |
+| sr-Latn | P | **G** | **G** | č ć đ š ž |
+| uk | P | **G** | **G** | until the licence is confirmed: "not available yet", no underlines; then apostrophe inside words |
+| ja, zh-Hans | P | **G** | **G** | "not available" message; no underlines; IME composition undisturbed |
+
+**Per platform** (once each):
+
+| Check | Pass |
+|---|---|
+| Windows in English and in Slovak, with and without the Slovak language pack | identical results: the system makes no difference |
+| macOS with automatic spelling and autocorrection on and off | no second underline, no system autocorrection changing text in the editor (`spellcheck="false"` is only a hint; an `autocorrect` attribute or native setting if needed) |
+| No second checker | no web view underline in the editor or title, also after focus by keyboard or script |
+| Two languages (sk + en) | both accepted; suggestions from both |
+| Excluded text | nothing marked in code block, inline code, formula, address |
+| 10,000-word note | time to first marks recorded |
+| 1,000, 3,000 and 10,000 blocks, checking on and off | keystroke-to-paint p95 differs by at most 1 ms |
+| Hostile text: paste the 96-letter Hungarian word and 100 similar strings | typing continues; app stays open; other words still marked |
+| Kill the worker process | editor unaffected; checking returns |
+| Hang that reaches the worker: a word of at most 40 letters that exceeds the time limit (found in the spike), or the test-only hang and stack-overflow commands | worker killed and restarted; typing unaffected; no error dialog |
+| Dictionary load past its time or memory limit (test limit) | language shown as damaged; app unaffected |
+| Worker start, app running (release and development build) | no window, no console flash, the main window does not come forward |
+| App quit, app killed, and an update while the worker hangs | no worker process remains; the update installs |
+| Source archives | each pack's source archive downloads from the same release |
+| Suggestions | menu opens at once; suggestions follow or "No suggestions" within 3 s; closing the menu stops them |
+| Pack: first note | one quiet offer with the size; nothing fetched before the click; dismissed, it stays away |
+| Pack: download | progress, cancel, resume after restart, no connection, disk full, wrong hash refused, oversized file stopped, redirect to plain HTTP refused |
+| Pack: offline, damaged, removed, renewed | ready pack works offline; no pack gives one quiet line; damaged file offered again; removal frees space; old pack works until the new one verifies |
+| Licences | each pack and its Settings row show licence and source address |
+| Network off, then a capture with it on | works offline with ready packs; no request except a started download |
+| Off switch and "No spell-check" | all marks go; survives restart |
+| Keyboard and screen reader | next misspelling, open menu, replace, add, return to the text; NVDA and Narrator (x64), VoiceOver **G** |
+| Contrast, high contrast, 200 % zoom | underline visible in light and dark |
+| Installer | holds no dictionary |
 
 ## 7. Environments
 
