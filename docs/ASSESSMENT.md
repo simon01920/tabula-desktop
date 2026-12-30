@@ -388,7 +388,7 @@ Delete rows also inherit the rule "undo, or a confirmation that names the loss".
 | P-036 | Lesson detail | `App/Sources/Timetable/LessonDetailView.swift` | Inspector, docked or overlay | M0 | A moved lesson shows the new time and the usual time struck through | REQUIRED |
 | P-186 | Empty timetable: no timetable, no lessons yet | `App/Sources/Editors/NoTimetableView.swift`, `App/Sources/Timetable/TimetableRootView.swift` | Each state says what is missing, on Today and Timetable | M0 | An empty fixture shows "no timetable" on both pages; one without lessons shows "no lessons yet" above the empty grid | REQUIRED |
 | P-189 | Actions in empty states | `App/Sources/Editors/NoTimetableView.swift` | One action each: add timetable, lesson, task, exam or grade. "All done" needs none | M2 | From each empty state its action opens the right form; after saving, the empty state is gone | REQUIRED |
-| P-037 | Tasks and exams of a lesson | `Packages/TimetableUI/Sources/TimetableUI/Components/LessonWork.swift:5-20` | Listed in the inspector | M0 | Homework linked to Thursday's Maths appears only on that occurrence | REQUIRED |
+| P-037 | Tasks and exams of a lesson | `Packages/TimetableUI/Sources/TimetableUI/Components/LessonWork.swift:5-20` | Listed in the inspector | M0 | Homework linked to Thursday's Maths appears only on that occurrence. Known difference: a link whose date is not the due date, or a link on a task without a due date (possible only after a merge of two edits), is ignored and the task is shown by its due date ([DATA_MODEL §5.2](specs/DATA_MODEL.md)); mobile shows such a task on the linked lesson when that date is on screen | REQUIRED |
 
 ### 4.4 Timetable: rules
 

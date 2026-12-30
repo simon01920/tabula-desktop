@@ -51,6 +51,9 @@ Instants are `i64` milliseconds; `now` is always passed in. Results own their da
 | Other questions about lessons | `resolver.lessons_between(range)`, `next_school_day(date, days)`, `template_conflicts()`; `schedule::lesson_blocks(lessons)` |
 | Task list | `tasks::group_tasks(tasks, &calendar, now, order)`, `task_group`, `completed_tasks` |
 | Repeating tasks | `rule.next_date(date)`, `tasks::next_task(&task)`: stamp and insert it only if no task has its ID, live or deleted |
+| Tasks, exams and absence of each lesson of a date | `lesson_work::lesson_work(&database, &resolver, &day)`: a map by occurrence ID |
+| Badges of a lesson | `lesson_work::lesson_badges(&lesson, work)`: cancelled, absent, exam, tasks, change; where there is room for one, show the first |
+| The timetable to show | `database.active_timetable()`: the choice of the settings, else the first; never an archived one |
 | "Due next lesson" | `tasks::due_next_lesson(&resolver, &calendar, subject_id, now)`: a fixed date and the link |
 | Exams | `exams::exam_list(&database, &calendar, today)`: next, periods, weeks, history; `ExamRow::new` for one countdown |
 | Grades | `grades::grade_summary(&database, timetable_id, period, today)`; label the view with the `period` and `range` of the result: without a term today the school year is counted |
@@ -133,6 +136,8 @@ The merge rules and their invariants are at the top of `src/sync/merge.rs`.
 | Difference | Consequence |
 |---|---|
 | Archived timetables, a desktop field, are not in `Resolver::all`, their exams and exam periods not in `exam_list`, and their tasks and exams cause no reminders. Their absences are counted over their own school year | Mobile does not know `archivedAt` (DATA_MODEL §3) |
+| `active_timetable` skips archived timetables | Mobile does not know them. The choice and the order (`sort_index`, name, ID) are those of mobile |
+| `lesson_work` uses a link only if its date is the due date (DATA_MODEL §5.2), as the reminders do. Mobile shows such a task on the linked lesson when that date is on screen, else on its due date | After a merge the due date and the link can lie on different dates. **The same data on the same screen can then look different:** the desktop shows the task on its due date in every view |
 | `next_task` does not copy `sourceNote` and unknown keys | Deliberate: mobile knows neither, and both platforms must create the same record. If only the desktop copied the link, it would depend on the device that completes the task. A view that wants it follows the completed task |
 | Texts are compared by bytes, see above: titles in sorting, changed fields, things to bring | Only for text that is not in composed form |
 | Week cycles longer than 1,000 weeks are not checked to their end in `template_conflicts` | Damaged files only; mobile would not return |
@@ -158,6 +163,7 @@ Written for this repository from the owner's specification and the observed beha
 | `calendar`, `model::time` | DOMAIN_MODEL §4.1, §9 | `Calendar/` | `now-next.json`, own tests for clock changes |
 | `schedule` | DOMAIN_MODEL §3.4 to §3.8, §4.3, §9; ASSESSMENT §2.2 | `Schedule/` except the layouts, `Model/ScheduleTypes` | `mobile-golden/*.results.json`, `desktop/` |
 | `tasks`, `exams` | DOMAIN_MODEL §3.9; ASSESSMENT §2.2 | `Model/TaskRepetition`; `Tasks/TaskListModel`, `Tasks/NextLessonResolver`, `Exams/ExamListModel` of the UI package | own tests, random comparison |
+| `lesson_work`, `Database::active_timetable` | ASSESSMENT §2.2 | `Components/LessonWork`, `Components/TimetableCellPresentation`, `State/ShellState` of the UI package | own tests, `tools/core-compare` |
 | `grades`, `absences` | STUDENT_TOOLS §5, ABSENCES of the mobile repository | `Schedule/GradeAverage`, `Schedule/AbsenceCounter`, `Model/Absence` | `mobile-golden/*.results.json` |
 | `reminders` | NOTIFICATIONS, STUDENT_TOOLS §2 of the mobile repository | `Reminders/`; `Reminders/ReminderInputBuilder` of the UI package | `mobile-golden/*.plan.json`, `*.plan-quiet.json` |
 | `backup` | description in `Sync/BackupArchive` | `Sync/BackupArchive`, size limit of `BackupSupport` | `mobile-golden` |

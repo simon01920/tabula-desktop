@@ -131,6 +131,18 @@ impl Database {
         latest
     }
 
+    /// The timetable to show: the one in the settings, else the first by `sort_index`, name and ID. Archived and deleted
+    /// ones do not count, also when the settings name them. `None` when there is no other.
+    pub fn active_timetable(&self) -> Option<&Timetable> {
+        let in_use = |item: &&Timetable| !item.is_deleted() && item.archived_at.is_none();
+        let timetables = || self.timetables.iter().filter(in_use);
+        let chosen = self.settings.active_timetable_id;
+        let first = || timetables().min_by_key(|item| (item.sort_index, &item.name, item.id));
+        timetables()
+            .find(|item| Some(item.id) == chosen)
+            .or_else(first)
+    }
+
     /// The timetables that are put away. Their tasks and exams belong to earlier years: not to Today, not to lists of
     /// what comes next, and not to reminders.
     pub fn archived_timetables(&self) -> BTreeSet<Id<Timetable>> {

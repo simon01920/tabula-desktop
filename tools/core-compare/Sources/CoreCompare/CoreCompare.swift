@@ -73,7 +73,9 @@ struct Scenario {
                 let next = NextLessonResolver.find(subjectID: subject, resolver: resolver, now: now)
                 lines.append(row("DN", subject, next?.date, next?.startTime, next?.lessonID))
             }
+            lines += work(resolver, days: (0..<21).map { start.adding(days: $0) })
         }
+        lines.append(row("AT", ActiveTimetable.resolve(database)?.id))
         let window = DateInterval(start: now, end: context.startOfDay(start.adding(days: 21)))
         lines += LessonIntervals.merged(resolvers: resolvers, in: window).map { row("I", $0.start, $0.end) }
         for offset in 0..<3 {
@@ -111,6 +113,38 @@ struct Scenario {
             let found = resolver.nowAndNext(at: instant)
             return row("N", instant, "\(found.state)", found.current?.id, duration(found.remaining), found.next?.id,
                        duration(found.untilNext))
+        }
+    }
+
+    /// The work of each lesson and its one badge. The index gets many more days than are printed: mobile finds a linked
+    /// lesson only among the days it is given. Tasks linked to another date than their due date come apart, as `LX` with
+    /// the lesson: there tabula-core follows another rule on purpose.
+    func work(_ resolver: ScheduleResolver, days: [LocalDate]) -> [String] {
+        let known = (-40..<70).flatMap { resolver.day(today.adding(days: $0)).entries }
+        let absent = AbsencePresentation.markedOccurrences(in: database, timetableID: resolver.timetable.id)
+        let isOther = { (task: TaskItem) in task.linkedLesson.map { $0.date != task.due?.date } ?? false }
+        let regular = database.tasks.filter { !isOther($0) }
+        let index = LessonWorkIndex.make(lessons: known, tasks: regular, exams: database.exams, absent: absent)
+        let all = LessonWorkIndex.make(lessons: known, tasks: database.tasks, exams: []).byOccurrence
+        let shown = days.flatMap { resolver.day($0).entries }.map(\.id)
+        let other = database.tasks.filter(isOther).map { task in
+            row("LX", task.id, shown.filter { (all[$0].map { $0.openTaskIDs + $0.completedTaskIDs } ?? []).contains(task.id) })
+        }
+        return other + days.flatMap { date -> [String] in
+            let day = resolver.resolution(for: date)
+            return day.schedule.entries.map { lesson in
+                let own = index[lesson.id]
+                let badge = LessonCellBadge.make(status: lesson.status, reasons: day.reasons(for: lesson.id), badges: own.badges)
+                let name: String? = switch badge {
+                case .cancelled: "cancelled"
+                case .absent: "absent"
+                case .exam: "exam"
+                case .tasks: "tasks"
+                case .change: "change"
+                case nil: nil
+                }
+                return row("LW", lesson.id, own.openTaskIDs, own.completedTaskIDs, own.examIDs, own.isAbsent, name)
+            }
         }
     }
 

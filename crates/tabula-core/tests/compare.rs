@@ -12,12 +12,13 @@ use std::path::{Path, PathBuf};
 use lines::*;
 use tabula_core::calendar::Calendar;
 use tabula_core::exams::{ExamRow, ExamUrgency, exam_list};
+use tabula_core::lesson_work::{lesson_badges, lesson_work};
 use tabula_core::reminders::{PlanOptions, ReminderDiff, plan};
 use tabula_core::schedule::{Resolver, lesson_blocks};
 use tabula_core::tasks::{
     TaskGroup, TaskOrder, completed_tasks, due_next_lesson, group_tasks, next_task,
 };
-use tabula_core::{Database, LocalTime, Record, Weekday};
+use tabula_core::{Database, LocalDate, LocalTime, Record, TaskDue, TaskItem, Weekday};
 
 /// The changes of the offset from UTC, as `zones.txt` has them.
 type Offsets = Vec<(i64, i32)>;
@@ -38,15 +39,22 @@ fn the_mobile_core_gives_the_same_results() {
     assert_eq!(cases.lines().count(), results.len());
 
     let (mut lines, mut different) = (0, 0);
+    let (mut other_links, mut expected_differences) = (0, 0);
     for (case, expected) in cases.lines().zip(&results) {
         let columns: Vec<&str> = case.split(' ').collect();
         let mut expected = expected.lines();
         assert_eq!(expected.next(), Some(columns[0]));
         let computed = compute(&folder, &columns, &zones[columns[1]]);
-        let expected: Vec<&str> = expected.collect();
+        let (links, expected): (Vec<&str>, Vec<&str>) =
+            expected.partition(|line| line.starts_with("LX|"));
         lines += expected.len();
         let line = |lines: &[&str], index: usize| lines.get(index).unwrap_or(&"(end)").to_string();
-        let computed: Vec<&str> = computed.iter().map(String::as_str).collect();
+        let computed = computed.iter().map(String::as_str);
+        let (own_links, computed): (Vec<&str>, Vec<&str>) =
+            computed.partition(|line| line.starts_with("LX|"));
+        assert_eq!(own_links.len(), links.len(), "{case}");
+        other_links += links.len();
+        expected_differences += links.iter().zip(&own_links).filter(|(a, b)| a != b).count();
         let length = expected.len().max(computed.len());
         if let Some(index) = (0..length).find(|index| expected.get(*index) != computed.get(*index))
         {
@@ -59,6 +67,10 @@ fn the_mobile_core_gives_the_same_results() {
     println!(
         "{} cases, {lines} lines, {different} cases differ",
         results.len()
+    );
+    println!(
+        "tasks with a link to another date than the due date: {other_links}, shown elsewhere than on mobile, \
+        as expected: {expected_differences}"
     );
     assert_eq!(different, 0);
 }
@@ -105,6 +117,8 @@ fn compute(folder: &Path, columns: &[&str], offsets: &Offsets) -> Vec<String> {
     let start = calendar.start_of_week(today);
 
     let mut lines = Vec::new();
+    let mut regular = database.clone();
+    regular.tasks.retain(|task| !has_other_link(task));
     let resolvers = Resolver::all(&database, &calendar);
     for resolver in &resolvers {
         let id = resolver.timetable().id;
@@ -133,7 +147,12 @@ fn compute(folder: &Path, columns: &[&str], offsets: &Offsets) -> Vec<String> {
             ];
             lines.push(line("DN", columns));
         }
+        let days: Vec<_> = (0..21).map(|offset| start.add_days(offset)).collect();
+        lines.extend(work_lines(&regular, resolver, &days));
+        lines.extend(other_link_lines(&database, resolver, &days));
     }
+    let active = database.active_timetable();
+    lines.push(line("AT", [active.and_then(|timetable| col(timetable.id))]));
     let window = now..calendar.start_of_day(start.add_days(21));
     let lessons = resolvers
         .iter()
@@ -180,10 +199,60 @@ fn compute(folder: &Path, columns: &[&str], offsets: &Offsets) -> Vec<String> {
     lines
 }
 
-fn task_lines(database: &Database, calendar: &Calendar, now: i64) -> Vec<String> {
-    let ids = |tasks: &[&tabula_core::TaskItem]| {
-        many(&tasks.iter().map(|task| task.id).collect::<Vec<_>>())
+/// Whether the task is linked to a lesson on another date than its due date. There the crate follows DATA_MODEL §5.2 and
+/// not mobile, so these tasks are compared apart.
+fn has_other_link(task: &TaskItem) -> bool {
+    let due = task.due.as_ref().and_then(TaskDue::date);
+    let link = task.linked_lesson.as_ref();
+    link.is_some_and(|link| Some(link.date) != due)
+}
+
+/// The lessons on which each task with such a link is shown.
+fn other_link_lines(database: &Database, resolver: &Resolver, days: &[LocalDate]) -> Vec<String> {
+    let work: Vec<_> = days
+        .iter()
+        .map(|date| lesson_work(database, resolver, &resolver.day(*date)))
+        .collect();
+    let shown = |task: &TaskItem| {
+        let lessons = work.iter().flatten().filter(|(_, work)| {
+            let mut tasks = work.open_tasks.iter().chain(&work.completed_tasks);
+            tasks.any(|shown| shown.id == task.id)
+        });
+        let ids: Vec<_> = lessons.map(|(id, _)| *id).collect();
+        line("LX", [col(task.id), many(&ids)])
     };
+    let tasks = database.tasks.iter().filter(|task| has_other_link(task));
+    tasks.map(shown).collect()
+}
+
+/// Each lesson with its work and the badge for a place that has room for one.
+fn work_lines(database: &Database, resolver: &Resolver, days: &[LocalDate]) -> Vec<String> {
+    let mut lines = Vec::new();
+    for date in days {
+        let day = resolver.day(*date);
+        let work = lesson_work(database, resolver, &day);
+        lines.extend(day.lessons.iter().map(|lesson| {
+            let own = work.get(&lesson.id).cloned().unwrap_or_default();
+            let badge = lesson_badges(lesson, work.get(&lesson.id)).first().copied();
+            let columns = [
+                col(lesson.id),
+                task_ids(&own.open_tasks),
+                task_ids(&own.completed_tasks),
+                many(&own.exams.iter().map(|exam| exam.id).collect::<Vec<_>>()),
+                flag(own.is_absent),
+                badge.map(|badge| badge.as_str().to_owned()),
+            ];
+            line("LW", columns)
+        }));
+    }
+    lines
+}
+
+fn task_ids(tasks: &[&TaskItem]) -> Column {
+    many(&tasks.iter().map(|task| task.id).collect::<Vec<_>>())
+}
+
+fn task_lines(database: &Database, calendar: &Calendar, now: i64) -> Vec<String> {
     let mut lines = Vec::new();
     for (name, order) in [("due", TaskOrder::Due), ("priority", TaskOrder::Priority)] {
         for (group, tasks) in group_tasks(&database.tasks, calendar, now, order) {
@@ -195,10 +264,10 @@ fn task_lines(database: &Database, calendar: &Calendar, now: i64) -> Vec<String>
                 TaskGroup::Later => "later",
                 TaskGroup::NoDate => "noDate",
             };
-            lines.push(line("TG", [col(name), col(group), ids(&tasks)]));
+            lines.push(line("TG", [col(name), col(group), task_ids(&tasks)]));
         }
     }
-    lines.push(line("TC", [ids(&completed_tasks(&database.tasks))]));
+    lines.push(line("TC", [task_ids(&completed_tasks(&database.tasks))]));
     let next = database.tasks.iter().filter_map(next_task);
     lines.extend(next.map(|task| task.encode()));
     lines

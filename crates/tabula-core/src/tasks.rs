@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The task list: groups, order, repetition, and "due at the next lesson".
 
-use std::cmp::Reverse;
+use std::cmp::{Ordering, Reverse};
 
 use crate::calendar::Calendar;
 use crate::model::{
@@ -65,19 +65,26 @@ pub fn group_tasks<'t>(
     let grouped = |task: &'t TaskItem| Some((task_group(task, calendar, now)?, task));
     let mut tasks: Vec<_> = tasks.into_iter().filter_map(grouped).collect();
     tasks.sort_by(|(group, a), (other_group, b)| {
-        let by_due = || due_order(a).cmp(&due_order(b));
-        let by_priority = || b.priority.cmp(&a.priority);
-        let first = match order {
-            TaskOrder::Due => by_due().then_with(by_priority),
-            TaskOrder::Priority => by_priority().then_with(by_due),
+        let by_priority = match order {
+            TaskOrder::Due => Ordering::Equal,
+            TaskOrder::Priority => b.priority.cmp(&a.priority),
         };
-        let last = || (&a.title, a.id).cmp(&(&b.title, b.id));
-        group.cmp(other_group).then(first).then_with(last)
+        group
+            .cmp(other_group)
+            .then(by_priority)
+            .then_with(|| by_due(a, b))
     });
     tasks
         .chunk_by(|(group, _), (next, _)| group == next)
         .map(|group| (group[0].0, group.iter().map(|(_, task)| *task).collect()))
         .collect()
+}
+
+/// The order [`TaskOrder::Due`].
+pub(crate) fn by_due(a: &TaskItem, b: &TaskItem) -> Ordering {
+    let key = |task: &TaskItem| (due_order(task), Reverse(task.priority));
+    let by_name = || (&a.title, a.id).cmp(&(&b.title, b.id));
+    key(a).cmp(&key(b)).then_with(by_name)
 }
 
 /// Tasks without a time come at the end of their day, those without a date at the end of all.

@@ -6,6 +6,7 @@ pub mod calendar;
 pub mod exams;
 pub mod grades;
 pub mod json;
+pub mod lesson_work;
 pub mod model;
 pub mod reminders;
 pub mod schedule;

@@ -82,6 +82,11 @@ class Case:
         start = self.day + datetime.timedelta(number(low, high))
         return {"start": start.isoformat(), "end": (start + datetime.timedelta(number(-1, length))).isoformat()}
 
+    @staticmethod
+    def next_weekday(text, weekday):
+        date = datetime.date.fromisoformat(text)
+        return (date + datetime.timedelta((weekday - date.isoweekday()) % 7)).isoformat()
+
     def subject(self):
         return pick(self.subjects) if chance(96) else uuid()
 
@@ -110,6 +115,7 @@ class Case:
         maybe(item, "absencePeriod", 50, lambda: pick([
             {"kind": "currentTerm"}, {"kind": "schoolYear"}, {"kind": "range", "range": self.range(-20, 30, 20)},
             {"kind": "term", "termID": pick(terms + [uuid()])}, {"kind": "newer", "x": 1}]))
+        maybe(item, "activeTimetableID", 60, lambda: pick(self.timetables + [uuid()]))
         maybe(item, "absenceTypeAllowances", 50, lambda: {"": number(0, 2), "lecture": number(0, 3)})
         maybe(item, "absenceUntrackedTypes", 50, lambda: pick([[""], ["lecture"], ["seminar", ""]]))
 
@@ -143,6 +149,7 @@ class Case:
             if chance(30):
                 item["enabledDays"] = [day for day in range(1, 8) if chance(80)]
             item["rotationWeekStart"] = number(1, 7)
+            item["sortIndex"], item["name"] = number(0, 1), pick(["A", "B", "b"])
             if item["timeStructure"]["kind"] == "bellSchedule" and chance(40):
                 item["timeStructure"]["perWeekday"] = {str(day): pick(self.bells + [uuid()]) for day in range(1, 6) if chance(40)}
         for item in self.db["subjects"]:
@@ -219,9 +226,7 @@ class Case:
             lesson = lessons.get(item["change"].get("lessonID"))
             # Most changes of a lesson aim at a date on which it can take place.
             if lesson and lesson["occurrence"]["day"]["kind"] == "weekday" and chance(70):
-                date = datetime.date.fromisoformat(item["date"])
-                ahead = (lesson["occurrence"]["day"]["weekday"] - date.isoweekday()) % 7
-                item["date"] = (date + datetime.timedelta(ahead)).isoformat()
+                item["date"] = self.next_weekday(item["date"], lesson["occurrence"]["day"]["weekday"])
                 item["timetableID"] = lesson["timetableID"]
             self.db["overrides"].append(item)
             if lesson and item["change"]["kind"] == "cancelLesson" and chance(40):
@@ -291,8 +296,16 @@ class Case:
             "frequency": pick(["daily", "weekly", "monthly", "newer"]), "interval": pick([1, 1, 2, 3, 12, 0, HUGE]),
             "weekdays": [day for day in range(1, 8) if chance(25)], **({"until": self.near(0, 60)} if chance(30) else {})})
         if "date" in due and chance(40):
-            item["linkedLesson"] = {"lessonID": pick(self.db["lessons"])["id"],
-                                    "date": due["date"] if chance(80) else self.near()}
+            lesson = pick(self.db["lessons"])
+            date = due["date"] if chance(60) else self.near()
+            day = lesson["occurrence"]["day"]
+            if day["kind"] == "weekday" and chance(60):
+                date = self.next_weekday(date, day["weekday"])
+                if chance(50):
+                    due["date"] = date
+            item["linkedLesson"] = {"lessonID": lesson["id"], "date": date}
+            if chance(60):
+                item["subjectID"] = lesson["subjectID"]
         return item
 
     def exam(self):

@@ -237,7 +237,7 @@ Timetable `T-26`, weekday lessons, two-week cycle. `L-ALG` Algebra Thu period 3.
 | Rule re-timed to another weekday, or A/B anchor changed | old dates no longer resolve | past links show the snapshot and "no longer in the schedule"; future links are listed for re-linking | kept; reminders fall back to 08:00 as on mobile |
 | Lesson, subject or timetable deleted | gone | kept, shown from the snapshot | mobile clears `linkedLesson`; `due` unchanged |
 
-**Next lesson against fixed deadline.** "Due next lesson" is resolved once to a date plus `linkedLesson` (CONFIRMED `UI/Tasks/NextLessonResolver.swift`), so the stored task is a fixed deadline. The "Next lesson" card on Today is computed live and stored nowhere. Because `due` and `linkedLesson` are two merge fields, a merge can combine dates from two edits; readers ignore `linkedLesson` when its date differs from `due`.
+**Next lesson against fixed deadline.** "Due next lesson" is resolved once to a date plus `linkedLesson` (CONFIRMED `UI/Tasks/NextLessonResolver.swift`), so the stored task is a fixed deadline. The "Next lesson" card on Today is computed live and stored nowhere. Because `due` and `linkedLesson` are two merge fields, a merge can combine dates from two edits; readers ignore `linkedLesson` when its date differs from `due`, and also when the task has no due date (the mobile editor clears the link together with the date, so this too arises only from a merge). Such a task is shown by its due date, or in the group without a date.
 
 ### 5.3 Required tests
 

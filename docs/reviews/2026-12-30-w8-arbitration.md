@@ -25,3 +25,17 @@ By the lead, 2026-12-30. Reviews: [2026-12-30-w8-spike.md](2026-12-30-w8-spike.m
 ## Not affected
 
 The spike stays disposable evidence. The conditions already recorded stand: the typing target is not shown met at 60 Hz; T2, T10, T11 and T12 must pass on macOS before the note format freezes; the recovery prototype is incomplete.
+
+## After the third review (same day)
+
+The third review rejected the crate again: the repeated-client crash is resolved, the memory bound is not (a 119 kB update is accepted and takes 13.7 GB and 23 s; an 8 MB binary value takes 799 MiB). Everything else in the pre-check held: no abort in 36 crafted cases and 1.6 million random sets, and no valid editor update refused (0 of 64,759).
+
+As decided in item 5 above, **the hostile-input layer (`src/check.rs` and its tests) is reassigned** to a new implementer. The rest of the crate stays with its author's design.
+
+Direction for the new work, following the reviewer's recommendation:
+
+1. **Allow-list, not estimate.** The pre-check accepts only what the editor's schema can produce: its element names, its marks and attributes, text, and the embedded values those need. Everything else is refused before the library sees it: other element names, binary values, values and attribute contents above stated sizes, and marks placed in ways the editor never writes.
+2. **Limit 256 MiB**, not 512, for the memory one accepted update may need.
+3. **A fourth review** repeats the whole attack set and searches for the worst accepted input.
+
+Recorded for M1 (ADR-0003, workstream N4): whether updates from outside should also be checked in a helper process with a memory limit set by the operating system, so that a miss in the pre-check cannot take the app down.
