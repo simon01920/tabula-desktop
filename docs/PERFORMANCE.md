@@ -4,6 +4,8 @@ The one place for measured numbers. Targets: [ARCHITECTURE.md](ARCHITECTURE.md) 
 
 **No target has passed yet.** The matrix lets only a PHYSICAL run on the low-end reference PC pass a target. Everything here is from a fast development PC, so "met" below means "met on this PC": early evidence, not a result.
 
+**Start-up animation (decided 2026-12-30, in progress on `feature/launch`): not measured yet.** Before it is merged, measure the start with and without it: the time until Today is drawn and usable must not grow.
+
 ## Machine
 
 AMD Ryzen 7 3700X (8 cores, 16 threads), 32 GB RAM, displays at 60 Hz and 143 Hz (the harness does not record which one held the window), Windows 11 Pro build 26300. Measured 2026-12-30. The PC was in use and other builds may have run.

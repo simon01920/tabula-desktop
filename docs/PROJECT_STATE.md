@@ -7,10 +7,10 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Stage | **M0 built, reviewed and published; M2 back-end work started on the owner's instruction (2026-12-30).** M0 report: [reports/M0.md](reports/M0.md). M1 (notes) is not started. Interface work of M1 and M2 waits for the visual approval |
+| Stage | **The planner interface is being built** on the branch `feature/shell`, in the approved look ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)). M0 is built, reviewed and published but **not formally closed**: the editor spike has not run on macOS, and one real sleep and wake is untested ([reports/M0.md](reports/M0.md)). M1 notes are not started |
 | Revision | see `git log -1`. Commits use a GitHub no-reply address so that no personal email enters a public history |
-| Remote | `github.com/simon01920/tabula-desktop`, public, pushed 2026-12-30 after one rewrite of the local history (old hashes: [reviews/README.md](reviews/README.md)). Only the lead commits and pushes |
-| Next safe action | Finish and review the running M2 workstreams (P11 text expansion, P10 speech-engine spike, P4 reminder delivery spike), then the planner editing logic in the core (P1, P2), flashcard logic (P6) and local import and export (P8). No interface work before the visual approval. Every change: implementer → independent QA → lead → commit → push → CI |
+| Remote | `github.com/simon01920/tabula-desktop`, public, pushed 2026-12-30 after one rewrite of the local history (old hashes: [reviews/README.md](reviews/README.md)). Branches: `main`; `feature/shell`, ahead of it with the interface and the editing commands; `feature/edit-commands-2` and `feature/launch`, both started from it and in progress. Only the lead commits and pushes |
+| Next safe action | Finish and review Timetable, Tasks and Subject; then Exams and Absences, as drawn; finish, review and merge the second batch of editing commands and the start-up work; then merge `feature/shell` into `main`. After that: notes (M1), or the two owed M0 checks when a Mac runner and the owner's PC are free. Every change: implementer → independent QA → lead → commit → push → CI |
 
 ## Approvals
 
@@ -18,22 +18,28 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 |---|---|
 | P1 package, at every recommended default | **approved by the owner 2026-12-30** |
 | CRDT engine | **Yjs format, approved explicitly 2026-12-30**; the M0 spike and its stop rule still apply |
-| Capture services limited to web screens (Notion web, Craft web) | owner instruction, 2026-12-29 |
+| Design references and Banani | references pulled from every connected service to its free limit; **Banani unused** by the owner's decision, 2026-12-30 |
 | Public remote name | `tabula-desktop`, 2026-12-30 |
 | Owner decisions after P1 (quiz and AI study tools, model tiers, age confirmation for Google models, Ultra-only pages, audio and infographics) | recorded in [DECISIONS.md](DECISIONS.md); the specifications they change are being revised and reviewed |
-| Visual direction | **approved by the owner 2026-12-30** from the concept screens; written down in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). The production interface is built on the branch `feature/shell`. Open: the lesson countdown placement, and the Exams and Absences screens drawn after the approval |
+| Visual direction | **approved by the owner 2026-12-30** from the concept screens; written down in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
+| Lesson countdown | **the sidebar foot row**, 2026-12-30 |
+| Exams and Absences | **approved as drawn**, 2026-12-30 |
+| Inter font | **bundled with the app**, 2026-12-30 |
+| Logo and start-up | **the Tabula mark as icon everywhere, and the mobile launch animation at start**, 2026-12-30 |
 
-**Still needed from the owner:** the balances of nicelydone, Pixlpin and Banani (captures cannot start without them); running the Banani prompts; a professional's answer on the legal, tax and age questions before M3.
+**Still needed from the owner:** the open choices of [DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner), of which 9 to 12 decide how much of Exams and Absences can work; one real sleep and wake of the PC with the app running (closes an M0 criterion); a professional's answer on the legal, tax and age questions before M3.
 
 ## Work in flight (update at every handoff)
 
 | Workstream | Owner paths | State |
 |---|---|---|
-| P11 text expansion for read-aloud | `crates/tabula-core/src/spoken`, `tests/fixtures/spoken` | in progress |
-| P10 speech-engine spike on three targets | `spikes/speech`, `.github/workflows/speech-spike.yml` | in progress |
-| P4 reminder delivery spike | `spikes/reminders` | done and reviewed ([reviews/2026-12-30-p4-reminder-spike.md](reviews/2026-12-30-p4-reminder-spike.md)); the manual tests of its report §8 need the owner at the PC; macOS untested |
-| P1 and P2 planner editing logic | `crates/tabula-core/src/mutations`, `tools/core-compare` | in progress |
-| Next | P1 and P2 planner editing logic (`crates/tabula-core/src/mutations`), P6 flashcard logic, P8 import and export | wait for P11 to leave the core crate |
+| Timetable, Tasks, Subject; undo and redo in the interface | `apps/desktop/src/lib/{views,ui}`, `src/routes` | in progress on `feature/shell` |
+| Exams and Absences, as drawn | the same | next, after the row above |
+| Second batch of editing commands | `apps/desktop/src-tauri/src/commands`, in its own worktree (`feature/edit-commands-2`) | in progress |
+| Logo and animated start-up | mark, icons and launch code, in its own worktree (`feature/launch`) | in progress |
+| **Not started** | — | notes (M1); onboarding and sign-in; sync with the owner's Supabase project (the project exists; nothing is connected); flashcards (P6); import and export (P8) |
+
+**Data the drawn Exams and Absences screens lack:** the full table is [DESIGN_SYSTEM §8.25](DESIGN_SYSTEM.md#825-what-data-the-exams-and-absences-screens-have). No data at all: excused or not, lessons held and so every percentage, a page per topic, a grade scale. Specified but not built: topic ticks, catch-up pages, linked pages, flashcards. Until then those parts are left out or disabled with a reason. The owner's choices are [DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner), 9 to 12.
 
 Rule while several agents share the working tree: one writer per path, no workspace-wide formatting, nobody but the lead commits.
 
@@ -43,6 +49,8 @@ Rule while several agents share the working tree: one writer per path, no worksp
 - Track S1: Rust 1.101 with the Windows ARM64 target, pnpm 12.31; Swift 6.4 verified inside WSL; MSVC 2022 and WebView2 present.
 - Mobile conformance fixtures copied in as test input, protected from line-ending conversion.
 - M0 (2026-12-30): `tabula-core`, `tabula-store`, `tabula-notes` (no outside input yet), nine read-only commands, native tray, read-only screens in English and Slovak, the editor spike, comparison tools against the mobile Swift core, first performance figures. Sixteen review files in [reviews/](reviews/); eleven rejections, all resolved.
+- Since M0, each reviewed: editing in the core and the store with undo; **30 editing commands** behind one guarded write path, merged into `feature/shell`; reminder delivery on Windows; the interface texts in thirteen languages; text expansion for read-aloud in Slovak, Czech and English; the speech spike, with its leak fix green on Windows x64, Windows ARM64 and macOS.
+- Interface on `feature/shell`, reviewed: the shell (own title bar on Windows 11, sidebar, inspector, light, dark and solid), Today, the lesson countdown at the foot of the sidebar, zoom, and the bundled Inter font. Known limitation: resting on the maximise button does not open the snap menu.
 - Lead decisions of M0: outside note edits go through a helper process with limits set by the operating system (ADR-0003, KI-23); a lesson link counts only on the due date (parity row P-037); note edits record what their writer had seen and use the device UUID.
 
 ## Last verified gates
@@ -51,18 +59,19 @@ Rule while several agents share the working tree: one writer per path, no worksp
 |---|---|
 | Secret scan (`gitleaks`) on every commit | no leaks; the hook blocks a commit when the scanner is missing |
 | Relative links in the documents | checked with a script at each review |
-| Build, format, Clippy, lint, tests, licences | `bash scripts/gates.sh` on the whole repository: passed 2026-12-30 (core 146 tests, store 49, notes 28, app 17, interface 8). CI has never run: no remote yet |
+| Build, format, Clippy, lint, tests, licences | `bash scripts/gates.sh` on the whole repository: passed for M0 on 2026-12-30; test counts since then are in the reviews |
+| CI | green on 2026-12-30 for the newest commit of `feature/shell` and of `main`: Rust on Windows x64, Windows ARM64 and macOS, and the interface with the licence check |
 | Comparison with the mobile Swift core | `tools/core-compare`: 900 databases, 0 differences. It never runs automatically: run it before changing schedule, task or reminder logic |
 
 ## Blockers and gaps
 
 | Item | Blocks | Needs |
 |---|---|---|
-| Design references | pulled from every connected service until its free limit; Banani unused by the owner's decision | nothing |
-| No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners after the first push |
+| No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners cover builds and tests only |
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
-| Open issues KI-1 to KI-23 | see deadlines; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
-| CI on macOS | M0 criteria 5 and 6 | CI is green on Linux, Windows x64 and Windows ARM64. On macOS the store's tests failed intermittently (35 of 200 runs, a lock reported in use); fixed and reviewed ([reviews/2026-12-30-store-lock-macos.md](reviews/2026-12-30-store-lock-macos.md)); proof: 200 runs of the store tests on macOS after the fix, 0 failures. The editor spike's tests have not run on macOS yet |
+| Open issues in KNOWN_ISSUES (up to KI-33) | see deadlines; KI-24 and KI-27 before reminders reach students; KI-32 before sync writes records; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| M0 criteria 4 and 5 | the formal end of M0 | one real sleep and wake; a run of the editor spike's tests on a macOS runner |
+| Licence notices in the installed app | the first installer | [RELEASE_TEST_MATRIX §8](specs/RELEASE_TEST_MATRIX.md#8-distribution) |
 | Long notes (decision D) | the M1 editor | the owner chooses between pages and a block limit; the 10,000-block typing target is missed |
 
 ## Agent readiness (tested)
@@ -84,7 +93,7 @@ P0 and P1 used about 6.3 M subagent tokens (Haiku 0.06, Sonnet 2.9, Opus impleme
 
 M0: the weekly plan limit stood at 22 % at the end of M0 (14 % at 01:20 UTC the same day); per-tier figures and their limits are in [reports/M0.md](reports/M0.md).
 
-Design credits: nicelydone 0, Pixlpin 0, Banani 0 of 12. External services: none.
+Design services: the free allowances of nicelydone (30 credits) and Pixlpin are used up; Banani 0 of 12, not to be used; nothing was bought. Supabase: the owner's project is on a Pro plan, free for three months; not connected yet.
 
 ## Records
 

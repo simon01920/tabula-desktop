@@ -1,6 +1,6 @@
 # Tabula Desktop — implementation plan (P1)
 
-Status: **awaiting owner approval.** Nothing below starts before the approval in [P1_OWNER_SUMMARY.md](P1_OWNER_SUMMARY.md). Partial approval means only the approved part starts.
+Status: **approved by the owner on 2026-12-30** at every recommended default ([DECISIONS.md](DECISIONS.md)). Progress is in [ROADMAP.md](ROADMAP.md) and [PROJECT_STATE.md](PROJECT_STATE.md); this file keeps the plan and notes where reality took another way.
 
 Related: architecture [ARCHITECTURE.md](ARCHITECTURE.md) · decisions [DECISIONS.md](DECISIONS.md), [adr/](adr/) · mobile assessment and **the complete parity matrix** [ASSESSMENT.md](ASSESSMENT.md) §4 · progress [ROADMAP.md](ROADMAP.md) · handoff [PROJECT_STATE.md](PROJECT_STATE.md).
 
@@ -27,8 +27,8 @@ Related: architecture [ARCHITECTURE.md](ARCHITECTURE.md) · decisions [DECISIONS
 | Student privacy | [specs/PRIVACY.md](specs/PRIVACY.md) |
 | Desktop security, account flows | [specs/SECURITY.md](specs/SECURITY.md) |
 | Performance method, platform matrix, release readiness | [specs/RELEASE_TEST_MATRIX.md](specs/RELEASE_TEST_MATRIX.md) |
-| Navigation and design proposal | [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) |
-| Capture shot list and Banani plan | [specs/DESIGN_RESEARCH_PLAN.md](specs/DESIGN_RESEARCH_PLAN.md) |
+| Look and components; navigation and screens | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) |
+| Design research: what was pulled (its capture and Banani plan is superseded, kept as a record) | [specs/DESIGN_RESEARCH_PLAN.md](specs/DESIGN_RESEARCH_PLAN.md) |
 | Skills, agents | [SKILLS.md](SKILLS.md), `.claude/agents/` |
 | Setup, tests, secrets | [DEVELOPMENT.md](DEVELOPMENT.md), [TESTING.md](TESTING.md), [SECRETS_MAP.md](SECRETS_MAP.md) |
 
@@ -36,7 +36,7 @@ Related: architecture [ARCHITECTURE.md](ARCHITECTURE.md) · decisions [DECISIONS
 
 | Milestone | Outcome | Closes when |
 |---|---|---|
-| **S — Setup and design track** | Toolchain, approved skills, captures, Banani concepts, **visual approval** | Owner approves a visual direction; design documents refreshed |
+| **S — Setup and design track** | Toolchain, approved skills, design references, concept screens, **visual approval (given 2026-12-30)** | Owner approves a visual direction; design documents refreshed |
 | **M0** | Scaffold, Rust core, local storage, read-only planner parity, tray; editor + CRDT validation spike | Offline day view and next lesson run from fixtures; core passes the mobile conformance fixtures; spike report with every test's result; gates green |
 | **M1** | Notes MVP in the approved shell: subject pages, block editing, Word-familiar formatting and tables, local persistence, recovery | Editor test plan passes; crash and rebuild tests pass; design system recorded |
 | **M2** | School blocks, linked homework, flashcards and review, on-device quiz and mind map, read-aloud with natural voices, templates, daily notes, global hotkey, notifications; **all** planner editing flows | The acceptance walkthrough passes at 1024 × 640 by keyboard; every REQUIRED parity row up to M2 passes; the on-device study tools and read-aloud pass offline |
@@ -53,13 +53,13 @@ Paths named for M1–M4 are **provisional**: they follow the layout in [ARCHITEC
 |---|---|---|---|
 | S1 | Install Rust (rustup, targets `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`), pnpm; verify `tauri` prerequisites; verify the Swift toolchain that the mobile project already uses inside WSL (needed by the fixture generator in M0 W4) | Sonnet | approval of toolchain installs |
 | S2 | Install the approved skills; wire them into `.claude/agents/`; update SKILLS.md | Sonnet | approved skill list |
-| S3 | Captures in the approved order, web screens only; log each in `design-refs/CAPTURES.md` | Fable + Haiku | balances from the owner; capture caps |
-| S4 | Banani concepts (owner runs the prompts; results read through the integration); ledger in `design-refs/BANANI.md` | Owner + Fable | 12-credit allowance |
-| S5 | Visual checkpoint: concepts, recommendation, keep/change, budgets left | Fable | S3, S4 |
+| S3 | Design references: **done 2026-12-30.** Pulled from every connected service up to its free limit, nothing bought; logged privately, results in [specs/DESIGN_RESEARCH_PLAN.md](specs/DESIGN_RESEARCH_PLAN.md) §0 | Fable + agents | — |
+| S4 | Concept screens: **done 2026-12-30.** Drawn by hand as our own HTML and CSS. **Banani is not used**, by the owner's decision; none of its 12 credits was spent | Opus | S3 |
+| S5 | Visual checkpoint: **passed 2026-12-30.** Approved: the concept screens, then the lesson countdown (sidebar foot row), then Exams and Absences as drawn. The interface is built on the branch `feature/shell` | Owner | S3, S4 |
 | S7 | Read-aloud listening test: **done 2026-12-30**, two rounds; Piper and Supertonic voices accepted for Slovak, Czech and English, with numbers written out as words | Sonnet | — |
-| S6 | Refresh DESIGN_LANGUAGE, UX_PRINCIPLES; write DESIGN_SYSTEM from the approved direction | Sonnet, QA | owner's visual decision |
+| S6 | DESIGN_SYSTEM written from the approved direction, the other design documents brought in line: **done and reviewed 2026-12-30** | Opus, QA | S5 |
 
-**Evidence that closes Track S:** the capture and Banani ledgers with actual charges, the owner's written visual decision recorded in DECISIONS, DESIGN_SYSTEM filled in and reviewed.
+**Evidence that closes Track S:** the private capture log and the unspent Banani ledger; the owner's visual decisions recorded in DECISIONS; DESIGN_SYSTEM written and reviewed ([review](reviews/2026-12-30-design-system.md)).
 
 ## 4. M0 — foundation and validation
 
@@ -93,7 +93,7 @@ M0 UI is disposable on purpose: the production shell waits for the visual approv
 
 ## 5. M1 — notes MVP
 
-Precondition: visual approval (S5) and DESIGN_SYSTEM (S6); spike resolved.
+Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; spike resolved. **Order changed:** the shell and the planner views (N1 to N3) are built first, with editing (P1, P2) where the commands exist; the notes work (N4 to N10) has not started.
 
 | # | Workstream | Tier | Must finish first | Owned paths (provisional) | Can run alongside |
 |---|---|---|---|---|---|
@@ -207,7 +207,6 @@ Needs from the owner before start: Supabase projects (staging, production), Stri
 | Decision on the CRDT engine (ADR-0001) | before M0 W8 | — |
 | GitHub repository name for the public remote | before the first push | free |
 | Yes or no to copying the mobile test fixtures and string catalogue into this public repository | before M0 W4 and W6 | — |
-| Balances of nicelydone, Pixlpin, Banani | Track S | within approved caps |
 | A Mac, or acceptance of CI-only macOS evidence; a Windows-on-ARM device or the same acceptance | M0 (spike), M4 | hardware, or a stated gap |
 | Read-aloud: pack hosting, review of the Slovak fixture list, a native reviewer for the Czech list ([READ_ALOUD](specs/READ_ALOUD.md) §8) | hosting before M2 P10; reviews before P11 closes | free |
 | Accounts with the AI providers in scope (Mistral, Anthropic, OpenAI, Google, and the chosen speech and image providers); the paid evaluations (about US$20 each, proposed) | M3 | evaluations as approved |

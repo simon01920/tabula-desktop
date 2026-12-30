@@ -20,7 +20,7 @@ Status: **authoritative for the look of the application.** The owner approved th
 
 In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in px. **The web view's zoom is the one way the application scales** (Ctrl/Cmd +, −, 0): it enlarges text, spacing and controls together, and the breakpoints of §6.2 see the smaller effective width (V, built).
 
-**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and absences are drawn in the same style but no approval names them: their values are V as *drawn*, not as *approved*.
+**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and Absences were approved on 2026-12-30 too, to be built **as drawn** (§8.23, §8.24).
 
 ## 1. Principles
 
@@ -193,10 +193,11 @@ Rules: sentence case everywhere; the word NOW is the only capitals; no text unde
 | Menu, popover, tooltip | opacity 120 ms and 4 px of travel from the anchor, `cubic-bezier(.23,1,.32,1)`; closes in 80 ms | P |
 | Sidebar or inspector opening | 200 ms, `cubic-bezier(.32,.72,0,1)`; the text column does not change width during it | P |
 | Toast | opacity and 8 px, 160 ms | P |
+| **Start-up** (decided by the owner, 2026-12-30; in progress on `feature/launch`) | while the app loads, the Tabula mark plays the mobile launch animation once: the highlighter swipes in, the three tiles light up in turn. Then the parts of the window enter once, quietly. It never delays the moment the app can be used: if the app is ready first, the animation gives way. The mark is also the icon of the app, the window, the taskbar and the tray | P |
 
 **Never moves:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. Nothing blinks, loops or shimmers except a spinner while work is running.
 
-**Reduced motion:** every transition is instant, the spinner becomes a static ring with its text, scrolling jumps. The concept only adds motion inside `prefers-reduced-motion: no-preference` (V); keep that direction.
+**Reduced motion:** every transition is instant, the spinner becomes a static ring with its text, scrolling jumps, the start-up mark stands still. The concept only adds motion inside `prefers-reduced-motion: no-preference` (V); keep that direction.
 
 ## 4. Subject identity
 
@@ -358,7 +359,7 @@ Keyboard: ↑ ↓ move, Enter opens, Esc closes and restores the focus; `combobo
 | Comfortable density | rows 32 high, chosen in Settings | P |
 | Empty subject list | one quiet row: "Add your subjects" | P |
 
-Keyboard: one `tree` with levels; ↑ ↓ move, → opens, ← closes or goes to the parent, Home and End, Enter opens the page, F2 renames (§12.2), the context menu holds everything the mouse can do, including "Move to…" instead of dragging.
+Keyboard: one `tree` with levels; ↑ ↓ move, → opens, ← closes or goes to the parent, Home and End, Enter opens the page, F2 renames, the context menu holds everything the mouse can do, including "Move to…" instead of dragging.
 
 ### 8.4 Workspace switcher
 
@@ -387,7 +388,7 @@ Keyboard: Enter and Space. A split button is two buttons in the tab order.
 | Chip | 28 high, radius 14, 13 px, `card`, 1 px `line2`, emblem or icon, optional chevron; hover `nested` | V |
 | Chip on a page (note header) | 30 high, radius 9, `nested`, no border | V |
 | Add chip | dashed 1 px `line2`, `pencil`, "+" | V |
-| Editable chip (quick add, homework) | a chip that opens a menu or a date picker; Tab moves between chips, Backspace on a focused chip resets it to the guess (§12.2) | first V, keys P |
+| Editable chip (quick add, homework) | a chip that opens a menu or a date picker; Tab moves between chips, Backspace on a focused chip resets it to the guess | first V, keys P |
 | Tag | not interactive: 20 high, radius 10, 12 px, `pencil` on `sel` | V |
 | Status pill | 24 high, radius 12, 13 px, weight 600, dot 8 px; overdue: icon, `red` on 12 % `red`; today: `ink` on `ink-soft` | V |
 
@@ -403,8 +404,8 @@ Keyboard: Enter and Space. A split button is two buttons in the tab order.
 | **Current lesson** (hero) | 262 high (236 below 1180), radius 22; left 1.5 parts: NOW and "until 10:45", emblem 46 with title, room, teacher, period, then minutes left, bar, two buttons; right 1 part: the linked page in its cover | V |
 | Lesson row | padding 7 12, radius 14; start and end time (44 wide), emblem 32, name and one line of state, room at the right | V |
 | **Exam card, small** | emblem 32, name, date and period, days left at the right; padding 12 14 | V |
-| Exam card, next | 230 high (212 below 1180), radius 22, built like the hero; days left at 28 px; topic segments; "3 of 5 topics ready" | V as drawn |
-| Exam row | date tile 54 × 54 (radius 14, day 18 px, weekday 12 px), emblem 34, title and place, segments 168 wide, days left 62 wide | V as drawn |
+| Exam card, next | 230 high (212 below 1180), radius 22, built like the hero; days left at 28 px; topic segments; "3 of 5 topics ready" | V |
+| Exam row | date tile 54 × 54 (radius 14, day 18 px, weekday 12 px), emblem 34, title and place, segments 168 wide, days left 62 wide; details in §8.23 | V |
 | Notice | card with an icon, a bold sentence, a second line and one button; in the inspector radius 14, padding 10 12, icon in `changed` | V |
 
 States: the whole card is one link named by title, subject and date; its preview is hidden from screen readers. Selected (multi-select): 2 px `ink` outline and a tick (P). Loading: `nested` block of the same size (P). A page whose preview cannot be drawn shows its first line (P). Hero without a linked page: the right part holds "No page yet" and **New page** on a frame in the subject's colour (P). The hero keeps the five mobile states ([DESIGN_PROPOSAL §4](DESIGN_PROPOSAL.md#4-key-states)); outside a lesson there is no NOW marker (P).
@@ -418,7 +419,7 @@ States: the whole card is one link named by title, subject and date; its preview
 | Column header | 38 high, hairline under it; the sorted column in `text` with an arrow; a second click turns the order (P) | V |
 | Last row | "+ New page" in `pencil` | V |
 
-States: hover, current and focus as §7. Empty: "No pages in Biológia yet" and **New page**. Loading: five blocks. A page is never dropped because a date is missing: it shows "–" (all P). Keyboard: a `grid` or list with ↑ ↓, Enter, Delete with undo, Shift+↑ ↓ to select a range (§12.2).
+States: hover, current and focus as §7. Empty: "No pages in Biológia yet" and **New page**. Loading: five blocks. A page is never dropped because a date is missing: it shows "–" (all P). Keyboard: a `grid` or list with ↑ ↓, Enter, Delete with undo, Shift+↑ ↓ to select a range.
 
 ### 8.9 View tabs and the three-way view switch
 
@@ -448,7 +449,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
 | Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
 
-Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawing. **Four labels in the concept are wrong and must not be built:** Make homework is Ctrl/Cmd+Shift+M (drawn: Ctrl Shift H, which is Highlight); Focus mode is Ctrl/Cmd+Shift+F (drawn: F11, which is full screen); Duplicate has no key (drawn: Ctrl D); Delete block has no key of its own (drawn: Del). The single letters drawn beside inspector actions (E, X, A, N, P, G, R) are not assigned either, and N already means "new task" in the task list: show no letter until the table has it. Keys this document uses that the table lacks are listed in §12.2.
+Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawing. **Four labels in the concept are wrong and must not be built:** Make homework is Ctrl/Cmd+Shift+M (drawn: Ctrl Shift H, which is Highlight); Focus mode is Ctrl/Cmd+Shift+F (drawn: F11, which is full screen); Duplicate has no key (drawn: Ctrl D); Delete block has no key of its own (drawn: Del). The single letters drawn beside inspector actions (E, X, A, N, P, G, R) are not assigned either, and N already means "new task" in the task list: show no letter until the table has it.
 
 Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, Esc closes one level, letters jump to a row (except in the slash menu, where they filter). Focus returns to the origin.
 
@@ -517,8 +518,8 @@ States: nothing selected: the page's own summary (Today: next lesson; timetable:
 | Progress bar | 6 high, radius 3, track `sel`, fill `btn`; always beside its number in words | V |
 | Segments (topics, steps) | 6 high, radius 3, 4 apart, one per topic; more than 10 topics use the bar (P) | V |
 | Ring | 23 px, stroke 3 of 24, track `sel`, progress `btn`, a dot of the subject's colour in the middle; a break: `edge` | V |
-| Limit bar (absences) | 8 high; fill `edge`, `changed`, `red`; the limit is a 2 × 16 line in `text`; always with percent, icon and words | V as drawn |
-| Grade scale | 4 high track, 12 px dot in `btn`; the average stands beside it | V as drawn |
+| Limit bar (absences) | 8 high; fill `edge`, `changed`, `red`; the limit is a 2 × 16 line in `text`; always with percent, icon and words (§8.24) | V |
+| Grade scale | 4 high track, 12 px dot in `btn`; the average stands beside it (§8.23) | V |
 | Switch | 40 × 24, knob 18, `btn` on, `edge` off; always beside a label; `role="switch"` | on V, off P |
 | Text field | 36 high, radius 10, `card`, 1 px `edge`, 14 px, label above it; error: 1 px `red`, icon and sentence under it | P |
 
@@ -529,7 +530,7 @@ In dark, `btn` on its track is only 2.2 – 2.7:1. That is allowed because the n
 | Component | Specification (all P) |
 |---|---|
 | **Tooltip** | `float`, radius 10, padding 5 9, 12 px, name and key cap; after 500 ms, at once when moving between neighbours, at once on keyboard focus; stays while hovered; Esc hides it. Every icon-only button has one. It never holds the only copy of information |
-| **Toast** | bottom centre of the page area, 16 above the edge (and above the reading bar); `float`, radius 16, 44 high, at most 420 wide; icon, sentence, one action ("Undo"). 8 s with an action, 4 s without; waits while hovered or focused; one at a time. `role="status"`; reachable with F6 while shown (§12.2). Undo also works with its key |
+| **Toast** | bottom centre of the page area, 16 above the edge (and above the reading bar); `float`, radius 16, 44 high, at most 420 wide; icon, sentence, one action ("Undo"). 8 s with an action, 4 s without; waits while hovered or focused; one at a time. `role="status"`; reachable with F6 while shown. Undo also works with its key |
 | **Dialog** | centred, `float`, radius 24, padding 24, 440 wide (560 for the AI send preview), over a scrim `rgba(16,18,26,.28)` light, `rgba(0,0,0,.5)` dark; title 17 px, text, buttons at the right with the primary last. Used only to confirm a loss, to send data out, or for a short form that has no place. Focus starts on the safe action; Tab stays inside; Esc is Cancel; the window behind is `inert` |
 
 ### 8.17 Sign-in card
@@ -679,6 +680,142 @@ Placement: [DESIGN_PROPOSAL §4.12 and §4.13](DESIGN_PROPOSAL.md#412-study-tool
 
 Lucide shapes and the mobile hand-drawn set, 24 px grid, stroke 1.75, round caps and joins (V); 14, 16, 17, 18, 20 px (V). One concept, one icon, everywhere. Icons take the text colour; only a subject's emoji has its own colours. Names and licences: [DESIGN_LANGUAGE §6](DESIGN_LANGUAGE.md#6-icons).
 
+### 8.23 Exams and grades
+
+APPROVED: build as drawn. **This section says how things look, not that their data exists;** what each part has today is in §8.25. Page head: "+" tile (new exam), title "Exams", view tabs, filter, **New ▾** (V).
+
+**View tabs:** Upcoming (calendar icon, count), Past (tick), Grades (sort icon), as §8.9 (V). The chosen tab is part of the route (P).
+
+**Common row** of this section and the next: emblem 34; name 15 px, weight 600; second line 12.5 px in `pencil`; padding 9 12, 12 past the text edge on both sides, gap 14, radius 18; hover `hover` (V).
+
+| Upcoming | Specification | Mark |
+|---|---|---|
+| **Next exam card** | radius 22, 230 high (212 below 1180); left 1.6 parts with padding 20 24, right 1 part with the linked page in its cover, at least 220 wide | V |
+| – head | emblem 46, title 21 px, "Thu 22 October, 3rd period, Lab CHE" in `pencil`; at the right the days left at 28 px, weight 700, and "Next exam" at 12.5 px | V |
+| – progress | topic segments over the full width, then "3 of 5 topics ready. Next to revise: alkény." | V |
+| – actions, at the bottom | primary **Revise** with the next topic's name, outlined **Open exam** | V |
+| – variants | no linked page: as the lesson card without a page (§8.7). No topics: no segments, "No topics yet", primary **Add topics**. All ready: "All 5 topics ready", primary **Open exam**. Today or tomorrow: the word instead of the number | P |
+| **Exam row** | date tile, common row with subject, period and room; segments 168 wide with "2 of 4 topics ready" or "Not started" at 12 px; days left at the right, 62 wide, weight 600 | V |
+| Date tile | 54 × 54, radius 14, `card`, outline `line`; day 18 px, weekday 12 px | V |
+| Groups | "In two weeks", then by month, as section headings | V |
+| **Topic segments** | one per topic, filled from the left by the *number* ready, not by which ones; hidden from screen readers, because the words say it | V |
+
+| Past and Grades | Specification | Mark |
+|---|---|---|
+| Past row | common row with exam and subject; date 86 wide at 13 px; result 112 wide: grade in a 30 × 30 tile (radius 9, `card`, 1 px `line2`, 15 px, weight 650) and its word; without a grade the link **Add grade** | V |
+| Grades, line above | "All grades count the same. 1 is the best, 5 the worst." in `pencil`, 13 px; it must state the real rule and scale | V, second half P |
+| Grades row | common row with one line; the single grades as 24 px tiles (radius 7, `sel`, 13 px) in 130; scale 120 × 4 with a 12 px `btn` dot and 2 px `card` ring; average 62 wide, two decimals | V |
+| Many grades | the newest that fit, then "+3" | P |
+| Below 1180 | the scale is left out | V |
+
+| One exam (page) | Specification | Mark |
+|---|---|---|
+| Head | back link "‹ Exams"; emblem 46 and title 34 px; fact chips: subject, date and period, room, kind | V |
+| **Topics** | heading with "3 of 5 ready" and a quiet **Add topic**; row: round checkbox, topic, "Revised on Sunday" or "Not revised yet", chip of the linked page. **A ready topic is ticked but not struck through** | V |
+| **Revision plan** | heading with "Fits around your lessons and other exams"; row: date tile, what, time and length, "⋯" | V |
+| Not planned; exam over | "No revision planned" with **Plan revision**; an exam that is over shows its result where the days were | P |
+
+| Inspector | Content | Mark |
+|---|---|---|
+| Exams | "Revision this week" as task rows; the month with a 14 × 4 mark in the subject's colour under each exam day, today filled; the exams of the month as a key; "Average" at 26 px with what it is the mean of | V |
+| One exam | days left at 30 px, "until Bunka", segments and words; Practise (flashcards with the number due, **Review**); Earlier in the subject; actions | V |
+
+Empty (P): "No exams yet" with **New exam**; "No past exams"; "No grades yet" with **Add grade**. Keyboard: ↑ ↓ between rows, Enter opens; Space ticks a topic; the tabs as §8.9 (P). A row reads as one sentence: "Bunka, Biológia, Tuesday 27 October, 4th period, 3 of 5 topics ready, in 14 days" (P). Letters drawn beside inspector actions are not shown (§8.11).
+
+### 8.24 Absences and catching up
+
+APPROVED: build as drawn. **Look, not data:** see §8.25. Page head: "+" tile and **Add absence** (both, as drawn), title "Absences", view tabs **By subject** and **Missed lessons** with their number, term switch (V).
+
+| By subject | Specification | Mark |
+|---|---|---|
+| **Summary** | three numbers in a row, 34 apart: missed lessons, excused, waiting for a note; 26 px, weight 700, label 13 px in `pencil`; no boxes. The approved exception of §10 | V |
+| **Warning card** | card, padding 13 16: `stop` icon 20 in `red`, "Chémia is over your 25 % limit", a second line that sends the student to the teacher, **Catch up**. Shown only when a subject is over | V, last sentence P |
+| Several over | the worst one, and "and 2 more" | P |
+| **Subject row** | common row with "4 of 12 lessons missed"; limit bar 150 × 8 (90 below 1180); percent 44 wide, weight 600; state 172 wide (158 below 1180) with icon, 13 px | V |
+| Bar | the limit line stands in the middle; the fill is missed ÷ limit, half the bar at the limit, and ends at the full width | V |
+| Order | nearest to the limit first | V |
+| Line below | "The line on each bar marks the limit. Percentages count lessons held since 2 September." | V |
+
+| State of a subject | Bar | Icon and words | Mark |
+|---|---|---|---|
+| Below the limit | `edge` | ring with tick, "3 more allowed", `pencil`. Proposed to the owner instead: "3 more before the limit", because "allowed" sounds as if the school permitted it ([DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner)) | V |
+| Nothing missed | empty | ring with tick, "None missed" | V |
+| Next one goes over | `changed` | triangle, "Next one goes over", weight 600 in `changed` | V |
+| Exactly at the limit | `changed` | triangle, "At the limit" | V |
+| Over | `red` | octagon with ×, "Over by 1 lesson", weight 600 in `red` | V |
+| No limit set | no bar, no percent | "No limit set" | P |
+
+`changed` and `red` words stand on the window or on `hover`, never on `sel` (§9.1). The words are about the student's own limit; nothing says what the school will do.
+
+| Missed lessons | Specification | Mark |
+|---|---|---|
+| Day | section heading with the full date; at the right a tag with an icon: "Excused", or a triangle and "3 lessons need a note" | V |
+| Row | common row with period and, if known, what was covered; state 132 wide at 13 px; button 88 wide | V |
+| Catch-up state | "+ No page yet" with **Catch up**; page icon, "2 of 4 done", primary **Continue**; ring with tick, "Caught up", **Open**; "Nothing to do" without a button | V |
+| More | quiet button "Show 12 earlier lessons" | V |
+
+**Catch-up page** (V): back link "‹ Missed lessons"; a sheet with `paper`, radius 24, `lift`, padding 18 40 26 (14 26 22 below 1180); title 32 px; chips for subject, lesson and "You were absent"; "Catch up, 2 of 4 done" with segments; four steps with **square** checkboxes, each with a second line and, where it exists, a chip to the page or task; "Notes from the lesson" as ordinary note text, 16 px, at most 64 characters wide. It is a note: slash menu and handles work as in §8.12, and the formatting bar appears when the text has the focus (P: not drawn).
+
+| Inspector | Content | Mark |
+|---|---|---|
+| Subject | emblem, "4 of 12 lessons missed", the state in `red` with percent; the missed dates, "needs a note" in `pencil`; **Your limit** with **Change** and "Schools set different limits. Check yours."; actions: mark as excused, export for a teacher | V |
+| Catch-up page | attendance of that lesson, **"Finishing this page does not change your attendance."**; the other lessons missed on that day with their state | V |
+
+Empty (P): "No missed lessons" without a button. Tracking off: the page is not in the sidebar. Keyboard: ↑ ↓ between rows, Enter opens the subject in the inspector or the catch-up page, Tab reaches the row's button (P). A row reads as one sentence with its state (P).
+
+**Limit as a number (P).** The records hold a limit as a number of lessons, not a percentage. The row then reads "4 lessons missed, 3 allowed", the bar and the words stay, the percent goes. "Next one goes over" and "At the limit" are then the same state: use **"At the limit"**. Without a limit: "4 lessons missed", no bar, no state.
+
+**One row per subject and lesson type (P).** A subject with lectures and labs is counted and limited per type: two rows, the type after the name ("Biológia, Lab"). A subject with one type shows no type.
+
+**Counting overall (P).** The mobile apps can count one total instead of a limit per subject. It is the default for elementary and secondary schools, and it has no limit at all. The page then shows the number of missed lessons at the top, no warning card, and one row per subject with "4 lessons missed", without bar, percent or state; most missed first. The inspector shows the dates and no "Your limit".
+
+### 8.25 What data the Exams and Absences screens have
+
+Checked on 2026-12-30 against the core, the commands of `feature/shell`, and [DATA_MODEL](specs/DATA_MODEL.md). **Do not fake a value:** a part without data is left out, or disabled with its reason. "Batch 2" is the second set of commands, in progress on `feature/edit-commands-2` and not merged.
+
+| Status | Meaning |
+|---|---|
+| **Ready** | stored or computed, and the interface receives it |
+| **Not delivered** | the data exists, but no merged command gives or changes it |
+| **Specified only** | described in a specification; no code has it |
+| **No data** | nothing stores or specifies it: needs a decision |
+
+| Exams: drawn element | Status | Detail |
+|---|---|---|
+| Title, subject, date, start time, room, kind, days left | **Ready** | `ExamView` |
+| Period number of an exam ("3rd period") | Not delivered | must be derived from the start time and the bell schedule |
+| Next exam, groups by month, past exams | **Ready** | `Exams`; "In two weeks" is formed from the days left |
+| Add, edit, delete an exam | **Ready** | with undo |
+| Mark an exam as over; enter, edit, delete a grade | Not delivered | in the core; batch 2 |
+| Topics as a list | **Ready** | plain texts; edited in the exam's form |
+| **Topic tick, "3 of 5 topics ready", segments, "Next to revise", "Revised on Sunday"** | **Specified only** | `examTopicCheck`, DATA_MODEL §3.3. No crate and no command has it. The mobile apps have no ticks |
+| Page chip on a topic | **No data** | a page can be linked to an exam, not to one topic |
+| Linked page on the next-exam card | Specified only | page links; notes are not started |
+| "Revision this week" | **Ready** | the task list already delivers study sessions |
+| An exam's own revision plan, and planning it | Not delivered | sessions and the planner are in the core; batch 2 |
+| "Set reminder" on an exam | Not delivered | the core stores it; no merged command changes it |
+| Flashcards, number due, **Review** | Specified only | [FLASHCARDS](specs/FLASHCARDS.md), not started |
+| Grades and averages | **Ready** | weighted averages, computed by the core |
+| Grade beside a past exam | Not delivered | the grade record names its exam; the view given to the interface does not |
+| Grade words, best and worst, position on the scale | **No data** | grades are plain numbers; no scale is stored |
+| "All grades count the same" | – | untrue as soon as a weight differs: show the sentence only when all weights are equal, otherwise "Grades are weighted" |
+
+| Absences: drawn element | Status | Detail |
+|---|---|---|
+| Number of missed lessons, in all and per subject and lesson type | **Ready** | `AbsenceSummaryView`, computed by the core |
+| **Lessons held ("of 12"), percent, "since 2 September"** | **No data** | the core counts missed lessons only. The number held could be computed from the timetable; nobody has specified how cancelled and extra lessons count |
+| Limit as a **number** per subject and lesson type; under, reached, over and by how many | **Ready** | `AbsenceLevel` and `difference` |
+| Limit as a **percentage** ("Warn me at 25 %") | **No data** | needs the lessons held |
+| Change the limit | Not delivered | for all and per subject; batch 2 |
+| Counting overall, and the choice of it | Not delivered | stored in the settings; the summary does not say which way counts. Batch 2 reads and changes the settings |
+| Term switch | Not delivered | the summary covers the period of the settings only and takes no term |
+| **Excused, waiting for a note** (two of the three large numbers, the day's tag, "Mark as excused") | **No data** | an absence record only means "missed", on mobile too |
+| Missed lessons by day | Not delivered | records exist; batch 2 lists date, subject and type. The period number needs the lesson of that day |
+| Mark and unmark a lesson as missed | **Ready** | with undo |
+| Catch-up page, its four steps, "2 of 4 done", "What was covered", "Caught up" | Specified only | page role and state in DATA_MODEL §3.2; belongs to notes, not started |
+| "Nothing to do" | **No data** | no way to say that a lesson needs no catching up |
+| Export for a teacher | **No data** | not specified |
+
 ## 9. Accessibility
 
 Target: **WCAG 2.2 AA**, in glass and solid, light and dark.
@@ -738,14 +875,14 @@ A reviewer rejects these on sight.
 - A second accent colour, a coloured sidebar, or a decorative gradient. **Approved and allowed:** the backdrop, the application icon, drawn pictures, the fill of the sign-in card, the fade at the end of a page preview and of the sidebar list.
 - Glass on content: blurred cards, blurred rows, text directly on the backdrop.
 - Yellow for warnings, favourites, badges or "new".
-- Dashboards made of equal boxes with one big number each (the three plain numbers at the top of Absences are an **open question for the owner**, [DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner): neither a precedent nor a fault until answered); an icon in a coloured circle above every heading; three feature cards in a row.
+- Dashboards made of equal boxes with one big number each, and rows of big numbers over small labels. **One approved exception (owner, 2026-12-30):** the three summary numbers at the top of Absences. The rule stands everywhere else, and the exception is no precedent. Also not allowed: an icon in a coloured circle above every heading; three feature cards in a row.
 - Cards inside cards. **Approved and allowed:** the linked page's cover inside the current-lesson card, and the same pattern in the next-exam card. Also not allowed: a card around a plain list; a border *and* a different fill to say the same thing.
 - Decorative dots, sparkles, glows, "AI" gradients, emoji as interface icons (emoji belong to subjects).
 - Letter-spaced capitals above headings; capitals for buttons.
 - Slogans, greetings with exclamation marks, "Let's get started", jokes in empty states; more than one sentence where one will do.
 - Badges and counters that only create pressure: streaks, red dots without a task behind them.
 - Pop-ups at start, tours that block the page, upgrade cards in the sidebar or between list rows.
-- Movement on hover, staggered entrances, animated numbers, shimmer.
+- Movement on hover, staggered entrances (except once at start-up, §3.5), animated numbers, shimmer.
 - Placeholder text as the only label, unavailable controls without a reason (§7), icon-only buttons without a tooltip.
 - Copies of another product: its artwork, icons, words or screens.
 
@@ -777,13 +914,6 @@ An implementer who reaches one of these **stops and asks for a specification**. 
 | Recently deleted; "Earlier year" and sample-data banners | rows, restore, look of a banner | DESIGN_PROPOSAL §2, §4.10, §4.11 |
 | Title bar of an inactive window | colours of text, buttons and window controls | custom decorations |
 
-### 12.2 Keys to add to the shortcut table
+### 12.2 Keys
 
-[SHORTCUTS](specs/SHORTCUTS.md) is the only place that assigns keys. This document uses four that it lacks. **They are proposals for that table and count only once they are in it.**
-
-| Key | Where | Command |
-|---|---|---|
-| F2 | sidebar tree, page lists | rename |
-| Shift+↑, Shift+↓ | page lists | extend the selection |
-| Backspace | a focused editable chip | back to the guessed value |
-| F6, Shift+F6 | while a toast is shown | the toast joins the regions that F6 visits |
+All keys this document names are in [SHORTCUTS](specs/SHORTCUTS.md), the only place that assigns them. Four are still marked proposed there: F2, Shift+↑ ↓, Backspace on a chip, and F6 for a toast.

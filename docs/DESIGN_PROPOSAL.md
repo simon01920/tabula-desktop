@@ -6,8 +6,7 @@ Each screen carries one label:
 
 | Label | Meaning |
 |---|---|
-| APPROVED | drawn as a concept and named in the owner's approval: sign-in, Today, timetable, subject, all notes, note, tasks; and the lesson countdown, chosen separately the same day |
-| DRAWN | drawn in the same style, not yet named in an approval: exams, absences |
+| APPROVED | drawn as a concept and named in the owner's approval: sign-in, Today, timetable, subject, all notes, note, tasks; and, by later decisions of the same day, the lesson countdown, exams and absences (both "as drawn") |
 | PROPOSED | described here, not drawn |
 
 Text sketches below show content and order, not proportions. All school content is invented.
@@ -172,16 +171,20 @@ A line at the top adds a task and turns what was typed into chips. Views: **By d
 
 The board is a second look at one list, not a project tool: its columns are fixed and cannot be renamed.
 
-### 4.8 Exams and grades (DRAWN)
+### 4.8 Exams and grades (APPROVED)
+
+Components: [DESIGN_SYSTEM §8.23](DESIGN_SYSTEM.md#823-exams-and-grades). **Several drawn parts have no data yet:** [DESIGN_SYSTEM §8.25](DESIGN_SYSTEM.md#825-what-data-the-exams-and-absences-screens-have).
 
 - **Upcoming:** the next exam as a large card with days left, topics ready, "Revise …" and its linked page; the others below by time with their topic segments. Inspector: revision this week, a month with exam marks, average.
 - **Past:** result or "Add grade".
 - **Grades:** grades per subject, a scale and the average. It states how the average is made.
 - **One exam** opens as a page: facts as chips, **Topics** with a "ready" tick and the linked note, **Revision plan** with dated sessions; inspector: days left, flashcards and quiz to practise, earlier exams of the subject.
 
-### 4.9 Absences and catching up (DRAWN)
+### 4.9 Absences and catching up (APPROVED)
 
-- **By subject:** missed lessons, percentage, a bar with the student's own limit, and one sentence in words ("3 more before the limit", "Over by 1 lesson"). The limit is a setting of the student, because schools differ; the text never claims what a school will do.
+Components: [DESIGN_SYSTEM §8.24](DESIGN_SYSTEM.md#824-absences-and-catching-up). **Several drawn parts have no data yet:** [DESIGN_SYSTEM §8.25](DESIGN_SYSTEM.md#825-what-data-the-exams-and-absences-screens-have).
+
+- **By subject:** three summary numbers (missed, excused, waiting for a note), a warning when a subject is over the limit, then per subject missed lessons, percentage, a bar with the student's own limit, and one sentence in words ("3 more allowed", "Over by 1 lesson"). The limit is a setting of the student, because schools differ; the text never claims what a school will do.
 - **Missed lessons:** by day, with excused or "needs a note", and the catch-up state per lesson.
 - **Catch-up page:** an ordinary note from a template, linked to that lesson: what was covered, textbook pages, own notes, homework. **Finishing it never changes the attendance**, and the page says so.
 - A lesson is marked absent from its inspector, as on mobile.
@@ -327,17 +330,19 @@ General-purpose databases, chat, comments and collaboration, promotional panels,
 
 | # | Choice | Recommended | Why |
 |---|---|---|---|
-| 1 | Exams and Absences as drawn: approve? | yes | same components as the approved screens |
-| 2 | First layout of a subject's pages: grid, preview cards or dated list | dated list for a subject, preview cards for All notes; then the student's own choice | the concept showed cards in light and a list in dark; a layout must not depend on the theme |
-| 3 | Cover picture on a subject's page | off at first, can be switched on per subject | it takes 168 px; pictures other than our own drawings raise licence questions |
-| 4 | Timetable colours: Soft or Full as default | Soft, with Full in Settings › Appearance | the current lesson stands out; Full is closer to the phone |
-| 5 | Two "create" buttons on one page (the "+" tile and **New ▾**) | keep both where New has kinds or templates; elsewhere only the tile | Tasks, Exams and Absences show both today |
-| 6 | Review in the sidebar | shown once the first card exists | keeps the approved list short |
-| 7 | Paper of a page: plain, or tinted by subject, for new pages | plain | the frame already carries the colour |
-| 8 | Formatting bar: the short set as drawn, the rest behind "⋯" | as drawn | [EDITOR §3](specs/EDITOR.md#3-toolbar) lists more groups in the row; it must then be revised |
-| 9 | Absences opens with three large numbers (missed, excused, waiting for a note): keep, or replace with one sentence | one sentence: "23 missed, 20 excused, 3 waiting for a note" | big numbers over small labels are the pattern [DESIGN_SYSTEM §10](DESIGN_SYSTEM.md#10-what-is-not-allowed) avoids elsewhere, and the bars below already carry the message |
-| 10 | Tray popover "Now and Next" | leave out | the countdown and the tray tooltip cover it |
+| 1 | First layout of a subject's pages: grid, preview cards or dated list | dated list for a subject, preview cards for All notes; then the student's own choice | the concept showed cards in light and a list in dark; a layout must not depend on the theme |
+| 2 | Cover picture on a subject's page | off at first, can be switched on per subject | it takes 168 px; pictures other than our own drawings raise licence questions |
+| 3 | Timetable colours: Soft or Full as default | Soft, with Full in Settings › Appearance | the current lesson stands out; Full is closer to the phone |
+| 4 | Two "create" buttons on one page (the "+" tile and **New ▾**) | keep both where New has kinds or templates; elsewhere only the tile | Tasks, Exams and Absences are drawn and approved with both; the question is about other pages |
+| 5 | Review in the sidebar | shown once the first card exists | keeps the approved list short |
+| 6 | Paper of a page: plain, or tinted by subject, for new pages | plain | the frame already carries the colour |
+| 7 | Formatting bar: the short set as drawn, the rest behind "⋯" | as drawn | [EDITOR §3](specs/EDITOR.md#3-toolbar) lists more groups in the row; it must then be revised |
+| 8 | Tray popover "Now and Next" | leave out | the countdown and the tray tooltip cover it |
+| 9 | Absences, wording: "3 more allowed" (drawn, approved) or "3 more before the limit" | "before the limit" | the limit is the student's own; "allowed" sounds like the school's permission |
+| 10 | Absences: record "excused" and "waiting for a note"? | yes, as one field on an absence, desktop first | two of the three large numbers and several labels depend on it; no record holds it today |
+| 11 | Absences: limit as a number of lessons (as on the phone) or as a percentage of lessons held | number now, percentage later | the number works today; a percentage needs a rule for counting lessons held |
+| 12 | Grades: store a scale (best, worst, words)? | yes, one scale per timetable | without it the app cannot say "Excellent" or which end is best |
 
 What still lacks a specification (drag and drop, several editor blocks, forms, find in page, reminders, Settings) is listed in [DESIGN_SYSTEM §12](DESIGN_SYSTEM.md#12-not-yet-specified).
 
-Closed since: the place of the lesson countdown (sidebar foot row). Closed by the approval: inspector docked on wide windows; one title bar over the sidebar; subject notes as list *and* cards; room and teacher in the grid at full width.
+Closed since: the place of the lesson countdown (sidebar foot row); Exams and Absences, built as drawn with the three summary numbers. Closed by the approval: inspector docked on wide windows; one title bar over the sidebar; subject notes as list *and* cards; room and teacher in the grid at full width.

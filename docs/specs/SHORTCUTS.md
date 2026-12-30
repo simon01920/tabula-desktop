@@ -2,7 +2,7 @@
 
 Status: **PROPOSED.** This is the only place where shortcuts are assigned. [../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md), [EDITOR.md](EDITOR.md), [FLASHCARDS.md](FLASHCARDS.md), [../DESIGN_LANGUAGE.md](../DESIGN_LANGUAGE.md) and [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) link here and assign nothing themselves.
 
-Not yet verified on a real keyboard: nothing is built. The choices rest on documented system behaviour; the checks in §5 run at M1 (editor) and M2 (global hotkey) and may change rows.
+Part of the application keys is built (sidebar, inspector, regions, back and forward, the first four views, settings, zoom; the palette and new-page keys lead to a placeholder page); the editor, the palette and the global hotkey are not. The choices rest on documented system behaviour; the checks in §5 run at M1 (editor) and M2 (global hotkey) and may change rows.
 
 ## 1. Rules used to choose them
 
@@ -21,11 +21,11 @@ Not yet verified on a real keyboard: nothing is built. The choices rest on docum
 
 | Command | Windows | macOS |
 |---|---|---|
-| Command palette | Ctrl+K | Cmd+K |
-| New page | Ctrl+N | Cmd+N |
+| Command palette. **Not built:** opens a placeholder page | Ctrl+K | Cmd+K |
+| New page. **Not built:** opens a placeholder page | Ctrl+N | Cmd+N |
 | Make homework (from the selection, or add one when nothing is selected) | Ctrl+Shift+M | Cmd+Shift+M |
 | Global quick add, system-wide. **Off until enabled in Settings**, configurable, reports a conflict instead of failing silently | Ctrl+Shift+Space | Cmd+Shift+Space |
-| Go to Today, Timetable, Tasks, Exams, Review | Ctrl+1 … Ctrl+5 | Cmd+1 … Cmd+5 |
+| Go to Today, Timetable, Tasks, Exams (built), Review (Ctrl/Cmd+5, **not built**) | Ctrl+1 … Ctrl+5 | Cmd+1 … Cmd+5 |
 | Move focus between sidebar, page and inspector | F6, Shift+F6 | F6, Shift+F6 |
 | Show or hide the sidebar | Alt+Shift+S | Control+Cmd+S |
 | Show or hide the inspector | Alt+Shift+I | Option+Cmd+I |
@@ -36,7 +36,9 @@ Not yet verified on a real keyboard: nothing is built. The choices rest on docum
 | Read aloud: start or pause (the note or the selection); Esc stops | Ctrl+Shift+U | Cmd+Shift+U |
 | Print or export the page | Ctrl+P | Cmd+P |
 | Settings | Ctrl+, | Cmd+, |
-| Zoom in, out, reset | Ctrl+= or Ctrl++, Ctrl+−, Ctrl+0 | Cmd+= or Cmd++, Cmd+−, Cmd+0 |
+| Zoom in, out, reset. **Built:** the web view's own zoom, tried with real keys on Windows; macOS not checked | Ctrl+= or Ctrl++, Ctrl+−, Ctrl+0 | Cmd+= or Cmd++, Cmd+−, Cmd+0 |
+| Undo, redo the last change to the planner, when the focus is **not** in a text field (a text field keeps its own undo). In progress | Ctrl+Z; Ctrl+Shift+Z or Ctrl+Y | Cmd+Z; Cmd+Shift+Z |
+| Move focus to a toast while one is shown: it joins the regions of F6. **Proposed** | F6, Shift+F6 | F6, Shift+F6 |
 | Confirm a dialog or an editing form | Ctrl+Enter | Cmd+Enter |
 | Close an overlay, cancel chips or a form, leave focus mode | Esc | Esc |
 | **Context menu** for whatever has focus. In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
@@ -46,6 +48,9 @@ Not yet verified on a real keyboard: nothing is built. The choices rest on docum
 | Where | Keys |
 |---|---|
 | Any list | ↑ ↓ move; Enter open; Delete or Backspace delete, with Undo |
+| Page lists, sidebar tree. **Proposed** | F2 rename |
+| Page lists. **Proposed** | Shift+↑, Shift+↓ extend the selection |
+| An editable chip with the focus (quick add, homework). **Proposed** | Backspace back to the guessed value |
 | Tasks | N new task; Space complete or reopen |
 | Timetable | arrows move between cells; Enter on a lesson opens its notes; Enter on a free cell starts quick add; Space shows the lesson in the inspector |
 | Flashcard preview | ↑ ↓ move; A accept; E edit; R reject |
@@ -76,6 +81,16 @@ Not yet verified on a real keyboard: nothing is built. The choices rest on docum
 | Text alignment | only if alignment is approved: Ctrl/Cmd+Shift+L, E, R, J | same | Tiptap default |
 
 Markdown shortcuts and slash commands are listed in [EDITOR.md](EDITOR.md).
+
+### Clashes checked when the last rows were added (2026-12-30)
+
+| Key | Also used for | Rule |
+|---|---|---|
+| Ctrl/Cmd+Z | undo in the editor; undo the last grade in Review | the innermost place wins: text field or editor, then a review session, then the planner. Everywhere it means "undo", so rule 9 holds |
+| Ctrl+Y, Ctrl/Cmd+Z | Y and Z change places on Slovak, Czech and German keyboards | bound to the letter, not to the physical key (the opposite of rule 7, which is for digits) |
+| Backspace | deletes the item in a list | a chip is not a list item. Where chips stand inside a list, Backspace on the chip must not reach the list |
+| Shift+↑, Shift+↓ | selecting text in the editor | only in page lists; Alt+Shift+↑ ↓ still moves a block |
+| F2, F6 | nothing else | – |
 
 ## 5. Checks before these are final
 

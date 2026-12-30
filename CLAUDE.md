@@ -6,8 +6,8 @@ Local-first desktop school planner + block note editor, sibling of the Tabula mo
 Read this file, `docs/PROJECT_STATE.md`, `docs/DECISIONS.md`. Reconcile with `git status`/branches before assigning writers. Pending approvals stay pending until the owner says yes in chat.
 
 ## Approval stops (hard)
-- **P1 package** — approved by the owner on 2026-12-30 (see `docs/DECISIONS.md`). Captures still wait for the service balances; Banani prompts are run by the owner.
-- **Visual checkpoint** — no production shell or M1 UI before the owner approves a design direction.
+- **P1 package** — approved by the owner on 2026-12-30 (see `docs/DECISIONS.md`). References were pulled from every connected service to its free limit; Banani stays unused by the owner's decision.
+- **Visual checkpoint** — passed: the owner approved the design direction on 2026-12-30. The interface follows `docs/DESIGN_SYSTEM.md` and the approved concept; every interface review judges fidelity side by side. Screens not yet drawn or approved (see DESIGN_SYSTEM §12 and DESIGN_PROPOSAL §11) still go to the owner before they are built.
 - Interrupt immediately for money, legal questions, credentials, irreversible actions. Never buy credits or upgrades.
 
 ## Locked (do not reopen) — full list in `docs/DECISIONS.md`

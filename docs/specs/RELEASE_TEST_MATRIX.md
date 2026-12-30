@@ -92,7 +92,7 @@ Reminder expectation: OS-scheduled notifications should fire with the app quit (
 | Keyboard only | full walkthrough: Today → lesson → note → `/homework` → Tasks → back; slash menu, table edit, dialogs, no trap in the editor (Esc leaves Tab-indent); every drag has a keyboard or click alternative |
 | Visual | visible focus, not hidden behind sticky bars; targets ≥24×24 px; contrast in light, dark and user subject colours; colour never the only cue; reduced motion; Windows high contrast; app zoom 200% |
 | Screen readers | NVDA and Narrator each release (x64); VoiceOver **gap** (needs a Mac). axe covers only part |
-| Windows scaling | 100, 125, 150, 200%, and each layout width down to the 480 × 360 minimum (breakpoints: [design proposal §3](../DESIGN_PROPOSAL.md)); moving between monitors with different scaling |
+| Windows scaling | 100, 125, 150, 200%, and each layout width down to the 480 × 360 minimum (breakpoints: [DESIGN_SYSTEM §6.2](../DESIGN_SYSTEM.md#62-the-size-table)); moving between monitors with different scaling |
 | Long labels | pseudo-localisation (+40% length) and the longest real translations; no clipped controls |
 | Plurals | Slovak and other Slavic forms (1, 2–4, 5+, decimals), per app language |
 | Dates and time | locale formats, week start, 12/24 h, A/B weeks, DST, time zone change, school year rollover |
@@ -149,6 +149,7 @@ Secrets per environment: [../SECRETS_MAP.md](../SECRETS_MAP.md). Note: Supabase'
 | macOS DMG | ad-hoc placeholder, users must allow it manually; not fit for release | Apple Developer ID, notarisation and stapling, `spctl` check |
 | Updater signature (Tauri) | own key, free; not OS signing | key generated, backed up offline |
 | Channels | `latest-stable.json`, `latest-beta.json`, chosen in the app | both hosted and tested |
+| **Licence notices. Blocks the first installer, also an unsigned one** | not done: nothing puts them into the installed app | every installed copy holds `NOTICE` and the licence of the bundled Inter font (`LICENSE.txt`, OFL-1.1), as resources of the bundle or shown in About; checked on an installed build on each platform ([review](../reviews/2026-12-30-inter-font.md), N3) |
 | Source correspondence | tag per build, About links the repository | tag and commit shown in About |
 
 SmartScreen warns about new signed files too until reputation builds.
