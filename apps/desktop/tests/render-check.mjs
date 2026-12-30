@@ -2,10 +2,10 @@
 // at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/shell-shots/check.
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs
 import assert from "node:assert/strict";
-import { execSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -28,12 +28,8 @@ function withApp(env, run, isAlone = false) {
 }
 /** `early` runs as soon as there is a page, before the launch screen has gone. */
 async function startApp(env, runs, early) {
-  // The app is single-instance: a second one would hand over to the first and close.
-  const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
-  for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
-  assert(!isRunning(), "Tabula is already running");
-  const app = spawn(join(root, "target/debug/tabula-desktop.exe"), [], {
-    env: { ...process.env, TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second", ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+  await alone();
+  const app = startCopy(join(root, "target/debug/tabula-desktop.exe"), { ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, {
     stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
     windowsHide: true, // a debug build is a console program
   });
@@ -142,9 +138,7 @@ async function startApp(env, runs, early) {
     }
   } finally {
     socket?.close();
-    app.kill();
-    await new Promise((done) => (app.exitCode === null ? app.once("exit", done) : done()));
-    if (env.TABULA_FIXTURE) rmSync(join(env.TMP ?? tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await end(app);
     await sleep(500);
   }
 }

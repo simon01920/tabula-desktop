@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use tabula_core::reminders::TextArg;
 use tauri::menu::{IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, Manager, Wry};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, Wry};
 
 use crate::commands::{LessonView, Today, TodayState, today_view};
 use crate::reminders::texts::{self, Style};
@@ -27,9 +27,10 @@ pub fn is_shown(app: &AppHandle) -> bool {
     app.tray_by_id(ID).is_some()
 }
 
-/// The single place to switch the tray off, when there is a setting for it.
-pub fn is_enabled() -> bool {
-    true
+/// The single place to switch the tray off, when there is a setting for it. None in a test run: a test copy that is
+/// killed leaves its icon behind, and hundreds of them crashed the taskbar of Windows.
+pub fn tray_wanted(is_test: bool) -> bool {
+    !is_test
 }
 
 /// What changes in the menu. The rest of it are fixed words.
@@ -125,7 +126,8 @@ fn wait(today: &Today) -> Duration {
 }
 
 struct Items {
-    icon: TrayIcon,
+    /// Not the icon itself: Windows drops it only with its last holder, and a thread that never ends must not be one.
+    app: AppHandle,
     now: MenuItem<Wry>,
     next: MenuItem<Wry>,
     tasks: MenuItem<Wry>,
@@ -141,11 +143,14 @@ impl Items {
             }
         }
         self.tasks.set_text(menu_label(&labels.tasks))?;
-        self.icon.set_tooltip(Some(&labels.tooltip))?;
+        let Some(icon) = self.app.tray_by_id(ID) else {
+            return Ok(()); // removed
+        };
+        icon.set_tooltip(Some(&labels.tooltip))?;
         let lines = |labels: &Labels| (labels.now.is_some(), labels.next.is_some());
         // A new menu closes an open one, so only when a line comes or goes.
         if before.map(lines) != Some(lines(labels)) {
-            self.icon.set_menu(Some(self.menu(lines(labels))?))?;
+            icon.set_menu(Some(self.menu(lines(labels))?))?;
         }
         if cfg!(debug_assertions) {
             eprintln!("tray: {labels:?}");
@@ -154,7 +159,7 @@ impl Items {
     }
 
     fn menu(&self, (now, next): (bool, bool)) -> tauri::Result<Menu<Wry>> {
-        let menu = Menu::new(self.icon.app_handle())?;
+        let menu = Menu::new(&self.app)?;
         if now {
             menu.append(&self.now)?;
         }
@@ -162,7 +167,7 @@ impl Items {
             menu.append(&self.next)?;
         }
         if now || next {
-            menu.append(&PredefinedMenuItem::separator(self.icon.app_handle())?)?;
+            menu.append(&PredefinedMenuItem::separator(&self.app)?)?;
         }
         for item in &self.fixed {
             match item {
@@ -175,7 +180,7 @@ impl Items {
 }
 
 /// `open` shows the window, on a view if one is named (see `Frame.svelte`). Nothing else here takes the focus.
-pub fn create(app: &App, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()> {
+pub fn create(app: &AppHandle, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()> {
     let style = app.state::<AppState>().reminders().style();
     let item = |id: &str| -> tauri::Result<Option<MenuItemKind<Wry>>> {
         let label = word(style, id, vec![]);
@@ -238,14 +243,16 @@ pub fn create(app: &App, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()
         builder = builder.icon(icon.clone());
     }
     let items = Items {
-        icon: builder.build(app)?,
+        app: app.clone(),
         now: MenuItem::new(app, "", false, None::<&str>)?,
         next: MenuItem::new(app, "", false, None::<&str>)?,
         tasks: MenuItem::with_id(app, "tasks", "", true, None::<&str>)?,
         fixed,
     };
 
-    let handle = app.handle().clone();
+    builder.build(app)?;
+
+    let handle = app.clone();
     thread::spawn(move || {
         let mut shown: Option<Labels> = None;
         loop {
@@ -288,11 +295,44 @@ pub fn create(app: &App, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()
     Ok(())
 }
 
+/// Takes the icon away for good, before the process ends in a way that Tauri does not see: Windows would keep it. Waits
+/// at most two seconds, for the main loop may hang. [`create`] brings it back.
+pub fn remove(app: &AppHandle) {
+    let (done, is_done) = mpsc::channel();
+    let app = app.clone();
+    thread::spawn(move || {
+        drop(app.remove_tray_by_id(ID));
+        // The icon goes in the main loop, before this.
+        let _ = app.run_on_main_thread(move || {
+            let _ = done.send(());
+        });
+    });
+    let _ = is_done.recv_timeout(Duration::from_secs(2));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::state::{calendar, fixture, zone};
     use tabula_core::Weekday;
+
+    /// Windows gives an icon back only with its last holder. The thread that keeps the menu right never ends by itself, so
+    /// it once kept the icon past the end of the app, and one was left behind for every run.
+    #[test]
+    fn nothing_here_holds_on_to_the_icon() {
+        let (code, _) = include_str!("tray.rs")
+            .split_once("mod tests")
+            .expect("tests");
+        for holder in ["TrayIcon,", "TrayIcon<", "TrayIcon>", "= builder.build("] {
+            assert!(!code.contains(holder), "{holder}");
+        }
+    }
+
+    #[test]
+    fn only_a_test_run_has_no_tray() {
+        assert!(tray_wanted(false));
+        assert!(!tray_wanted(true));
+    }
 
     #[test]
     fn labels_fit_the_shell() {

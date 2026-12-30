@@ -26,8 +26,8 @@ use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
-use crate::MAIN;
 use crate::state::AppState;
+use crate::{MAIN, tray};
 
 /// Between looks while all is well. Each one wakes the web view: at 5 s it doubled the app's idle CPU time.
 const LOOK: Duration = Duration::from_secs(30);
@@ -93,6 +93,7 @@ pub fn start(app: AppHandle) {
         let state = app.state::<AppState>();
         state.leave_note("the window stopped responding, leaving");
         state.close();
+        tray::remove(&app);
         std::process::exit(1);
     });
 }

@@ -58,10 +58,18 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 | `TABULA_TZ` | A time-zone name such as `Europe/Bratislava` |
 | `TABULA_LAUNCH_SLOW` | Milliseconds the first answer of `today` waits: the launch screen stays that long, with its words from 1.5 s and the way out from 10.5 s (3000 or 12000, say) |
 | `TABULA_LAUNCH_FAIL` | `1`: the first answer of `today` is an error of the store, and the launch screen says so at once. "Try again" then works |
-| `TABULA_WINDOW_AT` | `second` (the first monitor that is not the primary one) or `x,y` in logical pixels, such as `100,-1100`: the window opens there and does not take the focus (checked on Windows only). Closing it always quits, never hides it in the tray, and the tray menu does not open it, so that no hidden copy stays behind. If there is no such place (no second monitor, coordinates on no monitor, another value), the app says so on stderr and exits with 1 |
+| `TABULA_WINDOW_AT` | `second` (the first monitor that is not the primary one) or `x,y` in logical pixels, such as `100,-1100`: the window opens there and does not take the focus (checked on Windows only). Closing it always quits the app, and there is no tray icon. If there is no such place (no second monitor, coordinates on no monitor, another value), the app says so on stderr and exits with 1 |
 | `TABULA_UPDATE_FAKE` | A state of the updater to show, such as `ready`, `offline` or `security`; an unknown one prints the list. The update commands work and lead on, but nothing is fetched, written or installed. Without it a development build says `disabled` |
 
-Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-check.mjs` and `perf.mjs` default to `second`); no test window may open on the primary screen. Set `TABULA_FIXTURE` with it, or the real profile and real notifications are used. While a test app runs, a normal start of Tabula is handed to it and shows nothing; a test start while a normal app is open brings that one forward.
+Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-check.mjs` and `perf.mjs` default to `second`); no test window may open on the primary screen. Set `TABULA_FIXTURE` with it, or the real profile and real notifications are used. With both, a test copy runs beside a normal one and neither touches the other.
+
+**Automated runs create no tray icon and end cleanly.** Windows keeps the icon of a killed program until the mouse passes over it; on 2026-12-30 hundreds of them crashed the developer's taskbar. So `TABULA_WINDOW_AT` starts without a tray, and every script starts the app only through `scripts/test-copy.mjs`:
+
+- `alone()` allows one test copy at a time on the whole PC. It waits up to 10 minutes for another one, then fails and names it. Every other `tabula-desktop.exe` counts, an installed one too; only the owner's try-out copy under `.work/tryout` does not, and it is never touched or started.
+- `start()` refuses to run without `TABULA_FIXTURE`, a program without this rule, and one that is older than a file it was built from (Cargo's list beside it, `tabula-desktop.d`): build again.
+- `end()` closes the window, which quits the app with code 0 as it does for a user; no switch is needed for that. It kills only after 10 s and says so, makes sure the process is gone, and removes its folders in the temporary directory. Call it in `finally`; Ctrl+C is covered. When the script itself is killed, its copy is killed with it, and the folders stay until a debug start finds them older than a day.
+- With `TABULA_FIXTURE`, `TABULA_NOW` or `TABULA_TZ` the reminders are simulated and nothing is registered with Windows. Windows knows a test copy by the path of its program, so run it from the same target folder each time.
+- `tauri dev` kills the app at every rebuild and so leaves an icon each time: set `TABULA_WINDOW_AT` and `TABULA_FIXTURE` for it too.
 
 The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
 
