@@ -345,6 +345,29 @@ fn one_writer_per_directory() {
     drop(restore(dir.path(), &backup.path, B, NOW).unwrap());
 }
 
+/// On Unix a child holds copies of all open files between its creation and its own program.
+#[test]
+fn a_store_can_be_opened_again_at_once_while_processes_start() {
+    let dir = tempfile::tempdir().unwrap();
+    let done = AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            while !done.load(Ordering::Relaxed) {
+                Command::new(std::env::current_exe().unwrap())
+                    .arg("--list")
+                    .stdout(Stdio::null())
+                    .status()
+                    .unwrap();
+            }
+        });
+        let failed = (0..200)
+            .filter(|_| Store::open(dir.path(), A, NOW).is_err())
+            .count();
+        done.store(true, Ordering::Relaxed);
+        assert_eq!(failed, 0);
+    });
+}
+
 #[test]
 fn a_reader_skips_and_counts_unknown_record_types() {
     let (dir, store, database) = filled("elementary");

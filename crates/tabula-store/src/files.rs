@@ -85,6 +85,15 @@ impl Lock {
     }
 }
 
+impl Drop for Lock {
+    /// Closing alone is not enough on Unix: the lock belongs to the open file, and a process that is being started has
+    /// a copy of it until it runs its own program. Unlocking ends the lock for all copies.
+    fn drop(&mut self) {
+        // If it fails, closing the file is what is left.
+        let _ = self.0.unlock();
+    }
+}
+
 pub(crate) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
     name.push(suffix);
@@ -211,4 +220,24 @@ pub(crate) fn had_data(dir: &Path, lock: &Lock) -> Result<bool> {
     Ok(!backup::backups(dir)?.is_empty()
         || lock.state()?.0 > 0
         || (!database.try_exists()? && with_suffix(&database, "-wal").try_exists()?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A process that is just being started holds copies of all open files until it runs its own program.
+    #[test]
+    fn a_dropped_lock_is_free_although_a_copy_of_the_file_is_open() {
+        let dir = tempfile::tempdir().unwrap();
+        let lock = Lock::take(dir.path()).unwrap();
+        let copy = lock.0.try_clone().unwrap();
+        assert!(matches!(Lock::take(dir.path()), Err(StoreError::InUse)));
+        drop(lock);
+        let next = Lock::take(dir.path()).unwrap();
+        // Closing the copy does not take the lock from its new holder.
+        drop(copy);
+        assert!(matches!(Lock::take(dir.path()), Err(StoreError::InUse)));
+        drop(next);
+    }
 }
