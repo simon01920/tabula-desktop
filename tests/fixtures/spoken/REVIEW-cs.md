@@ -65,7 +65,24 @@ Made from `cs.json` by `UPDATE_REVIEW=1 cargo test -p tabula-core --test spoken`
 - `měřítko 1 : 50 000` → měřítko jedna ku padesáti tisícům
 - `s. 45 - 52` → Strany čtyřicet pět až padesát dva
 - `v 14 hod.` → v čtrnáct hodin.
-- `od 8 do 14 h` → od osmi do čtrnácti hodin
+- `od 8 do 14 h` → od osmi do čtrnácti
+- `od 8 do 12 h` → od osmi do dvanácti hodin
+- `přijď před 18 h` → přijď před osmnáctou
+- `do 20 h` → do dvaceti
+- `po 15 hod.` → po patnácté.
+- `-5 - 3 °C` → Minus pět až tři stupně Celsia
+- `-10 - -5 °C` → Minus deset až minus pět stupňů Celsia
+- `-5 - 3 = -8` → Minus pět minus tři rovná se minus osm
+- `Vyhráli jsme 3 - 2.` → Vyhráli jsme tři dva.
+- `Prohráli jsme 2 - 5.` → Prohráli jsme dva pět.
+- `Kanada - USA 4 : 2` → Kanada - USA čtyři dva
+- `Tel. 605 - 123 456` → Tel. šest nula pět, jedna dva tři, čtyři pět šest
+- `č. 0905 - 123 456` → Číslo nula devět nula pět, jedna dva tři, čtyři pět šest
+- `PSČ 110 00 - 120 00` → PSČ jedna jedna nula, nula nula, jedna dva nula, nula nula
+- `IBAN CZ65 0800 0000 1920 0014 5399` → IBAN cé zet šest pět, nula osm nula nula, nula nula nula nula, jedna devět dva nula, nula nula jedna čtyři, pět tři devět devět
+- `2 x 3 = 6` → Dva krát tři rovná se šest
+- `2 × 3` → Dva krát tři
+- `2 x denně` → Dvakrát denně
 - `do 2 h` → do dvou hodin
 - `od 2 h` → od dvou hodin
 - `po 2 h` → po dvou hodinách

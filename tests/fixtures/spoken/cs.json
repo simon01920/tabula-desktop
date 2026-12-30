@@ -653,14 +653,201 @@
     "class": "collision",
     "language": "cs",
     "input": "od 8 do 14 h",
-    "spoken": "od osmi do čtrnácti hodin",
-    "map": [["od ", null], ["8", "osmi"], [" do ", null], ["14 h", "čtrnácti hodin"]],
+    "spoken": "od osmi do čtrnácti",
+    "map": [["od ", null], ["8", "osmi"], [" do ", null], ["14 h", "čtrnácti"]],
     "sentences": 1,
     "review": "unchecked",
     "mark": "†"
   },
   {
     "id": "cs-collision-61",
+    "class": "collision",
+    "language": "cs",
+    "input": "od 8 do 12 h",
+    "spoken": "od osmi do dvanácti hodin",
+    "map": [["od ", null], ["8", "osmi"], [" do ", null], ["12 h", "dvanácti hodin"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-62",
+    "class": "collision",
+    "language": "cs",
+    "input": "přijď před 18 h",
+    "spoken": "přijď před osmnáctou",
+    "map": [["přijď před ", null], ["18 h", "osmnáctou"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-63",
+    "class": "collision",
+    "language": "cs",
+    "input": "do 20 h",
+    "spoken": "do dvaceti",
+    "map": [["do ", null], ["20 h", "dvaceti"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-64",
+    "class": "collision",
+    "language": "cs",
+    "input": "po 15 hod.",
+    "spoken": "po patnácté.",
+    "map": [["po ", null], ["15 hod.", "patnácté."]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-65",
+    "class": "collision",
+    "language": "cs",
+    "input": "-5 - 3 °C",
+    "spoken": "Minus pět až tři stupně Celsia",
+    "map": [["-5 - 3 °C", "Minus pět až tři stupně Celsia"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-66",
+    "class": "collision",
+    "language": "cs",
+    "input": "-10 - -5 °C",
+    "spoken": "Minus deset až minus pět stupňů Celsia",
+    "map": [["-10 - -5 °C", "Minus deset až minus pět stupňů Celsia"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-67",
+    "class": "collision",
+    "language": "cs",
+    "input": "-5 - 3 = -8",
+    "spoken": "Minus pět minus tři rovná se minus osm",
+    "map": [["-5", "Minus pět"], [" ", null], ["-", "minus"], [" ", null], ["3", "tři"], [" ", null], ["=", "rovná se"], [" ", null], ["-8", "minus osm"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-68",
+    "class": "collision",
+    "language": "cs",
+    "input": "Vyhráli jsme 3 - 2.",
+    "spoken": "Vyhráli jsme tři dva.",
+    "map": [["Vyhráli jsme ", null], ["3 - 2", "tři dva"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-69",
+    "class": "collision",
+    "language": "cs",
+    "input": "Prohráli jsme 2 - 5.",
+    "spoken": "Prohráli jsme dva pět.",
+    "map": [["Prohráli jsme ", null], ["2 - 5", "dva pět"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-70",
+    "class": "collision",
+    "language": "cs",
+    "input": "Kanada - USA 4 : 2",
+    "spoken": "Kanada - USA čtyři dva",
+    "map": [["Kanada - USA ", null], ["4 : 2", "čtyři dva"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-71",
+    "class": "collision",
+    "language": "cs",
+    "input": "Tel. 605 - 123 456",
+    "spoken": "Tel. šest nula pět, jedna dva tři, čtyři pět šest",
+    "map": [["Tel. ", null], ["605 - 123 456", "šest nula pět, jedna dva tři, čtyři pět šest"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-72",
+    "class": "collision",
+    "language": "cs",
+    "input": "č. 0905 - 123 456",
+    "spoken": "Číslo nula devět nula pět, jedna dva tři, čtyři pět šest",
+    "map": [["č.", "Číslo"], [" ", null], ["0905 - 123 456", "nula devět nula pět, jedna dva tři, čtyři pět šest"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-73",
+    "class": "collision",
+    "language": "cs",
+    "input": "PSČ 110 00 - 120 00",
+    "spoken": "PSČ jedna jedna nula, nula nula, jedna dva nula, nula nula",
+    "map": [["PSČ ", null], ["110 00 - 120 00", "jedna jedna nula, nula nula, jedna dva nula, nula nula"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-74",
+    "class": "collision",
+    "language": "cs",
+    "input": "IBAN CZ65 0800 0000 1920 0014 5399",
+    "spoken": "IBAN cé zet šest pět, nula osm nula nula, nula nula nula nula, jedna devět dva nula, nula nula jedna čtyři, pět tři devět devět",
+    "map": [["IBAN ", null], ["CZ65 0800 0000 1920 0014 5399", "cé zet šest pět, nula osm nula nula, nula nula nula nula, jedna devět dva nula, nula nula jedna čtyři, pět tři devět devět"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-75",
+    "class": "collision",
+    "language": "cs",
+    "input": "2 x 3 = 6",
+    "spoken": "Dva krát tři rovná se šest",
+    "map": [["2", "Dva"], [" ", null], ["x", "krát"], [" ", null], ["3", "tři"], [" ", null], ["=", "rovná se"], [" ", null], ["6", "šest"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-76",
+    "class": "collision",
+    "language": "cs",
+    "input": "2 × 3",
+    "spoken": "Dva krát tři",
+    "map": [["2", "Dva"], [" ", null], ["×", "krát"], [" ", null], ["3", "tři"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-77",
+    "class": "collision",
+    "language": "cs",
+    "input": "2 x denně",
+    "spoken": "Dvakrát denně",
+    "map": [["2 x", "Dvakrát"], [" denně", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "cs-collision-78",
     "class": "collision",
     "language": "cs",
     "input": "do 2 h",
@@ -671,7 +858,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-62",
+    "id": "cs-collision-79",
     "class": "collision",
     "language": "cs",
     "input": "od 2 h",
@@ -682,7 +869,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-63",
+    "id": "cs-collision-80",
     "class": "collision",
     "language": "cs",
     "input": "po 2 h",
@@ -693,7 +880,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-64",
+    "id": "cs-collision-81",
     "class": "collision",
     "language": "cs",
     "input": "do 14.30 h",
@@ -704,7 +891,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-65",
+    "id": "cs-collision-82",
     "class": "collision",
     "language": "cs",
     "input": "od 8 do 14:30",
@@ -715,7 +902,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-66",
+    "id": "cs-collision-83",
     "class": "collision",
     "language": "cs",
     "input": "12 - 15 let",
@@ -726,7 +913,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-67",
+    "id": "cs-collision-84",
     "class": "collision",
     "language": "cs",
     "input": "5 - 8 °C",
@@ -737,7 +924,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-68",
+    "id": "cs-collision-85",
     "class": "collision",
     "language": "cs",
     "input": "1939 - 1945",
@@ -748,7 +935,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-69",
+    "id": "cs-collision-86",
     "class": "collision",
     "language": "cs",
     "input": "(1939 - 1945)",
@@ -759,7 +946,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-70",
+    "id": "cs-collision-87",
     "class": "collision",
     "language": "cs",
     "input": "3 - 5",
@@ -770,7 +957,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-71",
+    "id": "cs-collision-88",
     "class": "collision",
     "language": "cs",
     "input": "5 - 3",
@@ -781,7 +968,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-72",
+    "id": "cs-collision-89",
     "class": "collision",
     "language": "cs",
     "input": "3 - 5 = -2",
@@ -792,7 +979,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-73",
+    "id": "cs-collision-90",
     "class": "collision",
     "language": "cs",
     "input": "12 - 15 = -3",
@@ -803,7 +990,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-74",
+    "id": "cs-collision-91",
     "class": "collision",
     "language": "cs",
     "input": "2x denně",
@@ -814,7 +1001,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-75",
+    "id": "cs-collision-92",
     "class": "collision",
     "language": "cs",
     "input": "1000 kg/m³",
@@ -825,7 +1012,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-76",
+    "id": "cs-collision-93",
     "class": "collision",
     "language": "cs",
     "input": "300 000 km/s",
@@ -836,7 +1023,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-77",
+    "id": "cs-collision-94",
     "class": "collision",
     "language": "cs",
     "input": "3 mld. Kč",
@@ -847,7 +1034,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-78",
+    "id": "cs-collision-95",
     "class": "collision",
     "language": "cs",
     "input": "2 auta",
@@ -858,7 +1045,7 @@
     "mark": "†"
   },
   {
-    "id": "cs-collision-79",
+    "id": "cs-collision-96",
     "class": "collision",
     "language": "cs",
     "input": "602 123 456",

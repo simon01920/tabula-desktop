@@ -65,7 +65,24 @@ Made from `sk.json` by `UPDATE_REVIEW=1 cargo test -p tabula-core --test spoken`
 - `mierka 1 : 50 000` → mierka jedna ku päťdesiattisíc
 - `s. 45 - 52` → Strany štyridsaťpäť až päťdesiatdva
 - `o 14 hod.` → o štrnástej.
-- `od 8 do 14 h` → od ôsmich do štrnástich hodín
+- `od 8 do 14 h` → od ôsmej do štrnástej
+- `od 8 do 12 h` → od ôsmich do dvanástich hodín
+- `príď pred 18 h` → príď pred osemnástou
+- `do 20 h` → do dvadsiatej
+- `po 15 hod.` → po pätnástej.
+- `-5 - 3 °C` → Mínus päť až tri stupne Celzia
+- `-10 - -5 °C` → Mínus desať až mínus päť stupňov Celzia
+- `-5 - 3 = -8` → Mínus päť mínus tri rovná sa mínus osem
+- `Vyhrali sme 3 - 2.` → Vyhrali sme tri dva.
+- `Prehrali sme 2 - 5.` → Prehrali sme dva päť.
+- `Kanada - USA 4 : 2` → Kanada - USA štyri dva
+- `Tel. 0905 - 123 456` → Tel. nula deväť nula päť, jeden dva tri, štyri päť šesť
+- `č. 0905 - 123 456` → Číslo nula deväť nula päť, jeden dva tri, štyri päť šesť
+- `PSČ 811 01 - 821 09` → PSČ osem jeden jeden, nula jeden, osem dva jeden, nula deväť
+- `IBAN SK31 1200 0000 1987 4263 7541` → IBAN es ká tri jeden, jeden dva nula nula, nula nula nula nula, jeden deväť osem sedem, štyri dva šesť tri, sedem päť štyri jeden
+- `2 x 3 = 6` → Dva krát tri rovná sa šesť
+- `2 × 3` → Dva krát tri
+- `2 x denne` → Dvakrát denne
 - `do 2 h` → do dvoch hodín
 - `od 2 h` → od dvoch hodín
 - `po 2 h` → po dvoch hodinách

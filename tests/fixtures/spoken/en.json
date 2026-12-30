@@ -143,6 +143,83 @@
     "mark": "†"
   },
   {
+    "id": "en-collision-14",
+    "class": "collision",
+    "language": "en",
+    "input": "-5 - 3 °C",
+    "spoken": "Minus five to three degrees Celsius",
+    "map": [["-5 - 3 °C", "Minus five to three degrees Celsius"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-15",
+    "class": "collision",
+    "language": "en",
+    "input": "-10 - -5 °C",
+    "spoken": "Minus ten to minus five degrees Celsius",
+    "map": [["-10 - -5 °C", "Minus ten to minus five degrees Celsius"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-16",
+    "class": "collision",
+    "language": "en",
+    "input": "We won 3 - 2.",
+    "spoken": "We won three two.",
+    "map": [["We won ", null], ["3 - 2", "three two"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-17",
+    "class": "collision",
+    "language": "en",
+    "input": "Canada - USA 4 : 2",
+    "spoken": "Canada - USA four two",
+    "map": [["Canada - USA ", null], ["4 : 2", "four two"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-18",
+    "class": "collision",
+    "language": "en",
+    "input": "Tel. 0905 - 123 456",
+    "spoken": "Tel. zero nine zero five, one two three, four five six",
+    "map": [["Tel. ", null], ["0905 - 123 456", "zero nine zero five, one two three, four five six"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-19",
+    "class": "collision",
+    "language": "en",
+    "input": "2 x 3 = 6",
+    "spoken": "Two times three equals six",
+    "map": [["2", "Two"], [" ", null], ["x", "times"], [" ", null], ["3", "three"], [" ", null], ["=", "equals"], [" ", null], ["6", "six"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-20",
+    "class": "collision",
+    "language": "en",
+    "input": "2 × 3",
+    "spoken": "Two times three",
+    "map": [["2", "Two"], [" ", null], ["×", "times"], [" ", null], ["3", "three"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
     "id": "en-cardinal-01",
     "class": "cardinal",
     "language": "en",

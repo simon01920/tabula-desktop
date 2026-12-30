@@ -207,3 +207,19 @@ The range as the default is a good decision.
 - **N5.** The letter x between two numbers (`2 x 3 = 6`) is "x" and not "krát"; `2 x denne` with a space likewise.
 
 **Not checked:** as in section 10, and the finished workspace gates.
+
+## 12. Third check (2026-12-30)
+
+**VERDICT: PASS.** N1 to N5 are **RESOLVED**, and the `PROVENANCE.md` row (S11) is there. Checked: the uncommitted changes on top of `e8c67ac`, in a fresh copy. SHA-256 over `<blob>  <path>` of `src/spoken`, `tests/spoken*`, `tests/fixtures/spoken` and `READ_ALOUD.md` (sorted, LF): `63a4f49246b7fc5a7fce3e7dec738cb57bf0de4720937bb163fc2c52f17bb0d6`.
+
+| Finding | Inputs and what is spoken |
+|---|---|
+| N1 | `-5 - 3 °C`, `-5 – 3 °C`, `−5 - 3 °C` → mínus päť až tri stupne; `-10 - -5 °C` → mínus desať až mínus päť; `x = -5 - 3` stays a calculation |
+| N2 | `pred 18 h` → pred osemnástou; `do 20 h.`, `po 15 hod.`, `od 14 do 16 h` as clock times; `do 12 h`, `do 30 h`, `po 36 h` stay durations |
+| N3 | `Vyhrali sme 3 - 2.`, `Prehrali sme 2 - 5.`, `Kanada - USA 4 : 2`, `Stav 0 - 0` → two numbers; `Bratislava - Košice 5 - 8 h` stays a range |
+| N4 | `Tel. 0905 - 123 456`, `tel. 02/1234 5678`, IBAN, PSČ → digit by digit; `č. 214 - 218` a range |
+| N5 | `2 x 3 = 6`, `4 x 100 m`, `2x3` → krát; `2 x denne` → dvakrát; `2 x + 3 = 5` keeps the letter |
+
+Czech and English neighbours are right too. 23 unit, 7 fixture and 6 property tests, format, and Clippy for the library and the `spoken` tests pass; fixtures 225, 213 and 101. 100,000 hostile texts in three languages: 0 failures. Worst speed is linear: 6.0 s for 1 MB of `24²č.`, 0.12 s for 20 kB.
+
+Two rare readings to know, no action needed: `-3 - -8 °C` (falling, both below zero) → "mínus tri mínus mínus osem"; `Vyhrali sme 3 - 5 cien.` → "tri päť cien". The native-speaker review stays open.

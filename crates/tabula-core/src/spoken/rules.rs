@@ -39,6 +39,7 @@ pub fn best(text: &Text, i: usize) -> Option<Hit> {
     // Within a kind the order decides between matches of equal length.
     const WORD: &[Rule] = &[
         link,
+        account,
         abbreviations::hit,
         school_class,
         english_date,
@@ -46,6 +47,7 @@ pub fn best(text: &Text, i: usize) -> Option<Hit> {
         ordinal,
         roman_part,
         code,
+        times_letter,
         power,
         letter,
     ];
@@ -613,10 +615,28 @@ fn in_expression(text: &Text, j: usize) -> bool {
                 && (matches!(text.before(j), Some(Kind::Digits))
                     || sign(text.visible_before(j))
                     || sign(text.visible_after(j + 1)));
-            letter || is_unit(text, j)
+            letter || is_unit(text, j) || is_times(text, j)
         }
         None => false,
     }
+}
+
+/// Whether the letter x at `i` stands for "times": `2 x 3`, `10 cm x 15 cm`.
+fn is_times(text: &Text, i: usize) -> bool {
+    if i == 0 || !matches!(text.at(i), "x" | "X") || text.is_gap(i - 1) != text.is_gap(i + 1) {
+        return false;
+    }
+    let left = text.skip_back(i);
+    // "0x1F" is a code.
+    let number = text
+        .digits(left)
+        .is_some_and(|digits| digits != "0" || left < i - 1);
+    (number || is_unit(text, left)) && text.digits(text.skip_gap(i + 1)).is_some()
+}
+
+fn times_letter(text: &Text, i: usize) -> Option<Hit> {
+    let word = operator_word(text.language, '×')?;
+    is_times(text, i).then(|| Hit::new(i + 1, word.to_owned()))
 }
 
 /// A unit behind its number.
@@ -645,7 +665,8 @@ fn expression(text: &Text, i: usize) -> std::ops::Range<usize> {
 /// Whether the formula around the dash or colon at `i` has a sign that only maths uses.
 /// A fraction line does not count: "A-1/2" may be a code.
 fn in_formula(text: &Text, i: usize) -> bool {
-    expression(text, i).any(|j| j != i && !text.is(j, '/') && is_maths(text.kind(j)))
+    expression(text, i)
+        .any(|j| j != i && !text.is(j, '/') && (is_maths(text.kind(j)) || is_times(text, j)))
 }
 
 /// Whether `i` has something to calculate with on its left and on its right side.
@@ -714,30 +735,82 @@ fn is_division(text: &Text, i: usize) -> bool {
     text.is_gap(i - 1) && digits && !grouped && !chained && !near_score_word(text, i)
 }
 
-/// Whether "zápas", "vyhrali" or the like stands before the numbers at `i`, or "pre" behind them.
+/// Whether the numbers around the colon at `i` are a score.
 fn near_score_word(text: &Text, i: usize) -> bool {
-    let stems: &[&str] = match text.language {
-        Slovak => &[
-            "skóre", "zápas", "vyhra", "prehra", "remíz", "výsled", "porazi", "gól",
-        ],
-        Czech => &[
-            "skóre", "zápas", "vyhr", "prohr", "remíz", "výsled", "porazi", "gól",
-        ],
-        English => &[
-            "score", "won", "win", "lost", "beat", "match", "drew", "result",
-        ],
-    };
     let end = number(text, text.skip_gap(i + 1)).map_or(i, |number| number.end);
     let behind = text.next_words(end);
     let winner = behind
         .first()
         .is_some_and(|word| matches!(word.as_str(), "pre" | "pro" | "for"));
-    winner || after_word(text, i, stems)
+    winner || after_score_word(text, i) || after_two_names(text, i)
+}
+
+/// "zápas", "vyhrali" or the like up to three words before `i`.
+fn after_score_word(text: &Text, i: usize) -> bool {
+    // "$": the whole word.
+    let stems: &[&str] = match text.language {
+        Slovak => &[
+            "skóre", "zápas", "vyhral", "výhr", "prehral", "prehr", "remíz", "výsled", "porazi",
+            "gól", "stav$", "stave$", "stavom$",
+        ],
+        Czech => &[
+            "skóre", "zápas", "vyhrál", "výhr", "prohrál", "prohr", "remíz", "výsled", "porazi",
+            "gól", "stav$", "stavu$", "stavem$",
+        ],
+        English => &[
+            "score", "won$", "win$", "wins$", "lost$", "lose$", "beat", "match", "drew$", "result",
+        ],
+    };
+    after_word(text, i, stems)
+}
+
+/// `Kanada - USA 4 : 2`: two capitalised names with a dash between them before the numbers at `i`.
+/// Earlier results may stand between: `4 : 2 (1 : 0`.
+fn after_two_names(text: &Text, i: usize) -> bool {
+    let mut j = i;
+    for _ in 0..24 {
+        let result = matches!(
+            text.before(j),
+            Some(Kind::Digits | Kind::Space | Kind::Sign(':' | ',' | '(' | ')' | '-' | '–' | '−'))
+        );
+        if !result {
+            break;
+        }
+        j -= 1;
+    }
+    // The second name has at most three words.
+    for _ in 0..3 {
+        if j == 0 || !text.is_capitalised(j - 1) {
+            return false;
+        }
+        let before = text.skip_back(j - 1);
+        if before > 0 && text.is_dash(before) {
+            let name = text.skip_back(before);
+            return name < before && text.is_capitalised(name);
+        }
+        j = before + 1;
+    }
+    false
+}
+
+/// Whether the two whole numbers around a dash are a score: both small, with nothing counted
+/// behind them.
+fn is_score(text: &Text, i: usize, first: &Number, second: &Number) -> bool {
+    let small = |n: &Number| n.whole().is_some_and(|n| n < 100);
+    small(first)
+        && small(second)
+        && units::unit_after(text, second.end).is_none()
+        && noun_in(text.language, &text.next_words(second.end)).is_none()
+        && !after_structure(text, i)
+        && (after_score_word(text, i) || after_two_names(text, i))
 }
 
 /// `10–18` with an optional unit: a range, a minus or a score.
 fn range(text: &Text, i: usize) -> Option<Hit> {
     let language = text.language;
+    if after_digit_word(text, i) {
+        return None;
+    }
     let first = number(text, i)?;
     let dash = text.skip_gap(first.end);
     if !text.is_dash(dash) {
@@ -752,7 +825,8 @@ fn range(text: &Text, i: usize) -> Option<Hit> {
     let unit = units::unit_after(text, second.end);
     // Also a hyphen between spaces is a range when the second number is larger: "1939 - 1945".
     // It is a minus, see `is_minus`, in a formula and in a chain: "10 - 3 - 5".
-    if spaced && !text.is(dash, '–') {
+    let score = is_score(text, i, &first, &second) && !in_formula(text, dash);
+    if spaced && !text.is(dash, '–') && !score {
         let chained =
             is_minus(text, text.skip_back(i)) || is_minus(text, text.skip_gap(second.end));
         if !rising || in_formula(text, dash) || chained {
@@ -766,7 +840,7 @@ fn range(text: &Text, i: usize) -> Option<Hit> {
         || (!rising && !spaced && text.is(dash, '−'));
     let joint = match (maths, rising) {
         (true, _) => format!(" {} ", minus(language)),
-        (_, true) => dash_word(language).to_owned(),
+        (_, true) if !score => dash_word(language).to_owned(),
         _ => " ".to_owned(),
     };
     let say = |gender, case| {
@@ -790,7 +864,7 @@ fn range(text: &Text, i: usize) -> Option<Hit> {
         (None, Some(from), Some(to)) if !maths => [from, to]
             .map(|year| words::year(language, year))
             .join(&joint),
-        _ if maths || !rising => say(Masculine, Nominative),
+        _ if maths || score || !rising => say(Masculine, Nominative),
         _ => {
             let (gender, case) = match second.whole() {
                 Some(n) => agreement(text, i, second.end, n),
@@ -821,7 +895,11 @@ fn after_word(text: &Text, i: usize, stems: &[&str]) -> bool {
             Some(Kind::Sign('.' | '!' | '?' | ';')) => return false,
             Some(Kind::Word) => {
                 let word = text.lower(j);
-                if stems.iter().any(|stem| word.starts_with(stem)) {
+                let found = |stem: &&str| match stem.strip_suffix('$') {
+                    Some(whole) => word == whole,
+                    None => word.starts_with(*stem),
+                };
+                if stems.iter().any(found) {
                     return true;
                 }
                 words += 1;
@@ -1098,6 +1176,66 @@ fn after_digit_word(text: &Text, i: usize) -> bool {
 /// More groups than any telephone or account number has.
 const MOST_GROUPS: usize = 20;
 
+/// Groups of digits from `start` on; `next` finds the group behind the token it is given.
+fn collect_groups<'t>(
+    text: &Text<'t>,
+    start: usize,
+    next: impl Fn(usize) -> Option<usize>,
+) -> (Vec<&'t str>, usize) {
+    let mut groups = vec![text.at(start)];
+    let mut end = start + 1;
+    while groups.len() < MOST_GROUPS
+        && let Some(group) = next(end)
+    {
+        groups.push(text.at(group));
+        end = group + 1;
+    }
+    (groups, end)
+}
+
+/// Whether "č." or "No." stands before `i`.
+fn after_number_word(text: &Text, i: usize) -> bool {
+    let word = text.previous_word(i).filter(|(_, dotted)| *dotted);
+    word.is_some_and(|(word, _)| matches!(text.lower(word).as_str(), "č" | "no"))
+}
+
+/// Whether the digits at `i` are read one by one.
+pub fn is_code_number(text: &Text, i: usize) -> bool {
+    digit_string(text, i).is_some()
+}
+
+/// An IBAN: two letters, two digits and groups of four, or all in one.
+fn account(text: &Text, i: usize) -> Option<Hit> {
+    let language = text.language;
+    let country = text.word(i)?;
+    let check = text.digits(i + 1)?;
+    if country.len() != 2 || !country.bytes().all(|b| b.is_ascii_uppercase()) {
+        return None;
+    }
+    let (groups, end) = collect_groups(text, i + 1, |end| {
+        let group = text.digits(end + 1).filter(|_| text.is_gap(end))?;
+        (group.len() <= 4).then_some(end + 1)
+    });
+    let spaced = check.len() == 2 && groups.len() >= 4 && groups[1..4].iter().all(|g| g.len() == 4);
+    if !spaced && !(14..=32).contains(&check.len()) {
+        return None;
+    }
+    let (groups, end) = if spaced {
+        (groups, end)
+    } else {
+        (vec![check], i + 2)
+    };
+    let letters: Vec<_> = country
+        .chars()
+        .map(|c| words::letter(language, c).map_or_else(|| c.to_string(), str::to_owned))
+        .collect();
+    let digits: Vec<_> = groups.iter().map(|g| words::digits(language, g)).collect();
+    Some(Hit::new(
+        end,
+        format!("{} {}", letters.join(" "), digits.join(", ")),
+    ))
+}
+
 fn digit_string(text: &Text, i: usize) -> Option<Hit> {
     let plus = text.is(i, '+');
     if plus && matches!(text.before(i), Some(Kind::Word | Kind::Digits)) {
@@ -1109,35 +1247,43 @@ fn digit_string(text: &Text, i: usize) -> Option<Hit> {
     let zero = first.len() > 1 && first.starts_with('0');
     // Groups with spaces (`shortest` digits each) or with hyphens.
     let groups = |shortest: usize, dashes: bool| {
-        let mut groups = vec![first];
-        let mut end = start + 1;
-        while groups.len() < MOST_GROUPS
-            && (if dashes {
-                text.is_dash(end)
-            } else {
-                text.is_gap(end)
-            })
-            && let Some(group) = text.digits(end + 1)
-            && group.len() >= shortest
-        {
-            groups.push(group);
-            end += 2;
-        }
-        (groups, end)
+        let is_joint = |end| match dashes {
+            true => text.is_dash(end),
+            false => text.is_gap(end),
+        };
+        collect_groups(text, start, |end| {
+            let group = text.digits(end + 1).filter(|_| is_joint(end))?;
+            (group.len() >= shortest).then_some(end + 1)
+        })
+    };
+    // Groups with spaces, hyphens with or without spaces, or a slash: "0905 - 123 456".
+    let any_groups = |shortest: usize| {
+        collect_groups(text, start, |end| {
+            let sign = text.skip_gap(end);
+            let dash = text.is_dash(sign) || text.is(sign, '/');
+            let next = if dash { text.skip_gap(sign + 1) } else { sign };
+            let group = text.digits(next).filter(|_| next > end)?;
+            let least = if dash && shortest < 3 { 1 } else { shortest };
+            (group.len() >= least).then_some(next)
+        })
     };
     let total = |groups: &[&str]| groups.iter().map(|group| group.len()).sum::<usize>();
     let hyphenated = groups(1, true);
+    let numbered = after_number_word(text, i);
     let (groups, end) =
         if hyphenated.0.len() >= 3 && (plus || keyword || zero || !is_minus(text, start + 1)) {
-            hyphenated
+            any_groups(2)
         } else if plus || keyword {
-            let found = groups(2, false);
+            let found = any_groups(2);
             if plus && total(&found.0) < 7 {
                 return None;
             }
             found
         } else if zero {
-            groups(3, false)
+            any_groups(3)
+        } else if numbered && any_groups(2).0.len() >= 3 && number(text, i)?.end < any_groups(2).1 {
+            // "č. 123 - 456 789"; "č. 214 - 218" are two numbers and "č. 1 250 000" is one.
+            any_groups(2)
         } else {
             let found = groups(2, false);
             let (loose, _) = &found;
@@ -1429,8 +1575,8 @@ fn time_at(text: &Text, i: usize, preposition: &str) -> Option<Time> {
     Some(time)
 }
 
-/// `o 14 hod.`: a full hour. After "od" also a bare number, if "do" with minutes follows:
-/// `od 8 do 14:30`.
+/// `o 14 hod.`, `pred 18 h`: a full hour; after "do", "od", "po" and "pred" only from 13 on, see
+/// `hours`. After "od" also a bare number, if "do" with a time follows: `od 8 do 14:30`.
 fn hour_at(text: &Text, i: usize, preposition: &str) -> Option<Time> {
     let hour = short(text, i, 0..=24)?;
     let mut time = Time {
@@ -1440,31 +1586,28 @@ fn hour_at(text: &Text, i: usize, preposition: &str) -> Option<Time> {
         stop: false,
     };
     let at = match text.language {
-        Slovak => preposition == "o",
-        Czech => matches!(preposition, "v" | "ve"),
-        English => false,
-    };
-    if at {
-        let marker = text.skip_gap(i + 1);
-        if !matches!(text.at(marker), "h" | "hod") || text.is(marker + 1, '/') {
-            return None;
-        }
+        Slovak => preposition == "o" || (hour >= 13 && preposition == "pred"),
+        Czech => matches!(preposition, "v" | "ve") || (hour >= 13 && preposition == "před"),
+        English => return None,
+    } || (hour >= 13 && matches!(preposition, "do" | "od" | "po"));
+    let marker = text.skip_gap(i + 1);
+    if at && matches!(text.at(marker), "h" | "hod") && !text.is(marker + 1, '/') {
         time.stop = text.at(marker) == "hod" && text.is(marker + 1, '.');
         time.end = marker + 1 + usize::from(time.stop);
         return Some(time);
     }
     let until = i + 4;
-    let closed = text.language != English
-        && preposition == "od"
+    let closed = preposition == "od"
         && text.is_gap(i + 1)
         && text.at(i + 2) == "do"
         && text.is_gap(i + 3)
-        && time_at(text, until, "do").is_some_and(|time| !text.is(until + 1, '.') || time.stop);
+        && (time_at(text, until, "do").is_some_and(|time| !text.is(until + 1, '.') || time.stop)
+            || hour_at(text, until, "do").is_some());
     closed.then_some(time)
 }
 
 /// `do 2 h`, `po 2 hod.`: number and noun in the case of the preposition. That is right for a
-/// duration and still understood for a time of day.
+/// duration and still understood for a time of day. From 13 to 24 it is a time, see `hour_at`.
 fn hours(text: &Text, i: usize) -> Option<Hit> {
     let language = text.language;
     let case = match (language, text.previous_lower(i).as_str()) {
@@ -1479,7 +1622,7 @@ fn hours(text: &Text, i: usize) -> Option<Hit> {
     if !matches!(text.at(marker), "h" | "hod") || text.is(marker + 1, '/') {
         return None;
     }
-    let n = n.whole()?;
+    let n = n.whole().filter(|n| !(13..=24).contains(n))?;
     let stop = text.at(marker) == "hod" && text.is(marker + 1, '.');
     let noun = nouns::noun_form(language, "hodina", case, n != 1)?;
     let count = words::cardinal(language, n, Feminine, case);
@@ -1928,6 +2071,44 @@ fn operator(text: &Text, i: usize) -> Option<Hit> {
     sign_word(text, i).map(|word| Hit::new(i + 1, word.to_owned()))
 }
 
+/// `-5 - 3 °C`, `-10 – -5 °C`: a range that begins below zero.
+fn negative_range(text: &Text, i: usize) -> Option<Hit> {
+    let language = text.language;
+    let first = number(text, i + 1)?;
+    let dash = text.skip_gap(first.end);
+    let spaced = dash > first.end;
+    if !text.is_dash(dash) || text.is_gap(dash + 1) != spaced {
+        return None;
+    }
+    let start = text.skip_gap(dash + 1);
+    let below_zero = text.is_dash(start);
+    let second = number(text, start + usize::from(below_zero))?;
+    let rising = !below_zero || first.compare(&second) == Ordering::Greater;
+    let unit = units::unit_after(text, second.end);
+    let behind = text.skip_gap(second.end);
+    let chained = text.is_dash(behind) && text.digits(text.skip_gap(behind + 1)).is_some();
+    if !rising || chained || in_formula(text, dash) {
+        return None;
+    }
+    let gender = unit.as_ref().map_or(Masculine, Unit::gender);
+    let minus = minus(language);
+    let [from, to] = [&first, &second].map(|n| n.say(language, gender, Nominative));
+    let sign = if below_zero {
+        format!("{minus} ")
+    } else {
+        String::new()
+    };
+    let say = format!("{minus} {from}{}{sign}{to}", dash_word(language));
+    Some(match unit {
+        Some(unit) => Hit {
+            end: unit.end,
+            say: format!("{say} {}", unit.say(language, second.amount())),
+            stop: unit.stop,
+        },
+        None => Hit::new(second.end, say),
+    })
+}
+
 /// A minus directly before a number: `-5 °C`.
 fn negative(text: &Text, i: usize) -> Option<Hit> {
     let free = match text.before(i) {
@@ -1939,6 +2120,9 @@ fn negative(text: &Text, i: usize) -> Option<Hit> {
     };
     if !text.is_dash(i) || !free {
         return None;
+    }
+    if let Some(hit) = negative_range(text, i) {
+        return Some(hit);
     }
     let numbers: [Rule; 4] = [range, fraction, measure, cardinal];
     let hits = numbers.iter().filter_map(|rule| rule(text, i + 1));
@@ -2048,8 +2232,9 @@ fn code(text: &Text, i: usize) -> Option<Hit> {
     if !mixed(end) {
         return None;
     }
-    // Only now, as it costs more: a minus ends the code.
-    end = (i..end).find(|&j| is_minus(text, j)).unwrap_or(end);
+    // Only now, as it costs more: a minus or a times sign ends the code.
+    let sign = |&j: &usize| is_minus(text, j) || is_times(text, j);
+    end = (i..end).find(sign).unwrap_or(end);
     if !mixed(end) {
         return None;
     }
@@ -2117,12 +2302,14 @@ fn how_often(text: &Text, i: usize) -> Option<Hit> {
         .parse()
         .ok()
         .filter(|n| (1..1_000_000).contains(n))?;
-    if !matches!(text.at(i + 1), "x" | "×") || !text.is_gap(i + 2) || in_formula(text, i + 1) {
+    // "2x denne", "2 x denne"
+    let sign = text.skip_gap(i + 1);
+    if !matches!(text.at(sign), "x" | "×") || !text.is_gap(sign + 1) || in_formula(text, sign) {
         return None;
     }
-    let word = text.word(i + 3)?;
-    let counted = text.single_letter(i + 3).is_none() || (language == English && word == "a");
-    counted.then(|| Hit::new(i + 2, words::times(language, n, "krát")))
+    let word = text.word(sign + 2)?;
+    let counted = text.single_letter(sign + 2).is_none() || (language == English && word == "a");
+    counted.then(|| Hit::new(sign + 1, words::times(language, n, "krát")))
 }
 
 /// The placeholder of a formula block.

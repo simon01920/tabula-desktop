@@ -198,7 +198,7 @@ fn expand(text: &Text, i: usize, end: usize, words: &str, usage: Use) -> Option<
         Noun if number => {
             let case = case_at(text, i, 3);
             // "s. 12–18": pages.
-            let plural = text.digits(next).is_some() && {
+            let plural = text.digits(next).is_some() && !rules::is_code_number(text, next) && {
                 let dash = text.skip_gap(next + 1);
                 text.is_dash(dash) && text.digits(text.skip_gap(dash + 1)).is_some()
             };

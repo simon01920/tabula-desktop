@@ -415,8 +415,12 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | range – minus – score: `12–18`, `x = 10–3`, `x = 3–5`, `3–2` | a maths sign **on either side** makes it a **minus**; otherwise rising is a **range**, falling a **score** | in a formula a dash is never a range |
 | minus – code: `x-3 = 5`, `2x-3 = 7`, `x²-4 = 0`, `x−3`; `A-12` | with a maths sign (= + × · ÷ < > ≤ ≥ ≈ ± √) in the same formula, behind a power, or written with the real minus sign `−`: **minus**. Otherwise **code** | the formula reaches as far as numbers, single letters, units, signs and brackets go. A falling pair with `−` (`10−3`) is a minus, not a score. **Known limit:** `x-3` alone, with a keyboard hyphen, is read as a code |
 | division – ratio, score, time: `12 : 4 = 3`, `12 : 4`; `3:2`, `10:12` | a colon between two operands is **division** with a maths sign in the same formula, or with a space on both sides. Otherwise the rows for ratio, score and time | it stays a **ratio** after a ratio word or before a thousands group without a maths sign, a **score** near a word such as "zápas", "vyhrali", "skóre" or in a chain (`3 : 2 : 1`), a **time** when a time preposition or minutes and hours stand with it (`8:45 + 15 min`) |
-| full hour – duration: `o 14 hod.`; `do 2 h`, `od 2 h`, `po 2 h` | after "o" (Czech "v", "ve") a bare number with "h" or "hod." is a **time**. After "do", "od", "po", "pred" / "před" it is a **cardinal with "hodina"** in the case of the preposition ("do dvoch hodín") | right for a duration and still understood for a time of day. With minutes it is always a time (`do 14:30`, `do 14.30 h`), and then also the bare hour in `od 8 do 14:30` |
-| how often – unknown x: `2x denne`, `2x + 1 = 5` | `x` or `×` directly behind a whole number and before a word: **how often**; otherwise the letter | `2x` before a sign, a single letter or the end stays algebra |
+| full hour – duration: `o 14 hod.`, `pred 18 h`; `do 2 h`, `po 2 h` | after "o" (Czech "v", "ve") a bare number with "h" or "hod." is a **time**. After "do", "od", "po", "pred" / "před" a number from **13 to 24** is a **time** ("pred osemnástou"); below 13 and above 24 it is a **cardinal with "hodina"** in the case of the preposition ("do dvoch hodín") | the cardinal is right for a duration and still understood for a time of day. With minutes it is always a time (`do 14:30`, `do 14.30 h`), and then also the bare hour in `od 8 do 14:30` and `od 8 do 14 h`. **Known limit:** `do 24 h` or `po 15 h` meant as a duration is read as a time. English has no such form |
+| range below zero: `-5 - 3 °C`, `-10 - -5 °C` | **range** when the second number is larger, counted with the signs | the sign of a number is not an operator. With a maths sign (`-5 - 3 = -8`) a **minus** |
+| score – range, minus, division: `Vyhrali sme 3 - 2`, `Kanada - USA 4 : 2` | **score** for two whole numbers below 100 with nothing counted behind them, after a sports word up to three words before ("vyhrali", "prehrali", "skóre", "zápas", "stav", "won", "lost" …) or directly after two capitalised names with a dash between them | a maths sign in the expression wins. **Known limits:** one name, names without a dash or in small letters, other verbs: range, minus or division; two names before a range (`Jana - Eva 2 - 5`): score |
+| code – range: `Tel. 0905 - 123 456`, `č. 0905 - 123 456`; `č. 214 - 218` | **digit by digit**, never a range, after "tel.", "PSČ", "IBAN" and the like, and after a leading zero before a group of 3 or more digits. After "č." / "No." with a leading zero or with 3 groups or more | **known limit:** two groups after "č." without a leading zero are two numbers, a range. An IBAN is known by its form: two letters, two digits, groups of four |
+| times – unknown x: `2 x 3`, `10 x 15 cm`; `2x + 3` | the letter x between two numbers, with a space on both sides or on none, is **times** and counts as a maths sign; otherwise the letter |  `2 × 3` is always times |
+| how often – unknown x: `2x denne`, `2x + 1 = 5` | `x` or `×` behind a whole number, also with a space (`2 x denne`), and before a word: **how often**; otherwise the letter | `2x` before a sign, a single letter or the end stays algebra |
 | minus – dash: `-5 °C`, `x = -3` | **minus** | the sign stands directly before the number, with a space, a bracket, an operator or the start before it |
 | hyphen – range – date: `2025-03-15` | **date** | year, month, day in this form; longest match |
 | hyphen in a word or code – minus: `A-12`, `5-krát`, `slovensko-český` | **word or code** | a letter stands directly on one side: the hyphen is silent, never a minus |
@@ -500,7 +504,24 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | `mierka 1 : 50 000` → mierka jedna ku päťdesiattisíc | `měřítko 1 : 50 000` → měřítko jedna ku padesáti tisícům |
 | `s. 45 - 52` → strany štyridsaťpäť až päťdesiatdva | `s. 45 - 52` → strany čtyřicet pět až padesát dva |
 | `o 14 hod.` → o štrnástej | `v 14 hod.` → v čtrnáct hodin |
-| `od 8 do 14 h` → od ôsmich do štrnástich hodín | `od 8 do 14 h` → od osmi do čtrnácti hodin |
+| `od 8 do 14 h` → od ôsmej do štrnástej | `od 8 do 14 h` → od osmi do čtrnácti |
+| `od 8 do 12 h` → od ôsmich do dvanástich hodín | `od 8 do 12 h` → od osmi do dvanácti hodin |
+| `príď pred 18 h` → príď pred osemnástou | `přijď před 18 h` → přijď před osmnáctou |
+| `do 20 h` → do dvadsiatej | `do 20 h` → do dvaceti |
+| `po 15 hod.` → po pätnástej | `po 15 hod.` → po patnácté |
+| `-5 - 3 °C` → mínus päť až tri stupne Celzia | `-5 - 3 °C` → minus pět až tři stupně Celsia |
+| `-10 - -5 °C` → mínus desať až mínus päť stupňov Celzia | `-10 - -5 °C` → minus deset až minus pět stupňů Celsia |
+| `-5 - 3 = -8` → mínus päť mínus tri rovná sa mínus osem | `-5 - 3 = -8` → minus pět minus tři rovná se minus osm |
+| `Vyhrali sme 3 - 2.` → Vyhrali sme tri dva. | `Vyhráli jsme 3 - 2.` → Vyhráli jsme tři dva. |
+| `Prehrali sme 2 - 5.` → Prehrali sme dva päť. | `Prohráli jsme 2 - 5.` → Prohráli jsme dva pět. |
+| `Kanada - USA 4 : 2` → Kanada - USA štyri dva | `Kanada - USA 4 : 2` → Kanada - USA čtyři dva |
+| `Tel. 0905 - 123 456` → Tel. nula deväť nula päť, jeden dva tri, štyri päť šesť | `Tel. 605 - 123 456` → Tel. šest nula pět, jedna dva tři, čtyři pět šest |
+| `č. 0905 - 123 456` → číslo nula deväť nula päť, jeden dva tri, štyri päť šesť | `č. 0905 - 123 456` → číslo nula devět nula pět, jedna dva tři, čtyři pět šest |
+| `PSČ 811 01 - 821 09` → PSČ osem jeden jeden, nula jeden, osem dva jeden, nula deväť | `PSČ 110 00 - 120 00` → PSČ jedna jedna nula, nula nula, jedna dva nula, nula nula |
+| `IBAN SK31 1200 0000 1987 4263 7541` → IBAN es ká tri jeden, jeden dva nula nula, nula nula nula nula, jeden deväť osem sedem, štyri dva šesť tri, sedem päť štyri jeden | `IBAN CZ65 0800 0000 1920 0014 5399` → IBAN cé zet šest pět, nula osm nula nula, nula nula nula nula, jedna devět dva nula, nula nula jedna čtyři, pět tři devět devět |
+| `2 x 3 = 6` → dva krát tri rovná sa šesť | `2 x 3 = 6` → dva krát tři rovná se šest |
+| `2 × 3` → dva krát tri | `2 × 3` → dva krát tři |
+| `2 x denne` → dvakrát denne | `2 x denně` → dvakrát denně |
 | `do 2 h` → do dvoch hodín | `do 2 h` → do dvou hodin |
 | `od 2 h` → od dvoch hodín | `od 2 h` → od dvou hodin |
 | `po 2 h` → po dvoch hodinách | `po 2 h` → po dvou hodinách |
@@ -521,7 +542,7 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | `2 autá` → dve autá | `2 auta` → dvě auta |
 | `602 123 456` → šesťsto dva miliónov stodvadsaťtritisíc štyristo päťdesiatšesť | `602 123 456` → šest set dva milionů sto dvacet tři tisíc čtyři sta padesát šest |
 
-English: `x−3` → x minus three; `2x-3 = 7` → two x minus three equals seven; `12 : 4 = 3` → twelve divided by four equals three; `1000 kg/m³` → one thousand kilograms per cubic metre; `2x a day` → two times a day; `pp. 45 - 52` → pages forty-five to fifty-two; `12 - 15 pupils` → twelve to fifteen pupils; `12 - 15 = -3` → twelve minus fifteen equals minus three; `1939 - 1945` → nineteen thirty-nine to nineteen forty-five; `(1939 - 1945)` → (nineteen thirty-nine to nineteen forty-five); `3 - 5` → three to five; `5 - 3` → five minus three; `3 - 5 = -2` → three minus five equals minus two (all †).
+English: `x−3` → x minus three; `2x-3 = 7` → two x minus three equals seven; `12 : 4 = 3` → twelve divided by four equals three; `1000 kg/m³` → one thousand kilograms per cubic metre; `2x a day` → two times a day; `pp. 45 - 52` → pages forty-five to fifty-two; `12 - 15 pupils` → twelve to fifteen pupils; `12 - 15 = -3` → twelve minus fifteen equals minus three; `1939 - 1945` → nineteen thirty-nine to nineteen forty-five; `(1939 - 1945)` → (nineteen thirty-nine to nineteen forty-five); `3 - 5` → three to five; `5 - 3` → five minus three; `3 - 5 = -2` → three minus five equals minus two; `-5 - 3 °C` → minus five to three degrees Celsius; `-10 - -5 °C` → minus ten to minus five degrees Celsius; `We won 3 - 2.` → We won three two.; `Canada - USA 4 : 2` → Canada - USA four two; `Tel. 0905 - 123 456` → Tel. zero nine zero five, one two three, four five six; `2 x 3 = 6` → two times three equals six; `2 × 3` → two times three (all †).
 
 **Counted things**
 
@@ -702,6 +723,8 @@ Rules alone cannot decline a language fully: that needs an analysis of the whole
 | masculine personal "dvaja, traja, štyria" for listed nouns and the endings -ovia, -telia | other persons: "dva", "tri" |
 | minus and division in formulas (rows "minus – code" and "division") | `x-3` alone with a keyboard hyphen: a code. `od V.A. Nováka`: initials behind a preposition are read as a school class |
 | ranges typed with a hyphen between spaces (`1939 - 1945`) | `3 - 5` meant as a calculation, without an equals sign: a range |
+| scores after a sports word or two names with a dash; codes after "tel.", "PSČ", "IBAN" | other scores: range, minus or division; `č. 214 - 218`: a range |
+| hours from 13 to 24 after "pred", "po", "do", "od" as times | `do 24 h` as a duration: read as a time |
 | dates in the genitive or with a written month | numeric dates in other cases: genitive |
 | cardinals up to 999 999 999 999, ordinals to 100. | above: digit by digit; ordinals: cardinal |
 | "5-krát" → "päťkrát" / "pětkrát" | "3-izbový", "15-ročný", "90-te": number and word side by side ("tri izbový") |

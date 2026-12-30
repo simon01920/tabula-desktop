@@ -653,14 +653,201 @@
     "class": "collision",
     "language": "sk",
     "input": "od 8 do 14 h",
-    "spoken": "od ôsmich do štrnástich hodín",
-    "map": [["od ", null], ["8", "ôsmich"], [" do ", null], ["14 h", "štrnástich hodín"]],
+    "spoken": "od ôsmej do štrnástej",
+    "map": [["od ", null], ["8", "ôsmej"], [" do ", null], ["14 h", "štrnástej"]],
     "sentences": 1,
     "review": "unchecked",
     "mark": "†"
   },
   {
     "id": "sk-collision-61",
+    "class": "collision",
+    "language": "sk",
+    "input": "od 8 do 12 h",
+    "spoken": "od ôsmich do dvanástich hodín",
+    "map": [["od ", null], ["8", "ôsmich"], [" do ", null], ["12 h", "dvanástich hodín"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-62",
+    "class": "collision",
+    "language": "sk",
+    "input": "príď pred 18 h",
+    "spoken": "príď pred osemnástou",
+    "map": [["príď pred ", null], ["18 h", "osemnástou"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-63",
+    "class": "collision",
+    "language": "sk",
+    "input": "do 20 h",
+    "spoken": "do dvadsiatej",
+    "map": [["do ", null], ["20 h", "dvadsiatej"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-64",
+    "class": "collision",
+    "language": "sk",
+    "input": "po 15 hod.",
+    "spoken": "po pätnástej.",
+    "map": [["po ", null], ["15 hod.", "pätnástej."]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-65",
+    "class": "collision",
+    "language": "sk",
+    "input": "-5 - 3 °C",
+    "spoken": "Mínus päť až tri stupne Celzia",
+    "map": [["-5 - 3 °C", "Mínus päť až tri stupne Celzia"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-66",
+    "class": "collision",
+    "language": "sk",
+    "input": "-10 - -5 °C",
+    "spoken": "Mínus desať až mínus päť stupňov Celzia",
+    "map": [["-10 - -5 °C", "Mínus desať až mínus päť stupňov Celzia"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-67",
+    "class": "collision",
+    "language": "sk",
+    "input": "-5 - 3 = -8",
+    "spoken": "Mínus päť mínus tri rovná sa mínus osem",
+    "map": [["-5", "Mínus päť"], [" ", null], ["-", "mínus"], [" ", null], ["3", "tri"], [" ", null], ["=", "rovná sa"], [" ", null], ["-8", "mínus osem"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-68",
+    "class": "collision",
+    "language": "sk",
+    "input": "Vyhrali sme 3 - 2.",
+    "spoken": "Vyhrali sme tri dva.",
+    "map": [["Vyhrali sme ", null], ["3 - 2", "tri dva"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-69",
+    "class": "collision",
+    "language": "sk",
+    "input": "Prehrali sme 2 - 5.",
+    "spoken": "Prehrali sme dva päť.",
+    "map": [["Prehrali sme ", null], ["2 - 5", "dva päť"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-70",
+    "class": "collision",
+    "language": "sk",
+    "input": "Kanada - USA 4 : 2",
+    "spoken": "Kanada - USA štyri dva",
+    "map": [["Kanada - USA ", null], ["4 : 2", "štyri dva"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-71",
+    "class": "collision",
+    "language": "sk",
+    "input": "Tel. 0905 - 123 456",
+    "spoken": "Tel. nula deväť nula päť, jeden dva tri, štyri päť šesť",
+    "map": [["Tel. ", null], ["0905 - 123 456", "nula deväť nula päť, jeden dva tri, štyri päť šesť"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-72",
+    "class": "collision",
+    "language": "sk",
+    "input": "č. 0905 - 123 456",
+    "spoken": "Číslo nula deväť nula päť, jeden dva tri, štyri päť šesť",
+    "map": [["č.", "Číslo"], [" ", null], ["0905 - 123 456", "nula deväť nula päť, jeden dva tri, štyri päť šesť"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-73",
+    "class": "collision",
+    "language": "sk",
+    "input": "PSČ 811 01 - 821 09",
+    "spoken": "PSČ osem jeden jeden, nula jeden, osem dva jeden, nula deväť",
+    "map": [["PSČ ", null], ["811 01 - 821 09", "osem jeden jeden, nula jeden, osem dva jeden, nula deväť"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-74",
+    "class": "collision",
+    "language": "sk",
+    "input": "IBAN SK31 1200 0000 1987 4263 7541",
+    "spoken": "IBAN es ká tri jeden, jeden dva nula nula, nula nula nula nula, jeden deväť osem sedem, štyri dva šesť tri, sedem päť štyri jeden",
+    "map": [["IBAN ", null], ["SK31 1200 0000 1987 4263 7541", "es ká tri jeden, jeden dva nula nula, nula nula nula nula, jeden deväť osem sedem, štyri dva šesť tri, sedem päť štyri jeden"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-75",
+    "class": "collision",
+    "language": "sk",
+    "input": "2 x 3 = 6",
+    "spoken": "Dva krát tri rovná sa šesť",
+    "map": [["2", "Dva"], [" ", null], ["x", "krát"], [" ", null], ["3", "tri"], [" ", null], ["=", "rovná sa"], [" ", null], ["6", "šesť"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-76",
+    "class": "collision",
+    "language": "sk",
+    "input": "2 × 3",
+    "spoken": "Dva krát tri",
+    "map": [["2", "Dva"], [" ", null], ["×", "krát"], [" ", null], ["3", "tri"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-77",
+    "class": "collision",
+    "language": "sk",
+    "input": "2 x denne",
+    "spoken": "Dvakrát denne",
+    "map": [["2 x", "Dvakrát"], [" denne", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "sk-collision-78",
     "class": "collision",
     "language": "sk",
     "input": "do 2 h",
@@ -671,7 +858,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-62",
+    "id": "sk-collision-79",
     "class": "collision",
     "language": "sk",
     "input": "od 2 h",
@@ -682,7 +869,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-63",
+    "id": "sk-collision-80",
     "class": "collision",
     "language": "sk",
     "input": "po 2 h",
@@ -693,7 +880,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-64",
+    "id": "sk-collision-81",
     "class": "collision",
     "language": "sk",
     "input": "do 14.30 h",
@@ -704,7 +891,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-65",
+    "id": "sk-collision-82",
     "class": "collision",
     "language": "sk",
     "input": "od 8 do 14:30",
@@ -715,7 +902,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-66",
+    "id": "sk-collision-83",
     "class": "collision",
     "language": "sk",
     "input": "12 - 15 rokov",
@@ -726,7 +913,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-67",
+    "id": "sk-collision-84",
     "class": "collision",
     "language": "sk",
     "input": "5 - 8 °C",
@@ -737,7 +924,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-68",
+    "id": "sk-collision-85",
     "class": "collision",
     "language": "sk",
     "input": "1939 - 1945",
@@ -748,7 +935,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-69",
+    "id": "sk-collision-86",
     "class": "collision",
     "language": "sk",
     "input": "(1939 - 1945)",
@@ -759,7 +946,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-70",
+    "id": "sk-collision-87",
     "class": "collision",
     "language": "sk",
     "input": "3 - 5",
@@ -770,7 +957,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-71",
+    "id": "sk-collision-88",
     "class": "collision",
     "language": "sk",
     "input": "5 - 3",
@@ -781,7 +968,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-72",
+    "id": "sk-collision-89",
     "class": "collision",
     "language": "sk",
     "input": "3 - 5 = -2",
@@ -792,7 +979,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-73",
+    "id": "sk-collision-90",
     "class": "collision",
     "language": "sk",
     "input": "12 - 15 = -3",
@@ -803,7 +990,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-74",
+    "id": "sk-collision-91",
     "class": "collision",
     "language": "sk",
     "input": "2x denne",
@@ -814,7 +1001,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-75",
+    "id": "sk-collision-92",
     "class": "collision",
     "language": "sk",
     "input": "1000 kg/m³",
@@ -825,7 +1012,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-76",
+    "id": "sk-collision-93",
     "class": "collision",
     "language": "sk",
     "input": "300 000 km/s",
@@ -836,7 +1023,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-77",
+    "id": "sk-collision-94",
     "class": "collision",
     "language": "sk",
     "input": "3 mld. €",
@@ -847,7 +1034,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-78",
+    "id": "sk-collision-95",
     "class": "collision",
     "language": "sk",
     "input": "2 autá",
@@ -858,7 +1045,7 @@
     "mark": "†"
   },
   {
-    "id": "sk-collision-79",
+    "id": "sk-collision-96",
     "class": "collision",
     "language": "sk",
     "input": "602 123 456",
