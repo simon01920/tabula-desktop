@@ -4,7 +4,7 @@
   import type { Snippet } from "svelte";
   import { absences, appInfo } from "../lib/commands";
   import { getLocale, setLocale, t } from "../lib/i18n/index.svelte";
-  import type { Locale } from "../lib/i18n/core";
+  import { languages, type Locale } from "../lib/i18n/core";
   import { load } from "../lib/views/load.svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -21,15 +21,14 @@
   document.documentElement.lang = getLocale();
 </script>
 
-<nav aria-label={t("nav.label")}>
+<nav>
   {#each links as link (link.path)}
     <a href={resolve(link.path)} aria-current={page.url.pathname === resolve(link.path) ? "page" : undefined}>{t(link.key)}</a>
   {/each}
   <label>
-    <span class="hidden">{t("nav.language")}</span>
+    <span class="hidden">{t("settings.language.title")}</span>
     <select value={getLocale()} onchange={(event) => setLocale(event.currentTarget.value as Locale)}>
-      <option value="en">English</option>
-      <option value="sk">Slovenčina</option>
+      {#each Object.entries(languages) as [code, [name]] (code)}<option value={code} lang={code}>{name}</option>{/each}
     </select>
   </label>
   {#if info.data?.profile === "debug"}<small>{info.data.version} debug</small>{/if}

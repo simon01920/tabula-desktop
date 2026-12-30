@@ -1,4 +1,34 @@
 {
+ "a11y.task.repeats": {
+  "en": "repeats",
+  "sk": "opakuje sa",
+  "cs": "opakuje se",
+  "de": "wiederholt sich",
+  "fr": "se répète",
+  "hu": "ismétlődik",
+  "ja": "繰り返し",
+  "pl": "powtarza się",
+  "ro": "se repetă",
+  "sr": "понавља се",
+  "sr-Latn": "ponavlja se",
+  "uk": "повторюється",
+  "zh-Hans": "重复"
+ },
+ "a11y.task.subtasks": {
+  "en": "%1$lld of %2$lld subtasks complete",
+  "sk": "hotové podúlohy: %1$lld z %2$lld",
+  "cs": "hotové podúkoly: %1$lld z %2$lld",
+  "de": "%1$lld von %2$lld Teilaufgaben erledigt",
+  "fr": "%1$lld sous-tâches terminées sur %2$lld",
+  "hu": "%2$lld részfeladatból %1$lld kész",
+  "ja": "サブタスク%2$lld件中%1$lld件完了",
+  "pl": "ukończone podzadania: %1$lld z %2$lld",
+  "ro": "%1$lld din %2$lld subsarcini finalizate",
+  "sr": "урађено подзадатака: %1$lld од %2$lld",
+  "sr-Latn": "urađeno podzadataka: %1$lld od %2$lld",
+  "uk": "виконано підзавдань: %1$lld з %2$lld",
+  "zh-Hans": "共%2$lld个子任务，已完成%1$lld个"
+ },
  "absences.line.count": {
   "en": {
    "one": "%lld absence",
@@ -9,6 +39,57 @@
    "many": "%lld absencie",
    "one": "%lld absencia",
    "other": "%lld absencií"
+  },
+  "cs": {
+   "few": "%lld absence",
+   "many": "%lld absence",
+   "one": "%lld absence",
+   "other": "%lld absencí"
+  },
+  "de": {
+   "one": "%lld Fehlzeit",
+   "other": "%lld Fehlzeiten"
+  },
+  "fr": {
+   "one": "%lld absence",
+   "other": "%lld absences"
+  },
+  "hu": {
+   "one": "%lld hiányzás",
+   "other": "%lld hiányzás"
+  },
+  "ja": {
+   "other": "欠席 %lld 回"
+  },
+  "pl": {
+   "few": "%lld nieobecności",
+   "many": "%lld nieobecności",
+   "one": "%lld nieobecność",
+   "other": "%lld nieobecności"
+  },
+  "ro": {
+   "few": "%lld absențe",
+   "one": "%lld absență",
+   "other": "%lld de absențe"
+  },
+  "sr": {
+   "few": "%lld изостанка",
+   "one": "%lld изостанак",
+   "other": "%lld изостанака"
+  },
+  "sr-Latn": {
+   "few": "%lld izostanka",
+   "one": "%lld izostanak",
+   "other": "%lld izostanaka"
+  },
+  "uk": {
+   "few": "%lld пропуски",
+   "many": "%lld пропусків",
+   "one": "%lld пропуск",
+   "other": "%lld пропуску"
+  },
+  "zh-Hans": {
+   "other": "缺勤 %lld 次"
   }
  },
  "absences.line.missed": {
@@ -21,99 +102,451 @@
    "many": "%lld vymeškanej hodiny",
    "one": "%lld vymeškaná hodina",
    "other": "%lld vymeškaných hodín"
+  },
+  "cs": {
+   "few": "%lld zameškané hodiny",
+   "many": "%lld zameškané hodiny",
+   "one": "%lld zameškaná hodina",
+   "other": "%lld zameškaných hodin"
+  },
+  "de": {
+   "one": "%lld verpasste Stunde",
+   "other": "%lld verpasste Stunden"
+  },
+  "fr": {
+   "one": "%lld cours manqué",
+   "other": "%lld cours manqués"
+  },
+  "hu": {
+   "one": "%lld kihagyott óra",
+   "other": "%lld kihagyott óra"
+  },
+  "ja": {
+   "other": "欠席した授業 %lld 回"
+  },
+  "pl": {
+   "few": "%lld opuszczone lekcje",
+   "many": "%lld opuszczonych lekcji",
+   "one": "%lld opuszczona lekcja",
+   "other": "%lld opuszczonej lekcji"
+  },
+  "ro": {
+   "few": "%lld ore pierdute",
+   "one": "%lld oră pierdută",
+   "other": "%lld de ore pierdute"
+  },
+  "sr": {
+   "few": "%lld пропуштена часа",
+   "one": "%lld пропуштен час",
+   "other": "%lld пропуштених часова"
+  },
+  "sr-Latn": {
+   "few": "%lld propuštena časa",
+   "one": "%lld propušten čas",
+   "other": "%lld propuštenih časova"
+  },
+  "uk": {
+   "few": "%lld пропущені заняття",
+   "many": "%lld пропущених занять",
+   "one": "%lld пропущене заняття",
+   "other": "%lld пропущеного заняття"
+  },
+  "zh-Hans": {
+   "other": "缺课 %lld 节"
   }
  },
  "absences.line.over": {
   "en": "%1$lld of %2$lld · %3$lld over",
-  "sk": "%1$lld z %2$lld · o %3$lld nad limit"
+  "sk": "%1$lld z %2$lld · o %3$lld nad limit",
+  "cs": "%1$lld z %2$lld · o %3$lld nad limit",
+  "de": "%1$lld von %2$lld · %3$lld darüber",
+  "fr": "%1$lld sur %2$lld · %3$lld de trop",
+  "hu": "%1$lld / %2$lld · %3$lld a kereten felül",
+  "ja": "%1$lld/%2$lld 回・%3$lld 回超過",
+  "pl": "%1$lld z %2$lld · %3$lld ponad limit",
+  "ro": "%1$lld din %2$lld · %3$lld peste limită",
+  "sr": "%1$lld од %2$lld · %3$lld преко границе",
+  "sr-Latn": "%1$lld od %2$lld · %3$lld preko granice",
+  "uk": "%1$lld з %2$lld · на %3$lld понад ліміт",
+  "zh-Hans": "%1$lld/%2$lld 次 · 超出 %3$lld 次"
  },
  "absences.line.reached": {
   "en": "%1$lld of %2$lld · allowance reached",
-  "sk": "%1$lld z %2$lld · limit dosiahnutý"
+  "sk": "%1$lld z %2$lld · limit dosiahnutý",
+  "cs": "%1$lld z %2$lld · limit dosažen",
+  "de": "%1$lld von %2$lld · Grenze erreicht",
+  "fr": "%1$lld sur %2$lld · limite atteinte",
+  "hu": "%1$lld / %2$lld · elérted a keretet",
+  "ja": "%1$lld/%2$lld 回・上限に到達",
+  "pl": "%1$lld z %2$lld · limit osiągnięty",
+  "ro": "%1$lld din %2$lld · limită atinsă",
+  "sr": "%1$lld од %2$lld · граница достигнута",
+  "sr-Latn": "%1$lld od %2$lld · granica dostignuta",
+  "uk": "%1$lld з %2$lld · ліміт вичерпано",
+  "zh-Hans": "%1$lld/%2$lld 次 · 已达上限"
+ },
+ "absences.line.used": {
+  "en": {
+   "one": "%2$lld of %1$lld absence used · %3$lld remaining",
+   "other": "%2$lld of %1$lld absences used · %3$lld remaining"
+  },
+  "sk": {
+   "few": "Využité absencie: %2$lld z %1$lld · zostáva %3$lld",
+   "many": "Využité absencie: %2$lld z %1$lld · zostáva %3$lld",
+   "one": "Využité absencie: %2$lld z %1$lld · zostáva %3$lld",
+   "other": "Využité absencie: %2$lld z %1$lld · zostáva %3$lld"
+  },
+  "cs": {
+   "few": "Využité absence: %2$lld z %1$lld · zbývá %3$lld",
+   "many": "Využité absence: %2$lld z %1$lld · zbývá %3$lld",
+   "one": "Využité absence: %2$lld z %1$lld · zbývá %3$lld",
+   "other": "Využité absence: %2$lld z %1$lld · zbývá %3$lld"
+  },
+  "de": {
+   "one": "%2$lld von %1$lld Fehlzeit genutzt · noch %3$lld",
+   "other": "%2$lld von %1$lld Fehlzeiten genutzt · noch %3$lld"
+  },
+  "fr": {
+   "one": "Absences utilisées : %2$lld sur %1$lld · reste %3$lld",
+   "other": "Absences utilisées : %2$lld sur %1$lld · reste %3$lld"
+  },
+  "hu": {
+   "one": "Felhasznált hiányzások: %2$lld / %1$lld · még %3$lld",
+   "other": "Felhasznált hiányzások: %2$lld / %1$lld · még %3$lld"
+  },
+  "ja": {
+   "other": "欠席 %2$lld/%1$lld 回・残り %3$lld 回"
+  },
+  "pl": {
+   "few": "Wykorzystane nieobecności: %2$lld z %1$lld · pozostało %3$lld",
+   "many": "Wykorzystane nieobecności: %2$lld z %1$lld · pozostało %3$lld",
+   "one": "Wykorzystane nieobecności: %2$lld z %1$lld · pozostało %3$lld",
+   "other": "Wykorzystane nieobecności: %2$lld z %1$lld · pozostało %3$lld"
+  },
+  "ro": {
+   "few": "Absențe folosite: %2$lld din %1$lld · rămân %3$lld",
+   "one": "Absențe folosite: %2$lld din %1$lld · rămân %3$lld",
+   "other": "Absențe folosite: %2$lld din %1$lld · rămân %3$lld"
+  },
+  "sr": {
+   "few": "Искоришћени изостанци: %2$lld од %1$lld · преостало %3$lld",
+   "one": "Искоришћени изостанци: %2$lld од %1$lld · преостало %3$lld",
+   "other": "Искоришћени изостанци: %2$lld од %1$lld · преостало %3$lld"
+  },
+  "sr-Latn": {
+   "few": "Iskorišćeni izostanci: %2$lld od %1$lld · preostalo %3$lld",
+   "one": "Iskorišćeni izostanci: %2$lld od %1$lld · preostalo %3$lld",
+   "other": "Iskorišćeni izostanci: %2$lld od %1$lld · preostalo %3$lld"
+  },
+  "uk": {
+   "few": "Використано пропусків: %2$lld з %1$lld · залишилось %3$lld",
+   "many": "Використано пропусків: %2$lld з %1$lld · залишилось %3$lld",
+   "one": "Використано пропусків: %2$lld з %1$lld · залишилось %3$lld",
+   "other": "Використано пропусків: %2$lld з %1$lld · залишилось %3$lld"
+  },
+  "zh-Hans": {
+   "other": "已用缺勤 %2$lld/%1$lld 次 · 剩余 %3$lld 次"
+  }
  },
  "absences.period.footer": {
   "en": "Period: %@",
-  "sk": "Obdobie: %@"
+  "sk": "Obdobie: %@",
+  "cs": "Období: %@",
+  "de": "Zeitraum: %@",
+  "fr": "Période : %@",
+  "hu": "Időszak: %@",
+  "ja": "期間：%@",
+  "pl": "Okres: %@",
+  "ro": "Perioadă: %@",
+  "sr": "Период: %@",
+  "sr-Latn": "Period: %@",
+  "uk": "Період: %@",
+  "zh-Hans": "期间：%@"
  },
  "absences.period.range": {
   "en": "%1$@ – %2$@",
-  "sk": "%1$@ – %2$@"
+  "sk": "%1$@ – %2$@",
+  "cs": "%1$@ – %2$@",
+  "de": "%1$@ – %2$@",
+  "fr": "%1$@ – %2$@",
+  "hu": "%1$@ – %2$@",
+  "ja": "%1$@〜%2$@",
+  "pl": "%1$@ – %2$@",
+  "ro": "%1$@ – %2$@",
+  "sr": "%1$@ – %2$@",
+  "sr-Latn": "%1$@ – %2$@",
+  "uk": "%1$@ – %2$@",
+  "zh-Hans": "%1$@ – %2$@"
  },
  "exams.detail.topics": {
   "en": "Topics",
-  "sk": "Témy"
+  "sk": "Témy",
+  "cs": "Témata",
+  "de": "Themen",
+  "fr": "Sujets",
+  "hu": "Témakörök",
+  "ja": "範囲",
+  "pl": "Zagadnienia",
+  "ro": "Subiecte",
+  "sr": "Теме",
+  "sr-Latn": "Teme",
+  "uk": "Теми",
+  "zh-Hans": "复习内容"
  },
  "exams.empty.detail": {
   "en": "Upcoming exams you add will appear here, with a countdown.",
-  "sk": "Tu sa zobrazia nadchádzajúce skúšky, ktoré pridáte, aj s odpočtom."
+  "sk": "Tu sa zobrazia nadchádzajúce skúšky, ktoré pridáte, aj s odpočtom.",
+  "cs": "Zde se zobrazí nadcházející zkoušky, které přidáte, i s odpočtem.",
+  "de": "Anstehende Prüfungen, die du hinzufügst, erscheinen hier – mit Countdown.",
+  "fr": "Les examens à venir que vous ajoutez apparaîtront ici, avec un compte à rebours.",
+  "hu": "Az általad felvett közelgő vizsgák itt jelennek meg, visszaszámlálással.",
+  "ja": "追加した今後の試験が、カウントダウン付きでここに表示されます。",
+  "pl": "Tutaj pojawią się dodane przez Ciebie nadchodzące egzaminy wraz z odliczaniem.",
+  "ro": "Examenele viitoare pe care le adaugi vor apărea aici, cu numărătoare inversă.",
+  "sr": "Овде ће се појавити предстојећи испити које додате, са одбројавањем.",
+  "sr-Latn": "Ovde će se pojaviti predstojeći ispiti koje dodate, sa odbrojavanjem.",
+  "uk": "Тут з’являться майбутні іспити, які ви додасте, зі зворотним відліком.",
+  "zh-Hans": "你添加的即将到来的考试会显示在这里，并带有倒计时。"
  },
  "exams.empty.history.detail": {
   "en": "Exams that are completed or in the past will appear here.",
-  "sk": "Dokončené alebo minulé skúšky sa zobrazia tu."
+  "sk": "Dokončené alebo minulé skúšky sa zobrazia tu.",
+  "cs": "Dokončené nebo minulé zkoušky se zobrazí zde.",
+  "de": "Erledigte oder vergangene Prüfungen erscheinen hier.",
+  "fr": "Les examens terminés ou passés apparaissent ici.",
+  "hu": "Itt jelennek meg a teljesített vagy elmúlt vizsgák.",
+  "ja": "完了した試験や過去の試験がここに表示されます。",
+  "pl": "Tutaj pojawią się zaliczone lub minione egzaminy.",
+  "ro": "Examenele finalizate sau trecute vor apărea aici.",
+  "sr": "Овде ће се појавити завршени или прошли испити.",
+  "sr-Latn": "Ovde će se pojaviti završeni ili prošli ispiti.",
+  "uk": "Тут з’являтимуться завершені або минулі іспити.",
+  "zh-Hans": "已完成或已过去的考试会显示在这里。"
  },
  "exams.empty.upcoming.title": {
   "en": "No upcoming exams",
-  "sk": "Žiadne nadchádzajúce skúšky"
+  "sk": "Žiadne nadchádzajúce skúšky",
+  "cs": "Žádné nadcházející zkoušky",
+  "de": "Keine anstehenden Prüfungen",
+  "fr": "Aucun examen à venir",
+  "hu": "Nincsenek közelgő vizsgák",
+  "ja": "今後の試験はありません",
+  "pl": "Brak nadchodzących egzaminów",
+  "ro": "Niciun examen viitor",
+  "sr": "Нема предстојећих испита",
+  "sr-Latn": "Nema predstojećih ispita",
+  "uk": "Немає майбутніх іспитів",
+  "zh-Hans": "没有即将到来的考试"
  },
  "exams.kind.final": {
   "en": "Final exam",
-  "sk": "Záverečná skúška"
+  "sk": "Záverečná skúška",
+  "cs": "Závěrečná zkouška",
+  "de": "Abschlussprüfung",
+  "fr": "Examen final",
+  "hu": "Záróvizsga",
+  "ja": "期末試験",
+  "pl": "Egzamin końcowy",
+  "ro": "Examen final",
+  "sr": "Завршни испит",
+  "sr-Latn": "Završni ispit",
+  "uk": "Підсумковий іспит",
+  "zh-Hans": "期末考试"
  },
  "exams.kind.midterm": {
   "en": "Midterm",
-  "sk": "Polsemestrálna skúška"
+  "sk": "Polsemestrálna skúška",
+  "cs": "Půlsemestrální zkouška",
+  "de": "Zwischenprüfung",
+  "fr": "Examen intermédiaire",
+  "hu": "Félévközi dolgozat",
+  "ja": "中間試験",
+  "pl": "Kolokwium",
+  "ro": "Examen parțial",
+  "sr": "Колоквијум",
+  "sr-Latn": "Kolokvijum",
+  "uk": "Проміжний іспит",
+  "zh-Hans": "期中考试"
  },
  "exams.kind.oral": {
   "en": "Oral exam",
-  "sk": "Ústna skúška"
+  "sk": "Ústna skúška",
+  "cs": "Ústní zkouška",
+  "de": "Mündliche Prüfung",
+  "fr": "Examen oral",
+  "hu": "Szóbeli vizsga",
+  "ja": "口頭試験",
+  "pl": "Egzamin ustny",
+  "ro": "Examen oral",
+  "sr": "Усмени испит",
+  "sr-Latn": "Usmeni ispit",
+  "uk": "Усний іспит",
+  "zh-Hans": "口试"
  },
  "exams.kind.practical": {
   "en": "Practical exam",
-  "sk": "Praktická skúška"
+  "sk": "Praktická skúška",
+  "cs": "Praktická zkouška",
+  "de": "Praktische Prüfung",
+  "fr": "Examen pratique",
+  "hu": "Gyakorlati vizsga",
+  "ja": "実技試験",
+  "pl": "Egzamin praktyczny",
+  "ro": "Examen practic",
+  "sr": "Практични испит",
+  "sr-Latn": "Praktični ispit",
+  "uk": "Практичний іспит",
+  "zh-Hans": "实操考试"
  },
  "exams.kind.quiz": {
   "en": "Quiz",
-  "sk": "Kvíz"
+  "sk": "Kvíz",
+  "cs": "Kvíz",
+  "de": "Quiz",
+  "fr": "Quiz",
+  "hu": "Villámkvíz",
+  "ja": "小テスト",
+  "pl": "Kartkówka",
+  "ro": "Chestionar",
+  "sr": "Квиз",
+  "sr-Latn": "Kviz",
+  "uk": "Вікторина",
+  "zh-Hans": "小测验"
  },
  "exams.kind.test": {
   "en": "Test",
-  "sk": "Test"
+  "sk": "Test",
+  "cs": "Test",
+  "de": "Test",
+  "fr": "Test",
+  "hu": "Dolgozat",
+  "ja": "テスト",
+  "pl": "Test",
+  "ro": "Test",
+  "sr": "Тест",
+  "sr-Latn": "Test",
+  "uk": "Тест",
+  "zh-Hans": "测验"
  },
  "exams.kind.written": {
   "en": "Written exam",
-  "sk": "Písomná skúška"
+  "sk": "Písomná skúška",
+  "cs": "Písemná zkouška",
+  "de": "Schriftliche Prüfung",
+  "fr": "Examen écrit",
+  "hu": "Írásbeli vizsga",
+  "ja": "筆記試験",
+  "pl": "Egzamin pisemny",
+  "ro": "Examen scris",
+  "sr": "Писмени испит",
+  "sr-Latn": "Pismeni ispit",
+  "uk": "Письмовий іспит",
+  "zh-Hans": "笔试"
  },
  "exams.next.title": {
   "en": "Next exam",
-  "sk": "Najbližšia skúška"
+  "sk": "Najbližšia skúška",
+  "cs": "Nejbližší zkouška",
+  "de": "Nächste Prüfung",
+  "fr": "Prochain examen",
+  "hu": "Következő vizsga",
+  "ja": "次の試験",
+  "pl": "Najbliższy egzamin",
+  "ro": "Următorul examen",
+  "sr": "Следећи испит",
+  "sr-Latn": "Sledeći ispit",
+  "uk": "Найближчий іспит",
+  "zh-Hans": "下一场考试"
  },
  "exams.period.derived": {
   "en": "Exam period",
-  "sk": "Skúškové obdobie"
+  "sk": "Skúškové obdobie",
+  "cs": "Zkouškové období",
+  "de": "Prüfungszeitraum",
+  "fr": "Période d’examens",
+  "hu": "Vizsgaidőszak",
+  "ja": "試験期間",
+  "pl": "Sesja egzaminacyjna",
+  "ro": "Sesiune de examene",
+  "sr": "Испитни рок",
+  "sr-Latn": "Ispitni rok",
+  "uk": "Екзаменаційна сесія",
+  "zh-Hans": "考试周期"
  },
  "exams.segment.history": {
   "en": "History",
-  "sk": "História"
- },
- "exams.segment.label": {
-  "en": "Show",
-  "sk": "Zobraziť"
+  "sk": "História",
+  "cs": "Historie",
+  "de": "Verlauf",
+  "fr": "Historique",
+  "hu": "Előzmények",
+  "ja": "履歴",
+  "pl": "Historia",
+  "ro": "Istoric",
+  "sr": "Историја",
+  "sr-Latn": "Istorija",
+  "uk": "Історія",
+  "zh-Hans": "历史"
  },
  "exams.segment.upcoming": {
   "en": "Upcoming",
-  "sk": "Nadchádzajúce"
+  "sk": "Nadchádzajúce",
+  "cs": "Nadcházející",
+  "de": "Anstehend",
+  "fr": "À venir",
+  "hu": "Közelgő",
+  "ja": "今後",
+  "pl": "Nadchodzące",
+  "ro": "Viitoare",
+  "sr": "Предстојећи",
+  "sr-Latn": "Predstojeći",
+  "uk": "Майбутні",
+  "zh-Hans": "即将到来"
  },
  "exams.status.done": {
   "en": "Completed",
-  "sk": "Dokončené"
+  "sk": "Dokončené",
+  "cs": "Dokončeno",
+  "de": "Erledigt",
+  "fr": "Terminé",
+  "hu": "Teljesítve",
+  "ja": "完了",
+  "pl": "Zaliczone",
+  "ro": "Finalizat",
+  "sr": "Завршено",
+  "sr-Latn": "Završeno",
+  "uk": "Завершено",
+  "zh-Hans": "已完成"
  },
  "exams.title": {
   "en": "Exams",
-  "sk": "Skúšky"
+  "sk": "Skúšky",
+  "cs": "Zkoušky",
+  "de": "Prüfungen",
+  "fr": "Examens",
+  "hu": "Vizsgák",
+  "ja": "試験",
+  "pl": "Egzaminy",
+  "ro": "Examene",
+  "sr": "Испити",
+  "sr-Latn": "Ispiti",
+  "uk": "Іспити",
+  "zh-Hans": "考试"
  },
  "exams.week.of": {
   "en": "Week of %@",
-  "sk": "Týždeň od %@"
+  "sk": "Týždeň od %@",
+  "cs": "Týden od %@",
+  "de": "Woche ab %@",
+  "fr": "Semaine du %@",
+  "hu": "%@ hete",
+  "ja": "%@の週",
+  "pl": "Tydzień od %@",
+  "ro": "Săptămâna de la %@",
+  "sr": "Недеља од %@",
+  "sr-Latn": "Nedelja od %@",
+  "uk": "Тиждень з %@",
+  "zh-Hans": "%@ 起的一周"
  },
  "grades.count": {
   "en": {
@@ -125,55 +558,238 @@
    "many": "%lld známky",
    "one": "%lld známka",
    "other": "%lld známok"
+  },
+  "cs": {
+   "few": "%lld známky",
+   "many": "%lld známky",
+   "one": "%lld známka",
+   "other": "%lld známek"
+  },
+  "de": {
+   "one": "%lld Note",
+   "other": "%lld Noten"
+  },
+  "fr": {
+   "one": "%lld note",
+   "other": "%lld notes"
+  },
+  "hu": {
+   "one": "%lld jegy",
+   "other": "%lld jegy"
+  },
+  "ja": {
+   "other": "成績%lld件"
+  },
+  "pl": {
+   "few": "%lld oceny",
+   "many": "%lld ocen",
+   "one": "%lld ocena",
+   "other": "%lld oceny"
+  },
+  "ro": {
+   "few": "%lld note",
+   "one": "%lld notă",
+   "other": "%lld de note"
+  },
+  "sr": {
+   "few": "%lld оцене",
+   "one": "%lld оцена",
+   "other": "%lld оцена"
+  },
+  "sr-Latn": {
+   "few": "%lld ocene",
+   "one": "%lld ocena",
+   "other": "%lld ocena"
+  },
+  "uk": {
+   "few": "%lld оцінки",
+   "many": "%lld оцінок",
+   "one": "%lld оцінка",
+   "other": "%lld оцінки"
+  },
+  "zh-Hans": {
+   "other": "%lld 个成绩"
   }
  },
  "grades.empty.message": {
   "en": "Add your grades to see the average of each subject.",
-  "sk": "Pridajte známky a uvidíte priemer z každého predmetu."
+  "sk": "Pridajte známky a uvidíte priemer z každého predmetu.",
+  "cs": "Přidejte známky a uvidíte průměr z každého předmětu.",
+  "de": "Trage deine Noten ein, um den Durchschnitt jedes Fachs zu sehen.",
+  "fr": "Ajoutez vos notes pour voir la moyenne de chaque matière.",
+  "hu": "Add meg a jegyeidet, hogy lásd az egyes tantárgyak átlagát.",
+  "ja": "成績を追加すると、科目ごとの平均が表示されます。",
+  "pl": "Dodaj oceny, aby zobaczyć średnią z każdego przedmiotu.",
+  "ro": "Adaugă notele pentru a vedea media la fiecare materie.",
+  "sr": "Додајте оцене да бисте видели просек из сваког предмета.",
+  "sr-Latn": "Dodajte ocene da biste videli prosek iz svakog predmeta.",
+  "uk": "Додайте оцінки, щоб бачити середній бал із кожного предмета.",
+  "zh-Hans": "添加成绩后即可查看各科平均分。"
  },
  "grades.empty.period": {
   "en": "No grades in this period.",
-  "sk": "V tomto období nie sú žiadne známky."
+  "sk": "V tomto období nie sú žiadne známky.",
+  "cs": "V tomto období nejsou žádné známky.",
+  "de": "Keine Noten in diesem Zeitraum.",
+  "fr": "Aucune note sur cette période.",
+  "hu": "Ebben az időszakban nincs jegy.",
+  "ja": "この期間の成績はありません。",
+  "pl": "Brak ocen w tym okresie.",
+  "ro": "Nu există note în această perioadă.",
+  "sr": "Нема оцена у овом периоду.",
+  "sr-Latn": "Nema ocena u ovom periodu.",
+  "uk": "У цьому періоді немає оцінок.",
+  "zh-Hans": "此时间范围内没有成绩。"
  },
  "grades.overall": {
   "en": "Overall Average",
-  "sk": "Celkový priemer"
+  "sk": "Celkový priemer",
+  "cs": "Celkový průměr",
+  "de": "Gesamtschnitt",
+  "fr": "Moyenne générale",
+  "hu": "Összesített átlag",
+  "ja": "全体の平均",
+  "pl": "Średnia ogólna",
+  "ro": "Media generală",
+  "sr": "Укупни просек",
+  "sr-Latn": "Ukupni prosek",
+  "uk": "Загальний середній бал",
+  "zh-Hans": "总平均分"
  },
  "grades.period": {
   "en": "Period",
-  "sk": "Obdobie"
+  "sk": "Obdobie",
+  "cs": "Období",
+  "de": "Zeitraum",
+  "fr": "Période",
+  "hu": "Időszak",
+  "ja": "期間",
+  "pl": "Okres",
+  "ro": "Perioadă",
+  "sr": "Период",
+  "sr-Latn": "Period",
+  "uk": "Період",
+  "zh-Hans": "时间范围"
  },
  "grades.period.all": {
   "en": "All",
-  "sk": "Všetko"
+  "sk": "Všetko",
+  "cs": "Vše",
+  "de": "Alle",
+  "fr": "Tout",
+  "hu": "Összes",
+  "ja": "すべて",
+  "pl": "Wszystko",
+  "ro": "Toate",
+  "sr": "Све",
+  "sr-Latn": "Sve",
+  "uk": "Усі",
+  "zh-Hans": "全部"
  },
  "grades.period.schoolYear": {
   "en": "School Year",
-  "sk": "Školský rok"
+  "sk": "Školský rok",
+  "cs": "Školní rok",
+  "de": "Schuljahr",
+  "fr": "Année scolaire",
+  "hu": "Tanév",
+  "ja": "年度",
+  "pl": "Rok szkolny",
+  "ro": "An școlar",
+  "sr": "Школска година",
+  "sr-Latn": "Školska godina",
+  "uk": "Навчальний рік",
+  "zh-Hans": "本学年"
  },
  "grades.period.term": {
   "en": "This Term",
-  "sk": "Toto obdobie"
+  "sk": "Toto obdobie",
+  "cs": "Toto období",
+  "de": "Dieser Zeitraum",
+  "fr": "Cette période",
+  "hu": "Ez az időszak",
+  "ja": "今学期",
+  "pl": "Ten okres",
+  "ro": "Perioada curentă",
+  "sr": "Овај период",
+  "sr-Latn": "Ovaj period",
+  "uk": "Цей період",
+  "zh-Hans": "本学期"
  },
  "grades.title": {
   "en": "Grades",
-  "sk": "Známky"
+  "sk": "Známky",
+  "cs": "Známky",
+  "de": "Noten",
+  "fr": "Notes",
+  "hu": "Jegyek",
+  "ja": "成績",
+  "pl": "Oceny",
+  "ro": "Note",
+  "sr": "Оцене",
+  "sr-Latn": "Ocene",
+  "uk": "Оцінки",
+  "zh-Hans": "成绩"
  },
  "grades.untitled": {
   "en": "Grade",
-  "sk": "Známka"
+  "sk": "Známka",
+  "cs": "Známka",
+  "de": "Note",
+  "fr": "Note",
+  "hu": "Jegy",
+  "ja": "成績",
+  "pl": "Ocena",
+  "ro": "Notă",
+  "sr": "Оцена",
+  "sr-Latn": "Ocena",
+  "uk": "Оцінка",
+  "zh-Hans": "成绩"
  },
  "grades.weight": {
   "en": "Weight %@",
-  "sk": "Váha %@"
+  "sk": "Váha %@",
+  "cs": "Váha %@",
+  "de": "Gewichtung %@",
+  "fr": "Coefficient %@",
+  "hu": "Súly: %@",
+  "ja": "比重 %@",
+  "pl": "Waga %@",
+  "ro": "Pondere %@",
+  "sr": "Тежина %@",
+  "sr-Latn": "Težina %@",
+  "uk": "Вага %@",
+  "zh-Hans": "权重 %@"
  },
  "lesson.badge.absent": {
   "en": "Absent",
-  "sk": "Absencia"
+  "sk": "Absencia",
+  "cs": "Absence",
+  "de": "Gefehlt",
+  "fr": "Absent",
+  "hu": "Hiányzás",
+  "ja": "欠席",
+  "pl": "Nieobecność",
+  "ro": "Absent",
+  "sr": "Одсутан",
+  "sr-Latn": "Odsutan",
+  "uk": "Пропуск",
+  "zh-Hans": "缺勤"
  },
  "lesson.badge.exam": {
   "en": "Exam",
-  "sk": "Skúška"
+  "sk": "Skúška",
+  "cs": "Zkouška",
+  "de": "Prüfung",
+  "fr": "Examen",
+  "hu": "Vizsga",
+  "ja": "試験",
+  "pl": "Egzamin",
+  "ro": "Examen",
+  "sr": "Испит",
+  "sr-Latn": "Ispit",
+  "uk": "Іспит",
+  "zh-Hans": "考试"
  },
  "lesson.badge.tasks": {
   "en": {
@@ -185,379 +801,1498 @@
    "many": "%lld úlohy",
    "one": "%lld úloha",
    "other": "%lld úloh"
+  },
+  "cs": {
+   "few": "%lld úkoly",
+   "many": "%lld úkolu",
+   "one": "%lld úkol",
+   "other": "%lld úkolů"
+  },
+  "de": {
+   "one": "%lld Aufgabe",
+   "other": "%lld Aufgaben"
+  },
+  "fr": {
+   "one": "%lld tâche",
+   "other": "%lld tâches"
+  },
+  "hu": {
+   "one": "%lld feladat",
+   "other": "%lld feladat"
+  },
+  "ja": {
+   "other": "タスク%lld件"
+  },
+  "pl": {
+   "few": "%lld zadania",
+   "many": "%lld zadań",
+   "one": "%lld zadanie",
+   "other": "%lld zadania"
+  },
+  "ro": {
+   "few": "%lld sarcini",
+   "one": "%lld sarcină",
+   "other": "%lld de sarcini"
+  },
+  "sr": {
+   "few": "%lld задатка",
+   "one": "%lld задатак",
+   "other": "%lld задатака"
+  },
+  "sr-Latn": {
+   "few": "%lld zadatka",
+   "one": "%lld zadatak",
+   "other": "%lld zadataka"
+  },
+  "uk": {
+   "few": "%lld завдання",
+   "many": "%lld завдань",
+   "one": "%lld завдання",
+   "other": "%lld завдання"
+  },
+  "zh-Hans": {
+   "other": "%lld 项任务"
   }
  },
  "lesson.status.added": {
   "en": "Extra lesson",
-  "sk": "Mimoriadna hodina"
+  "sk": "Mimoriadna hodina",
+  "cs": "Mimořádná hodina",
+  "de": "Zusatzstunde",
+  "fr": "Cours en plus",
+  "hu": "Pótóra",
+  "ja": "追加授業",
+  "pl": "Lekcja dodatkowa",
+  "ro": "Oră suplimentară",
+  "sr": "Додатни час",
+  "sr-Latn": "Dodatni čas",
+  "uk": "Додатковий урок",
+  "zh-Hans": "加课"
  },
  "lesson.status.cancelled": {
   "en": "Canceled",
-  "sk": "Zrušená"
+  "sk": "Zrušená",
+  "cs": "Zrušeno",
+  "de": "Entfällt",
+  "fr": "Annulé",
+  "hu": "Elmarad",
+  "ja": "休講",
+  "pl": "Odwołana",
+  "ro": "Anulată",
+  "sr": "Отказан",
+  "sr-Latn": "Otkazan",
+  "uk": "Скасовано",
+  "zh-Hans": "已取消"
  },
  "lesson.status.modified": {
   "en": "Changed",
-  "sk": "Zmenená"
+  "sk": "Zmenená",
+  "cs": "Změněno",
+  "de": "Geändert",
+  "fr": "Modifié",
+  "hu": "Módosult",
+  "ja": "変更あり",
+  "pl": "Zmieniona",
+  "ro": "Modificată",
+  "sr": "Измењен",
+  "sr-Latn": "Izmenjen",
+  "uk": "Змінено",
+  "zh-Hans": "有调整"
  },
  "lessonType.lab": {
   "en": "Lab",
-  "sk": "Laboratórium"
+  "sk": "Laboratórium",
+  "cs": "Laboratoř",
+  "de": "Labor",
+  "fr": "Travaux pratiques",
+  "hu": "Labor",
+  "ja": "実験",
+  "pl": "Laboratorium",
+  "ro": "Laborator",
+  "sr": "Лабораторија",
+  "sr-Latn": "Laboratorija",
+  "uk": "Лабораторна",
+  "zh-Hans": "实验课"
  },
  "lessonType.lecture": {
   "en": "Lecture",
-  "sk": "Prednáška"
+  "sk": "Prednáška",
+  "cs": "Přednáška",
+  "de": "Vorlesung",
+  "fr": "Cours magistral",
+  "hu": "Előadás",
+  "ja": "講義",
+  "pl": "Wykład",
+  "ro": "Curs",
+  "sr": "Предавање",
+  "sr-Latn": "Predavanje",
+  "uk": "Лекція",
+  "zh-Hans": "讲座"
  },
  "lessonType.seminar": {
   "en": "Seminar",
-  "sk": "Seminár"
+  "sk": "Seminár",
+  "cs": "Seminář",
+  "de": "Seminar",
+  "fr": "Séminaire",
+  "hu": "Szeminárium",
+  "ja": "ゼミ",
+  "pl": "Seminarium",
+  "ro": "Seminar",
+  "sr": "Семинар",
+  "sr-Latn": "Seminar",
+  "uk": "Семінар",
+  "zh-Hans": "研讨课"
  },
  "lessonType.tutorial": {
   "en": "Tutorial",
-  "sk": "Konzultácia"
+  "sk": "Konzultácia",
+  "cs": "Konzultace",
+  "de": "Tutorium",
+  "fr": "Tutorat",
+  "hu": "Konzultáció",
+  "ja": "チュートリアル",
+  "pl": "Konsultacje",
+  "ro": "Consultații",
+  "sr": "Консултације",
+  "sr-Latn": "Konsultacije",
+  "uk": "Консультація",
+  "zh-Hans": "辅导课"
  },
  "now.marker": {
   "en": "Now",
-  "sk": "Teraz"
+  "sk": "Teraz",
+  "cs": "Teď",
+  "de": "Jetzt",
+  "fr": "Maintenant",
+  "hu": "Most",
+  "ja": "今",
+  "pl": "Teraz",
+  "ro": "Acum",
+  "sr": "Сада",
+  "sr-Latn": "Sada",
+  "uk": "Зараз",
+  "zh-Hans": "现在"
+ },
+ "onboarding.absences.off": {
+  "en": "Absence tracking is off.",
+  "sk": "Sledovanie absencií je vypnuté.",
+  "cs": "Sledování absencí je vypnuté.",
+  "de": "Fehlzeiten werden nicht gezählt.",
+  "fr": "Le suivi des absences est désactivé.",
+  "hu": "A hiányzások követése ki van kapcsolva.",
+  "ja": "欠席の記録はオフです。",
+  "pl": "Śledzenie nieobecności jest wyłączone.",
+  "ro": "Evidența absențelor este dezactivată.",
+  "sr": "Праћење изостанака је искључено.",
+  "sr-Latn": "Praćenje izostanaka je isključeno.",
+  "uk": "Облік пропусків вимкнено.",
+  "zh-Hans": "缺勤记录已关闭。"
  },
  "schedule.change.bringListChanged": {
   "en": "Bring list changed",
-  "sk": "Zmenený zoznam vecí"
+  "sk": "Zmenený zoznam vecí",
+  "cs": "Změněný seznam věcí",
+  "de": "Mitbringliste geändert",
+  "fr": "Liste à apporter modifiée",
+  "hu": "Módosult a csomagolási lista",
+  "ja": "持ち物が変更されました",
+  "pl": "Zmieniona lista rzeczy",
+  "ro": "Lista de lucruri de adus s-a schimbat",
+  "sr": "Измењен списак ствари за понети",
+  "sr-Latn": "Izmenjen spisak stvari za poneti",
+  "uk": "Змінено список речей",
+  "zh-Hans": "携带物品有变动"
  },
  "schedule.change.buildingChanged": {
   "en": "Building changed",
-  "sk": "Zmenená budova"
+  "sk": "Zmenená budova",
+  "cs": "Změněná budova",
+  "de": "Gebäude geändert",
+  "fr": "Bâtiment modifié",
+  "hu": "Módosult az épület",
+  "ja": "建物が変更されました",
+  "pl": "Zmieniony budynek",
+  "ro": "Clădirea s-a schimbat",
+  "sr": "Измењена зграда",
+  "sr-Latn": "Izmenjena zgrada",
+  "uk": "Змінено корпус",
+  "zh-Hans": "教学楼有变动"
  },
  "schedule.change.lessonTypeChanged": {
   "en": "Lesson type changed",
-  "sk": "Zmenený typ hodiny"
+  "sk": "Zmenený typ hodiny",
+  "cs": "Změněný typ hodiny",
+  "de": "Stundenart geändert",
+  "fr": "Type de cours modifié",
+  "hu": "Módosult az óra típusa",
+  "ja": "授業の種類が変更されました",
+  "pl": "Zmieniony rodzaj lekcji",
+  "ro": "Tipul orei s-a schimbat",
+  "sr": "Измењена врста часа",
+  "sr-Latn": "Izmenjena vrsta časa",
+  "uk": "Змінено тип заняття",
+  "zh-Hans": "课程类型有变动"
  },
  "schedule.change.notesChanged": {
   "en": "Notes changed",
-  "sk": "Zmenené poznámky"
+  "sk": "Zmenené poznámky",
+  "cs": "Změněné poznámky",
+  "de": "Notizen geändert",
+  "fr": "Notes modifiées",
+  "hu": "Módosultak a jegyzetek",
+  "ja": "メモが変更されました",
+  "pl": "Zmienione notatki",
+  "ro": "Notițele s-au schimbat",
+  "sr": "Измењене белешке",
+  "sr-Latn": "Izmenjene beleške",
+  "uk": "Змінено нотатки",
+  "zh-Hans": "备注有变动"
  },
  "schedule.change.roomChanged": {
   "en": "Room changed",
-  "sk": "Zmenená učebňa"
+  "sk": "Zmenená učebňa",
+  "cs": "Změněná učebna",
+  "de": "Raum geändert",
+  "fr": "Salle modifiée",
+  "hu": "Módosult a terem",
+  "ja": "教室が変更されました",
+  "pl": "Zmieniona sala",
+  "ro": "Sala s-a schimbat",
+  "sr": "Измењена учионица",
+  "sr-Latn": "Izmenjena učionica",
+  "uk": "Змінено кабінет",
+  "zh-Hans": "教室有变动"
  },
  "schedule.change.subjectChanged": {
   "en": "Substitute subject",
-  "sk": "Suplovaný predmet"
+  "sk": "Suplovaný predmet",
+  "cs": "Suplovaný předmět",
+  "de": "Vertretungsfach",
+  "fr": "Matière remplacée",
+  "hu": "Helyettesítő tantárgy",
+  "ja": "科目の代替",
+  "pl": "Zastępstwo: przedmiot",
+  "ro": "Materie suplinită",
+  "sr": "Замена предмета",
+  "sr-Latn": "Zamena predmeta",
+  "uk": "Заміна предмета",
+  "zh-Hans": "代课科目"
  },
  "schedule.change.teacherChanged": {
   "en": "Substitute teacher",
-  "sk": "Suplujúci učiteľ"
+  "sk": "Suplujúci učiteľ",
+  "cs": "Suplující učitel",
+  "de": "Vertretungslehrkraft",
+  "fr": "Enseignant remplaçant",
+  "hu": "Helyettesítő tanár",
+  "ja": "代替の先生",
+  "pl": "Zastępstwo: nauczyciel",
+  "ro": "Profesor suplinitor",
+  "sr": "Замена наставника",
+  "sr-Latn": "Zamena nastavnika",
+  "uk": "Заміна вчителя",
+  "zh-Hans": "代课老师"
  },
  "schedule.change.timeChanged": {
   "en": "Time changed",
-  "sk": "Zmenený čas"
+  "sk": "Zmenený čas",
+  "cs": "Změněný čas",
+  "de": "Zeit geändert",
+  "fr": "Horaire modifié",
+  "hu": "Módosult az időpont",
+  "ja": "時刻が変更されました",
+  "pl": "Zmieniona godzina",
+  "ro": "Ora s-a schimbat",
+  "sr": "Измењено време",
+  "sr-Latn": "Izmenjeno vreme",
+  "uk": "Змінено час",
+  "zh-Hans": "时间有变动"
  },
  "settings.absences.title": {
   "en": "Absences",
-  "sk": "Absencie"
+  "sk": "Absencie",
+  "cs": "Absence",
+  "de": "Fehlzeiten",
+  "fr": "Absences",
+  "hu": "Hiányzások",
+  "ja": "欠席",
+  "pl": "Nieobecności",
+  "ro": "Absențe",
+  "sr": "Изостанци",
+  "sr-Latn": "Izostanci",
+  "uk": "Пропуски",
+  "zh-Hans": "缺勤"
+ },
+ "settings.gridLayout.periodsAsRows": {
+  "en": "Periods in rows",
+  "sk": "Hodiny v riadkoch",
+  "cs": "Hodiny v řádcích",
+  "de": "Stunden in Zeilen",
+  "fr": "Heures en lignes",
+  "hu": "Órák sorokban",
+  "ja": "時限を行に表示",
+  "pl": "Lekcje w wierszach",
+  "ro": "Ore pe rânduri",
+  "sr": "Часови у редовима",
+  "sr-Latn": "Časovi u redovima",
+  "uk": "Уроки в рядках",
+  "zh-Hans": "按行显示节次"
+ },
+ "settings.language.title": {
+  "en": "Language",
+  "sk": "Jazyk",
+  "cs": "Jazyk",
+  "de": "Sprache",
+  "fr": "Langue",
+  "hu": "Nyelv",
+  "ja": "言語",
+  "pl": "Język",
+  "ro": "Limbă",
+  "sr": "Језик",
+  "sr-Latn": "Jezik",
+  "uk": "Мова",
+  "zh-Hans": "语言"
+ },
+ "share.error.failed": {
+  "en": "Something went wrong. Try again.",
+  "sk": "Niečo sa pokazilo. Skúste to znova.",
+  "cs": "Něco se pokazilo. Zkuste to znovu.",
+  "de": "Etwas ist schiefgelaufen. Versuche es erneut.",
+  "fr": "Une erreur s’est produite. Réessayez.",
+  "hu": "Valami hiba történt. Próbáld újra.",
+  "ja": "問題が発生しました。もう一度お試しください。",
+  "pl": "Coś poszło nie tak. Spróbuj ponownie.",
+  "ro": "Ceva nu a mers bine. Încearcă din nou.",
+  "sr": "Нешто је пошло наопако. Покушајте поново.",
+  "sr-Latn": "Nešto je pošlo naopako. Pokušajte ponovo.",
+  "uk": "Щось пішло не так. Спробуйте ще раз.",
+  "zh-Hans": "出了点问题。请重试。"
  },
  "shell.tab.timetable": {
   "en": "Timetable",
-  "sk": "Rozvrh"
+  "sk": "Rozvrh",
+  "cs": "Rozvrh",
+  "de": "Stundenplan",
+  "fr": "Emploi du temps",
+  "hu": "Órarend",
+  "ja": "時間割",
+  "pl": "Plan lekcji",
+  "ro": "Orar",
+  "sr": "Распоред",
+  "sr-Latn": "Raspored",
+  "uk": "Розклад",
+  "zh-Hans": "课程表"
  },
  "shell.tab.today": {
   "en": "Today",
-  "sk": "Dnes"
+  "sk": "Dnes",
+  "cs": "Dnes",
+  "de": "Heute",
+  "fr": "Aujourd’hui",
+  "hu": "Ma",
+  "ja": "今日",
+  "pl": "Dzisiaj",
+  "ro": "Astăzi",
+  "sr": "Данас",
+  "sr-Latn": "Danas",
+  "uk": "Сьогодні",
+  "zh-Hans": "今天"
+ },
+ "store.problem.other.title": {
+  "en": "Your data can't be loaded",
+  "sk": "Údaje sa nedajú načítať",
+  "cs": "Data nelze načíst",
+  "de": "Deine Daten können nicht geladen werden",
+  "fr": "Impossible de charger vos données",
+  "hu": "Az adatok nem tölthetők be",
+  "ja": "データを読み込めません",
+  "pl": "Nie można wczytać danych",
+  "ro": "Datele nu pot fi încărcate",
+  "sr": "Подаци не могу да се учитају",
+  "sr-Latn": "Podaci ne mogu da se učitaju",
+  "uk": "Не вдається завантажити дані",
+  "zh-Hans": "无法载入你的数据"
+ },
+ "store.problem.unrecoverable.title": {
+  "en": "Your data can't be opened",
+  "sk": "Údaje sa nedajú otvoriť",
+  "cs": "Data nelze otevřít",
+  "de": "Deine Daten können nicht geöffnet werden",
+  "fr": "Impossible d’ouvrir vos données",
+  "hu": "Az adatok nem nyithatók meg",
+  "ja": "データを開けません",
+  "pl": "Nie można otworzyć danych",
+  "ro": "Datele nu pot fi deschise",
+  "sr": "Подаци не могу да се отворе",
+  "sr-Latn": "Podaci ne mogu da se otvore",
+  "uk": "Не вдається відкрити дані",
+  "zh-Hans": "无法打开你的数据"
  },
  "tasks.due.tomorrow": {
   "en": "Tomorrow",
-  "sk": "Zajtra"
+  "sk": "Zajtra",
+  "cs": "Zítra",
+  "de": "Morgen",
+  "fr": "Demain",
+  "hu": "Holnap",
+  "ja": "明日",
+  "pl": "Jutro",
+  "ro": "Mâine",
+  "sr": "Сутра",
+  "sr-Latn": "Sutra",
+  "uk": "Завтра",
+  "zh-Hans": "明天"
  },
  "tasks.empty.allDone.title": {
   "en": "All caught up",
-  "sk": "Všetko hotové"
+  "sk": "Všetko hotové",
+  "cs": "Vše hotovo",
+  "de": "Alles erledigt",
+  "fr": "Tout est fait",
+  "hu": "Minden kész",
+  "ja": "すべて完了",
+  "pl": "Wszystko zrobione",
+  "ro": "Totul făcut",
+  "sr": "Све је урађено",
+  "sr-Latn": "Sve je urađeno",
+  "uk": "Усе виконано",
+  "zh-Hans": "全部完成"
  },
  "tasks.empty.detail": {
   "en": "Homework, assignments and to-dos you add will appear here.",
-  "sk": "Tu sa zobrazia domáce úlohy, zadania a úlohy, ktoré pridáte."
+  "sk": "Tu sa zobrazia domáce úlohy, zadania a úlohy, ktoré pridáte.",
+  "cs": "Zde se zobrazí domácí úkoly, zadání a úkoly, které přidáte.",
+  "de": "Hausaufgaben, Abgaben und To-dos, die du hinzufügst, erscheinen hier.",
+  "fr": "Les devoirs, travaux et tâches que vous ajoutez apparaîtront ici.",
+  "hu": "Az általad felvett házi feladatok, beadandók és teendők itt jelennek meg.",
+  "ja": "追加した宿題、課題、やることがここに表示されます。",
+  "pl": "Tutaj pojawią się dodane przez Ciebie zadania domowe, prace i rzeczy do zrobienia.",
+  "ro": "Temele, proiectele și sarcinile pe care le adaugi vor apărea aici.",
+  "sr": "Овде ће се појавити домаћи задаци, радови и обавезе које додате.",
+  "sr-Latn": "Ovde će se pojaviti domaći zadaci, radovi i obaveze koje dodate.",
+  "uk": "Тут з’являться домашні завдання, роботи та справи, які ви додасте.",
+  "zh-Hans": "你添加的家庭作业、作业和待办事项会显示在这里。"
  },
  "tasks.empty.filtered.title": {
   "en": "No tasks for this subject",
-  "sk": "Žiadne úlohy pre tento predmet"
+  "sk": "Žiadne úlohy pre tento predmet",
+  "cs": "Žádné úkoly pro tento předmět",
+  "de": "Keine Aufgaben für dieses Fach",
+  "fr": "Aucune tâche pour cette matière",
+  "hu": "Nincs feladat ehhez a tantárgyhoz",
+  "ja": "この科目のタスクはありません",
+  "pl": "Brak zadań dla tego przedmiotu",
+  "ro": "Nicio sarcină pentru această materie",
+  "sr": "Нема задатака за овај предмет",
+  "sr-Latn": "Nema zadataka za ovaj predmet",
+  "uk": "Немає завдань для цього предмета",
+  "zh-Hans": "该科目没有任务"
  },
  "tasks.field.priority": {
   "en": "Priority",
-  "sk": "Priorita"
+  "sk": "Priorita",
+  "cs": "Priorita",
+  "de": "Priorität",
+  "fr": "Priorité",
+  "hu": "Prioritás",
+  "ja": "優先度",
+  "pl": "Priorytet",
+  "ro": "Prioritate",
+  "sr": "Приоритет",
+  "sr-Latn": "Prioritet",
+  "uk": "Пріоритет",
+  "zh-Hans": "优先级"
  },
  "tasks.filter.all": {
   "en": "All Subjects",
-  "sk": "Všetky predmety"
+  "sk": "Všetky predmety",
+  "cs": "Všechny předměty",
+  "de": "Alle Fächer",
+  "fr": "Toutes les matières",
+  "hu": "Minden tantárgy",
+  "ja": "すべての科目",
+  "pl": "Wszystkie przedmioty",
+  "ro": "Toate materiile",
+  "sr": "Сви предмети",
+  "sr-Latn": "Svi predmeti",
+  "uk": "Усі предмети",
+  "zh-Hans": "所有科目"
  },
  "tasks.filter.showCompleted": {
   "en": "Show Completed",
-  "sk": "Zobraziť hotové"
+  "sk": "Zobraziť hotové",
+  "cs": "Zobrazit hotové",
+  "de": "Erledigte anzeigen",
+  "fr": "Afficher les terminées",
+  "hu": "Kész feladatok mutatása",
+  "ja": "完了を表示",
+  "pl": "Pokaż ukończone",
+  "ro": "Afișează finalizatele",
+  "sr": "Прикажи урађене",
+  "sr-Latn": "Prikaži urađene",
+  "uk": "Показувати виконані",
+  "zh-Hans": "显示已完成"
  },
  "tasks.filter.title": {
   "en": "Subject",
-  "sk": "Predmet"
+  "sk": "Predmet",
+  "cs": "Předmět",
+  "de": "Fach",
+  "fr": "Matière",
+  "hu": "Tantárgy",
+  "ja": "科目",
+  "pl": "Przedmiot",
+  "ro": "Materie",
+  "sr": "Предмет",
+  "sr-Latn": "Predmet",
+  "uk": "Предмет",
+  "zh-Hans": "科目"
  },
  "tasks.filter.type": {
   "en": "Type",
-  "sk": "Typ"
+  "sk": "Typ",
+  "cs": "Typ",
+  "de": "Art",
+  "fr": "Type",
+  "hu": "Típus",
+  "ja": "種類",
+  "pl": "Rodzaj",
+  "ro": "Tip",
+  "sr": "Врста",
+  "sr-Latn": "Vrsta",
+  "uk": "Тип",
+  "zh-Hans": "类型"
  },
  "tasks.filter.type.all": {
   "en": "All Types",
-  "sk": "Všetky typy"
+  "sk": "Všetky typy",
+  "cs": "Všechny typy",
+  "de": "Alle Typen",
+  "fr": "Tous les types",
+  "hu": "Minden típus",
+  "ja": "すべての種類",
+  "pl": "Wszystkie typy",
+  "ro": "Toate tipurile",
+  "sr": "Сви типови",
+  "sr-Latn": "Svi tipovi",
+  "uk": "Усі типи",
+  "zh-Hans": "所有类型"
  },
  "tasks.kind.assignment": {
   "en": "Assignment",
-  "sk": "Zadanie"
+  "sk": "Zadanie",
+  "cs": "Zadání",
+  "de": "Abgabe",
+  "fr": "Travail à rendre",
+  "hu": "Beadandó",
+  "ja": "課題",
+  "pl": "Zadanie projektowe",
+  "ro": "Proiect",
+  "sr": "Пројектни задатак",
+  "sr-Latn": "Projektni zadatak",
+  "uk": "Робота",
+  "zh-Hans": "课业任务"
  },
  "tasks.kind.homework": {
   "en": "Homework",
-  "sk": "Domáca úloha"
+  "sk": "Domáca úloha",
+  "cs": "Domácí úkol",
+  "de": "Hausaufgabe",
+  "fr": "Devoirs",
+  "hu": "Házi feladat",
+  "ja": "宿題",
+  "pl": "Praca domowa",
+  "ro": "Temă",
+  "sr": "Домаћи задатак",
+  "sr-Latn": "Domaći zadatak",
+  "uk": "Домашнє завдання",
+  "zh-Hans": "作业"
  },
  "tasks.kind.study": {
   "en": "Revision",
-  "sk": "Učenie"
+  "sk": "Učenie",
+  "cs": "Učení",
+  "de": "Lernen",
+  "fr": "Révisions",
+  "hu": "Tanulás",
+  "ja": "復習",
+  "pl": "Nauka",
+  "ro": "Recapitulare",
+  "sr": "Учење",
+  "sr-Latn": "Učenje",
+  "uk": "Підготовка",
+  "zh-Hans": "复习"
  },
  "tasks.kind.todo": {
   "en": "To-do",
-  "sk": "Úloha"
+  "sk": "Úloha",
+  "cs": "Úkol",
+  "de": "To-do",
+  "fr": "À faire",
+  "hu": "Teendő",
+  "ja": "やること",
+  "pl": "Do zrobienia",
+  "ro": "De făcut",
+  "sr": "Обавеза",
+  "sr-Latn": "Obaveza",
+  "uk": "Справа",
+  "zh-Hans": "待办"
  },
  "tasks.priority.high": {
   "en": "High",
-  "sk": "Vysoká"
+  "sk": "Vysoká",
+  "cs": "Vysoká",
+  "de": "Hoch",
+  "fr": "Haute",
+  "hu": "Magas",
+  "ja": "高",
+  "pl": "Wysoki",
+  "ro": "Ridicată",
+  "sr": "Висок",
+  "sr-Latn": "Visok",
+  "uk": "Високий",
+  "zh-Hans": "高"
  },
  "tasks.priority.low": {
   "en": "Low",
-  "sk": "Nízka"
+  "sk": "Nízka",
+  "cs": "Nízká",
+  "de": "Niedrig",
+  "fr": "Basse",
+  "hu": "Alacsony",
+  "ja": "低",
+  "pl": "Niski",
+  "ro": "Scăzută",
+  "sr": "Низак",
+  "sr-Latn": "Nizak",
+  "uk": "Низький",
+  "zh-Hans": "低"
  },
  "tasks.priority.normal": {
   "en": "Normal",
-  "sk": "Bežná"
+  "sk": "Bežná",
+  "cs": "Běžná",
+  "de": "Normal",
+  "fr": "Normale",
+  "hu": "Normál",
+  "ja": "通常",
+  "pl": "Normalny",
+  "ro": "Normală",
+  "sr": "Уобичајен",
+  "sr-Latn": "Uobičajen",
+  "uk": "Звичайний",
+  "zh-Hans": "普通"
  },
  "tasks.priority.urgent": {
   "en": "Urgent",
-  "sk": "Naliehavá"
+  "sk": "Naliehavá",
+  "cs": "Naléhavá",
+  "de": "Dringend",
+  "fr": "Urgente",
+  "hu": "Sürgős",
+  "ja": "緊急",
+  "pl": "Pilny",
+  "ro": "Urgentă",
+  "sr": "Хитан",
+  "sr-Latn": "Hitan",
+  "uk": "Терміновий",
+  "zh-Hans": "紧急"
  },
  "tasks.section.completed": {
   "en": "Completed",
-  "sk": "Hotová"
- },
- "tasks.section.count": {
-  "en": {
-   "one": "%lld task",
-   "other": "%lld tasks"
-  },
-  "sk": {
-   "few": "%lld úlohy",
-   "many": "%lld úlohy",
-   "one": "%lld úloha",
-   "other": "%lld úloh"
-  }
+  "sk": "Hotová",
+  "cs": "Hotovo",
+  "de": "Erledigt",
+  "fr": "Terminée",
+  "hu": "Kész",
+  "ja": "完了",
+  "pl": "Ukończone",
+  "ro": "Finalizată",
+  "sr": "Урађено",
+  "sr-Latn": "Urađeno",
+  "uk": "Виконано",
+  "zh-Hans": "已完成"
  },
  "tasks.section.later": {
   "en": "Later",
-  "sk": "Neskôr"
+  "sk": "Neskôr",
+  "cs": "Později",
+  "de": "Später",
+  "fr": "Plus tard",
+  "hu": "Később",
+  "ja": "このあと",
+  "pl": "Później",
+  "ro": "Mai târziu",
+  "sr": "Касније",
+  "sr-Latn": "Kasnije",
+  "uk": "Пізніше",
+  "zh-Hans": "稍后"
  },
  "tasks.section.noDate": {
   "en": "No date",
-  "sk": "Bez dátumu"
+  "sk": "Bez dátumu",
+  "cs": "Bez data",
+  "de": "Ohne Datum",
+  "fr": "Sans date",
+  "hu": "Nincs dátum",
+  "ja": "日付なし",
+  "pl": "Bez terminu",
+  "ro": "Fără dată",
+  "sr": "Без датума",
+  "sr-Latn": "Bez datuma",
+  "uk": "Без дати",
+  "zh-Hans": "无日期"
  },
  "tasks.section.overdue": {
   "en": "Overdue",
-  "sk": "Po termíne"
+  "sk": "Po termíne",
+  "cs": "Po termínu",
+  "de": "Überfällig",
+  "fr": "En retard",
+  "hu": "Lejárt",
+  "ja": "期限切れ",
+  "pl": "Zaległe",
+  "ro": "Întârziate",
+  "sr": "Закаснеле",
+  "sr-Latn": "Zakasnele",
+  "uk": "Прострочені",
+  "zh-Hans": "已逾期"
  },
  "tasks.section.thisWeek": {
   "en": "This week",
-  "sk": "Tento týždeň"
+  "sk": "Tento týždeň",
+  "cs": "Tento týden",
+  "de": "Diese Woche",
+  "fr": "Cette semaine",
+  "hu": "Ezen a héten",
+  "ja": "今週",
+  "pl": "Ten tydzień",
+  "ro": "Săptămâna aceasta",
+  "sr": "Ове недеље",
+  "sr-Latn": "Ove nedelje",
+  "uk": "Цього тижня",
+  "zh-Hans": "本周"
  },
  "tasks.section.today": {
   "en": "Today",
-  "sk": "Dnes"
- },
- "tasks.section.tomorrow": {
-  "en": "Tomorrow",
-  "sk": "Zajtra"
+  "sk": "Dnes",
+  "cs": "Dnes",
+  "de": "Heute",
+  "fr": "Aujourd’hui",
+  "hu": "Ma",
+  "ja": "今日",
+  "pl": "Dziś",
+  "ro": "Azi",
+  "sr": "Данас",
+  "sr-Latn": "Danas",
+  "uk": "Сьогодні",
+  "zh-Hans": "今天"
  },
  "tasks.title": {
   "en": "Tasks",
-  "sk": "Úlohy"
+  "sk": "Úlohy",
+  "cs": "Úkoly",
+  "de": "Aufgaben",
+  "fr": "Tâches",
+  "hu": "Feladatok",
+  "ja": "タスク",
+  "pl": "Zadania",
+  "ro": "Sarcini",
+  "sr": "Задаци",
+  "sr-Latn": "Zadaci",
+  "uk": "Завдання",
+  "zh-Hans": "任务"
  },
  "timetable.cycle.namedWeek": {
   "en": "Week %@",
-  "sk": "Týždeň %@"
+  "sk": "Týždeň %@",
+  "cs": "Týden %@",
+  "de": "Woche %@",
+  "fr": "Semaine %@",
+  "hu": "%@ hét",
+  "ja": "%@週",
+  "pl": "Tydzień %@",
+  "ro": "Săptămâna %@",
+  "sr": "Седмица %@",
+  "sr-Latn": "Sedmica %@",
+  "uk": "Тиждень %@",
+  "zh-Hans": "%@周"
  },
  "timetable.cycle.numberedDay": {
   "en": "Day %lld",
-  "sk": "Deň %lld"
+  "sk": "Deň %lld",
+  "cs": "Den %lld",
+  "de": "Tag %lld",
+  "fr": "Jour %lld",
+  "hu": "%lld. nap",
+  "ja": "%lld日目",
+  "pl": "Dzień %lld",
+  "ro": "Ziua %lld",
+  "sr": "Дан %lld",
+  "sr-Latn": "Dan %lld",
+  "uk": "День %lld",
+  "zh-Hans": "第%lld天"
  },
  "timetable.cycle.numberedWeek": {
   "en": "Week %lld",
-  "sk": "Týždeň %lld"
+  "sk": "Týždeň %lld",
+  "cs": "Týden %lld",
+  "de": "Woche %lld",
+  "fr": "Semaine %lld",
+  "hu": "%lld. hét",
+  "ja": "第%lld週",
+  "pl": "Tydzień %lld",
+  "ro": "Săptămâna %lld",
+  "sr": "Седмица %lld",
+  "sr-Latn": "Sedmica %lld",
+  "uk": "Тиждень %lld",
+  "zh-Hans": "第%lld周"
  },
  "timetable.day.cancelled": {
   "en": "Lessons canceled",
-  "sk": "Hodiny zrušené"
+  "sk": "Hodiny zrušené",
+  "cs": "Hodiny zrušeny",
+  "de": "Unterricht entfällt",
+  "fr": "Cours annulés",
+  "hu": "Az órák elmaradnak",
+  "ja": "休講",
+  "pl": "Zajęcia odwołane",
+  "ro": "Ore anulate",
+  "sr": "Часови отказани",
+  "sr-Latn": "Časovi otkazani",
+  "uk": "Уроки скасовано",
+  "zh-Hans": "课程已取消"
  },
  "timetable.day.noLessons": {
   "en": "No lessons",
-  "sk": "Žiadne hodiny"
+  "sk": "Žiadne hodiny",
+  "cs": "Žádné hodiny",
+  "de": "Kein Unterricht",
+  "fr": "Aucun cours",
+  "hu": "Nincs óra",
+  "ja": "授業なし",
+  "pl": "Brak lekcji",
+  "ro": "Nicio oră",
+  "sr": "Нема часова",
+  "sr-Latn": "Nema časova",
+  "uk": "Немає уроків",
+  "zh-Hans": "没有课程"
  },
  "timetable.detail.field.bringList": {
   "en": "Bring",
-  "sk": "Priniesť"
+  "sk": "Priniesť",
+  "cs": "Přinést",
+  "de": "Mitbringen",
+  "fr": "À apporter",
+  "hu": "Vigyél",
+  "ja": "持ち物",
+  "pl": "Zabrać",
+  "ro": "De adus",
+  "sr": "Понети",
+  "sr-Latn": "Poneti",
+  "uk": "Взяти",
+  "zh-Hans": "携带"
  },
  "timetable.detail.field.building": {
   "en": "Building",
-  "sk": "Budova"
+  "sk": "Budova",
+  "cs": "Budova",
+  "de": "Gebäude",
+  "fr": "Bâtiment",
+  "hu": "Épület",
+  "ja": "建物",
+  "pl": "Budynek",
+  "ro": "Clădire",
+  "sr": "Зграда",
+  "sr-Latn": "Zgrada",
+  "uk": "Корпус",
+  "zh-Hans": "教学楼"
  },
  "timetable.detail.field.lessonType": {
   "en": "Type",
-  "sk": "Typ"
+  "sk": "Typ",
+  "cs": "Typ",
+  "de": "Art",
+  "fr": "Type",
+  "hu": "Típus",
+  "ja": "種類",
+  "pl": "Rodzaj",
+  "ro": "Tip",
+  "sr": "Врста",
+  "sr-Latn": "Vrsta",
+  "uk": "Тип",
+  "zh-Hans": "类型"
  },
  "timetable.detail.field.notes": {
   "en": "Notes",
-  "sk": "Poznámky"
+  "sk": "Poznámky",
+  "cs": "Poznámky",
+  "de": "Notizen",
+  "fr": "Notes",
+  "hu": "Jegyzetek",
+  "ja": "メモ",
+  "pl": "Notatki",
+  "ro": "Notițe",
+  "sr": "Белешке",
+  "sr-Latn": "Beleške",
+  "uk": "Нотатки",
+  "zh-Hans": "备注"
  },
  "timetable.detail.field.room": {
   "en": "Room",
-  "sk": "Učebňa"
+  "sk": "Učebňa",
+  "cs": "Učebna",
+  "de": "Raum",
+  "fr": "Salle",
+  "hu": "Terem",
+  "ja": "教室",
+  "pl": "Sala",
+  "ro": "Sală",
+  "sr": "Учионица",
+  "sr-Latn": "Učionica",
+  "uk": "Кабінет",
+  "zh-Hans": "教室"
  },
  "timetable.detail.field.teacher": {
   "en": "Teacher",
-  "sk": "Učiteľ"
+  "sk": "Učiteľ",
+  "cs": "Učitel",
+  "de": "Lehrkraft",
+  "fr": "Enseignant",
+  "hu": "Tanár",
+  "ja": "先生",
+  "pl": "Nauczyciel",
+  "ro": "Profesor",
+  "sr": "Наставник",
+  "sr-Latn": "Nastavnik",
+  "uk": "Учитель",
+  "zh-Hans": "老师"
  },
  "timetable.detail.period": {
   "en": "Period %lld",
-  "sk": "%lld. hodina"
+  "sk": "%lld. hodina",
+  "cs": "%lld. hodina",
+  "de": "Stunde %lld",
+  "fr": "Heure %lld",
+  "hu": "%lld. óra",
+  "ja": "%lld限",
+  "pl": "Lekcja %lld",
+  "ro": "Ora %lld",
+  "sr": "Час %lld",
+  "sr-Latn": "Čas %lld",
+  "uk": "Урок %lld",
+  "zh-Hans": "第%lld节"
  },
  "timetable.detail.tasks": {
   "en": "Tasks",
-  "sk": "Úlohy"
+  "sk": "Úlohy",
+  "cs": "Úkoly",
+  "de": "Aufgaben",
+  "fr": "Tâches",
+  "hu": "Feladatok",
+  "ja": "タスク",
+  "pl": "Zadania",
+  "ro": "Sarcini",
+  "sr": "Задаци",
+  "sr-Latn": "Zadaci",
+  "uk": "Завдання",
+  "zh-Hans": "任务"
  },
  "timetable.empty.noLessons.title": {
   "en": "No lessons yet",
-  "sk": "Zatiaľ žiadne hodiny"
+  "sk": "Zatiaľ žiadne hodiny",
+  "cs": "Zatím žádné hodiny",
+  "de": "Noch keine Stunden",
+  "fr": "Pas encore de cours",
+  "hu": "Még nincsenek órák",
+  "ja": "授業がまだありません",
+  "pl": "Brak lekcji",
+  "ro": "Încă nicio oră",
+  "sr": "Још нема часова",
+  "sr-Latn": "Još nema časova",
+  "uk": "Уроків ще немає",
+  "zh-Hans": "还没有课程"
  },
  "timetable.empty.noTimetable.message": {
   "en": "Add a timetable to see your week here.",
-  "sk": "Pridajte rozvrh a váš týždeň sa zobrazí tu."
+  "sk": "Pridajte rozvrh a váš týždeň sa zobrazí tu.",
+  "cs": "Přidejte rozvrh a váš týden se zobrazí tady.",
+  "de": "Füge einen Stundenplan hinzu, um hier deine Woche zu sehen.",
+  "fr": "Ajoutez un emploi du temps pour voir votre semaine ici.",
+  "hu": "Adj hozzá egy órarendet, hogy itt láthasd a heted.",
+  "ja": "時間割を追加すると、ここに1週間の予定が表示されます。",
+  "pl": "Dodaj plan lekcji, aby zobaczyć tutaj swój tydzień.",
+  "ro": "Adaugă un orar pentru a-ți vedea aici săptămâna.",
+  "sr": "Додајте распоред да бисте овде видели своју недељу.",
+  "sr-Latn": "Dodajte raspored da biste ovde videli svoju nedelju.",
+  "uk": "Додайте розклад, щоб бачити тут свій тиждень.",
+  "zh-Hans": "添加课表后，你的一周安排会显示在这里。"
  },
  "timetable.legend.close": {
   "en": "Close",
-  "sk": "Zavrieť"
+  "sk": "Zavrieť",
+  "cs": "Zavřít",
+  "de": "Schließen",
+  "fr": "Fermer",
+  "hu": "Bezárás",
+  "ja": "閉じる",
+  "pl": "Zamknij",
+  "ro": "Închide",
+  "sr": "Затвори",
+  "sr-Latn": "Zatvori",
+  "uk": "Закрити",
+  "zh-Hans": "关闭"
  },
  "timetable.legend.tasks": {
   "en": "Open tasks",
-  "sk": "Otvorené úlohy"
+  "sk": "Otvorené úlohy",
+  "cs": "Otevřené úkoly",
+  "de": "Offene Aufgaben",
+  "fr": "Tâches ouvertes",
+  "hu": "Nyitott feladatok",
+  "ja": "未完了の課題",
+  "pl": "Otwarte zadania",
+  "ro": "Sarcini deschise",
+  "sr": "Отворени задаци",
+  "sr-Latn": "Otvoreni zadaci",
+  "uk": "Відкриті завдання",
+  "zh-Hans": "未完成的任务"
  },
  "timetable.legend.title": {
   "en": "Symbols in the timetable",
-  "sk": "Symboly v rozvrhu"
+  "sk": "Symboly v rozvrhu",
+  "cs": "Symboly v rozvrhu",
+  "de": "Symbole im Stundenplan",
+  "fr": "Symboles de l’emploi du temps",
+  "hu": "Jelek az órarendben",
+  "ja": "時間割の記号",
+  "pl": "Symbole w planie lekcji",
+  "ro": "Simbolurile din orar",
+  "sr": "Симболи у распореду",
+  "sr-Latn": "Simboli u rasporedu",
+  "uk": "Символи в розкладі",
+  "zh-Hans": "课程表中的符号"
  },
  "timetable.list.free": {
   "en": "Free period",
-  "sk": "Voľná hodina"
+  "sk": "Voľná hodina",
+  "cs": "Volná hodina",
+  "de": "Freistunde",
+  "fr": "Heure libre",
+  "hu": "Lyukasóra",
+  "ja": "空き時間",
+  "pl": "Okienko",
+  "ro": "Fereastră",
+  "sr": "Слободан час",
+  "sr-Latn": "Slobodan čas",
+  "uk": "Вікно",
+  "zh-Hans": "空堂"
  },
  "timetable.list.todayTag": {
   "en": "Today",
-  "sk": "Dnes"
+  "sk": "Dnes",
+  "cs": "Dnes",
+  "de": "Heute",
+  "fr": "Aujourd’hui",
+  "hu": "Ma",
+  "ja": "今日",
+  "pl": "Dzisiaj",
+  "ro": "Astăzi",
+  "sr": "Данас",
+  "sr-Latn": "Danas",
+  "uk": "Сьогодні",
+  "zh-Hans": "今天"
+ },
+ "timetable.options.view": {
+  "en": "View",
+  "sk": "Zobrazenie",
+  "cs": "Zobrazení",
+  "de": "Ansicht",
+  "fr": "Vue",
+  "hu": "Nézet",
+  "ja": "表示",
+  "pl": "Widok",
+  "ro": "Vizualizare",
+  "sr": "Приказ",
+  "sr-Latn": "Prikaz",
+  "uk": "Перегляд",
+  "zh-Hans": "视图"
  },
  "timetable.view.day": {
   "en": "Day",
-  "sk": "Deň"
+  "sk": "Deň",
+  "cs": "Den",
+  "de": "Tag",
+  "fr": "Jour",
+  "hu": "Nap",
+  "ja": "日",
+  "pl": "Dzień",
+  "ro": "Zi",
+  "sr": "Дан",
+  "sr-Latn": "Dan",
+  "uk": "День",
+  "zh-Hans": "日"
  },
  "timetable.view.grid": {
   "en": "Grid",
-  "sk": "Mriežka"
+  "sk": "Mriežka",
+  "cs": "Mřížka",
+  "de": "Raster",
+  "fr": "Grille",
+  "hu": "Rács",
+  "ja": "グリッド",
+  "pl": "Siatka",
+  "ro": "Grilă",
+  "sr": "Мрежа",
+  "sr-Latn": "Mreža",
+  "uk": "Сітка",
+  "zh-Hans": "网格"
  },
  "timetable.view.tiles": {
   "en": "Tiles",
-  "sk": "Dlaždice"
+  "sk": "Dlaždice",
+  "cs": "Dlaždice",
+  "de": "Kacheln",
+  "fr": "Tuiles",
+  "hu": "Csempék",
+  "ja": "タイル",
+  "pl": "Kafelki",
+  "ro": "Plăci",
+  "sr": "Плочице",
+  "sr-Latn": "Pločice",
+  "uk": "Плитки",
+  "zh-Hans": "方块"
  },
  "timetable.view.timeBlocks": {
   "en": "Week",
-  "sk": "Týždeň"
+  "sk": "Týždeň",
+  "cs": "Týden",
+  "de": "Woche",
+  "fr": "Semaine",
+  "hu": "Hét",
+  "ja": "週",
+  "pl": "Tydzień",
+  "ro": "Săptămână",
+  "sr": "Седмица",
+  "sr-Latn": "Sedmica",
+  "uk": "Тиждень",
+  "zh-Hans": "周"
  },
  "timetable.week.next": {
   "en": "Next Week",
-  "sk": "Nasledujúci týždeň"
+  "sk": "Nasledujúci týždeň",
+  "cs": "Následující týden",
+  "de": "Nächste Woche",
+  "fr": "Semaine suivante",
+  "hu": "Következő hét",
+  "ja": "次の週",
+  "pl": "Następny tydzień",
+  "ro": "Săptămâna următoare",
+  "sr": "Следећа седмица",
+  "sr-Latn": "Sledeća sedmica",
+  "uk": "Наступний тиждень",
+  "zh-Hans": "下一周"
  },
  "timetable.week.previous": {
   "en": "Previous Week",
-  "sk": "Predchádzajúci týždeň"
+  "sk": "Predchádzajúci týždeň",
+  "cs": "Předchozí týden",
+  "de": "Vorherige Woche",
+  "fr": "Semaine précédente",
+  "hu": "Előző hét",
+  "ja": "前の週",
+  "pl": "Poprzedni tydzień",
+  "ro": "Săptămâna anterioară",
+  "sr": "Претходна седмица",
+  "sr-Latn": "Prethodna sedmica",
+  "uk": "Попередній тиждень",
+  "zh-Hans": "上一周"
  },
  "timetable.week.range": {
   "en": "%1$@ – %2$@",
-  "sk": "%1$@ – %2$@"
+  "sk": "%1$@ – %2$@",
+  "cs": "%1$@ – %2$@",
+  "de": "%1$@ – %2$@",
+  "fr": "%1$@ – %2$@",
+  "hu": "%1$@ – %2$@",
+  "ja": "%1$@～%2$@",
+  "pl": "%1$@ – %2$@",
+  "ro": "%1$@ – %2$@",
+  "sr": "%1$@ – %2$@",
+  "sr-Latn": "%1$@ – %2$@",
+  "uk": "%1$@ – %2$@",
+  "zh-Hans": "%1$@ – %2$@"
  },
  "timetable.week.today": {
   "en": "Today",
-  "sk": "Dnes"
+  "sk": "Dnes",
+  "cs": "Dnes",
+  "de": "Heute",
+  "fr": "Aujourd’hui",
+  "hu": "Ma",
+  "ja": "今日",
+  "pl": "Dzisiaj",
+  "ro": "Astăzi",
+  "sr": "Данас",
+  "sr-Latn": "Danas",
+  "uk": "Сьогодні",
+  "zh-Hans": "今天"
  },
  "today.empty.noTimetable.message": {
   "en": "Once you have a timetable, your day appears here.",
-  "sk": "Keď budete mať rozvrh, váš deň sa zobrazí tu."
+  "sk": "Keď budete mať rozvrh, váš deň sa zobrazí tu.",
+  "cs": "Až budete mít rozvrh, váš den se zobrazí zde.",
+  "de": "Sobald du einen Stundenplan hast, erscheint dein Tag hier.",
+  "fr": "Dès que vous aurez un emploi du temps, votre journée apparaîtra ici.",
+  "hu": "Ha lesz órarended, a napod itt jelenik meg.",
+  "ja": "時間割を作成すると、ここに1日の予定が表示されます。",
+  "pl": "Gdy będziesz mieć plan lekcji, Twój dzień pojawi się tutaj.",
+  "ro": "După ce ai un orar, ziua ta apare aici.",
+  "sr": "Када имате распоред, ваш дан ће се појавити овде.",
+  "sr-Latn": "Kada imate raspored, vaš dan će se pojaviti ovde.",
+  "uk": "Коли у вас буде розклад, ваш день з’явиться тут.",
+  "zh-Hans": "有了课程表后，你的一天会显示在这里。"
  },
  "today.empty.noTimetable.title": {
   "en": "No timetable yet",
-  "sk": "Zatiaľ žiadny rozvrh"
+  "sk": "Zatiaľ žiadny rozvrh",
+  "cs": "Zatím žádný rozvrh",
+  "de": "Noch kein Stundenplan",
+  "fr": "Pas encore d’emploi du temps",
+  "hu": "Még nincs órarend",
+  "ja": "時間割がまだありません",
+  "pl": "Brak planu lekcji",
+  "ro": "Încă niciun orar",
+  "sr": "Још нема распореда",
+  "sr-Latn": "Još nema rasporeda",
+  "uk": "Розкладу ще немає",
+  "zh-Hans": "还没有课程表"
  },
  "today.header.dayOver": {
   "en": "No more lessons today",
-  "sk": "Dnes už nie sú žiadne hodiny"
+  "sk": "Dnes už nie sú žiadne hodiny",
+  "cs": "Dnes už nejsou žádné hodiny",
+  "de": "Heute keine Stunden mehr",
+  "fr": "Plus de cours aujourd’hui",
+  "hu": "Ma már nincs több óra",
+  "ja": "今日の授業はもうありません",
+  "pl": "Dziś nie ma już lekcji",
+  "ro": "Nu mai sunt ore azi",
+  "sr": "Данас више нема часова",
+  "sr-Latn": "Danas više nema časova",
+  "uk": "Сьогодні більше немає уроків",
+  "zh-Hans": "今天没有更多课程了"
  },
  "today.header.first": {
   "en": "First lesson",
-  "sk": "Prvá hodina"
+  "sk": "Prvá hodina",
+  "cs": "První hodina",
+  "de": "Erste Stunde",
+  "fr": "Premier cours",
+  "hu": "Első óra",
+  "ja": "最初の授業",
+  "pl": "Pierwsza lekcja",
+  "ro": "Prima oră",
+  "sr": "Први час",
+  "sr-Latn": "Prvi čas",
+  "uk": "Перший урок",
+  "zh-Hans": "第一节课"
  },
  "today.header.free": {
   "en": "No lessons today",
-  "sk": "Dnes nie sú žiadne hodiny"
+  "sk": "Dnes nie sú žiadne hodiny",
+  "cs": "Dnes nejsou žádné hodiny",
+  "de": "Heute kein Unterricht",
+  "fr": "Pas de cours aujourd’hui",
+  "hu": "Ma nincs óra",
+  "ja": "今日は授業がありません",
+  "pl": "Dziś nie ma lekcji",
+  "ro": "Nicio oră azi",
+  "sr": "Данас нема часова",
+  "sr-Latn": "Danas nema časova",
+  "uk": "Сьогодні немає уроків",
+  "zh-Hans": "今天没有课"
  },
  "today.header.holiday": {
   "en": "Holidays",
-  "sk": "Prázdniny"
+  "sk": "Prázdniny",
+  "cs": "Prázdniny",
+  "de": "Ferien",
+  "fr": "Vacances",
+  "hu": "Szünet",
+  "ja": "休暇",
+  "pl": "Ferie",
+  "ro": "Vacanță",
+  "sr": "Распуст",
+  "sr-Latn": "Raspust",
+  "uk": "Канікули",
+  "zh-Hans": "假期"
  },
  "today.header.next": {
   "en": "Next",
-  "sk": "Ďalšia"
+  "sk": "Ďalšia",
+  "cs": "Další",
+  "de": "Als Nächstes",
+  "fr": "Suivant",
+  "hu": "Következő",
+  "ja": "次",
+  "pl": "Następna",
+  "ro": "Următoarea",
+  "sr": "Следеће",
+  "sr-Latn": "Sledeće",
+  "uk": "Далі",
+  "zh-Hans": "接下来"
  },
  "today.header.nextLesson": {
   "en": "Next lesson",
-  "sk": "Ďalšia hodina"
+  "sk": "Ďalšia hodina",
+  "cs": "Další hodina",
+  "de": "Nächste Stunde",
+  "fr": "Prochain cours",
+  "hu": "Következő óra",
+  "ja": "次の授業",
+  "pl": "Następna lekcja",
+  "ro": "Următoarea oră",
+  "sr": "Следећи час",
+  "sr-Latn": "Sledeći čas",
+  "uk": "Наступний урок",
+  "zh-Hans": "下一节课"
  },
  "today.header.nothingAhead": {
   "en": "No lessons in the next few weeks.",
-  "sk": "V najbližších týždňoch nie sú žiadne hodiny."
+  "sk": "V najbližších týždňoch nie sú žiadne hodiny.",
+  "cs": "V následujících týdnech nejsou žádné hodiny.",
+  "de": "In den nächsten Wochen kein Unterricht.",
+  "fr": "Aucun cours dans les prochaines semaines.",
+  "hu": "A következő hetekben nincs óra.",
+  "ja": "今後数週間に授業はありません。",
+  "pl": "W najbliższych tygodniach nie ma lekcji.",
+  "ro": "Nicio oră în următoarele săptămâni.",
+  "sr": "У наредним седмицама нема часова.",
+  "sr-Latn": "U narednim sedmicama nema časova.",
+  "uk": "Найближчими тижнями уроків немає.",
+  "zh-Hans": "未来几周没有课程。"
  },
  "today.header.now": {
   "en": "Now",
-  "sk": "Teraz"
+  "sk": "Teraz",
+  "cs": "Teď",
+  "de": "Jetzt",
+  "fr": "En cours",
+  "hu": "Most",
+  "ja": "いま",
+  "pl": "Teraz",
+  "ro": "Acum",
+  "sr": "Сада",
+  "sr-Latn": "Sada",
+  "uk": "Зараз",
+  "zh-Hans": "现在"
  },
  "today.header.timeLeft": {
   "en": "Time left",
-  "sk": "Zostáva"
+  "sk": "Zostáva",
+  "cs": "Zbývá",
+  "de": "Verbleibende Zeit",
+  "fr": "Temps restant",
+  "hu": "Hátralévő idő",
+  "ja": "残り時間",
+  "pl": "Pozostało",
+  "ro": "Timp rămas",
+  "sr": "Преостало време",
+  "sr-Latn": "Preostalo vreme",
+  "uk": "Залишилось",
+  "zh-Hans": "剩余时间"
  },
  "today.hero.bring": {
   "en": "What to bring: %@",
-  "sk": "Čo treba priniesť: %@"
+  "sk": "Čo treba priniesť: %@",
+  "cs": "Co přinést: %@",
+  "de": "Mitbringen: %@",
+  "fr": "À apporter : %@",
+  "hu": "Mit vigyek: %@",
+  "ja": "持ち物：%@",
+  "pl": "Co zabrać: %@",
+  "ro": "Ce trebuie adus: %@",
+  "sr": "Шта понети: %@",
+  "sr-Latn": "Šta poneti: %@",
+  "uk": "Що взяти з собою: %@",
+  "zh-Hans": "需携带：%@"
  },
  "today.hero.until": {
   "en": "until %@",
-  "sk": "do %@"
+  "sk": "do %@",
+  "cs": "do %@",
+  "de": "bis %@",
+  "fr": "jusqu’à %@",
+  "hu": "%@-ig",
+  "ja": "%@まで",
+  "pl": "do %@",
+  "ro": "până la %@",
+  "sr": "до %@",
+  "sr-Latn": "do %@",
+  "uk": "до %@",
+  "zh-Hans": "至 %@"
  },
  "today.section.dueToday": {
   "en": "Due today",
-  "sk": "Na dnes"
+  "sk": "Na dnes",
+  "cs": "Na dnešek",
+  "de": "Heute fällig",
+  "fr": "À rendre aujourd’hui",
+  "hu": "Mára esedékes",
+  "ja": "今日が期限",
+  "pl": "Na dziś",
+  "ro": "Termen azi",
+  "sr": "Рок данас",
+  "sr-Latn": "Rok danas",
+  "uk": "На сьогодні",
+  "zh-Hans": "今天到期"
  },
  "today.section.earlier": {
   "en": "Earlier today",
-  "sk": "Skôr dnes"
+  "sk": "Skôr dnes",
+  "cs": "Dříve dnes",
+  "de": "Früher heute",
+  "fr": "Plus tôt aujourd’hui",
+  "hu": "Korábban ma",
+  "ja": "今日の終わった授業",
+  "pl": "Wcześniej dzisiaj",
+  "ro": "Mai devreme azi",
+  "sr": "Раније данас",
+  "sr-Latn": "Ranije danas",
+  "uk": "Раніше сьогодні",
+  "zh-Hans": "今天较早"
  },
  "today.section.nextExam": {
   "en": "Next exam",
-  "sk": "Najbližšia skúška"
+  "sk": "Najbližšia skúška",
+  "cs": "Nejbližší zkouška",
+  "de": "Nächste Prüfung",
+  "fr": "Prochain examen",
+  "hu": "Következő dolgozat",
+  "ja": "次の試験",
+  "pl": "Najbliższy sprawdzian",
+  "ro": "Următorul examen",
+  "sr": "Следећи испит",
+  "sr-Latn": "Sledeći ispit",
+  "uk": "Найближчий іспит",
+  "zh-Hans": "下一场考试"
  },
  "today.section.restOfToday": {
   "en": "Rest of today",
-  "sk": "Zvyšok dňa"
+  "sk": "Zvyšok dňa",
+  "cs": "Zbytek dne",
+  "de": "Restlicher Tag",
+  "fr": "Reste de la journée",
+  "hu": "A nap hátralévő része",
+  "ja": "今日の残り",
+  "pl": "Reszta dnia",
+  "ro": "Restul zilei",
+  "sr": "Остатак дана",
+  "sr-Latn": "Ostatak dana",
+  "uk": "Решта дня",
+  "zh-Hans": "今天剩余课程"
  },
  "today.tasks.overdueRow": {
   "en": {
@@ -569,6 +2304,87 @@
    "many": "%lld úlohy po termíne",
    "one": "%lld úloha po termíne",
    "other": "%lld úloh po termíne"
+  },
+  "cs": {
+   "few": "%lld úkoly po termínu",
+   "many": "%lld úkolu po termínu",
+   "one": "%lld úkol po termínu",
+   "other": "%lld úkolů po termínu"
+  },
+  "de": {
+   "one": "%lld überfällige Aufgabe",
+   "other": "%lld überfällige Aufgaben"
+  },
+  "fr": {
+   "one": "%lld tâche en retard",
+   "other": "%lld tâches en retard"
+  },
+  "hu": {
+   "one": "%lld lejárt feladat",
+   "other": "%lld lejárt feladat"
+  },
+  "ja": {
+   "other": "期限切れの課題 %lld件"
+  },
+  "pl": {
+   "few": "%lld zaległe zadania",
+   "many": "%lld zaległych zadań",
+   "one": "%lld zaległe zadanie",
+   "other": "%lld zaległego zadania"
+  },
+  "ro": {
+   "few": "%lld teme întârziate",
+   "one": "%lld temă întârziată",
+   "other": "%lld de teme întârziate"
+  },
+  "sr": {
+   "few": "%lld закаснела задатка",
+   "one": "%lld закаснели задатак",
+   "other": "%lld закаснелих задатака"
+  },
+  "sr-Latn": {
+   "few": "%lld zakasnela zadatka",
+   "one": "%lld zakasneli zadatak",
+   "other": "%lld zakasnelih zadataka"
+  },
+  "uk": {
+   "few": "%lld прострочені завдання",
+   "many": "%lld прострочених завдань",
+   "one": "%lld прострочене завдання",
+   "other": "%lld простроченого завдання"
+  },
+  "zh-Hans": {
+   "other": "%lld 项任务已逾期"
   }
+ },
+ "widget.countdown.inPhrase": {
+  "en": "in %@",
+  "sk": "o %@",
+  "cs": "za %@",
+  "de": "in %@",
+  "fr": "dans %@",
+  "hu": "%@ múlva",
+  "ja": "%@後",
+  "pl": "za %@",
+  "ro": "în %@",
+  "sr": "за %@",
+  "sr-Latn": "za %@",
+  "uk": "через %@",
+  "zh-Hans": "%@后"
+ },
+ "widget.countdown.leftPhrase": {
+  "en": "%@ left",
+  "sk": "zostáva %@",
+  "cs": "zbývá %@",
+  "de": "noch %@",
+  "fr": "il reste %@",
+  "hu": "%@ van hátra",
+  "ja": "残り%@",
+  "pl": "zostało %@",
+  "ro": "mai sunt %@",
+  "sr": "преостало %@",
+  "sr-Latn": "preostalo %@",
+  "uk": "залишилось %@",
+  "zh-Hans": "剩余%@"
  }
 }

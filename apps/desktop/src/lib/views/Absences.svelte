@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { AbsenceGroupView } from "../bindings/AbsenceGroupView";
   import { absences } from "../commands";
-  import { kindName, region, t } from "../i18n/index.svelte";
+  import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import Failure from "./Failure.svelte";
   import { formatDate } from "./format";
   import { load } from "./load.svelte";
@@ -15,7 +15,7 @@
       : group.level === "reached"
         ? `⚠ ${t("absences.line.reached", group.count, group.allowance!)}`
         : group.level === "under"
-          ? t("absences.line.under", group.count, group.allowance!, group.difference!)
+          ? t("absences.line.used", group.allowance!, group.count, group.difference!)
           : t("absences.line.count", group.count);
 </script>
 
@@ -25,9 +25,9 @@
 {#if answer.error}<Failure error={answer.error} />{/if}
 
 {#if answer.data && !summary?.trackingEnabled}
-  <p class="empty">{t("absences.empty.off")}</p>
+  <p class="empty">{t("onboarding.absences.off")}</p>
 {:else if summary && !summary.groups.length}
-  <p class="empty">{t("absences.empty.none")}</p>
+  <p class="empty" lang={langOf("absences.empty.none")}>{t("absences.empty.none")}</p>
 {:else if summary}
   <p>
     {t("absences.period.footer", t("absences.period.range", formatDate(region(), summary.periodStart, { dateStyle: "medium" }), formatDate(region(), summary.periodEnd, { dateStyle: "medium" })))}
@@ -42,6 +42,6 @@
       </li>
     {/each}
   </ul>
-  {#if summary.untracked}<p>{t("absences.untracked", summary.untracked)}</p>{/if}
-  {#if summary.cancelledCount}<p>{t("absences.cancelled", summary.cancelledCount)}</p>{/if}
+  {#if summary.untracked}<p lang={langOf("absences.untracked")}>{t("absences.untracked", summary.untracked)}</p>{/if}
+  {#if summary.cancelledCount}<p lang={langOf("absences.cancelled")}>{t("absences.cancelled", summary.cancelledCount)}</p>{/if}
 {/if}

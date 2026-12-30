@@ -1,31 +1,65 @@
 {
- "error.load": {
-  "en": "The data could not be read.",
-  "sk": "Údaje sa nepodarilo načítať."
- },
- "nav.label": {
-  "en": "Views",
-  "sk": "Zobrazenia"
- },
- "nav.language": {
-  "en": "Language",
-  "sk": "Jazyk"
- },
  "today.header.break": {
   "en": "Break or free period",
-  "sk": "Prestávka alebo voľná hodina"
- },
- "today.left": {
-  "en": "%@ left",
-  "sk": "Zostáva %@"
- },
- "today.startsIn": {
-  "en": "in %@",
-  "sk": "o %@"
+  "sk": "Prestávka alebo voľná hodina",
+  "cs": "Přestávka nebo volná hodina",
+  "de": "Break or free period",
+  "fr": "Break or free period",
+  "hu": "Break or free period",
+  "ja": "Break or free period",
+  "pl": "Break or free period",
+  "ro": "Break or free period",
+  "sr": "Break or free period",
+  "sr-Latn": "Break or free period",
+  "uk": "Break or free period",
+  "zh-Hans": "Break or free period",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "today.due.none": {
   "en": "Nothing is due today.",
-  "sk": "Na dnes nič nie je."
+  "sk": "Na dnes nič nie je.",
+  "cs": "Na dnes nic není.",
+  "de": "Nothing is due today.",
+  "fr": "Nothing is due today.",
+  "hu": "Nothing is due today.",
+  "ja": "Nothing is due today.",
+  "pl": "Nothing is due today.",
+  "ro": "Nothing is due today.",
+  "sr": "Nothing is due today.",
+  "sr-Latn": "Nothing is due today.",
+  "uk": "Nothing is due today.",
+  "zh-Hans": "Nothing is due today.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "today.due.all": {
   "en": {
@@ -33,40 +67,135 @@
    "other": "Show all (%lld)"
   },
   "sk": {
+   "one": "Zobraziť všetky (%lld)",
+   "few": "Zobraziť všetky (%lld)",
+   "many": "Zobraziť všetky (%lld)",
    "other": "Zobraziť všetky (%lld)"
-  }
+  },
+  "cs": {
+   "one": "Zobrazit všechny (%lld)",
+   "few": "Zobrazit všechny (%lld)",
+   "many": "Zobrazit všechny (%lld)",
+   "other": "Zobrazit všechny (%lld)"
+  },
+  "de": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "fr": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "hu": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "ja": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "pl": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "ro": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "sr": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "sr-Latn": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "uk": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "zh-Hans": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "timetable.view.list": {
   "en": "List",
-  "sk": "Zoznam"
- },
- "timetable.view.label": {
-  "en": "View",
-  "sk": "Zobrazenie"
- },
- "timetable.turn": {
-  "en": "Swap days and periods",
-  "sk": "Vymeniť dni a hodiny"
- },
- "tasks.repeats": {
-  "en": "Repeats",
-  "sk": "Opakuje sa"
- },
- "tasks.subtasks": {
-  "en": "Subtasks: %lld of %lld",
-  "sk": "Podúlohy: %lld z %lld"
- },
- "absences.empty.off": {
-  "en": "Absence tracking is switched off.",
-  "sk": "Sledovanie absencií je vypnuté."
+  "sk": "Zoznam",
+  "cs": "Seznam",
+  "de": "List",
+  "fr": "List",
+  "hu": "List",
+  "ja": "List",
+  "pl": "List",
+  "ro": "List",
+  "sr": "List",
+  "sr-Latn": "List",
+  "uk": "List",
+  "zh-Hans": "List",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "absences.empty.none": {
   "en": "No absences in this period.",
-  "sk": "V tomto období nie sú žiadne absencie."
- },
- "absences.line.under": {
-  "en": "%lld of %lld · %lld left",
-  "sk": "%lld z %lld · zostáva %lld"
+  "sk": "V tomto období nie sú žiadne absencie.",
+  "cs": "V tomto období nejsou žádné absence.",
+  "de": "No absences in this period.",
+  "fr": "No absences in this period.",
+  "hu": "No absences in this period.",
+  "ja": "No absences in this period.",
+  "pl": "No absences in this period.",
+  "ro": "No absences in this period.",
+  "sr": "No absences in this period.",
+  "sr-Latn": "No absences in this period.",
+  "uk": "No absences in this period.",
+  "zh-Hans": "No absences in this period.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "absences.untracked": {
   "en": {
@@ -78,7 +207,69 @@
    "few": "%lld absencie sa nesledujú.",
    "many": "%lld absencie sa nesleduje.",
    "other": "%lld absencií sa nesleduje."
-  }
+  },
+  "cs": {
+   "one": "%lld absence se nesleduje.",
+   "few": "%lld absence se nesledují.",
+   "many": "%lld absence se nesleduje.",
+   "other": "%lld absencí se nesleduje."
+  },
+  "de": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "fr": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "hu": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "ja": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "pl": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "ro": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "sr": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "sr-Latn": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "uk": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "zh-Hans": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "absences.cancelled": {
   "en": {
@@ -90,42 +281,254 @@
    "few": "%lld záznamy patria k neskôr zrušeným hodinám.",
    "many": "%lld záznamu patrí k neskôr zrušeným hodinám.",
    "other": "%lld záznamov patrí k neskôr zrušeným hodinám."
-  }
- },
- "error.storageDamaged": {
-  "en": "The data file is damaged.",
-  "sk": "Dátový súbor je poškodený."
+  },
+  "cs": {
+   "one": "%lld záznam patří k později zrušené hodině.",
+   "few": "%lld záznamy patří k později zrušeným hodinám.",
+   "many": "%lld záznamu patří k později zrušeným hodinám.",
+   "other": "%lld záznamů patří k později zrušeným hodinám."
+  },
+  "de": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "fr": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "hu": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "ja": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "pl": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "ro": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "sr": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "sr-Latn": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "uk": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "zh-Hans": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.storageMissing": {
   "en": "The data file is missing.",
-  "sk": "Dátový súbor chýba."
+  "sk": "Dátový súbor chýba.",
+  "cs": "Datový soubor chybí.",
+  "de": "The data file is missing.",
+  "fr": "The data file is missing.",
+  "hu": "The data file is missing.",
+  "ja": "The data file is missing.",
+  "pl": "The data file is missing.",
+  "ro": "The data file is missing.",
+  "sr": "The data file is missing.",
+  "sr-Latn": "The data file is missing.",
+  "uk": "The data file is missing.",
+  "zh-Hans": "The data file is missing.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.storageInUse": {
   "en": "The data is already open.",
-  "sk": "Údaje sú už otvorené."
+  "sk": "Údaje sú už otvorené.",
+  "cs": "Data jsou už otevřená.",
+  "de": "The data is already open.",
+  "fr": "The data is already open.",
+  "hu": "The data is already open.",
+  "ja": "The data is already open.",
+  "pl": "The data is already open.",
+  "ro": "The data is already open.",
+  "sr": "The data is already open.",
+  "sr-Latn": "The data is already open.",
+  "uk": "The data is already open.",
+  "zh-Hans": "The data is already open.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.storageNewer": {
   "en": "The data was written by a newer version of the app.",
-  "sk": "Údaje zapísala novšia verzia aplikácie."
+  "sk": "Údaje zapísala novšia verzia aplikácie.",
+  "cs": "Data zapsala novější verze aplikace.",
+  "de": "The data was written by a newer version of the app.",
+  "fr": "The data was written by a newer version of the app.",
+  "hu": "The data was written by a newer version of the app.",
+  "ja": "The data was written by a newer version of the app.",
+  "pl": "The data was written by a newer version of the app.",
+  "ro": "The data was written by a newer version of the app.",
+  "sr": "The data was written by a newer version of the app.",
+  "sr-Latn": "The data was written by a newer version of the app.",
+  "uk": "The data was written by a newer version of the app.",
+  "zh-Hans": "The data was written by a newer version of the app.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.storageOlderFile": {
   "en": "The data file is older than the last one saved.",
-  "sk": "Dátový súbor je starší než posledný uložený."
- },
- "error.storageUnavailable": {
-  "en": "The data could not be read.",
-  "sk": "Údaje sa nepodarilo načítať."
+  "sk": "Dátový súbor je starší než posledný uložený.",
+  "cs": "Datový soubor je starší než naposledy uložený.",
+  "de": "The data file is older than the last one saved.",
+  "fr": "The data file is older than the last one saved.",
+  "hu": "The data file is older than the last one saved.",
+  "ja": "The data file is older than the last one saved.",
+  "pl": "The data file is older than the last one saved.",
+  "ro": "The data file is older than the last one saved.",
+  "sr": "The data file is older than the last one saved.",
+  "sr-Latn": "The data file is older than the last one saved.",
+  "uk": "The data file is older than the last one saved.",
+  "zh-Hans": "The data file is older than the last one saved.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.searchUnavailable": {
   "en": "Search is not available.",
-  "sk": "Vyhľadávanie nie je dostupné."
+  "sk": "Vyhľadávanie nie je dostupné.",
+  "cs": "Vyhledávání není dostupné.",
+  "de": "Search is not available.",
+  "fr": "Search is not available.",
+  "hu": "Search is not available.",
+  "ja": "Search is not available.",
+  "pl": "Search is not available.",
+  "ro": "Search is not available.",
+  "sr": "Search is not available.",
+  "sr-Latn": "Search is not available.",
+  "uk": "Search is not available.",
+  "zh-Hans": "Search is not available.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  },
  "error.notFound": {
   "en": "This item no longer exists.",
-  "sk": "Táto položka už neexistuje."
- },
- "error.invalidArgument": {
-  "en": "The app could not handle this request.",
-  "sk": "Aplikácia nedokázala túto požiadavku spracovať."
+  "sk": "Táto položka už neexistuje.",
+  "cs": "Tato položka už neexistuje.",
+  "de": "This item no longer exists.",
+  "fr": "This item no longer exists.",
+  "hu": "This item no longer exists.",
+  "ja": "This item no longer exists.",
+  "pl": "This item no longer exists.",
+  "ro": "This item no longer exists.",
+  "sr": "This item no longer exists.",
+  "sr-Latn": "This item no longer exists.",
+  "uk": "This item no longer exists.",
+  "zh-Hans": "This item no longer exists.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  }
 }

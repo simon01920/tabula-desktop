@@ -2,7 +2,7 @@
   import type { DayView } from "../bindings/DayView";
   import type { LessonView } from "../bindings/LessonView";
   import { library, timetableWeek, today } from "../commands";
-  import { region, t } from "../i18n/index.svelte";
+  import { langOf, region, t } from "../i18n/index.svelte";
   import Failure from "./Failure.svelte";
   import { addDays, formatDate, formatTime, stepDate } from "./format";
   import LessonButton from "./LessonButton.svelte";
@@ -140,12 +140,12 @@
         {#each all.data!.timetables as item (item.id)}<option value={item.id}>{item.name}</option>{/each}
       </select>
     {/if}
-    <div class="segment" role="group" aria-label={t("timetable.view.label")}>
+    <div class="segment" role="group" aria-label={t("timetable.options.view")}>
       {#each views as name (name)}
-        <button aria-pressed={chosen === name} onclick={() => choose(name)}>{t(`timetable.view.${name}`)}</button>
+        <button lang={langOf(`timetable.view.${name}`)} aria-pressed={chosen === name} onclick={() => choose(name)}>{t(`timetable.view.${name}`)}</button>
       {/each}
     </div>
-    {#if view === "grid"}<button onclick={turn}>⇅ {t("timetable.turn")}</button>{/if}
+    {#if view === "grid"}<button aria-pressed={turned} onclick={turn}>⇅ {t("settings.gridLayout.periodsAsRows")}</button>{/if}
   </div>
 
   {#if !hasLessons && !week.days.some((item) => item.holidayName)}<p class="empty">{t("timetable.empty.noLessons.title")}</p>{/if}

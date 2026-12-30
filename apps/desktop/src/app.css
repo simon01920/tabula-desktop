@@ -60,7 +60,7 @@ select { min-width: 0; max-width: 100%; }
 .timetable { overflow-x: auto; }
 table.grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
 .grid.days { min-width: 640px; }
-.grid thead td, .grid thead th:first-child { width: 76px; }
+.grid thead td, .grid thead th:first-child { width: 92px; }
 .grid th { font-weight: 600; text-align: left; vertical-align: top; }
 .grid th small { display: block; }
 .grid td { height: 56px; padding: 0; vertical-align: top; background: var(--card); border-radius: 8px; }

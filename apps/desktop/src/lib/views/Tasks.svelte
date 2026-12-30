@@ -2,7 +2,7 @@
   import { page } from "$app/state";
   import type { TaskView } from "../bindings/TaskView";
   import { library, tasks } from "../commands";
-  import { kindName, region, t } from "../i18n/index.svelte";
+  import { getLocale, kindName, region, t } from "../i18n/index.svelte";
   import Failure from "./Failure.svelte";
   import { formatDate, formatTime } from "./format";
   import { load } from "./load.svelte";
@@ -33,6 +33,8 @@
   const landing = (node: HTMLElement) => {
     if (node.dataset.group === page.url.searchParams.get("group")) node.focus();
   };
+  // The catalogue has it mid-sentence, for screen readers.
+  const repeats = () => t("a11y.task.repeats").replace(/^./u, (first) => first.toLocaleUpperCase(getLocale()));
 </script>
 
 {#snippet rows(items: TaskView[], offset: number, overdue: boolean)}
@@ -44,7 +46,7 @@
           {#if task.subject}<Subject subject={task.subject} />{/if}
           <span>{kindName("tasks.kind", task.kind)}</span>
           {#if task.subtasksTotal}<span class="num">{task.subtasksDone}/{task.subtasksTotal}</span>{/if}
-          {#if task.repeats}<span title={t("tasks.repeats")}>↻</span>{/if}
+          {#if task.repeats}<span title={repeats()}>↻</span>{/if}
           <span class={["num", { bad: overdue }]}>{overdue ? "⚠ " : ""}{due(task)}</span>
         </button>
       </li>
@@ -108,8 +110,8 @@
     <p>{kindName("tasks.kind", picked.kind)}</p>
     {#if picked.dueDate}<p class="num">{due(picked)}</p>{/if}
     {#if picked.priority !== "normal" && picked.priority !== "none"}<p>{t("tasks.field.priority")}: {kindName("tasks.priority", picked.priority)}</p>{/if}
-    {#if picked.subtasksTotal}<p>{t("tasks.subtasks", picked.subtasksDone, picked.subtasksTotal)}</p>{/if}
-    {#if picked.repeats}<p>↻ {t("tasks.repeats")}</p>{/if}
+    {#if picked.subtasksTotal}<p>{t("a11y.task.subtasks", picked.subtasksDone, picked.subtasksTotal)}</p>{/if}
+    {#if picked.repeats}<p>↻ {repeats()}</p>{/if}
     {#if picked.notes}<p>{picked.notes}</p>{/if}
   </Panel>
 {/if}

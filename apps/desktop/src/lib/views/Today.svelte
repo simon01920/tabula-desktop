@@ -3,7 +3,7 @@
   import type { LessonView } from "../bindings/LessonView";
   import type { RotationView } from "../bindings/RotationView";
   import { lessonDetail, timetableWeek, today } from "../commands";
-  import { kindName, region, t } from "../i18n/index.svelte";
+  import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import Failure from "./Failure.svelte";
   import { formatDate, formatDuration, formatTime, inDays } from "./format";
   import LessonPanel from "./LessonPanel.svelte";
@@ -78,7 +78,7 @@
 {#if view.error}<Failure error={view.error} />{/if}
 
 <!-- Speaks only when the state or the lesson changes; the minutes in the card stay silent. -->
-<p class="hidden" role="status">{data && data.state !== "noTimetable" ? `${t(headers[data.state])}: ${hero?.subject.name ?? ""}` : ""}</p>
+<p class="hidden" role="status" lang={data && langOf(headers[data.state as keyof typeof headers])}>{data && data.state !== "noTimetable" ? `${t(headers[data.state])}: ${hero?.subject.name ?? ""}` : ""}</p>
 
 {#if data?.state === "noTimetable"}
   <p class="empty">{t("today.empty.noTimetable.message")}</p>
@@ -86,7 +86,7 @@
   <div class="columns">
     <section class="card hero" data-state={data.state}>
       <p class="kicker">
-        {#if data.state === "inLesson"}<span class="now">{t("now.marker")}</span>{:else}{t(headers[data.state])}{/if}
+        {#if data.state === "inLesson"}<span class="now">{t("now.marker")}</span>{:else}<span lang={langOf(headers[data.state])}>{t(headers[data.state])}</span>{/if}
         {#if data.state === "inLesson" && data.current}{t("today.hero.until", time(data.current.endTime))}{/if}
       </p>
       {#if data.holidayName}<p><b>{data.holidayName}</b></p>{/if}
@@ -104,12 +104,12 @@
       {/if}
       {#if data.state === "inLesson" && data.remainingMs !== null}
         <progress max="1" value={data.progress ?? 0} aria-label={t("today.header.timeLeft")}></progress>
-        <p class="num big">{t("today.left", formatDuration(region(), data.remainingMs))}</p>
+        <p class="num big">{t("widget.countdown.leftPhrase", formatDuration(region(), data.remainingMs))}</p>
         {#if data.next}
           <p>{t("today.header.next")}: {time(data.next.startTime)} · {data.next.subject.name} · {data.next.room ?? ""}</p>
         {/if}
       {:else if (data.state === "beforeSchool" || data.state === "break") && data.untilNextMs !== null}
-        <p class="num big">{t("today.startsIn", formatDuration(region(), data.untilNextMs))}</p>
+        <p class="num big">{t("widget.countdown.inPhrase", formatDuration(region(), data.untilNextMs))}</p>
       {/if}
       {#if bring.data?.length}<p>{t("today.hero.bring", bring.data.join(", "))}</p>{/if}
     </section>
@@ -131,11 +131,11 @@
             {/if}
           </li>
         {:else}
-          <li>{t("today.due.none")}</li>
+          <li lang={langOf("today.due.none")}>{t("today.due.none")}</li>
         {/each}
       </ul>
       {#if data.tasksDueToday.length > 5 && !allDue}
-        <button onclick={() => (allDue = true)}>{t("today.due.all", data.tasksDueToday.length)}</button>
+        <button lang={langOf("today.due.all")} onclick={() => (allDue = true)}>{t("today.due.all", data.tasksDueToday.length)}</button>
       {/if}
       {#if data.nextExam && data.nextExam.daysUntil <= 14}
         <h2>{t("today.section.nextExam")}</h2>

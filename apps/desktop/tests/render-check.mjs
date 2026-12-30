@@ -99,6 +99,56 @@ const at = (name, fixture = "secondary") => ({
 });
 const nav = (path) => `nav a[href$="${path}"]`;
 
+// All thirteen languages: no sideways scrolling, no cut control labels, no clipped lines in the grid.
+await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
+  const clipped = () =>
+    js(`[
+      ...[...document.querySelectorAll("nav a, main h1, main h2, main th, main th > *, main button:not(.lesson), main label")]
+        .filter((e) => e.clientWidth > 0 && !e.closest(".hidden") && e.scrollWidth > e.clientWidth + 1),
+      ...[...document.querySelectorAll(".lesson, .lesson > span")].filter((e) => e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 1),
+    ].map((e) => e.textContent.trim())`);
+  const locales = await js(`[...document.querySelectorAll("nav option")].map((o) => o.value)`);
+  assert.equal(locales.length, 13);
+  const shown = ["de", "ja", "uk", "zh-Hans"];
+  const failures = [];
+  for (const locale of locales) {
+    await start(locale);
+    assert.equal(await js(`document.documentElement.lang`), locale);
+    // Japanese and Chinese also in the grid cells: the fixtures' own texts are Latin.
+    const cjk = { ja: ["数学", "理科室"], "zh-Hans": ["语文", "实验室"] }[locale];
+    if (cjk) {
+      await js(`
+        const real = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const response = await real(input, init);
+          if (!String(input.url ?? input).endsWith("/timetable_week")) return response;
+          const answer = await response.json();
+          for (const lesson of answer.week.days.flatMap((day) => day.lessons)) {
+            lesson.subject.shortName = "${cjk[0]}";
+            lesson.room = "${cjk[1]}";
+          }
+          return new Response(JSON.stringify(answer), { headers: response.headers });
+        };
+      `);
+    }
+    for (const [width, height] of [[1024, 640], [800, 600], [560, 640]]) {
+      await size(width, height);
+      for (const [path, view] of [["/", "today"], ["/timetable", "grid"], ["/tasks", "tasks"], ["/exams", "exams"]]) {
+        await click(nav(path));
+        await sleep(100);
+        const name = `${view}-${locale}-${width}`;
+        const wanted = width === 1024 ? shown.includes(locale) && (view === "today" || view === "grid") : name === "grid-hu-560";
+        if (wanted) await shot(name);
+        const cut = await clipped();
+        const overflow = await js(`document.documentElement.scrollWidth - innerWidth`);
+        if (cut.length || overflow > 0) failures.push(`${name}: overflow ${overflow}, clipped ${[...new Set(cut)].join(" | ")}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+  console.log("ok languages");
+});
+
 // Every view at every instant.
 for (const { name } of instants) {
   await withApp(at(name), async ({ js, click, shot, button }) => {
@@ -126,9 +176,9 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   await shot("light-today");
   await click(nav("/timetable"));
   await shot("light-grid");
-  await button("⇅ Swap days and periods");
+  await button("⇅ Periods in rows");
   await shot("grid-periods-as-rows");
-  await button("⇅ Swap days and periods");
+  await button("⇅ Periods in rows");
   await js(`document.querySelector("table.grid .lesson.current").focus()`);
   const label = () => js(`document.activeElement.getAttribute("aria-label")`);
   const before = await label();
@@ -254,7 +304,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
     assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, `${name}: pointer`);
     await click("dialog[open] button");
     await shot(name);
-    await button("⇅ Swap days and periods");
+    await button("⇅ Periods in rows");
   }
   await js(`delete window.__fake.timetable_week`);
   await click(nav("/"));
@@ -292,7 +342,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   await fake();
   await js(`window.__fake.tasks = () => [{ code: "storageDamaged", message: "The data file is damaged." }, "error"]`);
   await click(nav("/tasks"));
-  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "⚠ Dátový súbor je poškodený.");
+  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "⚠ Údaje sa nedajú otvoriť");
   const { data } = await send("Page.captureScreenshot", { format: "png" });
   writeFileSync(join(shots, "sk-error.png"), Buffer.from(data, "base64"));
   console.log("ok synthetic");
