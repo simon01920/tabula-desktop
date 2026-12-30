@@ -125,11 +125,11 @@ sequenceDiagram
   participant D as SQLite
   E->>R: flush earlier batches
   E->>E: insert block {blockId, taskId}, keep its CRDT bytes
-  E->>R: create_linked_task(draft, op_id, bytes)
+  E->>R: create_linked_task(draft, op_id, seen, bytes)
   R->>R: core validates, stamps, resolves "next lesson"
   R->>D: one transaction: task row + note operation
   R-->>E: ack; block shows the live row
-  Note over E,R: refused: editor undoes this one step
+  Note over E,R: refused: editor undoes this one step;<br/>its bytes and the undo are still saved (ADR-0003)
 ```
 
 "Due next lesson" is turned into a fixed date when saved, as on mobile (OBSERVED). On another device the row and the note may arrive at different times; the block shows "Waiting for sync" until both are there.
@@ -334,32 +334,56 @@ Same model as [SECURITY](specs/SECURITY.md), which holds the detailed rules.
 
 ## 9. Performance design
 
-Targets are locked; how they are measured is defined in the [release matrix](specs/RELEASE_TEST_MATRIX.md). **All five are unmeasured.** M0 gives early numbers on the development PC, which is not the low-end reference machine; macOS numbers from CI are trends only.
+Targets are locked; how they are measured is defined in the [release matrix](specs/RELEASE_TEST_MATRIX.md). Typing was measured in the M0 spike on the development PC (145 Hz display), which is not the low-end reference machine; the other targets are unmeasured in the app. macOS numbers from CI will be trends only.
 
 | Target | What should make it possible | What is unproven | Outlook |
 |---|---|---|---|
 | Cold start < 2 s | open the database and draw Today from a few queries; load editor, KaTeX and settings later; no network at start; migrations and integrity checks not on the normal path | WebView start-up time on a slow PC | plausible |
 | Idle RAM < 250 MB incl. WebView | one window at rest; helper windows destroyed; documents unloaded when closed; long lists rendered in part; speech engine and page frame exist only while used | the WebView's own base cost. WebView2 runs several processes (OBSERVED); an empty shell may use much of the budget | **at risk on Windows** |
-| Key press to paint < 16 ms | storage, index and word count run after painting; few custom node views; no full-document work per key | one frame at 60 Hz is 16.7 ms, so there is no spare frame | plausible on normal notes, **at risk at 10,000 blocks** |
-| 10,000-block note usable | browser skips layout and paint of off-screen blocks (`content-visibility: auto`); formulas render when visible | reports of large ProseMirror documents name browser layout as the main cost; one 7.5 MB document took 96 ms per edit (OBSERVED, third party). The CSS feature is fully effective only from Safari 26 (OBSERVED), so macOS 14–15 may be slower. **Contrary evidence:** one report in the ProseMirror forum says CSS skip hints did not help (OBSERVED) | **at risk** |
+| Key press to paint < 16 ms | storage, index and word count run after painting; few custom node views; no full-document work per key | 10,000 words with 10 tables: p95 **6.4 ms** in a paragraph, 5.3 ms in a table (MEASURED at 145 Hz). **Not shown at 60 Hz:** waiting for the next frame alone can take 16.7 ms; the work per key is 3 to 4 ms | met on this display for normal notes, open at 60 Hz, **missed at 10,000 blocks** |
+| 10,000-block note usable | formulas render when visible; opening took under 0.5 s and pasting 500 blocks about 1 s (MEASURED) | typing p95 **48 to 89 ms** against 16 ms. Letting the browser skip off-screen blocks did not help (below) | **typing target missed**; owner decision below |
 | Search < 50 ms | FTS5, one entry per block, prefix index; ranking capped for very common words | common words: about **135 ms** ranked on 100,000 synthetic rows, 0.6–10 ms for rarer ones (MEASURED, Python, warm cache). The cap is unmeasured | rare words plausible, **common words at risk without the cap** |
 
 **Speech memory.** The listening-test process peaked at about 400–610 MB while speaking (MEASURED 2026-12-30, outside the app; to be measured again in the app). That is more than the whole idle budget, so the engine loads only while reading and is released afterwards (PROPOSED: after 2 minutes without reading). The M2 spike measures both the peak and whether the memory really returns. The idle target counts the app before reading and after release; the figure while reading is reported separately.
 
 **Search detail.** FTS5 with `remove_diacritics 2` finds "stastie" in "šťastie"; ł, ß, ø and đ need our own folding column (MEASURED). Minimum two characters. If a word matches too many blocks, rank only a limited set, newest first, and say so.
 
-**Conflict with the brief's wording.** The brief asks for "virtualised rendering". The plan above keeps every block in the page and lets the browser skip the off-screen ones. True virtualisation means maintaining a fork of the editor's view layer, and it breaks native find and drag selection (OBSERVED in an existing fork). The browser method may not be enough: one user report found no gain from such CSS hints, and we have not measured it. If probe P1 confirms that, the fallback is collapsed sections or a page limit. We still recommend trying it first, because it is cheap and keeps native behaviour. The owner accepted it with the P1 defaults (decision D), **provided the measurements pass**. If they fail, the fallback is to split large pages or cap blocks per page.
+**Long notes: what the spike measured.** Key press to paint, p95 in ms at start / middle / end of the note, one run per setting on the development PC; read them as rough sizes ([report](../spikes/editor-crdt/REPORT.md)).
+
+| Blocks | Plain | With browser-level skipping (`content-visibility: auto`) | Scroll frame p95, plain / with |
+|---|---|---|---|
+| 1,000 | 10.7 / 12.0 / 9.2 | 6.1 / 9.7 / 5.9 | 7.1 / 7.2 |
+| 3,000 | 17.9 / 14.5 / 19.5 | 17.5 / 19.2 / 24.2 | 7.2 / 27.8 |
+| 10,000 | **48.0 / 89.3 / 67.1** | 44.4 / 53.9 / 53.9 | 13.9 / **83.4** |
+
+The brief asks for "virtualised rendering". We had assumed that letting the browser skip off-screen blocks would do. It does not reach the target and makes scrolling much worse, so it is dropped. True virtualisation means maintaining a fork of the editor's view layer and breaks native find and drag selection (OBSERVED in an existing fork).
+
+**Owner decision D is therefore open again: long notes.** The owner accepted the browser method provided the measurements pass; they did not. The two fallbacks named then:
+
+| | A. Split a very long note into pages | B. A limit on blocks per note, with a warning before it |
+|---|---|---|
+| What happens | at a chosen length Tabula offers to divide the note at a heading into linked pages | near the limit a message appears; at the limit new blocks go into a new page |
+| What the student notices | one long text becomes several pages: find in page, undo and history work per page; reading across the parts needs a click; links to moved blocks must lead to the new page | nothing in ordinary notes; in a very long one a warning, then a stop. A large paste or import is divided or refused with a reason |
+| Two devices offline | both may split the same note, or one types in a part the other moves; needs its own merge tests | together they can pass the limit. Such a note must still open and stay editable, only slower |
+| Cost to build (ESTIMATE) | medium to large: split command, moving blocks between documents, link redirects, export as one text, tests | small: a counter, two messages, handling of paste and import |
+| Against the locked target | a single 10,000-block note is not offered | the same |
+
+Both need a number. The measurements suggest somewhere between 1,000 blocks (within the target on this PC) and 3,000 (at the edge); a 60 Hz and a low-end run should come first. 
+
+**Also considered.** *Collapsed sections* (the older plan's other fallback): only open sections would be drawn. Not measured; since skipping off-screen blocks did not bring typing to the target, it would need its own probe before it could be offered. Find, selection and printing across closed sections would need extra work. *Doing nothing:* long notes stay allowed and are slower to type in. Separately, other devices can only check a note up to 256 MiB of memory ([ADR-0003](adr/0003-editor-persistence-and-authority.md)); 20,000 paragraphs peaked at 152 MiB (MEASURED in review), so typing speed becomes a problem long before that limit.
+
+**Both fallbacks give up the locked 10,000-block target for a single note; that is the owner's decision D, and it stays open.**
 
 ### M0 probes
 
 | # | Probe | Reports | If it misses |
 |---|---|---|---|
-| P1 | seeded notes of 1,000, 3,000 and 10,000 blocks: 200 keys at start, middle, end | p50, p95, worst per key; trace | find the cost; then collapsed sections or a soft page limit (about 2,000–3,000 blocks). **Owner decides**, the target is not quietly changed |
-| P2 | same notes: open, scroll, select all, paste 500 blocks, undo | times; frames over 50 ms | same |
+| P1 | seeded notes of 1,000, 3,000 and 10,000 blocks: 200 keys at start, middle, end | p50, p95, worst per key; trace | **run, missed at 10,000**: table above. **Owner decides**, the target is not quietly changed |
+| P2 | same notes: open, scroll, select all, paste 500 blocks, undo | times; frames over 50 ms | opening, scrolling and pasting run (above); the rest open |
 | P3 | memory of the whole process tree, 60 s after start: empty shell, Today, one note, extra window | MB per part | if the empty shell alone is near 250 MB, tell the owner at once |
 | P4 | search on 100,000 and 500,000 blocks while autosave writes: rare, common, 2-letter, accented, no hit | p95 in the database and to paint | lower the ranking cap; order by date |
 | P5 | cold start to usable Today | median, worst | move work after first paint |
-| P6 | save acknowledgement time with full sync, SSD and slow drive | p50, p95 | longer batches, never weaker durability without the owner |
+| P6 | save acknowledgement time with full sync, SSD and slow drive | p50, p95 | run on this SSD: 4.0 and 8.7 ms. Slow drive open; if it misses: longer batches, never weaker durability without the owner |
 
 Typing latency on a normal note is T15 in [ADR-0001](adr/0001-crdt-engine.md).
 

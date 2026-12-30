@@ -83,7 +83,8 @@ After **any** database file is put back from a backup, the app takes a new devic
 manifest.json            format "tabula.workspace", formatVersion 1, scope, createdAt, versions,
                          counts per type, list of files with byte count and SHA-256
 planner.tabulabackup     mobile format, all record types incl. pages, links, decks, cards, quizzes, tombstones
-notes/<PAGE-ID>.snapshot CRDT document; notes/<PAGE-ID>.ops if "Include history" is on
+notes/<PAGE-ID>.snapshot CRDT document with its coverage; notes/<PAGE-ID>.ops if "Include history" is on,
+                         and always for changes that wait or are quarantined
 reviews.ndjson           full review log; quiz-attempts.ndjson likewise
 attachments/index.json   records incl. kind and generated data (sources, model, signature); attachments/files/<sha256>
 readable/                Markdown by year / subject / page, tasks and exams as CSV, timetable as .ics,
@@ -92,14 +93,15 @@ readable/                Markdown by year / subject / page, tasks and exams as C
 
 - `planner.tabulabackup` follows the mobile layout: header line, manifest line with byte count and SHA-256, JSON (CONFIRMED `Core/Sync/BackupArchive.swift`). Mobile keeps unknown root arrays, so the file stays readable there. Mobile accepts files up to 64 MB; "Export for the Tabula app" leaves out the desktop-only arrays.
 - `readable/` is for people and other programs. It is never read back; CRDT content and JSON are.
-- Never included: tokens, account and device IDs of the sync state, cursors, entitlements, the 18+ confirmation, logs.
+- Pages with changes that wait for a missing part: what goes into each kind of export, and what the student is told, is defined in [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §6.4. Nothing is left out silently.
+- Never included: tokens, the account ID, the sync state (the random device IDs inside note coverage and operations are included, because a restore needs them), cursors, entitlements, the 18+ confirmation, logs.
 - AI-written pages are in `attachments/` as signed files; `readable/` lists them by title only. A copy for a browser is a separate action and always carries the security policy (AI_STUDY_TOOLS §5.1).
 - Written to a temporary file, opened again and checked against the manifest, then renamed. Attachments that are not on this computer are downloaded first or listed as missing by name.
 - Before saving: "This file contains your grades, absences and notes in readable form."
 
 ### 6.2 Notebook export
 
-Same container with `scope: "notebook"`: chosen subjects or pages with subpages, their links, attachments incl. AI artefacts, decks and quizzes, plus the minimum context (subject, timetable name, linked lessons and exams). Default for sharing: **without** absences, grades, tasks, reviews, quiz attempts, history and teacher names; each can be added.
+Same container with `scope: "notebook"`: chosen subjects or pages with subpages, their links, attachments incl. AI artefacts, decks and quizzes, plus the minimum context (subject, timetable name, linked lessons and exams). Default for sharing: **without** absences, grades, tasks, reviews, quiz attempts, history and teacher names; each can be added. Pages with waiting changes: SYNC_CONTRACT §6.4.
 Import asks one question: **"Add as a copy"** (default; new IDs everywhere, references rewritten) or **"Restore my own export"** (same IDs, merge). A copied AI-written page keeps its signature, which covers the bytes, not the IDs.
 
 ## 7. Restore

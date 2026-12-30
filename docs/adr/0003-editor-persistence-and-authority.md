@@ -1,9 +1,9 @@
 # ADR-0003: Editor persistence and data authority
 
-Status: **Accepted** by the owner 2026-12-30 (P1 approval). Written 2026-12-29. Nothing is implemented.
+Status: **Accepted** by the owner 2026-12-30 (P1 approval). Written 2026-12-29, amended 2026-12-30 after the M0 spike (`seen`, outside operations). The store's tables exist without note code; `crates/tabula-notes` is in review; the editor is not built.
 Depends on [ADR-0001](0001-crdt-engine.md): engine names below assume its Option 1. The authority rules hold for either option.
 Fields: [DATA_MODEL](../specs/DATA_MODEL.md). Wire format: [SYNC_CONTRACT](../specs/SYNC_CONTRACT.md). Backups and retention: [RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md).
-Labels: **MEASURED** (headless test, 2026-12-29), **OBSERVED** (source), **ASSUMED** (unchecked).
+Labels: **MEASURED** (headless test, 2026-12-29, or the M0 spike and its reviews, 2026-12-30), **OBSERVED** (source), **ASSUMED** (unchecked).
 
 ## Context
 
@@ -39,8 +39,8 @@ sequenceDiagram
   participant X as Index worker
   E->>E: key press, transaction, paint
   E->>E: CRDT update bytes join the current batch
-  Note over E: flush after ~100 ms, or at once on blur, note switch, close, structural edit
-  E->>R: append_ops(op_id, note, bytes)
+  Note over E: flush after ~100 ms, or at once on blur, note switch, close, structural edit,<br/>and always before a remote operation is applied
+  E->>R: append_ops(op_id, note, seen, bytes)
   R->>D: BEGIN, next seq, insert op (unsent), COMMIT
   D-->>R: durable
   R-->>E: ack(op_id)
@@ -50,11 +50,14 @@ sequenceDiagram
 ```
 
 1. Painting never waits for storage.
-2. A batch keeps its `op_id` when retried. Rust answers a repeated `op_id` with the same bytes with success and no second insert; different bytes under the same `op_id` are an error.
+2. A batch keeps its `op_id` when retried. Rust answers a repeated `op_id` with the same bytes with success and no second insert; different bytes **or another `seen`** under the same `op_id` are an error. A batch that is refused for good does not disappear: its bytes and its news go into the next batch, because Yjs has already used up their numbers.
 3. `seq` counts up per device and note and is assigned by Rust. A gap means something is missing.
-4. SQLite runs in WAL mode with `synchronous=FULL`. On macOS also set `fullfsync=ON`: it is off by default ([SQLite](https://www.sqlite.org/pragma.html#pragma_fullfsync), OBSERVED), and without it a power cut may lose a commit the drive only cached (ASSUMED). Its cost is a probe in M0.
-5. **"Saved" means the commit was acknowledged.** It says nothing about sync, which has its own indicator.
-6. Indexing runs after the commit. If it fails, the note is safe and search is briefly stale.
+4. **`seen`** records what the writer's live document had taken in from other devices since its own previous operation: device ID → highest `seq` ([DATA_MODEL](../specs/DATA_MODEL.md) §3.6). With the earlier operations it gives everything the document contained. The editor sets it. It closes its batch **before** it applies a remote operation; otherwise `seen` would claim too much, and swallowed text would look deleted on purpose.
+5. Every update whose origin is not "remote" is saved, not only those from typing: Yjs and the binding also write updates of their own while they apply remote ones.
+6. **This device's own operations are stored first and not checked again per batch.** The full check costs about 60 ms on a note of 3,000 blocks and 206 ms on one of 10,000 (MEASURED, p50); saving would fall behind typing, and a wrong refusal would block saving. A fault still shows when the next snapshot is reopened and compared.
+7. SQLite runs in WAL mode with `synchronous=FULL`. On macOS also set `fullfsync=ON`: it is off by default ([SQLite](https://www.sqlite.org/pragma.html#pragma_fullfsync), OBSERVED), and without it a power cut may lose a commit the drive only cached (ASSUMED). Its cost is a probe in M0.
+8. **"Saved" means the commit was acknowledged.** It says nothing about sync, which has its own indicator.
+9. Indexing runs after the commit. If it fails, the note is safe and search is briefly stale.
 
 ## Crashes and interrupted saves
 
@@ -70,16 +73,18 @@ sequenceDiagram
 
 ## Loading, snapshots, compaction
 
-**Load:** newest snapshot whose hash is valid, plus the operations it does not cover. If it is damaged, use the previous one. If both are, replay all operations. If operations are missing too: restore from backup or fetch from the server.
+**Load:** newest snapshot whose hash is valid, plus the operations it does not cover, as far as they are **ready** (below). Long logs are replayed in portions. If it is damaged, use the previous one. If both are, replay all operations. If operations are missing too: restore from backup or fetch from the server.
 
-**What a snapshot covers** is recorded by content: a map `device_id → highest device_seq`, every number up to it included. This works offline and without an account. A server change number is only a download hint within one server `epoch`: after a server restore the same numbers are given to other operations, and trusting them would skip text nobody has seen. After an epoch or account change, forget all server numbers, keep the map, and offer every held operation again. A CRDT state vector alone is not enough, because in the Yjs format it does not record deletions (ASSUMED; confirm in T3).
+**What a snapshot covers** is recorded by content: a map `device_id → highest device_seq`, every number up to it included. This works offline and without an account. A server change number is only a download hint within one server `epoch`: after a server restore the same numbers are given to other operations, and trusting them would skip text nobody has seen. After an epoch or account change, forget all server numbers, keep the map, and offer every held operation again. A CRDT state vector alone is not enough: it does not change when text is deleted (confirmed by a unit test in the spike).
+
+**When an operation may be used.** It is ready when its own predecessor and everything in its `seen` is ready or covered by the loaded snapshot. Until then it is stored but given to nobody. Reason: Yjs does not record what a deletion depends on, and `yrs` integrates past a gap without saying so. An open editor that gets half of a change "repairs" what it sees, and that repair is saved and reaches the author's own note. Without holding back, 7 of 12 notes failed (17 of 40 in the longer run); with it, none (MEASURED). `Replica` in `tabula-notes` implements the rule. A predecessor that never arrives: [SYNC_CONTRACT](../specs/SYNC_CONTRACT.md) §6.4.
 
 **Create a snapshot** when a note closes with many new operations, or after a threshold set by measurement. Only if:
-1. no received operation waits for a missing predecessor;
-2. no device's `seq` has a gap;
+1. every operation held for the note is ready. Exception: the author's device may count its own **skipped** operation as covered if the document it makes the snapshot from contains it (open when the damage was found, or loaded from a snapshot that covers it); skip and snapshot are stored in one step before the document is closed ([SYNC_CONTRACT](../specs/SYNC_CONTRACT.md) §6.2);
+2. its coverage is closed: whatever a covered operation had seen is covered too, and no device's `seq` has a gap;
 3. the snapshot, reopened in a fresh document, gives the same content as the source.
 
-Keep the last two. **Never merge a non-contiguous range of operations**: that loses data silently ([y-crdt #632](https://github.com/y-crdt/y-crdt/issues/632)).
+Keep the last two, and any older one that covers a number no operation or kept snapshot holds. **Never merge a non-contiguous range of operations**: that loses data silently ([y-crdt #632](https://github.com/y-crdt/y-crdt/issues/632)).
 
 **Pruning is off at first.** v1 keeps the complete local log. Reasons: a wrong snapshot then stays repairable, note history needs the log, and it is small (13 bytes per key press before batching and row overhead, MEASURED). Pruning may start only after a retention rule is approved in [RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md). Server operations are not pruned until a server policy exists.
 
@@ -94,18 +99,32 @@ Keep the last two. **Never merge a non-contiguous range of operations**: that lo
 - Restore writes a **new forward edit** that recreates the old content. It never rewinds the log, so it syncs like any edit and can be undone.
 - Tiptap's own version history is a paid product (OBSERVED); this is our code.
 
-## Remote changes
+## Outside operations
 
-1. Rust checks size, hash and version, then applies the operation to a **scratch document**.
-2. Valid: append it, merge, refresh derived tables, pass the bytes to the open editor marked as remote.
-3. Invalid: move it to quarantine, show a problem on that note, keep the bytes, retry after an app update. Never drop it silently. Other notes continue. Later operations of the same note that depend on it must wait too, so that note opens read-only with the last valid state until resolved, stays incomplete and must not be snapshotted.
-4. Waiting for a predecessor: store and wait; it is not an error.
+These come from sync, an import or a restore, whoever wrote them.
+
+1. Rust checks size, hash, version and `seen`, and stores the operation. It may do the content check now or later, but **always before the operation is shown**, indexed, exported or put into a snapshot. `checked_at_ms` (planned, M1) records it: an outside operation without it is never shown and is checked at the next start at the latest.
+2. **Content check:** first the allow-list below, then a **scratch document**. Each update is applied in a transaction of its own: with many in one, memory grows with the square of the number of typed characters.
+3. Valid and ready: merge, refresh derived tables, pass the bytes to the open editor marked as remote.
+4. Invalid: move **it alone** to quarantine; a valid predecessor must not be refused with it (KI-8). Show a problem on that note, keep the bytes, retry after an app update. Never drop it silently. Other notes continue. Later operations of the same note that depend on it must wait too, so that note opens read-only with the last valid state until resolved, stays incomplete and must not be snapshotted.
+5. Not ready: store and wait; it is not an error.
+
+**The check before the library** is an allow-list: only what the editor's schema can produce (its elements, attributes, marks and the values they need), shallow, without gaps, at most **8 MiB per operation** and at most **256 MiB of memory** for the note that results. Everything else is refused before `yrs` sees it, because small hostile input can end the process or claim gigabytes there. Attributes hold one string, number or boolean. Two hold lists: `colwidth` (numbers) and `sourceBlockIds` (at most **64** block IDs, each a UUID text of exactly **36** characters; KI-14). A new block, attribute or mark must be added to this list in the same change that adds it to the editor. **Status: being implemented; its review is pending.** Earlier versions of the check were rejected in three reviews, the last because it only estimated the memory ([arbitration](../reviews/2026-12-30-w8-arbitration.md)).
+
+**Notes that grow too large for the check.** Own operations are not checked, so a note could grow on its own computer until every other device refuses it. Therefore the writer's device runs the **same estimate** whenever it makes a snapshot and before a large paste or import. From **192 MiB** (PROPOSED, three quarters of the limit) the note shows "This page is getting too large to open on your other devices. Continue on a new page." A paste or import that would pass **224 MiB** (PROPOSED) is refused, with "Put it on a new page". Typing is never refused. A device that receives a note over the limit keeps everything, shows the last state it could check read-only and says "This page is too large for this check", not "damaged".
+
+**Planned for M1 (N4): what `Replica` still needs** (KI-18). The ready rule stays as it is.
+1. **Merge a snapshot into a loaded note:** merge the bytes, take the higher number per device as coverage, drop waiting operations that are now covered, release what became ready, and return all of it as one step for an open editor.
+2. **Compute the news** for the next own operation by the rule in [DATA_MODEL](../specs/DATA_MODEL.md) §3.6, in portions of 64.
+3. Smaller: refuse an operation that lists its own device; accept the empty update, which carriers use.
+
+**Open question for M1 (N4):** should outside operations be checked in a **helper process** with a memory limit set by the operating system? Then a gap in the allow-list could not take the app down. Cost: one more process, its start-up time and memory, and work on each system.
 
 ### Lost-text recovery
 
 Concurrent moves, joins and cell merges can drop text on either engine (MEASURED, [ADR-0001](0001-crdt-engine.md)). After a merge, compare: text present on one side before the merge, not deleted by anyone on purpose, and absent afterwards. Such text goes to a "Recovered text" list on the note, with insert and dismiss.
 
-Telling "deleted on purpose" from "swallowed by a move" is the hard part. The method is **unproven**; M0 prototypes it. **M1 builds it**, in the note-storage workstream (Opus), with T6 and T7 as acceptance; M1 does not close without them. When unsure, show the text: a false alarm costs less than lost homework.
+Telling "deleted on purpose" from "swallowed by a move" is the hard part. The M0 prototype compares with `seen` and needs a document without garbage collection. It found every loss in the scripted cases but is **incomplete**: text split over several entries, and lost blocks (homework, images) not listed at all. **M1 builds it**, in the note-storage workstream (Opus), with T6, T7 and the reviewer's marker test as acceptance; M1 does not close without them. Entries follow the order of the writer's document, cover lost blocks too, are stored durably and offered once. When unsure, show the text: a false alarm costs less than lost homework.
 
 ## Versions, and older apps
 
@@ -138,7 +157,7 @@ Homework, flashcard and exam blocks store **only a block id and a row id**. No t
 
 **Ids:** rows and operations use uppercase UUID strings, matching the mobile apps (random v4, plus their fixed derived ids). We do not use UUIDv7: time-ordered ids bring little here, and a second convention would complicate merging and import. Databases that print UUIDs in lowercase must be normalised at the boundary.
 
-**Creating a task with `/homework`:** the editor makes the block and its CRDT bytes; one Rust command inserts the task row and the operation **in one transaction**. Earlier batches are flushed first. If the command is refused for a permanent reason, the editor undoes that one step.
+**Creating a task with `/homework`:** the editor makes the block and its CRDT bytes; one Rust command inserts the task row and the operation **in one transaction**. Earlier batches are flushed first. If the command is refused for a permanent reason, the editor undoes that one step. The bytes of the refused step are **still saved**, together with the undo, as an ordinary note operation: Yjs has already used up their numbers, and a gap would block every later operation of this device.
 
 | Case | Behaviour |
 |---|---|
@@ -180,4 +199,4 @@ Homework, flashcard and exam blocks store **only a block id and a row id**. No t
 | History restore is a forward edit | restore, sync to a second replica, undo | M1 |
 | Permanent delete removes the text | search database files and server rows for a marker string | M1 local, M3 server |
 
-No test above has been run.
+The M0 rows ran on Windows and passed ([ADR-0001](0001-crdt-engine.md#spike-outcome-2026-12-30-windows)); macOS, M1 and M3 rows have not run. New for M1: store operations that are not ready, restart, load, for a closed and an open note; and the same with three devices.

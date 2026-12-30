@@ -121,7 +121,29 @@ Behaviour, plans and models: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §4, [FLASHC
 | `review` | `id`, `cardID`, `kind` (`review`/`undo`/`reset`), `rating`, `reviewedAt` ms, `timeZone`, `durationMs`, `algorithm`, `undoes` opt, `confidence` opt (`sure`/`unsure`/`noIdea`; **only if education proposal #5 is approved**) | never edited. Merged by union on `id`; replay order (`reviewedAt`, `id`). A full `meta` would multiply the size of the largest table |
 | `quizAttempt` | `id`, `runID` (one pass through a quiz), `quizID`, `questionID`, `questionHash`, `chosen` option ID opt, `result` (`right`/`notYet`/`knew`), `answeredAt` ms, `timeZone` | one row per answered question; same rules as `review` and syncs like it. `questionHash` marks answers given before the question was edited. Scores are computed from it. Never sent to an AI provider; never changes a card's schedule |
 | `attachment` | `id`, `kind` open (`file`, `aiPage`, `aiAudio`, `aiInfographic`; absent = `file`), `sha256`, `byteCount`, `mimeType`, `fileName`, `owner{type,id}`, `generated` opt (3.7) | immutable description of a file. For task attachments `id` = mobile `AttachmentRef.id`, which already names the stored file (CONFIRMED `Core/Model/TaskItem.swift`). Mobile stores Apple UTIs in `contentType`; we store MIME here and leave the mobile field alone |
-| note operation, note snapshot | [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §6 | CRDT content |
+| note operation, note snapshot | below; wire form: [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §6 | CRDT content |
+
+**Note operation.** `opID`, `pageID`, `device`, `deviceSeq` (1, 2, 3 … per page and device), **`seen`**, `engine`, `engineFormat`, `blockSchema`, `bytes`, `sha256`.
+
+| `seen` | Rule |
+|---|---|
+| Form | map device ID (UUID, as in `device`; not the clock node) → highest `deviceSeq` of this page, every lower number included. Canonical JSON; `{}` if nothing new was taken in |
+| Meaning | what the writer's live document has **taken in from other devices since the writer's own previous operation** on this page (form confirmed by [review](../reviews/2026-12-30-spec-after-spike.md): 107,121 generated operations, 0 errors). The first operation of a device lists everything the document contained. The writer does not list itself: `deviceSeq` implies its previous operation |
+| **What counts as news** | everything the live document contains from other devices, minus everything listed by this device's **stored** operations on this page. A batch that was refused or never acknowledged does not count: its entries, and its bytes, go into the next batch. After a restart Rust computes the same difference from its stored operations and the coverage it loads into the editor. If it cannot (rows missing, damaged or in doubt), the next operation lists the whole coverage. **Listing too much from the document is harmless; leaving something out is not:** other devices would then apply an operation too early |
+| Full set | `seen` of the operation + the full set of its own predecessor + the full sets of everything listed. Since a document only ever contains ready operations, this is exactly what it contained; lost-text recovery works from it |
+| Who sets it | the editor. Rust checks that it does not exceed what it handed to the editor; while the note is open it must not derive it from the log, because a stored operation may not have reached the editor yet |
+| Size | at most 64 entries (as in `tabula-notes`) and 4 KB (PROPOSED). The limit counts **news between two operations of one device**, not every device the note ever had |
+| At the limit | the writer spreads the entries over several operations: first one or more **empty** ones that carry 64 entries each, then the edit with the rest. So **a note never refuses an edit** because of its number of devices |
+| **Ready** | an operation is ready when its own predecessor and everything in its `seen` is ready or covered by the loaded snapshot. Only ready operations reach the editor, search, export, history and snapshots. Derived, never synced |
+| Complete | a note is complete when no stored operation waits. An operation nobody here has heard of cannot be noticed |
+
+The bytes alone cannot replace `seen`: Yjs does not record what a deletion depends on, and `yrs` integrates past a gap without reporting it. In the M0 spike 7 of 12 notes ended wrong without holding back and none with it ([review](../reviews/2026-12-30-w8-spike.md)). After a change of device ID, the first renumbered operation lists the **old** ID with its last valid number (SYNC_CONTRACT §6.1).
+
+**Note snapshot.** `coverage` = map device ID → highest `deviceSeq`, at most 1,024 devices (PROPOSED); rules in SYNC_CONTRACT §6.2. An operation and a snapshot have at most 8 MiB (8,388,608 bytes) each.
+
+**Why news only, and not "since a named snapshot".** The other form examined was: an operation names the snapshot it builds on, and devices covered there drop out. It can be made to work, but every operation then depends on one snapshot: that snapshot's coverage map would have to be kept and synced for as long as any operation names it (the server keeps only two snapshots), sent before the operation instead of after it, and rewritten when a device ID changes. News since the own previous operation needs none of that. The rule for "ready" stays as it is, because an operation already waits for its predecessor.
+
+**A restore always makes a new device ID** (and clock node). Continuing the old stream after "proving" the highest number is not safe: the proof needs the server, which a student without an account does not have; the server itself may have been restored to an older state; and operations never sent may live on in an export or in a second copy of the folder that is still running. Two different operations under one number lose text; a new ID costs one entry in one `seen`.
 
 ### 3.7 Generated artefacts
 
@@ -266,7 +288,7 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 | Data | Truth | Derived from it (never written independently) |
 |---|---|---|
 | Structured entity, incl. page metadata | canonical JSON in `entities.payload` | in-memory model, indexes, list views, server copy |
-| Note content | CRDT document = newest valid snapshot + later operations | editor state, plain text, previews, backlinks, FTS5, Markdown |
+| Note content | CRDT document = newest valid snapshot + later operations that are **ready** (§3.6) | editor state, plain text, previews, backlinks, FTS5, Markdown |
 | Task inside a note | the `task` entity. The block holds only its ID | what the block shows |
 | Review history | `reviews` rows | `card_state` (due date, stability) |
 | Quiz | `quiz` and `quizQuestion` entities; results in `quiz_attempts` | what the quiz block shows, scores |
@@ -282,21 +304,30 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 
 **Rebuild proof.** Drop all derived tables, rebuild, compare: SHA-256 over `entities`, `note_ops` and `note_snapshots` must be identical before and after, and a fixed query set must return the same results.
 
-### 6.1 Local SQLite schema (sketch, one file per account profile)
+### 6.1 Local SQLite schema (one file per account profile)
+
+**Built** = a table of version 1 in `crates/tabula-store` ([README](../../crates/tabula-store/README.md)). The note tables and the server columns exist, but no code uses them yet. **Planned** = not built.
 
 | Table | Key and main columns | Status |
 |---|---|---|
+| | **Built** | |
 | `entities` | (`type`, `id`); `payload` TEXT canonical, `is_deleted`, `row_version`, `base_meta`, `acked_sha256` | **authoritative**; the last three are sync state. Unsent = hash of `payload` differs from `acked_sha256`; there is no separate flag that an answer could clear too early |
-| `note_ops` | `op_id`; `page_id`, `device_id`, `device_seq`, `engine`, `engine_format`, `block_schema`, `bytes`, `sha256`, `void`, `server_seq` NULL = not sent; UNIQUE (`page_id`,`device_id`,`device_seq`). A **pulled** operation that breaks this rule is the signal for a copied data folder, not an error (SYNC_CONTRACT §6.1) | **authoritative** |
-| `note_snapshots` | `snapshot_id`; `page_id`, `coverage` (map `device_id` → highest `device_seq`), `covers_seq` (hint), `engine`, `engine_format`, `block_schema`, `bytes`, `sha256`; newest two per page kept | **authoritative** with the operations |
+| `root_values` | `key`; `value` | **authoritative**: root keys of a document from a newer version |
+| `note_ops` | `arrival` (order on this device); `op_id` unique; `page_id`, `device_id`, `device_seq`, `engine`, `engine_format`, `block_schema`, `bytes` (NULL only when void), `sha256` of the original bytes, `stored_at_ms` (groups history), `void` with `voided_at_ms`, `quarantine_reason` with `quarantined_at_ms` (NULL = fine), `server_seq` NULL = not sent; UNIQUE (`page_id`,`device_id`,`device_seq`). A **pulled** operation that breaks this rule is the signal for a copied data folder, not an error (SYNC_CONTRACT §6.1) | **authoritative** |
+| `note_snapshots` | `snapshot_id`; `page_id`, `coverage` (map `device_id` → highest `device_seq`), `covers_seq` (hint), `engine`, `engine_format`, `block_schema`, `bytes`, `sha256`, `created_at_ms`; newest two per page kept | **authoritative** with the operations |
+| `sync_state` | one row: `device_id` (the identity, used in note operations), `hlc_node` (tie-breaker in planner clocks only), `hlc_last`, `writes` (batches stored, compared with the lock file to notice an old copy of the database), `clock_offset_ms`, `account_id`, `epoch`, `record_cursor`, `content_cursor` | device ID, clock and `writes` are kept; the rest comes from the server |
+| `search_docs`, `search_fts` (FTS5) | original and folded text; today subjects, tasks and exams | derived |
+| `search_pending`, `search_state` | records not yet indexed, written together with the record; version of the indexing rules | derived |
+| | **Planned** | |
+| `note_ops.seen` | **M1, not yet built.** TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
+| `note_ops.checked_at_ms` | **M1, not yet built.** Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `generated` | **authoritative** |
-| `sync_state` | one row: account, `epoch`, two cursors, HLC node and last value, clock offset | disposable except the HLC node |
 | `deferred_records` | rows from a newer app version, stored raw | kept until understood |
 | `overwritten_values` | losing values of real conflicts | device-local journal |
 | `local_settings` | device overrides (section 7), window state, UI memory, rejected card candidates | device-local |
 | `card_state`, `block_index` (`page_id`, `block_id`, `kind`, `text`), `page_refs` (from, to, block) | – | derived |
-| `search_fts` (FTS5) | title, body, tasks, exams, cards, quiz questions, transcripts, briefs + type, ID, year | derived |
-| `import_batches`, `migrations_log` | – | history |
+| search over more | page text, cards, quiz questions, transcripts, briefs, and the year, added to the search tables above | derived |
+| `import_batches` | – | history. Applied migrations are counted in `user_version`; there is no log table |
 
 `base_meta` is the entity's `meta` as last acknowledged by the server; with it a merge can tell a real conflict from an ordinary newer value. All server numbers (`row_version`, `server_seq`, `covers_seq`, cursors) are valid for one account and one `epoch` only and are cleared together (SYNC_CONTRACT §8). Structured entities are loaded into memory at start, as on mobile; SQL indexes on JSON are added only when a measurement asks for them.
 

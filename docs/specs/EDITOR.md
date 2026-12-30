@@ -1,6 +1,6 @@
 # Editor specification
 
-Status: P1 proposal. **No code exists; nothing here is built or measured.** Related: [FLASHCARDS.md](FLASHCARDS.md), [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md), [READ_ALOUD.md](READ_ALOUD.md), [SHORTCUTS.md](SHORTCUTS.md) (the only table of key assignments), ADR-0001 (CRDT engine, pending owner decision), ADR-0003 (persistence and authority).
+Status: approved specification. **The editor is not built**; the M0 spike tried the base on Windows ([report](../../spikes/editor-crdt/REPORT.md), tag `spike`). Related: [FLASHCARDS.md](FLASHCARDS.md), [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md), [READ_ALOUD.md](READ_ALOUD.md), [SHORTCUTS.md](SHORTCUTS.md) (the only table of key assignments), ADR-0001 (CRDT engine), ADR-0003 (persistence and authority).
 
 **Fact tags.** **O** = observed on 2026-12-29 (source in brackets: `reg` = npm registry; `CRDT` = editor and CRDT study; `formats` = formats and performance study; `word` = word-processor behaviour study, ideas only; `UX` = public UX sources). **A** = assumed, verify before relying. **P** = proposed design. Untagged design rows are **P**.
 
@@ -9,9 +9,10 @@ Status: P1 proposal. **No code exists; nothing here is built or measured.** Rela
 | Item | Statement |
 |---|---|
 | Editor | Tiptap 3.35.x on ProseMirror; core and the extensions named here are MIT (O: reg, CRDT) |
-| Document | Yjs format (Yjs 13 + `@tiptap/y-tiptap`), ADR-0001 approved by the owner 2026-12-30; the M0 spike and its stop rule still apply |
-| Undo/redo | CRDT undo manager only; ProseMirror/Tiptap history off (O: CRDT). Undo reverts local edits only |
-| Block ID | `blockId` on every block node via `@tiptap/extension-unique-id`; a pasted or duplicated block gets a new id |
+| Document | Yjs format (Yjs 13 + `@tiptap/y-tiptap`), ADR-0001 approved by the owner 2026-12-30; spike passed on Windows, macOS open |
+| Undo/redo | CRDT undo manager only; ProseMirror/Tiptap history off (O: CRDT). Undo reverts local edits only. **Grouping belongs to Yjs's undo manager alone:** keys typed in quick succession are one step (A: within 500 ms, its default), a command is one step together with the block ids it causes. Neither the save batches nor Rust, which applies every stored update in a transaction of its own, split or join steps; T5 and T9 gave the same steps with that change (spike) |
+| Block ID | `blockId` (random UUID) on every block node, set by **our own small extension**, not by `@tiptap/extension-unique-id`. That one gave random ids to repaired table cells, so two devices differed; left duplicate ids after splitting a merged cell; and wrote into 49 of 100 notes that were only opened (spike). Ours sets missing or repeated ids only after a **local structural edit**: never on opening, on a remote change or while typing. A pasted or duplicated block gets a new id |
+| Reading block ids | every reader accepts a missing id and, for a time, a repeated one: after two devices move the same block, both copies share it until the next structural edit, and the later one then changes. Card sources and links must tolerate that |
 | Block properties and children | properties = node attributes; children = node content (list items, toggle body, callout body, cells) |
 | Custom school blocks | hold only `blockId` + one row id (ADR-0003). Titles, dates and status are read live from the row |
 
@@ -43,7 +44,7 @@ Status: P1 proposal. **No code exists; nothing here is built or measured.** Rela
 
 The note families are REQUIRED baseline (lesson chip and exam link serve daily notes and `/exam`). Quiz and mind map work on device in M2, their AI options and the three Ultra outputs in M3; **all of these nodes and attributes are added to the schema before the M1 schema freeze**, so that no older build deletes them (§8 H1).
 
-**AI results in a note** (behaviour, gates and charging: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md)). `/summary` adds no block type: the on-device outline or AI summary is inserted as ordinary blocks. AI-inserted blocks carry `aiMade` and `sourceBlockIds` attributes, show an "AI" label and offer "open source". In the three attachment blocks the document holds only the id; the attachment record holds the rest ([DATA_MODEL.md](DATA_MODEL.md)).
+**AI results in a note** (behaviour, gates and charging: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md)). `/summary` adds no block type: the on-device outline or AI summary is inserted as ordinary blocks. AI-inserted blocks carry `aiMade` and `sourceBlockIds` attributes (the second is a list of at most 64 block IDs, each a UUID text of 36 characters; of more sources the first 64 are kept), show an "AI" label and offer "open source". In the three attachment blocks the document holds only the id; the attachment record holds the rest ([DATA_MODEL.md](DATA_MODEL.md)).
 
 | Result | In the note | Stored |
 |---|---|---|
@@ -301,6 +302,10 @@ Export warns once, listing what this page will lose.
 | H7 | Broken or leaked file paths | Attachments referenced by id only; missing blob → placeholder with name and Retry |
 | H8 | Unmaintained binding (y-tiptap on Yjs 13) | Pin versions; upgrades re-run the M0 suite |
 | H9 | "Saved" shown too early | Show only after the database commit is acknowledged |
+| H10 | Inline code excludes other marks by default; code on one device and bold on the other then merge into invalid text, and later commands fail (spike) | Inline code allows other marks (`excludes: ''`) |
+| H11 | An emoji cut between its two UTF-16 halves makes two Yjs replicas differ (spike; no editor command did it) | Every position our code computes (find and replace, AI edits, import) is moved to a whole character |
+| H12 | Tiptap's trailing-node helper writes a paragraph into every note that ends with another block | Switched off |
+| H13 | A block, attribute or mark that Rust's allow-list does not know is refused when it arrives from another device ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) | Add it to the allow-list in the same change; a test compares the two lists |
 
 ## 9. Test plan
 
@@ -308,7 +313,7 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 
 | Area | Procedure | Pass | Milestone |
 |---|---|---|---|
-| Long documents | seeded fixtures 1k, 3k, 10k blocks; open, 200 keys at start/middle/end, scroll, select-all, paste 500 blocks, find, undo | matrix §3 targets; 10k text identical after save/reopen. A miss is reported (fallback: page-size cap or lazy sections) | M0 (measure), M1 |
+| Long documents | seeded fixtures 1k, 3k, 10k blocks; open, 200 keys at start/middle/end, scroll, select-all, paste 500 blocks, find, undo | matrix §3 targets; 10k text identical after save/reopen. M0 result: typing misses the target at 10,000 blocks and is at the limit at 3,000. The way forward is an open owner decision ([ARCHITECTURE §9](../ARCHITECTURE.md#9-performance-design)) | M0 (measure), M1 |
 | Cross-block selection | select from mid-heading through list, toggle, table into code, by Shift+arrows and drag; bold, delete, undo | no orphan nodes; `doc.check()` passes; undo restores exact JSON | M1 |
 | Clipboard | copy/cut/paste within a page, across pages, to and from fixture Word/Excel/web HTML and plain text; manual on each OS | structure and text kept per §4–5; new `blockId`s; hostile fixture leaves nothing executable | M1 |
 | IME composition | manual: Slovak dead keys and a CJK IME in paragraph, table cell, slash menu, toggle summary; a remote edit arrives mid-composition | no duplicated or lost characters; composition not cancelled; shortcuts and input rules do not fire mid-composition | M0 |

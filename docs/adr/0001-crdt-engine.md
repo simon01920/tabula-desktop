@@ -1,6 +1,6 @@
 # ADR-0001: CRDT engine
 
-> **Status: Accepted by the owner on 2026-12-30: option 1, the Yjs format.** The owner chose it explicitly ("Yjs engine included"). The M0 spike (T1–T16) and its stop rule still decide whether it holds.
+> **Status: Accepted by the owner on 2026-12-30: option 1, the Yjs format.** The owner chose it explicitly ("Yjs engine included"). The M0 spike ran on Windows on 2026-12-30: the stop rule is **not triggered** (see [Spike outcome](#spike-outcome-2026-12-30-windows)). macOS is still open.
 > The recommendation uses `yrs` **without** porting AppFlowy sync, which is outside the brief's original wording; the owner's answer replaces that wording.
 >
 > | Option | In the literal lock? | In one line |
@@ -12,7 +12,7 @@
 
 Date: 2026-12-29. Related: [ADR-0003](0003-editor-persistence-and-authority.md) (who owns the note), [ADR-0002](0002-sync-and-conflicts.md) (sync), [ARCHITECTURE](../ARCHITECTURE.md).
 
-Evidence labels: **MEASURED** = run by us on 2026-12-29. **OBSERVED** = read at a source. **ASSUMED** = judgement or not checked.
+Evidence labels: **MEASURED** = run by us on 2026-12-29, or in the M0 spike and its reviews on 2026-12-30. **OBSERVED** = read at a source. **ASSUMED** = judgement or not checked.
 
 ## Context
 
@@ -33,7 +33,7 @@ A CRDT (conflict-free replicated data type) lets two devices edit the same note 
 
 MEASURED with Node 24.4 and jsdom, two headless editors: loro-crdt 1.21.4 with loro-prosemirror 0.4.4, against yjs 13.6.33 with @tiptap/y-tiptap 3.3.3; prosemirror-tables 1.8.5.
 
-**Not tested:** a real WebView, input composition (IME), and **any Rust code**. Everything about `yrs` below comes from documentation and issue reports. That is the largest gap in this decision, and M0 exists to close it.
+**Not tested:** a real WebView, input composition (IME), and **any Rust code**. Everything about `yrs` below comes from documentation and issue reports. That was the largest gap in this decision. The spike closed it on Windows; input composition and macOS remain.
 
 ## Comparison
 
@@ -88,6 +88,10 @@ Also true for both (MEASURED): opening a note that contains a block type the app
 | Undo runs only in Yjs, never in Rust | open divergence reports in yrs undo ([#792](https://github.com/y-crdt/y-crdt/issues/792), [#796](https://github.com/y-crdt/y-crdt/issues/796)) |
 | New random client id per editing session | reuse is unsafe ([#816](https://github.com/y-crdt/y-crdt/issues/816)) |
 | Rust readers accept ragged tables | the repair happens only in the view |
+| Hold an operation back until everything its writer had seen has arrived (`seen`, [ADR-0003](0003-editor-persistence-and-authority.md)) | without it an open editor "repairs" a half-delivered note and saves the repair |
+| Keep the workaround `drain_pending` until a `yrs` release passes our shuffle test | hidden text in 0.28.2, see Spike outcome |
+| Own block-id extension; inline code may be combined with other marks | [EDITOR](../specs/EDITOR.md) §1, §8 |
+| The workspace keeps `panic = "unwind"` | otherwise a library panic ends the app |
 
 Issue contents are the reporters' claims; we reproduced only Loro #77 and [y-prosemirror #293](https://github.com/yjs/y-prosemirror/issues/293).
 
@@ -132,9 +136,34 @@ After M1, changing the engine means exporting and re-importing every note once; 
 3. loro-prosemirror fixes #77, #88 and [#91](https://github.com/loro-dev/loro-prosemirror/issues/91) and shows steady releases.
 4. Yjs 13 loses maintenance before Yjs 14 and a Tiptap binding for it are stable.
 
+## Spike outcome (2026-12-30, Windows)
+
+Sources: [spike report](../../spikes/editor-crdt/REPORT.md), [reviews](../reviews/2026-12-30-w8-spike.md), [arbitration](../reviews/2026-12-30-w8-arbitration.md). Real WebView2 on Windows 11 x64; the address-sanitizer run on Linux. The reviewer re-ran most tests with smaller counts and agrees with the conclusion.
+
+| Result | Tests |
+|---|---|
+| **Pass** | T1, T2, T3, T4, T5, T8, T9, T10, T11, T12, T13, T14, T16 |
+| Pass **on this display only** (about 145 Hz) | T15: p95 6.4 ms in a paragraph, 5.3 ms in a table |
+| **Fail, as expected** | T6, T7: every case converged, typed text was lost in 2 of 8 table cases and 1 of 3 move cases |
+
+- **Stop rule: not triggered.** It asks for T2, T10, T11 and T12. All four pass; T10 and T11 only after fixes made during the spike, within the two days allowed. Loro does not have to be tried before M1.
+- **T10 and T11 hold only with** the own block-id extension, inline code that allows other marks, `drain_pending` and the `seen` rule. The control without holding back failed in 17 of 40 notes (7 of 12 in the reviewer's run).
+- **`yrs` 0.28.2 hides text** after some out-of-order deliveries: it keeps operations "pending" although everything has arrived. Yjs reads the same notes completely. Reported and fixed upstream ([#779](https://github.com/y-crdt/y-crdt/issues/779), [#780](https://github.com/y-crdt/y-crdt/pull/780)) but not in a release on that day. `drain_pending` in `tabula-notes` applies the pending part again until nothing changes. Any other client, a phone app included, needs the workaround or a fixed release, and must pass the shuffle test.
+- **Hostile bytes can end the process inside `yrs`.** The crate `tabula-notes` therefore checks bytes first. That check has **not** passed review yet; it is being rebuilt as an allow-list ([ADR-0003](0003-editor-persistence-and-authority.md), Outside operations). This does not change the engine choice.
+- **The recovery prototype is incomplete:** with the reviewer's own markers 97 of 759 lost pieces of text were in no single entry, and lost blocks such as homework were not listed at all. M1 builds the full feature.
+
+**Still open**
+
+| Condition | When |
+|---|---|
+| T2, T10, T11, T12 pass in WKWebView on macOS. If one fails, the stop rule applies again | **before the note format freezes** (M1) |
+| Typing under 16 ms is **not shown at 60 Hz**. The work per key was 3 to 4 ms, but the wait for the next frame alone can take 16.7 ms there | M1, on a 60 Hz display |
+| Input composition, power loss, slow disks, Windows on ARM64, more than two devices in one test | M1 and release matrix |
+| Owner's answer on long notes ([ARCHITECTURE §9](../ARCHITECTURE.md#9-performance-design)) and on the limit of 1 stray table column (T6 gave 2 in one case) | before M1 N5 |
+
 ## Validation plan: the M0 spike
 
-**Status: none of T1–T16 has been run.** They run in the real Tauri WebView on Windows, on macOS through CI, with the Rust side included, fixed random seeds and one fault-injection harness.
+**Status: run on Windows (above), not on macOS.** The tests run in the real Tauri WebView on Windows, on macOS through CI, with the Rust side included, fixed random seeds and one fault-injection harness.
 
 | # | Test | Pass |
 |---|---|---|
@@ -155,7 +184,7 @@ After M1, changing the engine means exporting and re-importing every note once; 
 | T15 | 10,000-word note with 10 tables, p95 per key press | under 16 ms |
 | T16 | Drop and rebuild search and link tables | stored CRDT bytes unchanged; search results equal |
 
-- T6 and T7 are **expected to fail** with the stock binding until lost-text recovery exists. A prototype of it is therefore part of M0. The finished feature is built in M1 (note-storage workstream, Opus) with T6 and T7 as acceptance.
+- T6 and T7 are **expected to fail** with the stock binding until lost-text recovery exists. A prototype of it is therefore part of M0 (done, incomplete). The finished feature is built in M1 (note-storage workstream, Opus) with T6 and T7 as acceptance.
 - T12 also covers the direction we depend on most: a snapshot written by yrs and opened by Yjs.
 - T15 is not the 10,000-**block** target. That has its own probes in [ARCHITECTURE §9](../ARCHITECTURE.md#9-performance-design).
 - T12 stays in CI permanently; T10 and T11 become the property tests in [TESTING](../TESTING.md).

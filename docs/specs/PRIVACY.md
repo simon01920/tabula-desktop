@@ -24,6 +24,7 @@ Network traffic without an account: the automatic update check (the release host
 | Attachments (photos, PDFs) | until sign-in | yes, private storage | only text extracted from a selected file; never the file |
 | Flashcards, quizzes, review history and quiz attempts (answers and results) | until sign-in | yes | generation source only; review history and attempts never |
 | Settings | until sign-in | the shared ones | language, count or length, and for pages the school level |
+| Device record: a random device ID and a random clock number, both made by the app. No device name, model, serial number or location | until sign-in | yes, one row per installation | no |
 | Search index, local backups, window layout, logs, scheduled OS notifications | always | no | no |
 | Auth tokens | OS keychain | issued by the server | as the request's login proof, never forwarded to the AI provider |
 | On-device flashcards, quiz, mind map, outline summary: input | always | resulting cards and blocks only | no |
@@ -35,6 +36,8 @@ Network traffic without an account: the automatic update check (the release host
 | Calendar-link import: the link (may contain a private token) is requested from its host; never stored or logged | only on request | no | no |
 
 Exports, printouts and backup files are under the student's control once saved and contain personal data in clear text. Say so on the export screen.
+
+**Why the device record exists:** sync must know which installation wrote which change, so that nothing is lost or applied twice. It is not used to recognise a person or for statistics. A new record is made after every restore. Records of old installations stay as long as the account, because note changes refer to them; they are deleted with the account or with "Delete cloud data". The same IDs appear inside note history and in workspace exports.
 
 ### What each service receives and keeps
 
