@@ -1,6 +1,7 @@
 // The only place the interface calls into Rust. One function per command: first those that only read, then those that change the planner.
 // A rejected call carries a CommandError; only an argument of the wrong type is refused by Tauri with a plain text.
 import { invoke } from "@tauri-apps/api/core";
+import { read } from "./kept";
 import type { AbsenceAnswer } from "./bindings/AbsenceAnswer";
 import type { AppInfo } from "./bindings/AppInfo";
 import type { Exams } from "./bindings/Exams";
@@ -12,17 +13,20 @@ import type { TaskList } from "./bindings/TaskList";
 import type { Today } from "./bindings/Today";
 import type { WeekAnswer } from "./bindings/WeekAnswer";
 
-export const appInfo = () => invoke<AppInfo>("app_info");
-export const today = () => invoke<Today>("today");
+/** For what the views show: the last answer is kept (kept.ts). */
+const ask = <T>(command: string, args?: Record<string, unknown>) => read(command + JSON.stringify(args ?? {}), () => invoke<T>(command, args));
+
+export const appInfo = () => ask<AppInfo>("app_info");
+export const today = () => ask<Today>("today");
 export const timetableWeek = (date?: string, timetableId?: string) =>
-  invoke<WeekAnswer>("timetable_week", { date, timetableId });
+  ask<WeekAnswer>("timetable_week", { date, timetableId });
 export const lessonDetail = (occurrenceId: string, date: string, timetableId?: string) =>
-  invoke<LessonDetail>("lesson_detail", { occurrenceId, date, timetableId });
-export const tasks = (subjectId?: string, kind?: string) => invoke<TaskList>("tasks", { subjectId, kind });
-export const exams = (gradePeriod?: "term" | "schoolYear" | "all") => invoke<Exams>("exams", { gradePeriod });
-export const absences = () => invoke<AbsenceAnswer>("absences");
-export const library = () => invoke<Library>("library");
-export const reminderStatus = () => invoke<ReminderStatus>("reminder_status");
+  ask<LessonDetail>("lesson_detail", { occurrenceId, date, timetableId });
+export const tasks = (subjectId?: string, kind?: string) => ask<TaskList>("tasks", { subjectId, kind });
+export const exams = (gradePeriod?: "term" | "schoolYear" | "all") => ask<Exams>("exams", { gradePeriod });
+export const absences = () => ask<AbsenceAnswer>("absences");
+export const library = () => ask<Library>("library");
+export const reminderStatus = () => ask<ReminderStatus>("reminder_status");
 export const search = (query: string, limit?: number) => invoke<SearchAnswer>("search", { query, limit });
 
 // Commands that change the planner. A saved, refused or outdated form is an answer (`status`); only a failure rejects. To edit,
@@ -40,7 +44,7 @@ import type { TermsInput } from "./bindings/TermsInput";
 import type { TimetableInput } from "./bindings/TimetableInput";
 import type { UndoAnswer } from "./bindings/UndoAnswer";
 
-export const taskForm = (id: string) => invoke<TaskInput>("task_form", { id });
+export const taskForm = (id: string) => ask<TaskInput>("task_form", { id });
 export const createTask = (form: TaskInput) => invoke<EditAnswer>("create_task", { form });
 export const updateTask = (id: string, opened: TaskInput, form: TaskInput) =>
   invoke<EditAnswer>("update_task", { id, opened, form });
@@ -48,7 +52,7 @@ export const deleteTask = (id: string) => invoke<EditAnswer>("delete_task", { id
 export const toggleTaskDone = (id: string, isDone: boolean) =>
   invoke<EditAnswer>("toggle_task_done", { id, isDone });
 
-export const examForm = (id: string) => invoke<ExamInput>("exam_form", { id });
+export const examForm = (id: string) => ask<ExamInput>("exam_form", { id });
 export const createExam = (form: ExamInput) => invoke<EditAnswer>("create_exam", { form });
 export const updateExam = (id: string, opened: ExamInput, form: ExamInput) =>
   invoke<EditAnswer>("update_exam", { id, opened, form });
@@ -61,14 +65,14 @@ export const updateSubject = (id: string, opened: SubjectInput, form: SubjectInp
   invoke<EditAnswer>("update_subject", { id, opened, form });
 export const deleteSubject = (id: string) => invoke<EditAnswer>("delete_subject", { id });
 
-export const lessonForm = (id: string) => invoke<LessonInput>("lesson_form", { id });
+export const lessonForm = (id: string) => ask<LessonInput>("lesson_form", { id });
 export const createLesson = (timetableId: string, form: LessonInput) =>
   invoke<EditAnswer>("create_lesson", { timetableId, form });
 export const updateLesson = (id: string, opened: LessonInput, form: LessonInput) =>
   invoke<EditAnswer>("update_lesson", { id, opened, form });
 export const deleteLesson = (id: string) => invoke<EditAnswer>("delete_lesson", { id });
 
-export const dayChanges = (timetableId: string) => invoke<DayChangeList>("day_changes", { timetableId });
+export const dayChanges = (timetableId: string) => ask<DayChangeList>("day_changes", { timetableId });
 export const createDayChange = (timetableId: string, date: string, change: DayChangeInput) =>
   invoke<EditAnswer>("create_day_change", { timetableId, date, change });
 export const deleteDayChange = (id: string) => invoke<EditAnswer>("delete_day_change", { id });
@@ -80,7 +84,7 @@ export const termsForm = (timetableId: string) => invoke<TermsInput>("terms_form
 export const saveTerms = (timetableId: string, opened: TermsInput, form: TermsInput) =>
   invoke<EditAnswer>("save_terms", { timetableId, opened, form });
 
-export const timetableForm = (id: string) => invoke<TimetableInput>("timetable_form", { id });
+export const timetableForm = (id: string) => ask<TimetableInput>("timetable_form", { id });
 export const createTimetable = (form: NewTimetableInput) => invoke<EditAnswer>("create_timetable", { form });
 export const updateTimetable = (id: string, opened: TimetableInput, form: TimetableInput, bellName: string) =>
   invoke<EditAnswer>("update_timetable", { id, opened, form, bellName });
@@ -105,13 +109,13 @@ import type { SubjectAllowances } from "./bindings/SubjectAllowances";
 export const completeExam = (id: string, result?: GradeInput) =>
   invoke<EditAnswer>("complete_exam", { id, result });
 export const reopenExam = (id: string) => invoke<EditAnswer>("reopen_exam", { id });
-export const gradeForm = (id: string) => invoke<GradeInput>("grade_form", { id });
+export const gradeForm = (id: string) => ask<GradeInput>("grade_form", { id });
 export const createGrade = (form: GradeInput) => invoke<EditAnswer>("create_grade", { form });
 export const updateGrade = (id: string, opened: GradeInput, form: GradeInput) =>
   invoke<EditAnswer>("update_grade", { id, opened, form });
 export const deleteGrade = (id: string) => invoke<EditAnswer>("delete_grade", { id });
 
-export const studySessions = (examId: string) => invoke<StudySessions>("study_sessions", { examId });
+export const studySessions = (examId: string) => ask<StudySessions>("study_sessions", { examId });
 // Only a proposal; without options, the ones the dialog opens with.
 export const studyPlan = (examId: string, options?: StudyOptionsInput) =>
   invoke<StudyPlanAnswer>("study_plan", { examId, options });
@@ -121,8 +125,8 @@ export const setStudyPlan = (examId: string, sessions: StudySessionInput[]) =>
 export const updateDayChange = (id: string, date: string, change: DayChangeInput) =>
   invoke<EditAnswer>("update_day_change", { id, date, change });
 
-export const absenceList = () => invoke<AbsenceList>("absence_list");
-export const absenceSettingsForm = () => invoke<AbsenceSettingsInput>("absence_settings_form");
+export const absenceList = () => ask<AbsenceList>("absence_list");
+export const absenceSettingsForm = () => ask<AbsenceSettingsInput>("absence_settings_form");
 export const updateAbsenceSettings = (opened: AbsenceSettingsInput, form: AbsenceSettingsInput) =>
   invoke<EditAnswer>("update_absence_settings", { opened, form });
 export const subjectAllowances = (id: string) => invoke<SubjectAllowances>("subject_allowances", { id });
@@ -169,3 +173,11 @@ export const onUpdateChanged = (hear: (status: UpdateStatus) => void) =>
   listen<UpdateStatus>("update-changed", ({ payload }) => hear(payload));
 export const onUpdatePrepare = (hear: (question: UpdatePrepare) => void) =>
   listen<UpdatePrepare>("update-prepare", ({ payload }) => hear(payload));
+
+// Only does something while the data could not be opened. Rejects with the reason when it still cannot.
+export const reopenStore = () => invoke<null>("reopen_store");
+
+import type { WindowSettings } from "./bindings/WindowSettings";
+// "When I close the window"; the settings screen for it is not built yet.
+export const windowSettings = () => invoke<WindowSettings>("window_settings");
+export const updateWindowSettings = (form: WindowSettings) => invoke<WindowSettings>("update_window_settings", { form });

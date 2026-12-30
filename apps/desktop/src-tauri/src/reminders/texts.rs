@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! What a reminder says, in the words of the mobile app.
 //!
-//! `texts.json` holds its texts unchanged, in the form of `src/lib/i18n/mobile.json`, and two of our own under
-//! `desktop.`. The interface has its own copy of the catalogue without the reminder texts.
+//! `texts.json` holds its texts unchanged, in the form of `src/lib/i18n/mobile.json`, and our own under
+//! `desktop.`, those of the tray included. The interface has its own copy of the catalogue without the reminder texts.
 
 use std::sync::LazyLock;
 
@@ -163,11 +163,11 @@ pub fn lines(style: Style, text: &ReminderText) -> Vec<String> {
         .collect()
 }
 
-/// One of our own texts, without arguments.
-pub fn own(style: Style, key: &str) -> Vec<String> {
+/// One of our own texts.
+pub fn own(style: Style, key: &str, args: Vec<TextArg>) -> Vec<String> {
     let text = Text {
         key: key.to_owned(),
-        args: Vec::new(),
+        args,
     };
     translate(style, &text).into_iter().collect()
 }
@@ -251,6 +251,24 @@ mod tests {
             ]
             .map(str::to_owned),
         );
+        let tray = [
+            "now",
+            "break",
+            "next",
+            "nextOn",
+            "room",
+            "open",
+            "today",
+            "timetable",
+            "tasks",
+            "tasksCount",
+            "homework",
+            "check",
+            "quit",
+            "stays",
+            "staysHow",
+        ];
+        keys.extend(tray.map(|key| format!("desktop.tray.{key}")));
         for key in &keys {
             for style in [Style::ENGLISH, SLOVAK] {
                 assert!(translate(style, &text(key, vec![])).is_some(), "{key}");

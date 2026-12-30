@@ -79,6 +79,9 @@ fn main() {
             "update_notes",
             "update_open_page",
             "update_seen",
+            "reopen_store",
+            "window_settings",
+            "update_window_settings",
         ]),
     ))
     .expect("tauri build script failed");

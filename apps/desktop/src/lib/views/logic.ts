@@ -190,3 +190,6 @@ export function bySubject(groups: Course[]): Course[] {
   }
   return found.sort((a, b) => b.count - a.count);
 }
+
+/** In this computer's zone, also on the days when the clocks change. */
+export const untilMidnight = (now: number) => new Date(now).setHours(24, 0, 0, 0) - now;

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-window-settings"
+description = "Enables the update_window_settings command without any pre-configured scope."
+commands.allow = ["update_window_settings"]
+
+[[permission]]
+identifier = "deny-update-window-settings"
+description = "Denies the update_window_settings command without any pre-configured scope."
+commands.deny = ["update_window_settings"]

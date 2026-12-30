@@ -13,6 +13,8 @@ const remember = (key: string, value: string) => localStorage.setItem(`shell.${k
 /** What the frame shows: both side panels, the inspector's content and the way back and forward. */
 class Shell {
   width = $state(innerWidth);
+  /** The window is in the tray: nothing asks for anything (`load`). */
+  isHidden = $state(false);
   /** Today's answer, asked for once for the whole window (Frame.svelte). */
   day = $state.raw<{ readonly data?: Today; readonly error?: CommandError }>({});
   /** What the page puts into the inspector (see Details.svelte). Without it there is no inspector. */

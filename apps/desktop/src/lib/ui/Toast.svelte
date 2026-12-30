@@ -22,7 +22,7 @@
   $effect(() => {
     if (!toast) held = false; // it went from under the pointer
     if (!toast || held) return;
-    const timer = setTimeout(() => planner.settle(), toast.undo || toast.redo || toast.isProblem ? 8000 : 4000);
+    const timer = setTimeout(() => planner.settle(), toast.undo || toast.redo || toast.isProblem || toast.isLong ? 8000 : 4000);
     return () => clearTimeout(timer);
   });
 </script>

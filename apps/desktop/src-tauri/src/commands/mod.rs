@@ -9,7 +9,7 @@ mod forms;
 mod types;
 mod views;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
@@ -58,6 +58,14 @@ impl CommandError {
     }
 }
 
+/// Of this computer, not of the planner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowSettings {
+    /// "When I close the window": keep running in the tray, or quit.
+    pub keeps_running: bool,
+}
+
 /// Each command is declared once, so the handler, the names and the exported types cannot drift apart. They run off the
 /// main thread.
 macro_rules! commands {
@@ -101,9 +109,10 @@ commands! {
         Ok(AppInfo::current())
     }
     today(state) -> Today {
-        let today = views::today_view(&*state.data()?, &state.calendar(), state.now());
-        state.mark_first_answer();
+        // First: also a version that cannot open its data must be able to update itself.
         state.updates().start();
+        let today = views::today_view(&*state.data()?, &state.calendar(), state.now());
+        state.mark_first_answer()?;
         Ok(today)
     }
     timetable_week(state, date: Option<String>, timetable_id: Option<String>) -> WeekAnswer {
@@ -121,6 +130,18 @@ commands! {
     }
     absences(state) -> AbsenceAnswer {
         Ok(views::absence_view(&*state.data()?, &state.calendar(), state.now()))
+    }
+    reopen_store(state) -> () {
+        state.reopen()
+    }
+    window_settings(state) -> WindowSettings {
+        Ok(WindowSettings { keeps_running: state.keeps_running() })
+    }
+    update_window_settings(state, form: WindowSettings) -> WindowSettings {
+        state.set_keeps_running(form.keeps_running).map_err(|_| {
+            CommandError::new(ErrorCode::StorageUnavailable, "The setting could not be saved.")
+        })?;
+        Ok(form)
     }
     reminder_status(state) -> ReminderStatus {
         Ok(state.reminders().status(&*state.data()?, &state.calendar(), &|| state.now()))

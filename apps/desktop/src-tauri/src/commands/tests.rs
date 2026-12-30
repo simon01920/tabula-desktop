@@ -376,7 +376,8 @@ fn typescript_bindings_are_current() {
     }
 
     // The same commands everywhere else they are written by hand.
-    let wrappers = include_str!("../../../src/lib/commands.ts");
+    // `ask` is `invoke` with the answer kept.
+    let wrappers = include_str!("../../../src/lib/commands.ts").replace("ask<", "invoke<");
     let build = include_str!("../../build.rs");
     let total = commands.len();
     for (name, answer, arguments) in &commands {
