@@ -144,6 +144,8 @@
   main { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
   main:focus-visible { outline-offset: -2px; border-radius: 12px; }
   .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; }
+  /* The smallest window at 400 %: too narrow for some words, so they can be reached sideways. */
+  @media (max-width: 199px) { .scroll { overflow-x: auto; } }
   /* 8 px in every web view; .pad takes them off its right padding, so nothing shifts. */
   .scroll::-webkit-scrollbar { width: 8px; }
   .scroll::-webkit-scrollbar-thumb { border-radius: 4px; background: transparent; }

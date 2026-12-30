@@ -292,7 +292,7 @@ Search is accent-insensitive (typing "ulohy" finds "úlohy") and highlights the 
 
 - **Shortcuts:** the single table is [specs/SHORTCUTS.md](specs/SHORTCUTS.md). Shortcut labels in the concept screens are not binding; the ones that contradict the table are listed in [DESIGN_SYSTEM §8.11](DESIGN_SYSTEM.md#811-menus-and-popovers-editorslash-editorhandle-editortable).
 - **Native menus:** macOS gets a full menu bar (App, File, Edit, View, Go, Format, Window, Help). Windows has no menu bar; the same commands live in "⋯" menus and the palette.
-- **Title bar:** the approved screens draw one bar across the window, with the search field in its centre and the window buttons in it. That needs custom window decorations. The M0 build keeps native ones; the change is made only after a spike shows that snap layouts, resizing and screen readers still work.
+- **Title bar:** the approved screens draw one bar across the window, with the search field in its centre and the window buttons in it. On Windows 11 the application draws this bar itself. Known limitation: resting on the maximise button does not open the snap menu (Windows + Z does); that is accepted, see [DESIGN_SYSTEM §8.1](DESIGN_SYSTEM.md#81-title-bar-and-window-controls-shell).
 - **Tray (one definition):**
   - M0: a **native tray menu and tooltip**. The tooltip names the next lesson. The menu shows the now and next lines, **Open Tabula** and **Quit**.
   - M2: **Add homework…** in the menu.

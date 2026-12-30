@@ -1,7 +1,9 @@
 /* Reset, type and the few classes every screen shares. Everything else lives in its component. */
 *, ::before, ::after { box-sizing: border-box; margin: 0; }
-/* shortcut: Inter is used only where it is installed, as in the concept; bundle it (OFL-1.1) once the owner agrees. */
-html { font: 14px/1.45 Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Inter 4.1, bundled. The name is ours, so that an installed Inter of another version is never taken instead. */
+@font-face { font-family: "Inter Tabula"; src: url("../lib/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+/* Without optical sizing: it would draw large titles in the display cut, not in the approved one. */
+html { font: 14px/1.45 var(--sans); font-optical-sizing: none; -webkit-font-smoothing: antialiased; }
 body { color: var(--text); background: var(--wall) fixed; overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; text-align: left; cursor: default; }

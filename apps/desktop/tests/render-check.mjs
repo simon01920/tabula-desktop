@@ -374,6 +374,25 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
   assert.deepEqual(await js(`[...document.querySelectorAll("header button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.width < 24; }).map((b) => b.getAttribute("aria-label") ?? b.textContent)`), [], "title bar at 480");
   await shot("frame-480x360");
 
+  // Zoomed to 200 and 400 %, down to the smallest window: nothing in the bar overlaps or is cut, no page scrolls sideways.
+  for (const [width, height] of [[430, 300], [370, 240], [320, 200], [240, 180], [120, 90]]) {
+    await size(width, height);
+    await click(nav("/"));
+    const boxes = await js(`[...document.querySelectorAll("header button, header [role=timer]")].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute("aria-label") ?? e.textContent, r.left, r.right]; }).sort((a, b) => a[1] - b[1])`);
+    boxes.forEach(([name, left, right], index) => assert(left >= 0 && right <= width + 0.5 && (!index || left >= boxes[index - 1][2] - 0.5), `${width}: ${name} collides`));
+    assert(boxes.some(([name]) => name === "Close") && boxes.length > 1, `${width}: the sidebar and Close stay`);
+    for (const route of ["/", "/timetable", "/tasks", "/exams", "/soon/notes"]) {
+      await click(nav(route));
+      if (width >= 240) assert((await js(sideways)) <= 0, `${width}: ${route} scrolls sideways`);
+    }
+    await click(nav("/"));
+    // At 120 px single words are wider than the page: there it may scroll.
+    if (width >= 240) await shot(`frame-${width}`);
+  }
+
+  // The bundled font, not one that happens to be installed.
+  assert.deepEqual(await js(`document.fonts.ready.then(() => [...document.fonts].map((f) => [f.family.replaceAll('"', ""), f.status]))`), [["Inter Tabula", "loaded"]]);
+
   // The system's wishes.
   await size(1440, 900);
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }, { name: "prefers-reduced-motion", value: "reduce" }] });

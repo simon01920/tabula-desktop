@@ -15,10 +15,10 @@ Status: **authoritative for the look of the application.** The owner approved th
 
 | Mark | Meaning |
 |---|---|
-| **V** | VERIFIED: read in the concept's own style sheets (`base.css` and the page styles) or measured on its screenshots |
+| **V** | VERIFIED: read in the concept's own style sheets (`base.css` and the page styles) or measured on its screenshots; where the text says "built", confirmed in the running application by a [review](reviews/2026-12-30-shell-today.md) |
 | **P** | PROPOSED: not drawn, or a correction to what was drawn. The reason is given. May change at implementation review |
 
-In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in `rem` (base 16 px) so that zoom and text scaling work (P).
+In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in px. **The web view's zoom is the one way the application scales** (Ctrl/Cmd +, −, 0): it enlarges text, spacing and controls together, and the breakpoints of §6.2 see the smaller effective width (V, built).
 
 **What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and absences are drawn in the same style but no approval names them: their values are V as *drawn*, not as *approved*.
 
@@ -148,7 +148,7 @@ The concept has no named scale. The most used distances, in order, are 8, 12, 9,
 
 ### 3.3 Type
 
-**Family:** Inter variable (V as drawn; bundled per [DESIGN_LANGUAGE §4.2](DESIGN_LANGUAGE.md#42-fonts)), then `Segoe UI Variable Text`, `Segoe UI`, `system-ui`. Emoji: `Segoe UI Emoji`, `Apple Color Emoji`, `Noto Color Emoji` (V). Code: JetBrains Mono (P). The rounded number font of mobile is **not** used: the approved screens set times in Inter with `font-variant-numeric: tabular-nums`.
+**Family:** Inter, variable and upright, **bundled with the application** (owner, 2026-12-30; SIL OFL 1.1, [DESIGN_LANGUAGE §4.2](DESIGN_LANGUAGE.md#42-fonts)). Only as a fallback, for a missing file or glyph: `Segoe UI Variable Text`, `Segoe UI`, `system-ui`. Emoji: `Segoe UI Emoji`, `Apple Color Emoji`, `Noto Color Emoji` (V). Code: JetBrains Mono (P). The rounded number font of mobile is **not** used: the approved screens set times in Inter with `font-variant-numeric: tabular-nums`.
 
 | Role | Size | Weight | Line height | Tracking | Mark |
 |---|---|---|---|---|---|
@@ -273,7 +273,9 @@ This is the only place where breakpoints are defined.
 | **860 – 1179** | docked, 226 | overlay from the right edge, `float`, 306, under the title bar, closed at start | search 180 – 330; "Saved" becomes its icon | padding 22 (timetable 14), smaller titles; the teacher leaves the grid tiles; Today shows 3 recent pages, the library 3 preview columns; the "Created" column goes | V |
 | **600 – 859** | overlay, 252, `float`, 10 px from the edges, closed at start | overlay | search takes the free width | padding 18; from 760 down Today stacks (now, due, rest) | V; grid scrolling below is P |
 | **below 600** | overlay | overlay over the full width | search shrinks to its icon | one column; the timetable becomes its list | P |
-| **Minimum window** | – | – | – | **480 × 360** | height V, width P |
+| **Effective width under about 440** (reached by zoom) | overlay | overlay | back and forward hide, their keys stay; under about 380 the collapsed countdown hides; under about 280 the search field hides; under about 200 only the sidebar button and Close remain | as below 600 | P |
+| **Window at first start** | docked | docked | – | **1280 × 800** | V, built |
+| **Minimum window** | – | – | – | **480 × 360** at 100 % zoom | V, built |
 
 | Window height | Change | Mark |
 |---|---|---|
@@ -322,7 +324,8 @@ Folder names follow [REUSE_MAP §4](specs/REUSE_MAP.md#4-top-fifteen-for-m1-rank
 | Windows controls | minimise, maximise, close: 42 × 34 each, icon 14 at stroke 1.4, flush with the top right corner | V |
 | Windows controls, hover | `hover`; close: `#C42B1C` with white | P |
 | macOS | the system's own three buttons at the left, vertically centred in the 50 px; navigation starts 78 from the edge; no drawn controls | P |
-| Dragging | every empty part of the bar moves the window; double-click maximises; Windows snap layouts must keep working from the maximise button. **Test before adopting custom decorations; fall back to native decorations if snap or accessibility fails** | P |
+| Dragging | every empty part of the bar moves the window; double-click maximises | V, built |
+| Own title bar on Windows 11 | **kept.** The review found everything working except one thing. **Known limitation:** resting on the maximise button does not open the snap menu; Windows + Z does. This is not a reason to return to native decorations | V, built |
 | Breadcrumb, deep path | subject … last two parts; "…" opens a menu of the rest | P |
 | "Saved" | shown only after the local database confirmed the write; "Saving" after 1 s without confirmation; "Not saved" in `red` with a button that shows why | first V, rest P |
 
@@ -645,14 +648,14 @@ States: empty: "Nothing to do" with quick add in focus; all done: "All done for 
 
 **Making room.** The row has its own height and never covers anything. While it is shown the subject list folds: the first subjects, then a row "⋯ 5 more" with the number that is hidden (V: seven and "5 more" at 900 px height). P: the list folds only as far as needed to keep Starred and Years in view, never below three subjects; the open or current subject is always among those shown; "N more" is an ordinary focusable row that unfolds the list, which then scrolls; it stays unfolded until the app is closed. The fold changes only when the row appears or disappears, and waits while the pointer or the focus is in the sidebar.
 
-**Sidebar collapsed, or an overlay that is closed (below 860):** a 16 px ring (`btn` on `sel`; in a break `edge`) and the minutes at 13 px stand beside the sidebar button, without the name; in a break "Break 10 min"; in the last five minutes the same yellow shape (V). When the overlay opens, the row takes over again (V).
+**Sidebar collapsed, or an overlay that is closed (below 860):** a 16 px ring (`btn` on `sel`; in a break `edge`) and the minutes at 13 px stand beside the sidebar button, without the name; in a break "Break 10 min"; in the last five minutes the same yellow shape (V). Below 600 the word "Break" is dropped, leaving the ring and the minutes (V, built); the accessible name keeps it. When the overlay opens, the row takes over again (V).
 
 | Behaviour | Rule | Mark |
 |---|---|---|
 | Update | once a minute, on the full minute of the clock, and at once after sleep or a changed timetable. Minutes are rounded up, so the last one reads "1 min" | P |
 | Motion | none: the line and the ring step. Nothing blinks or fades, so reduced motion needs no variant | P |
 | Interaction | not focusable, no pointer cursor, no hover look, no tooltip | P |
-| Accessible name | one text: "Slovenský jazyk a literatúra, 25 minutes left", in a break "Break, 10 minutes until Biológia"; emblem, line and ring are hidden. `role="timer"`, which stays silent | role V, rest P |
+| Accessible name | one text: "Slovenský jazyk a literatúra, 25 minutes left, ends 10:45" (V, built), in a break "Break, 10 minutes until Biológia" (P); emblem, line and ring are hidden. `role="timer"`, which stays silent | V where not marked |
 | Announcement | one polite `status` message when a lesson or break begins ("Biológia, until 11:40"); never for minutes or for the last five | P |
 | Hidden | in focus mode, in full screen, and when "Show lesson countdown" is off in Settings (on by default) | P |
 
@@ -725,7 +728,7 @@ Rules that follow (the first is drawn, the rest P): on a selected or active row 
 | Language | note text carries its own `lang`, separate from the interface | V |
 | Live changes | saved, undo, search counts: `status`. Errors that block: `alert`. A running lesson speaks only at its change | P |
 | Dragging | everything draggable has a command (SC 2.5.7) | P |
-| Text size | 200 % zoom and the system text size without loss; rows grow, they do not clip | P |
+| Text size | zoom to 200 % without loss of content or function; there is no separate text-size setting, and a larger system text size is met with zoom | P |
 | Motion, transparency, contrast | §3.5, §2.4, §2.5 | as marked there |
 
 ## 10. What is not allowed
@@ -752,7 +755,7 @@ A reviewer rejects these on sight.
 |---|---|
 | Cost of the blurred window on an integrated graphics chip (typing under 16 ms, memory under 250 MB) in WebView2 and WKWebView | measurement in the first shell build; the fallback is the solid variant |
 | Whether each web view reports the system's reduced-transparency switch | test on Windows and macOS |
-| Custom title bar with snap layouts, screen readers and high contrast on Windows; the button area on macOS | spike before the shell |
+| Own title bar with a screen reader; the button area on macOS | test with Narrator and NVDA; look on a Mac |
 | Emoji look: drawn with Windows' emoji font; macOS draws them differently | look on a Mac |
 | Tooltip, toast, dialog, palette, empty and error states, onboarding steps, study tools, reading bar, everything below 860 px except the overlay sidebar | first implementation, reviewed on screenshots |
 | Slovak and longer languages in every fixed width of §8 | text-expansion test |

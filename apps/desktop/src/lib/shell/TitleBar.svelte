@@ -18,9 +18,9 @@
 <header class={{ mac }} data-tauri-drag-region="deep">
   <div>
     <Button kind="icon" icon="sidebar" label={t("nav.sidebar")} lang={langOf("nav.sidebar")} data-toggle="sidebar" aria-keyshortcuts={mac ? "Control+Meta+S" : "Alt+Shift+S"} onclick={() => shell.toggleSidebar()} />
-    {#if countdown && !shell.sidebarOpen}<LessonCountdown now={countdown} compact />{/if}
-    <Button kind="icon" icon="back" label={t("nav.back")} lang={langOf("nav.back")} disabled={!shell.canGoBack} aria-keyshortcuts={mac ? "Meta+[" : "Alt+ArrowLeft"} onclick={() => history.back()} />
-    <Button kind="icon" icon="forward" label={t("nav.forward")} lang={langOf("nav.forward")} disabled={!shell.canGoForward} aria-keyshortcuts={mac ? "Meta+]" : "Alt+ArrowRight"} onclick={() => history.forward()} />
+    {#if countdown && !shell.sidebarOpen}<span class="countdown"><LessonCountdown now={countdown} compact /></span>{/if}
+    <Button kind="icon" icon="back" label={t("nav.back")} lang={langOf("nav.back")} data-bar="history" disabled={!shell.canGoBack} aria-keyshortcuts={mac ? "Meta+[" : "Alt+ArrowLeft"} onclick={() => history.back()} />
+    <Button kind="icon" icon="forward" label={t("nav.forward")} lang={langOf("nav.forward")} data-bar="history" disabled={!shell.canGoForward} aria-keyshortcuts={mac ? "Meta+]" : "Alt+ArrowRight"} onclick={() => history.forward()} />
   </div>
   <div class="middle"><SearchField text={t("nav.search")} lang={langOf("nav.search")} keys={mac ? "⌘ K" : "Ctrl K"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => goto(resolve("/soon/[what]", { what: "search" }))} /></div>
   <div>
@@ -41,4 +41,9 @@
   @media (max-width: 1179px) { header { grid-template-columns: minmax(0, 1fr) minmax(180px, 330px) minmax(0, 1fr); } }
   @media (max-width: 859px) { header { grid-template-columns: auto minmax(0, 1fr) auto; } }
   @media (max-width: 599px) { header { gap: 6px; } .middle { justify-content: flex-end; } }
+  /* Zoomed in, the bar keeps what has no other way: the sidebar, the reminders, the details and the window's own buttons. */
+  @media (max-width: 439px) { header { padding-left: 6px; } header :global([data-bar="history"]) { display: none; } }
+  @media (max-width: 379px) { .countdown { display: none; } }
+  @media (max-width: 279px) { header { grid-template-columns: auto minmax(0, 1fr); gap: 0; } .middle { display: none; } }
+  @media (max-width: 199px) { header > div:last-child > :global(:not([data-window])) { display: none; } }
 </style>

@@ -18,7 +18,7 @@
 
 <svelte:window onresize={look} />
 
-<div>
+<div data-window>
   {#each controls as control, index (index)}
     <button type="button" class={{ close: control.close }} aria-label={t(control.key)} lang={langOf(control.key)} data-tip={t(control.key)} onclick={control.run}>
       <Icon name={control.icon} size={14} stroke={1.4} />
@@ -30,6 +30,8 @@
   /* As high as the bar: the corner of the screen closes a maximised window. */
   div { display: flex; margin-left: 6px; height: 100%; }
   button { width: 42px; height: 100%; display: grid; place-items: center; color: var(--pencil); }
+  @media (max-width: 279px) { div { margin-left: 2px; } button { width: 32px; } }
+  @media (max-width: 199px) { button:not(.close) { display: none; } }
   button:hover { background: var(--hover); color: var(--text); }
   button:active { background: var(--pressed); }
   button:focus-visible { outline-offset: -3px; }

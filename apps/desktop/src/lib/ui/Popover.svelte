@@ -68,7 +68,7 @@
 </div>
 
 <style>
-  div { position: fixed; inset: auto; margin: 0; padding: 8px; min-width: 200px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; color: var(--text); background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); outline: 0; }
+  div { position: fixed; inset: auto; margin: 0; padding: 8px; min-width: min(200px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; color: var(--text); background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); outline: 0; }
   @media (prefers-reduced-motion: no-preference) {
     div:popover-open { --from: -4px; animation: appear 0.12s var(--out); }
     .above:popover-open { --from: 4px; }

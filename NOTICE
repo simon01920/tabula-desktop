@@ -84,6 +84,10 @@ Lucide 1.57.0 (icons in apps/desktop/src/lib/ui/icons.ts)
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
+Inter 4.1 (font, apps/desktop/src/lib/fonts/InterVariable.woff2)
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  SIL Open Font License, Version 1.1 (full text: apps/desktop/src/lib/fonts/LICENSE.txt)
+
 Each further dependency and borrowed file will be
 listed here with its licence and copyright notice when it is added; per-file provenance is kept
 in docs/PROVENANCE.md.
