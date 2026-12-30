@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-subject-allowance"
+description = "Enables the set_subject_allowance command without any pre-configured scope."
+commands.allow = ["set_subject_allowance"]
+
+[[permission]]
+identifier = "deny-set-subject-allowance"
+description = "Denies the set_subject_allowance command without any pre-configured scope."
+commands.deny = ["set_subject_allowance"]

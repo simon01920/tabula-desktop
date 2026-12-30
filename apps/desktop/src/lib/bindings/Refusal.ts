@@ -9,7 +9,7 @@ export type Refusal = { reason: RefusalReason,
  */
 fields: Array<FieldError>, 
 /**
- * `rejected` only: every new error, also in other records.
+ * `rejected` only: the new errors, also in other records, at most 100.
  */
 issues: Array<IssueView>, 
 /**

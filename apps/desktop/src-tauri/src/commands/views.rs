@@ -65,14 +65,14 @@ fn subject_view(subject: &Subject) -> SubjectView {
     }
 }
 
-fn subject_of(data: &Database, id: Option<Id<Subject>>) -> Option<SubjectView> {
+pub fn subject_of(data: &Database, id: Option<Id<Subject>>) -> Option<SubjectView> {
     let id = id?;
     live(&data.subjects)
         .find(|subject| subject.id == id)
         .map(subject_view)
 }
 
-fn task_view(data: &Database, calendar: &Calendar, now: i64, task: &TaskItem) -> TaskView {
+pub fn task_view(data: &Database, calendar: &Calendar, now: i64, task: &TaskItem) -> TaskView {
     let subtasks: Vec<_> = live(&task.subtasks).collect();
     let done = subtasks.iter().filter(|item| item.completed_at.is_some());
     let due = task.due.as_ref();

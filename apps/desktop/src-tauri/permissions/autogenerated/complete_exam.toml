@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-complete-exam"
+description = "Enables the complete_exam command without any pre-configured scope."
+commands.allow = ["complete_exam"]
+
+[[permission]]
+identifier = "deny-complete-exam"
+description = "Denies the complete_exam command without any pre-configured scope."
+commands.deny = ["complete_exam"]

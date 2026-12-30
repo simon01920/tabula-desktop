@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reopen-exam"
+description = "Enables the reopen_exam command without any pre-configured scope."
+commands.allow = ["reopen_exam"]
+
+[[permission]]
+identifier = "deny-reopen-exam"
+description = "Denies the reopen_exam command without any pre-configured scope."
+commands.deny = ["reopen_exam"]

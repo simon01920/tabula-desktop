@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-timetable-archived"
+description = "Enables the set_timetable_archived command without any pre-configured scope."
+commands.allow = ["set_timetable_archived"]
+
+[[permission]]
+identifier = "deny-set-timetable-archived"
+description = "Denies the set_timetable_archived command without any pre-configured scope."
+commands.deny = ["set_timetable_archived"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-grade"
+description = "Enables the update_grade command without any pre-configured scope."
+commands.allow = ["update_grade"]
+
+[[permission]]
+identifier = "deny-update-grade"
+description = "Denies the update_grade command without any pre-configured scope."
+commands.deny = ["update_grade"]

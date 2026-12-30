@@ -15,9 +15,13 @@ use ts_rs::TS;
 
 use crate::reminders::ReminderStatus;
 use crate::state::{AppState, Step};
-use edits::{DayChangeList, EditAnswer, UndoAnswer, UndoHistory};
+use edits::{
+    AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
+    SubjectAllowances, UndoAnswer, UndoHistory,
+};
 use forms::{
-    DayChangeInput, ExamInput, LessonInput, NewTimetableInput, SubjectInput, TaskInput, TermsInput,
+    AbsenceSettingsInput, BellsInput, DayChangeInput, ExamInput, GradeInput, LessonInput,
+    NewTimetableInput, StudyOptionsInput, StudySessionInput, SubjectInput, TaskInput, TermsInput,
     TimetableInput,
 };
 pub use types::*;
@@ -197,6 +201,63 @@ commands! {
     }
     delete_timetable(state, id: String) -> EditAnswer {
         edits::delete_timetable_command(state, &id)
+    }
+    complete_exam(state, id: String, result: Option<GradeInput>) -> EditAnswer {
+        edits::complete_exam_command(state, &id, result.as_ref())
+    }
+    reopen_exam(state, id: String) -> EditAnswer {
+        edits::reopen_exam_command(state, &id)
+    }
+    grade_form(state, id: String) -> GradeInput {
+        edits::grade_form(state, &id)
+    }
+    create_grade(state, form: GradeInput) -> EditAnswer {
+        edits::create_grade(state, &form)
+    }
+    update_grade(state, id: String, opened: GradeInput, form: GradeInput) -> EditAnswer {
+        edits::update_grade(state, &id, &opened, &form)
+    }
+    delete_grade(state, id: String) -> EditAnswer {
+        edits::delete_grade_command(state, &id)
+    }
+    study_sessions(state, exam_id: String) -> StudySessions {
+        edits::study_sessions(state, &exam_id)
+    }
+    study_plan(state, exam_id: String, options: Option<StudyOptionsInput>) -> StudyPlanAnswer {
+        edits::study_plan(state, &exam_id, options.as_ref())
+    }
+    set_study_plan(state, exam_id: String, sessions: Vec<StudySessionInput>) -> EditAnswer {
+        edits::set_study_plan_command(state, &exam_id, &sessions)
+    }
+    update_day_change(state, id: String, date: String, change: DayChangeInput) -> EditAnswer {
+        edits::update_day_change(state, &id, &date, &change)
+    }
+    absence_list(state) -> AbsenceList {
+        edits::absence_list(state)
+    }
+    absence_settings_form(state) -> AbsenceSettingsInput {
+        edits::absence_settings_form(state)
+    }
+    update_absence_settings(state, opened: AbsenceSettingsInput, form: AbsenceSettingsInput) -> EditAnswer {
+        edits::update_absence_settings(state, &opened, &form)
+    }
+    subject_allowances(state, id: String) -> SubjectAllowances {
+        edits::subject_allowances(state, &id)
+    }
+    set_subject_allowance(state, id: String, lesson_type: Option<String>, allowance: Option<i64>) -> EditAnswer {
+        edits::set_subject_allowance_command(state, &id, lesson_type.as_deref(), allowance)
+    }
+    bells_form(state, timetable_id: String) -> BellsAnswer {
+        edits::bells_form(state, &timetable_id)
+    }
+    save_bells(state, timetable_id: String, opened: Option<BellsInput>, form: BellsInput) -> EditAnswer {
+        edits::save_bells_command(state, &timetable_id, opened.as_ref(), &form)
+    }
+    set_timetable_archived(state, id: String, is_archived: bool) -> EditAnswer {
+        edits::set_timetable_archived(state, &id, is_archived)
+    }
+    set_active_timetable(state, id: String) -> EditAnswer {
+        edits::choose_timetable(state, &id)
     }
     undo(state) -> UndoAnswer {
         edits::take_back(state, Step::Undo)

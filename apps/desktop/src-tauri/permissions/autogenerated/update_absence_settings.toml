@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-absence-settings"
+description = "Enables the update_absence_settings command without any pre-configured scope."
+commands.allow = ["update_absence_settings"]
+
+[[permission]]
+identifier = "deny-update-absence-settings"
+description = "Denies the update_absence_settings command without any pre-configured scope."
+commands.deny = ["update_absence_settings"]

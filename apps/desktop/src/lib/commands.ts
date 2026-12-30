@@ -89,3 +89,51 @@ export const deleteTimetable = (id: string) => invoke<EditAnswer>("delete_timeta
 export const undo = () => invoke<UndoAnswer>("undo");
 export const redo = () => invoke<UndoAnswer>("redo");
 export const canUndoRedo = () => invoke<UndoHistory>("can_undo_redo");
+
+import type { AbsenceList } from "./bindings/AbsenceList";
+import type { AbsenceSettingsInput } from "./bindings/AbsenceSettingsInput";
+import type { BellsAnswer } from "./bindings/BellsAnswer";
+import type { BellsInput } from "./bindings/BellsInput";
+import type { GradeInput } from "./bindings/GradeInput";
+import type { StudyOptionsInput } from "./bindings/StudyOptionsInput";
+import type { StudyPlanAnswer } from "./bindings/StudyPlanAnswer";
+import type { StudySessionInput } from "./bindings/StudySessionInput";
+import type { StudySessions } from "./bindings/StudySessions";
+import type { SubjectAllowances } from "./bindings/SubjectAllowances";
+
+// With a result, the grade is saved in the same step; one undo takes both back.
+export const completeExam = (id: string, result?: GradeInput) =>
+  invoke<EditAnswer>("complete_exam", { id, result });
+export const reopenExam = (id: string) => invoke<EditAnswer>("reopen_exam", { id });
+export const gradeForm = (id: string) => invoke<GradeInput>("grade_form", { id });
+export const createGrade = (form: GradeInput) => invoke<EditAnswer>("create_grade", { form });
+export const updateGrade = (id: string, opened: GradeInput, form: GradeInput) =>
+  invoke<EditAnswer>("update_grade", { id, opened, form });
+export const deleteGrade = (id: string) => invoke<EditAnswer>("delete_grade", { id });
+
+export const studySessions = (examId: string) => invoke<StudySessions>("study_sessions", { examId });
+// Only a proposal; without options, the ones the dialog opens with.
+export const studyPlan = (examId: string, options?: StudyOptionsInput) =>
+  invoke<StudyPlanAnswer>("study_plan", { examId, options });
+export const setStudyPlan = (examId: string, sessions: StudySessionInput[]) =>
+  invoke<EditAnswer>("set_study_plan", { examId, sessions });
+
+export const updateDayChange = (id: string, date: string, change: DayChangeInput) =>
+  invoke<EditAnswer>("update_day_change", { id, date, change });
+
+export const absenceList = () => invoke<AbsenceList>("absence_list");
+export const absenceSettingsForm = () => invoke<AbsenceSettingsInput>("absence_settings_form");
+export const updateAbsenceSettings = (opened: AbsenceSettingsInput, form: AbsenceSettingsInput) =>
+  invoke<EditAnswer>("update_absence_settings", { opened, form });
+export const subjectAllowances = (id: string) => invoke<SubjectAllowances>("subject_allowances", { id });
+// Without an allowance, the settings decide again.
+export const setSubjectAllowance = (id: string, lessonType?: string, allowance?: number) =>
+  invoke<EditAnswer>("set_subject_allowance", { id, lessonType, allowance });
+
+export const bellsForm = (timetableId: string) => invoke<BellsAnswer>("bells_form", { timetableId });
+export const saveBells = (timetableId: string, opened: BellsInput | undefined, form: BellsInput) =>
+  invoke<EditAnswer>("save_bells", { timetableId, opened, form });
+export const setTimetableArchived = (id: string, isArchived: boolean) =>
+  invoke<EditAnswer>("set_timetable_archived", { id, isArchived });
+// On all devices of the student.
+export const setActiveTimetable = (id: string) => invoke<EditAnswer>("set_active_timetable", { id });
