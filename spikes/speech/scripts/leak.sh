@@ -1,38 +1,46 @@
 #!/usr/bin/env bash
-# Does memory come back when a voice is released? After setup.sh. SPEECH_ROUNDS = loads per test (default 30).
-# Read the LEAK lines. "in use" = blocks allocated and not freed: only this proves or excludes a leak.
-# "held" = private memory (Windows) or physical footprint (macOS), with the pages the allocator keeps.
+# Does memory come back when a voice is released? After setup.sh.
+# SPEECH_ROUNDS = loads per test (default 100), SPEECH_LONG = loads in the long tests (default 200).
+# Read the LEAK lines. The rule (src/leak.rs): "allocated" may grow by at most 0.001 MB (1 KB) per round over the last two thirds
+# of the rounds (and must grow in both halves of them to count as a leak), and stay under 20 MB; "held" (private memory on Windows, physical footprint on macOS) stays under 40 MB
+# after every release.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-rounds=${SPEECH_ROUNDS:-30} models=${SPEECH_MODELS:-target/models} failed=0
-[[ $rounds =~ ^[1-9][0-9]{1,2}$ ]] || { echo "SPEECH_ROUNDS must be 10 to 999" >&2; exit 2; }
-leak() { target/stage/speech-spike "$models" target/stage/espeak-ng-data texts leak "$@" || failed=1; }
+rounds=${SPEECH_ROUNDS:-100} long=${SPEECH_LONG:-200} models=${SPEECH_MODELS:-target/models} failed=0
+for n in "$rounds" "$long"; do [[ $n =~ ^[1-9][0-9]{1,2}$ ]] || { echo "rounds must be 10 to 999" >&2; exit 2; }; done
 quiet() { target/stage/speech-spike "$models" target/stage/espeak-ng-data texts leak "$@"; }
-piper=(sk_SK-lili-medium cs_CZ-jirka-medium en_GB-cori-high) super=(supertonic-{sk,cs,en}-{F1,M1})
+leak() {
+  quiet "$@" && return
+  failed=1
+  [ "$(uname -s)" = Darwin ] || return
+  echo "--- who allocated what is left (most frequent first)"
+  MallocStackLogging=1 SPEECH_INSPECT=1 quiet 30 "${@:2}" 2>&1 | sed -n '/INSPECT.*malloc_history/,$p' | cut -c1-900 | head -60
+}
 turns=(sk_SK-lili-medium supertonic-sk-M1 cs_CZ-jirka-medium supertonic-cs-F1 en_GB-cori-high supertonic-en-F1)
-cfg=no-arena.txt
 
-echo "=== LEAK TEST ON $(rustc -vV | sed -n 's/^host: //p'), $rounds rounds of load, speak one sentence, release"
-echo "=== 1. AS BEFORE, each voice in its own process"
-for v in "${piper[@]}" "${super[@]}"; do quiet "$rounds" "$v"; done
-echo "=== 2. AS BEFORE, six voices in turn in one process"
-quiet "$rounds" "${turns[@]}"
-echo "=== 3. SUPERTONIC WITHOUT THE ARENA OF ONNX RUNTIME (libpiper never uses it)"
-SPEECH_NO_ARENA=$cfg quiet "$rounds" supertonic-sk-F1
-echo "=== 4. PRESSURE RELIEF AFTER EACH RELEASE"
-for v in sk_SK-lili-medium en_GB-cori-high supertonic-sk-F1; do SPEECH_RELIEF=1 quiet "$rounds" "$v"; done
+echo "=== LEAK TEST ON $(rustc -vV | sed -n 's/^host: //p'): load, speak one sentence, release"
+echo "=== 1. CONTROL: 4 KB per round are leaked on purpose. The test must say LEAKS."
+control=$(SPEECH_LEAK=1 SPEECH_RELIEF=1 quiet "$rounds" sk_SK-lili-medium); echo "$control"
+if grep -q '^LEAK .*| LEAKS,' <<<"$control"; then echo "CONTROL| found, as it must"; else echo "CONTROL| NOT FOUND: the test is blind"; failed=1; fi
+
+echo "=== 2. LONG TESTS WITHOUT RELIEF, $long rounds (for comparison; a leak fails the job, kept memory does not)"
+for v in en_GB-cori-high "${turns[*]}"; do
+  # shellcheck disable=SC2086 # several voices in one string
+  before=$(quiet "$long" $v); echo "$before"
+  grep -q '^LEAK .*| no leak,' <<<"$before" || failed=1
+done
+
+export SPEECH_RELIEF=1
+# Windows holds about 90 MB less while a voice is loaded without the arena; macOS gains little and gets slower.
+[ "$(uname -s)" = Darwin ] || export SPEECH_NO_ARENA=no-arena.txt
+echo "=== 3. THE CHOSEN SETTINGS, long tests, $long rounds"
+leak "$long" en_GB-cori-high
+leak "$long" "${turns[@]}"
+echo "=== 4. THE CHOSEN SETTINGS, every voice, $rounds rounds"
+for v in sk_SK-lili-medium cs_CZ-jirka-medium supertonic-{sk,cs,en}-{F1,M1}; do leak "$rounds" "$v"; done
 if [ "$(uname -s)" = Darwin ]; then
-  echo "=== 5. WITHOUT THE CACHE FOR LARGE BLOCKS OF THE macOS ALLOCATOR (diagnosis only)"
-  for v in sk_SK-lili-medium supertonic-sk-F1; do MallocLargeCache=0 quiet "$rounds" "$v"; done
+  echo "=== 5. WHAT THE RESIDENT SIZE CONSISTS OF (vmmap)"
+  SPEECH_INSPECT=1 quiet 30 sk_SK-lili-medium 2>&1 | grep -E '^(INSPECT|LEAK|Physical|REGION|MALLOC|__TEXT|TOTAL)|VIRTUAL'
 fi
-echo "=== 6. THE FIX: no arena and pressure relief; every voice, then all in turn. These lines decide."
-for v in "${piper[@]}" "${super[@]}"; do SPEECH_NO_ARENA=$cfg SPEECH_RELIEF=1 leak "$rounds" "$v"; done
-SPEECH_NO_ARENA=$cfg SPEECH_RELIEF=1 leak "$rounds" "${turns[@]}"
-if [ "$(uname -s)" = Darwin ]; then
-  echo "=== 7. WHAT IS LEFT AFTER 10 ROUNDS (vmmap, leaks)"
-  for v in sk_SK-lili-medium supertonic-sk-F1; do
-    MallocStackLogging=lite SPEECH_INSPECT=1 quiet 10 "$v" 2>&1 | grep -v '^$' | head -170
-  done
-fi
-[ $failed = 0 ] && echo "=== RESULT: with the fix, no leak and memory given back for every voice" || echo "=== RESULT: NOT FIXED, see section 6"
+[ $failed = 0 ] && echo "=== RESULT: the control leak was found, no voice leaks, memory is given back" || echo "=== RESULT: FAILED, see the LEAK and CONTROL lines"
 exit $failed

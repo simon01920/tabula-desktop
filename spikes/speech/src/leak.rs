@@ -4,16 +4,21 @@ use crate::{VOICES, load, median, memory};
 use std::sync::{Arc, atomic::AtomicBool};
 use std::{fs, path::Path, process::Command, thread, time::Duration, time::Instant};
 
-/// MB per round, least squares.
-fn slope(y: &[f64]) -> f64 {
-    let n = y.len() as f64;
-    let (mx, my) = ((n - 1.0) / 2.0, y.iter().sum::<f64>() / n);
-    let (mut xy, mut xx) = (0.0, 0.0);
-    for (i, v) in y.iter().enumerate() {
-        xy += (i as f64 - mx) * (v - my);
-        xx += (i as f64 - mx).powi(2);
-    }
-    xy / xx
+/// The program leaks when what it has allocated still grows after the first third of the rounds.
+/// 0.001 MB = 1 KB per round. The leak found in eSpeak NG was 1.4 KB per sentence.
+const MAX_SLOPE: f64 = 0.001;
+/// Bounds after a release, all rounds: what is allocated, and what the process holds.
+const MAX_ALLOCATED: f64 = 20.0;
+const MAX_HELD: f64 = 40.0;
+/// Written and never freed in each round of the control test (SPEECH_LEAK): well above the limit, because single buffers of 20 to 30 KB come and go.
+const CONTROL_LEAK: usize = 4_000;
+
+/// (round, MB allocated) at a third, two thirds and the end -> MB per round over the last two thirds, and the verdict.
+/// A leak grows in both halves of that stretch; a buffer that is made once grows in one.
+fn verdict(points: &[(usize, f64)]) -> (f64, bool) {
+    let slope = |from: usize, to: usize| (points[to].1 - points[from].1) / (points[to].0 - points[from].0) as f64;
+    let (all, halves) = (slope(0, 2), slope(0, 1).min(slope(1, 2)));
+    (all, (all > MAX_SLOPE && halves > MAX_SLOPE / 2.0) || points[2].1 > MAX_ALLOCATED)
 }
 
 fn series(values: &[f64]) -> String {
@@ -35,7 +40,13 @@ pub fn run(
     let start = memory::now();
     let (mut in_use, mut relief_ms) = (vec![], vec![]);
     let (mut held, mut resident, mut loaded, mut work, mut returned) = (vec![], vec![], vec![], vec![], vec![]);
-    for round in 0..rounds {
+    // the same voice of the turn was the last one at every point
+    let turn = voices.len();
+    let third = (rounds / 3).next_multiple_of(turn);
+    let end = rounds.next_multiple_of(turn);
+    let mut points = vec![];
+    let mut finder = String::new();
+    for round in 0..end {
         let name = &voices[round % voices.len()];
         let &(_, lang, sid) = VOICES.iter().find(|v| v.0 == name).ok_or("unknown voice")?;
         let text = fs::read_to_string(texts.join(format!("{lang}.txt"))).map_err(|e| e.to_string())?;
@@ -46,6 +57,10 @@ pub fn run(
         drop(sound);
         loaded.push(memory::now().held);
         drop(voice);
+        if std::env::var_os("SPEECH_LEAK").is_some() {
+            // black_box: otherwise the compiler removes an allocation that nobody reads
+            std::mem::forget(std::hint::black_box(vec![round as u8 | 1; CONTROL_LEAK]));
+        }
         if relief {
             let t = Instant::now();
             returned.push(memory::relieve());
@@ -55,6 +70,11 @@ pub fn run(
         in_use.push(now.in_use);
         held.push(now.held);
         resident.push(now.resident);
+        if [third, 2 * third, end].contains(&(round + 1)) {
+            let (mb, says) = memory::allocated()?;
+            points.push((round + 1, mb));
+            finder = says;
+        }
     }
     println!("ROUNDS | {label} | in use MB   | {}", in_use.iter().map(|v| format!("{v:.2}")).collect::<Vec<_>>().join(" "));
     println!("ROUNDS | {label} | held MB     | {}", series(&held));
@@ -69,43 +89,41 @@ pub fn run(
         memory::relieve();
     }
     let settled = memory::now();
-    // One full turn of all voices is the first round of a comparison.
-    let turn = voices.len();
-    let growth = held[rounds - 1] - held[turn - 1];
-    let late = slope(&in_use[rounds / 3..]);
-    let (leak, high) = (late > 0.05, growth > 10.0);
+    let (slope, leak) = verdict(&points);
+    let highest = held.iter().copied().fold(0.0, f64::max);
+    let kept = highest > MAX_HELD;
+    let show: Vec<_> = points.iter().map(|(round, mb)| format!("round {round}: {mb:.3}")).collect();
     println!(
-        "LEAK   | {label} | {}, {} | in use: start {:.1}, first {:.1}, last {:.1} MB, {late:.3} MB per round | held: start {:.0}, first {:.0}, last {:.0}, highest {:.0} MB | resident: first {:.0}, last {:.0} MB | one second later: in use {:.1}, held {:.0}, resident {:.0} MB | loaded, median {:.0} MB | peak {:.0} MB | work {:.2}",
+        "LEAK   | {label} | {}, {} | allocated MB: {}, {slope:.5} per round | {finder} | held MB: start {:.0}, first turn {:.0}, last {:.0}, highest {highest:.0}, one second later {:.0} | resident MB: first turn {:.0}, last {:.0} | loaded {:.0} MB | peak {:.0} MB | work {:.2}",
         if leak { "LEAKS" } else { "no leak" },
-        if high { "MEMORY KEPT" } else { "memory given back" },
-        start.in_use,
-        in_use[turn - 1],
-        in_use[rounds - 1],
+        if kept { "MEMORY KEPT" } else { "memory given back" },
+        show.join(", "),
         start.held,
         held[turn - 1],
-        held[rounds - 1],
-        held.iter().copied().fold(0.0, f64::max),
-        resident[turn - 1],
-        resident[rounds - 1],
-        settled.in_use,
+        held[end - 1],
         settled.held,
-        settled.resident,
+        resident[turn - 1],
+        resident[end - 1],
         median(&loaded),
         settled.peak,
         median(&work),
     );
     if std::env::var_os("SPEECH_INSPECT").is_some() {
-        for tool in [&["vmmap", "-summary"][..], &["leaks"][..]] {
-            println!("INSPECT| {label} | {}", tool.join(" "));
-            let out = Command::new(tool[0]).args(&tool[1..]).arg(std::process::id().to_string()).output().map_err(|e| e.to_string())?;
+        let id = std::process::id().to_string();
+        for tool in [["vmmap", "-summary", &id], ["malloc_history", &id, "-allByCount"]] {
+            let out = Command::new(tool[0]).args(&tool[1..]).output().map_err(|e| e.to_string())?;
+            println!("INSPECT| {label} | {}", tool[0]);
             println!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
         }
     }
-    Ok(!leak && !high)
+    Ok(!leak && !kept)
 }
 
 #[test]
-fn slope_of_a_line_and_of_a_level() {
-    assert!((slope(&[1.0, 3.0, 5.0, 7.0]) - 2.0).abs() < 1e-9);
-    assert!(slope(&[4.0; 9]).abs() < 1e-9);
+fn verdict_finds_a_leak_and_only_a_leak() {
+    assert!(!verdict(&[(20, 8.74), (40, 8.76), (60, 8.76)]).1); // measured with the fix
+    assert!(verdict(&[(20, 8.79), (40, 8.83), (60, 8.86)]).1); // measured before it
+    assert!(verdict(&[(20, 5.5), (40, 5.9), (60, 6.3)]).1);
+    assert!(!verdict(&[(20, 8.70), (40, 8.80), (60, 8.80)]).1); // one buffer
+    assert!(verdict(&[(20, 25.0), (40, 25.0), (60, 25.0)]).1);
 }

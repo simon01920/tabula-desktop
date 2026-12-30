@@ -7,7 +7,7 @@ pub struct Memory {
     /// Pages in main memory now. On macOS also pages that were freed but not taken back, and clean pages of files.
     pub resident: f64,
     pub peak: f64,
-    /// Blocks the program has allocated and not freed. This is the figure that proves or excludes a leak.
+    /// What the allocator counts as allocated. Exact on Windows. macOS also counts freed blocks it keeps at hand (see `allocated`).
     pub in_use: f64,
 }
 
@@ -130,4 +130,34 @@ pub fn relieve() -> f64 {
         }
     }
     0.0
+}
+
+/// MB allocated and not freed, exactly, and what the system's leak finder says. This decides about a leak.
+#[cfg(windows)]
+pub fn allocated() -> Result<(f64, String), String> {
+    Ok((in_use(), "no leak finder on Windows".into()))
+}
+
+/// `leaks` walks the live blocks one by one, so the freed blocks in the allocator's caches do not count.
+#[cfg(target_os = "macos")]
+pub fn allocated() -> Result<(f64, String), String> {
+    let out = std::process::Command::new("leaks").arg(std::process::id().to_string()).output().map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    parse_leaks(&text).ok_or_else(|| format!("cannot read the output of leaks: {text}{}", String::from_utf8_lossy(&out.stderr)))
+}
+
+/// "Process 1: 65849 nodes malloced for 5475 KB" and "Process 1: 0 leaks for 0 total leaked bytes."
+#[cfg(any(test, target_os = "macos"))]
+fn parse_leaks(text: &str) -> Option<(f64, String)> {
+    let size = text.lines().find_map(|l| l.split_once(" nodes malloced for ")?.1.trim().strip_suffix(" KB")?.parse::<f64>().ok())?;
+    let found = text.lines().find(|l| l.contains(" total leaked bytes"))?.split_once(": ")?.1;
+    Some((size * 1024.0 / 1e6, found.to_owned()))
+}
+
+#[test]
+fn output_of_leaks() {
+    let text =
+        "leaks Report Version: 4.0\nProcess 39004: 65849 nodes malloced for 5475 KB\nProcess 39004: 0 leaks for 0 total leaked bytes.\n";
+    assert_eq!(parse_leaks(text), Some((5.6064, "0 leaks for 0 total leaked bytes.".into())));
+    assert_eq!(parse_leaks("leaks[1]: cannot examine process"), None);
 }

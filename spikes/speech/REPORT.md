@@ -14,7 +14,7 @@ Every fact is marked **M** (measured on our PC), **H** (measured on a GitHub-hos
 - On every target both engines live in one process with **one** ONNX Runtime. **The fallback rule was not needed on any target.**
 - All voices are faster than real time on every machine measured. cori has almost no margin on the ARM64 runner (§2.3).
 - The sound symbols of `libpiper` are identical to those of `piper-tts` on all three targets (M, H).
-- Three defects need work in `tabula-speech` and the specification (§5). Memory on macOS needs one more run (§2.4).
+- Four defects need work in `tabula-speech` or the specification (§5). One is a memory leak in eSpeak NG, found and fixed here (§2.4).
 
 ## 2. Measurements
 
@@ -43,7 +43,7 @@ AMD Ryzen 7 3700X (8 cores, 16 threads). Two series: 12 sentences × 5 runs and 
 | Is the next sentence always ready? | Yes, in every run: the tightest moment left 1.0 s (cori), 3.6 s (lili), 5.4 s (jirka), 1.9 s or more (Supertonic) |
 | Same sound symbols as `piper-tts`? | **Identical**, 36 of 36 sentences (`expected/`) |
 | Both engines in one process? | Yes. Seven loads and releases in turn, one `onnxruntime.dll` |
-| Memory after release | Returns to 26–48 MB (5 MB before the first load); no growth over the seven rounds that would call for a helper process |
+| Memory after release | Returns to 26–48 MB (5 MB before the first load); no helper process needed (§2.4) |
 | Machine check of the sound | plausible length, no silent file, no clipped sample, longest silence 1.6 s. jirka reaches a peak of 0.98: level the voices, do not amplify |
 | Only 4 logical processors (2 cores) allowed | lili 0.08, cori 0.41, Supertonic 0.31 (single run). This is **not** a slow laptop: the cores stay fast |
 
@@ -79,7 +79,7 @@ Each cell: Windows x64 / Windows ARM64 / macOS ARM64.
 | jirka | 110, 29, 231 | 125, 47, 245 | 628 |
 | cori | 165, 25, 253 | 158, 52, 251 | 526 |
 | Supertonic, highest of the six | 367, 38, 339 | 383, 62, 347 | 421 |
-| Both engines, 7 loads in turn | 369, 26–38, 340 | 384, 49–66, 356 | 748, see §2.4 |
+| Both engines, 7 loads in turn | 369, 26–38, 340 | 384, 49–66, 356 | 748; resident size misleads, see §2.4 |
 
 Machine check of all 48 sounds: plausible, no clipped sample, longest silence 1.5 s (H).
 
@@ -103,19 +103,47 @@ Nobody has measured one. The ARM64 runner is the slowest machine we have. **Supp
 
 Rule for the player (proposal): measure the work while the first sentence is made. Below 0.6 start at once. From 0.6 to 0.9 start when two sentences are ready. Above 0.9 say that this voice is too slow for this computer and offer the lightest voice of the language.
 
-### 2.4 Memory on macOS
+### 2.4 Memory after release
 
-In one process the resident size went 405, 535, 594, 563, 664, 685, 748 MB over seven loads and never fell after a release.
+First leak test: workflow run 52731652043, commit `fb348e2`; 30 rounds of load, speak one sentence, release (**H**). The run after the fix is **still to come**; the figures "after the fix" below are from our PC (M).
 
-| Explanation | What we can show |
-|---|---|
-| The reading | **Certainly part of it.** The spike read the resident size (`ps`). As far as we know (A), it still counts pages the program has given back but the system has not reclaimed, and unchanged pages of files. On Windows the spike reads private memory, which has no such effect |
-| The allocator keeps pages | Likely (A). The memory **is** used again: the seven voices alone would add up to about 3,200 MB, and Supertonic added 130 MB as the second voice instead of about 400 |
-| A real leak | **Not shown, not excluded.** Against it: the same versions return to 25–66 MB after each release on Windows x64 and ARM64. But the macOS libraries are other builds, and lili stood at 405 MB the first time and 748 MB the last |
+**Result: three different things were mixed up.**
 
-The spike now reads the **physical footprint** (what Activity Monitor shows) and the bytes the program has allocated and not freed, and `scripts/leak.sh` loads and releases every voice 30 times. **The next run decides** and replaces this section. The macOS code was written against the `libc` crate and has not been compiled yet, because the PC has no macOS target.
+| What | Finding | What we do |
+|---|---|---|
+| **A real leak, small, on every target** | eSpeak NG makes a 1.4 KB copy of the voice for its own sound generator every time a voice is set. Only that generator frees it; `libpiper` sets the voice for **every sentence** and never runs the generator. So each sentence read by Piper lost 1.4 KB: a note of 1,000 sentences, 1.4 MB | **Found and fixed**: `espeak-voice-copy.cmake`, one line in `DoVoiceChange`. On our PC 60 rounds grew by 0.10 MB before and by 0.02 MB, in one step, after. The sound symbols stay identical |
+| **Memory kept by the allocator after a release** | Windows x64: 17–23 MB after the first release, up to 50–76 MB later. ARM64: 42–69 MB. macOS: 11–24 MB | ask the allocator to give it back after each release ("pressure relief") |
+| **The large macOS figures (up to 781 MB)** | not a leak and not memory in use: the **resident size** counts pages that are already freed | read the physical footprint instead |
 
-What `tabula-speech` must do until then: keep one voice at a time, reuse a loaded voice instead of loading it for each reading, and release it after the two minutes of the specification. If the footprint also stays high, run the engine in a **helper process** on macOS that ends after those two minutes; that returns everything, whatever the cause, and also contains a crash of the engine (§5).
+**Resident size and physical footprint on macOS.** macOS leaves freed pages in place, marked as reusable, until something else needs them. The resident size counts them, the footprint (the "Memory" column of Activity Monitor) does not. `vmmap` shows it for lili after 10 rounds: the allocator's largest regions have 173, 87 and 73 MB resident but only 64, 160 and 0 KB of them hold data. The whole program had 28.5 MB footprint at 398 MB resident. About 170 MB more are system libraries that all programs share. Neither setting nor relief lowers the resident size (H); the system takes the pages when it needs them.
+
+**The LEAKS lines of that run on macOS were noise of the measure, not the leak above.** The allocator's own statistic also counts freed blocks it keeps at hand. It jumped between fixed levels (5.5, 6.5, 7.7, 13.2, 15.8 MB) and came back to the lowest one, which a leak cannot do. When it said 8.2 MB, `leaks` counted 5.6 MB of live blocks. A slope through such values depends on where the last jump falls. `leaks` itself said "0 leaks" because eSpeak's list still pointed to the copies of 10 rounds.
+
+| Line called LEAKS | Slope then | Lowest value, second / last ten rounds | Verdict |
+|---|---|---|---|
+| `en_GB-cori-high`, no arena, relief | 0.302 | 5.6 / 5.6 MB | noise |
+| `cs_CZ-jirka-medium`, no arena, relief | 0.087 | 7.6 / 7.6 MB | noise |
+| `sk_SK-lili-medium`, no arena, relief | 0.057 | 7.6 / 7.6 MB | noise |
+| `supertonic-sk-F1`, no arena | 0.052 | 5.5 / 5.5 MB | noise |
+| six voices in turn | 0.146 | 5.7 / 6.7 MB; with relief 5.7 / 5.7 | cannot tell from 30 rounds: the next run has 204 |
+| `sk_SK-lili-medium`, 10 rounds for `vmmap` | 0.194 | too few rounds | cannot tell: the next run has 100 or more |
+
+**The rule now** (`src/leak.rs`). Exact live bytes: the heap summary on Windows, the count of `leaks` on macOS, after one third, two thirds and all of the rounds.
+
+1. **Leak:** more than **1 KB per round** over the last two thirds, and growth in both halves of them (a buffer made once grows in one half only); or more than **20 MB** allocated after a release.
+2. **Kept:** more than **40 MB** held after any release.
+3. **Control:** a mode that leaks 4 KB per round on purpose must be called LEAKS, otherwise the job fails. With 2 KB it was found too, but measured as 1.5 KB in 100 rounds (M), because single buffers of 20–30 KB come and go. So a leak near 1 KB per round is found for certain only in longer tests. It also caught a fault of the test itself: at first the compiler had removed the deliberate leak.
+
+**Settings chosen**
+
+| Setting | Effect (H, first run) | Cost | Choice |
+|---|---|---|---|
+| Pressure relief after each release | held afterwards: Windows x64 17–19 MB, ARM64 15–27 MB, macOS 9–11 MB | 1–1.5 ms, 4–11 ms, 2–4 ms per release; none while speaking | **on, everywhere** |
+| Supertonic without the arena of ONNX Runtime | while loaded: Windows x64 188 instead of 276 MB, ARM64 209–216 instead of 257–292 MB; peak about 40 and 30 MB lower | Windows: no difference that stands out (0.25–0.28 against 0.22–0.27; ARM64 0.42–0.45 against 0.42–0.45) | **off on Windows** (`no-arena.txt`) |
+| the same on macOS | peak 156–199 instead of 169–225 MB, nothing after release | about 15 % slower (0.37–0.47 against 0.30–0.38) | **leave the arena on** |
+| Piper | `libpiper` already runs without arena and memory pattern | — | nothing to set |
+
+A helper process for macOS is **not needed**. **The real crate must run this test in CI** with the same three bounds and the control: 100 rounds per voice, and 200 with voices in turn, at least before each update of an engine.
 
 ## 3. Sizes
 
@@ -168,7 +196,7 @@ Source of each row: the licence file of the pinned revision unless stated (R).
 2. Offering `piper.dll` means offering its complete source: `libpiper`, eSpeak NG and Open JTalk at the pinned commits plus our build script. Keep these archives beside each release instead of trusting three foreign repositories.
 3. `cargo deny` with the root rules rejects one crate: `webpki-roots` (CDLA-Permissive-2.0). It belongs to the downloader inside the build script of `sherpa-onnx-sys` and does not ship. The root `deny.toml` needs an exception for this crate, or we bind the C interface ourselves (about 100 lines; removes most of the 150 build crates). Advisories, bans and sources pass (M).
 
-## 5. Run time: three defects, needs, traps
+## 5. Run time: four defects, needs, traps
 
 ### Defects
 
@@ -177,8 +205,9 @@ Source of each row: the licence file of the pinned revision unless stated (R).
 | 1 | **Folder names outside the Windows code page end the program** (Piper) | program manifest with `activeCodePage` = UTF-8; proven here and on both Windows runners (M, H). Keep the folder test | **Yes**, §5.1 or §5.2: the app needs this manifest; §5.3: voices must load from a user folder with accents |
 | 2 | **A damaged voice file ends the program** (Piper throws a C++ exception through its C interface) (M) | check the SHA-256 before every load, and a small C++ wrapper with `try`/`catch` that returns an error | The hash check is there (§5.3). **Add** the wrapper to §5.2, with a test that a damaged file gives "The voice could not start" |
 | 3 | **Neither engine stops in mid-sentence** (M, H, R) | the player cuts the sound at once; the engine finishes its sentence in the background and the result is thrown away; a new `speak` waits for that | **Yes**, §5.2 says that `sherpa-onnx` can. §5.4: a new reading may start late, by up to 3 s here |
+| 4 | **Every sentence read by Piper leaks 1.4 KB** (eSpeak NG inside `libpiper`) (M) | the one-line patch `espeak-voice-copy.cmake`; relief after each release; the leak test in CI | **Add** to §5.1: voice released means memory given back, with the bounds of §2.4 |
 
-The numbers 1 to 3 below give the details.
+The numbers 1 to 3 below give the details of the first three; the fourth is in §2.4.
 
 ### Details and needs
 
@@ -206,7 +235,7 @@ The numbers 1 to 3 below give the details.
 | Libraries | Build `piper` once per target in a hand-started CI job, publish the three libraries as pinned, hashed files, and let `build.rs` only check and link them. Then a normal build needs no CMake. Set `SHERPA_ONNX_LIB_DIR`, otherwise the crate downloads without a checksum |
 | Interface | as in `src/main.rs`: load, speak one sentence, stop, release. "Stop" means "make no further sentence" |
 | Speed | the player rule of §2.3; ask the owner to hear `en_GB-cori-medium` and Supertonic with 5 steps |
-| Memory | one voice at a time, reused, released after two minutes; helper process on macOS if the next run shows growth |
+| Memory | one voice at a time, reused, released after two minutes; pressure relief after each release; arena off for Supertonic on Windows only; no helper process (§2.4) |
 | Safety | UTF-8 manifest, C++ wrapper, hash before each load (§5) |
 | Installer | three libraries, 0.9 MB eSpeak data, licence texts, `msvcp140.dll` beside the program on Windows; on macOS the libraries must be signed with the app |
 | Packs | as specified; no change of sizes |
@@ -218,7 +247,8 @@ Defaults of the specification hold: Lili and Jirka start fastest and use least m
 
 | Item | How it closes |
 |---|---|
-| Memory on macOS: leak or reading | run `speech-spike` once more (§2.4); this also proves that the changed macOS code compiles |
+| The leak fix on the runners, above all macOS | run `speech-spike` with `test` = `memory` once more (§2.4) |
+| The leak in eSpeak NG | report it to the project; until then our patch is a change of GPL code: keep it in the published source and mark it |
 | **A modest laptop** | the largest risk left. Nobody has measured one; run the spike on a real one before the English voices are fixed |
 | English on slow computers | the owner hears `en_GB-cori-medium` and 5 steps |
 | Hosted runners are virtual machines, one run each | repeat before a speed promise |

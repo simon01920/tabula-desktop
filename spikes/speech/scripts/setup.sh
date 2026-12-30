@@ -57,6 +57,9 @@ case $root in *' '*)
   echo "NOTE: the path contains a space; the local copy of CMakeLists.txt uses $(basename "$short") (short names)"
   sed -i.bak "s|-I\${ESPEAKNG_BUILD_DIR}|-I$short/target/pb/espeak_ng|" $src/CMakeLists.txt ;;
 esac
+# the leak fix goes into the patches that libpiper applies to eSpeak NG
+sed -i.bak '/^file(WRITE ${ESPEAKNG_PATCH_SCRIPT} /r espeak-voice-copy.cmake' $src/CMakeLists.txt
+grep -q 'Tabula: no copy' $src/CMakeLists.txt || { echo "the leak fix does not fit this libpiper" >&2; exit 1; }
 b=$root/target/pb
 piper=yes
 rm -f target/cmake-*.log

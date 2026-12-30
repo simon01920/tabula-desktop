@@ -7,7 +7,7 @@ on:
         description: How often each text is spoken (1 to 99)
         default: "3"
       test:
-        description: memory = load and release each voice 30 times; speed = speak and measure; both
+        description: memory = load and release each voice 100 to 200 times; speed = speak and measure; both
         type: choice
         options: [memory, speed, both]
         default: memory
@@ -23,7 +23,7 @@ jobs:
       matrix:
         os: [windows-2025, windows-11-arm, macos-15] # x64, ARM64, ARM64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +36,7 @@ jobs:
           uname -a
       - name: Build both engines, fetch the voices (386 MB)
         run: bash spikes/speech/scripts/setup.sh
-      - name: Memory after release, 30 rounds
+      - name: Memory after release, 100 to 200 rounds
         if: inputs.test != 'speed'
         run: bash spikes/speech/scripts/leak.sh
       - name: Speak and measure

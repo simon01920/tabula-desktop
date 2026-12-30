@@ -154,12 +154,13 @@ fn main() -> ExitCode {
     if out == "leak" {
         let set = |name| env::var_os(name).is_some();
         let label = format!(
-            "{}{}{}",
+            "{}{}{}{}",
             voices.join("+"),
             if set("SPEECH_NO_ARENA") { ", no arena" } else { "" },
-            if set("SPEECH_RELIEF") { ", relief" } else { "" }
+            if set("SPEECH_RELIEF") { ", relief" } else { "" },
+            if set("SPEECH_LEAK") { ", LEAKING ON PURPOSE" } else { "" }
         );
-        assert!(runs > 2 * voices.len() && !voices.is_empty(), "too few rounds");
+        assert!(runs >= 3 * voices.len() && !voices.is_empty(), "too few rounds");
         return match leak::run(&label, voices, models, espeak, texts, runs, set("SPEECH_RELIEF")) {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => ExitCode::FAILURE,
