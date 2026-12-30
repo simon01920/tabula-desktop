@@ -1,0 +1,46 @@
+# Started by hand only: builds and measures the two speech engines (spikes/speech). Not a gate.
+name: speech-spike
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: How often each text is spoken (1 to 99)
+        default: "3"
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  speak:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm, macos-15] # x64, ARM64, ARM64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine and tools
+        run: |
+          rustc -vV
+          cmake --version | head -1
+          git --version
+          uname -a
+      - name: Build both engines, fetch the voices (386 MB)
+        run: bash spikes/speech/scripts/setup.sh
+      - name: Speak and measure
+        env:
+          SPEECH_RUNS: ${{ inputs.runs }}
+        run: bash spikes/speech/scripts/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: speech-${{ matrix.os }}
+          path: |
+            spikes/speech/target/wav
+            spikes/speech/target/wav-together
+            spikes/speech/target/cmake-*.log
+          retention-days: 14

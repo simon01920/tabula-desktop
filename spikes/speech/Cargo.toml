@@ -1,0 +1,21 @@
+[package]
+name = "speech-spike"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+description = "Disposable spike: Piper and Supertonic behind one interface"
+
+# its own workspace, so that the root workspace never sees it
+[workspace]
+
+[features]
+default = ["piper", "supertonic"]
+piper = []
+supertonic = ["dep:sherpa-onnx"]
+
+[dependencies]
+sherpa-onnx = { version = "=2.0.4", default-features = false, features = ["shared"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
