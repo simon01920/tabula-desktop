@@ -1,0 +1,28 @@
+{
+  "name": "tabula-editor-crdt-spike",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "build": "esbuild web/main.js --bundle --format=esm --outfile=dist/main.js --define:process.env.NODE_ENV='\"production\"' && node -e \"require('fs').copyFileSync('web/index.html','dist/index.html')\"",
+    "spike": "node run.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-code": "3.35.3",
+    "@tiptap/extension-collaboration": "3.35.3",
+    "@tiptap/extension-details": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extension-unique-id": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@tiptap/y-tiptap": "3.3.3",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

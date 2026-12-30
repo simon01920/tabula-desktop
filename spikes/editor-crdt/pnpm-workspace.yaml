@@ -1,0 +1,4 @@
+# own workspace: keeps this disposable spike out of the root lockfile
+packages: ["."]
+allowBuilds:
+  esbuild: true

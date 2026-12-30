@@ -1,0 +1,73 @@
+{
+  "args": {
+    "edits": 1000,
+    "report": "T12-raw-split-surrogates",
+    "seeds": 100,
+    "splitSurrogates": true
+  },
+  "comparisons": 2000,
+  "edits": 1000,
+  "mismatchCount": 1585,
+  "mismatches": [
+    {
+      "at": 200,
+      "detail": "content at 1657: …arks\":{},\"text\":\"čný\"},{\"marks\":{\"bold\":{}},\"text\":\"�x�🏽‍🚀��🏽‍🚀\"},{\"marks\":{\"italic\":{\"href\":\"x\"}},\"text\":\"a\"},{\"marks\":{\"bold\":{}},\"text\":\"x\"},{\"… ≠ …arks\":{},\"text\":\"čný\"},{\"marks\":{\"bold\":{}},\"text\":\"�x�🏽‍🚀👩🏽‍🚀\"},{\"marks\":{\"italic\":{\"href\":\"x\"}},\"text\":\"a\"},{\"marks\":{\"bold\":{}},\"text\":\"x\"},{\"…",
+      "seed": 1
+    },
+    {
+      "at": 300,
+      "detail": "content at 2296: …\"x\"},{\"marks\":{},\"text\":\"bc \"},{\"marks\":{\"bold\":{}},\"text\":\"��🏽‍�a�\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"},\"link\":{}},\"text\":\"s\"},{\"marks\":{\"bol… ≠ …\"x\"},{\"marks\":{},\"text\":\"bc \"},{\"marks\":{\"bold\":{}},\"text\":\"👩🏽‍�a�\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"},\"link\":{}},\"text\":\"s\"},{\"marks\":{\"bol…",
+      "seed": 1
+    },
+    {
+      "at": 400,
+      "detail": "content at 300: …},\"text\":\"�\"},{\"marks\":{\"bold\":{\"href\":\"x\"}},\"text\":\"\\u0000���‍🚀caľ\"},{\"marks\":{},\"text\":\"ú\"},{\"marks\":{\"bold\":{}},\"text\":\"����\"},{\"attrs\":{\"checked\"… ≠ …},\"text\":\"�\"},{\"marks\":{\"bold\":{\"href\":\"x\"}},\"text\":\"\\u0000�🏽‍🚀caľ\"},{\"marks\":{},\"text\":\"ú\"},{\"marks\":{\"bold\":{}},\"text\":\"����\"},{\"attrs\":{\"checked\"…",
+      "seed": 1
+    },
+    {
+      "at": 400,
+      "detail": "content at 524: …rks\":{},\"text\":\"�\\u0000�🙃\"},{\"marks\":{\"bold\":{}},\"text\":\"👩��‍🚀\"},{\"marks\":{},\"text\":\"sbc t\"},{\"marks\":{\"bold\":{}},\"text\":\"a🙂🙃\"},{\"marks\":{},\"text… ≠ …rks\":{},\"text\":\"�\\u0000�🙃\"},{\"marks\":{\"bold\":{}},\"text\":\"👩🏽‍🚀\"},{\"marks\":{},\"text\":\"sbc t\"},{\"marks\":{\"bold\":{}},\"text\":\"a🙂🙃\"},{\"marks\":{},\"text…",
+      "seed": 1
+    },
+    {
+      "at": 500,
+      "detail": "content at 558: …:\"�‍ľúbozvučéný🚀\"},{\"marks\":{\"bold\":{\"href\":\"x\"}},\"text\":\"��‍🚀caľ\"},{\"marks\":{},\"text\":\"ú\"},{\"marks\":{\"bold\":{}},\"text\":\"����\"},{\"attrs\":{\"checked\"… ≠ …:\"�‍ľúbozvučéný🚀\"},{\"marks\":{\"bold\":{\"href\":\"x\"}},\"text\":\"🏽‍🚀caľ\"},{\"marks\":{},\"text\":\"ú\"},{\"marks\":{\"bold\":{}},\"text\":\"����\"},{\"attrs\":{\"checked\"…",
+      "seed": 1
+    },
+    {
+      "at": 500,
+      "detail": "content at 1748: …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"��👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"a\"},{\"marks\":{\"b… ≠ …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"🏽👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"a\"},{\"marks\":{\"b…",
+      "seed": 1
+    },
+    {
+      "at": 600,
+      "detail": "content at 4860: …\":\"x\"},{\"marks\":{},\"text\":\"�\"},{\"marks\":{\"bold\":{}},\"text\":\"��\\u0000🏽‍🚀🏽\"}],\"type\":\"tableCell\"},{\"marks\":{},\"text\":\"x\\u0000b\\u0000\"},{\"marks\":{\"bol… ≠ …\":\"x\"},{\"marks\":{},\"text\":\"�\"},{\"marks\":{\"bold\":{}},\"text\":\"👩\\u0000🏽‍🚀🏽\"}],\"type\":\"tableCell\"},{\"marks\":{},\"text\":\"x\\u0000b\\u0000\"},{\"marks\":{\"bol…",
+      "seed": 1
+    },
+    {
+      "at": 600,
+      "detail": "content at 2030: …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"��👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"a\"},{\"marks\":{\"b… ≠ …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"🏽👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"a\"},{\"marks\":{\"b…",
+      "seed": 1
+    },
+    {
+      "at": 700,
+      "detail": "content at 5449: …,{\"marks\":{},\"text\":\"�\\u0000\"},{\"marks\":{\"bold\":{}},\"text\":\"��\\u0000🏽‍🚀🏽\"}],\"type\":\"tableCell\"},{\"marks\":{},\"text\":\"e\"},{\"marks\":{\"italic\":{\"href\":… ≠ …,{\"marks\":{},\"text\":\"�\\u0000\"},{\"marks\":{\"bold\":{}},\"text\":\"👩\\u0000🏽‍🚀🏽\"}],\"type\":\"tableCell\"},{\"marks\":{},\"text\":\"e\"},{\"marks\":{\"italic\":{\"href\":…",
+      "seed": 1
+    },
+    {
+      "at": 700,
+      "detail": "content at 2206: …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"��👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"aľúbozvučný\"},{\"… ≠ …t\":\"👩\"},{\"marks\":{\"bold\":{},\"italic\":{\"href\":\"x\"}},\"text\":\"🏽👩�🙂🙃bc �‍🚀‍\"},{\"marks\":{\"bold\":{}},\"text\":\"🚀\"},{\"marks\":{},\"text\":\"aľúbozvučný\"},{\"…",
+      "seed": 1
+    }
+  ],
+  "pass": false,
+  "seconds": 32.1,
+  "seeds": 100,
+  "splitSurrogates": true,
+  "test": "T12raw",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "yjsReopenedDisagrees": 0,
+  "yjsReplicasDisagree": 99
+}

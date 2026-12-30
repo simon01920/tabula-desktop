@@ -1,0 +1,15 @@
+{
+  "args": {
+    "edits": 300,
+    "report": "T11-operations",
+    "seeds": 40
+  },
+  "ops": 19552,
+  "pass": true,
+  "seconds": 32.4,
+  "seeds": 40,
+  "test": "T11gen",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

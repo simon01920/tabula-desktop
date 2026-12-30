@@ -1,0 +1,55 @@
+{
+  "test": "T15",
+  "info": {
+    "refreshHz": 145,
+    "words": 10021,
+    "topLevelBlocks": 294,
+    "tables": 10,
+    "stateBytes": 143712,
+    "openMs": {
+      "mounted": 57,
+      "painted": 61
+    },
+    "contentVisibility": false,
+    "devicePixelRatio": 1.25,
+    "visibility": "visible"
+  },
+  "keysPerPlace": 1000,
+  "places": {
+    "paragraph": {
+      "focused": true,
+      "handled": {
+        "n": 1000,
+        "p50": 2.4,
+        "p95": 3.6,
+        "p99": 4.3,
+        "worst": 11.9
+      },
+      "painted": {
+        "n": 1000,
+        "p50": 4.2,
+        "p95": 6.4,
+        "p99": 9.3,
+        "worst": 104.2
+      }
+    },
+    "table": {
+      "focused": true,
+      "handled": {
+        "n": 1000,
+        "p50": 2.6,
+        "p95": 3.2,
+        "p99": 3.8,
+        "worst": 4.8
+      },
+      "painted": {
+        "n": 1000,
+        "p50": 4.2,
+        "p95": 5.3,
+        "p99": 7.2,
+        "worst": 10
+      }
+    }
+  },
+  "pass": true
+}

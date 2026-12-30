@@ -1,0 +1,18 @@
+{
+  "args": {
+    "report": "T7-extra-loss-rate",
+    "seeds": 500
+  },
+  "charactersDeletedByRepair": 0,
+  "charactersLost": 8977,
+  "editsPerReplica": 30,
+  "examples": [],
+  "seconds": 36.7,
+  "seeds": 500,
+  "seedsWithLoss": 451,
+  "seedsWithTextDeletedByRepair": 0,
+  "test": "lossRate",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

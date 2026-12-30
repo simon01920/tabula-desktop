@@ -1,0 +1,63 @@
+{
+  "args": {},
+  "epoch": {
+    "control_naive_cursor_complete": true,
+    "control_naive_cursor_equal": false,
+    "cursor_before_restore": 367,
+    "epoch_aware_complete": true,
+    "epoch_aware_equal": true,
+    "ops": 735,
+    "skipped_duplicates": 367
+  },
+  "pass": true,
+  "seconds": 8.9,
+  "snapshots": [
+    {
+      "bytes": 38047,
+      "covers": {
+        "a": 121,
+        "b": 122
+      }
+    },
+    {
+      "bytes": 66890,
+      "covers": {
+        "a": 244,
+        "b": 243
+      }
+    }
+  ],
+  "steps": [
+    {
+      "asExpected": true,
+      "badSnapshots": 0,
+      "detail": null,
+      "name": "intact",
+      "same": true,
+      "source": "snapshot#2",
+      "updatesLoaded": 249
+    },
+    {
+      "asExpected": true,
+      "badSnapshots": 1,
+      "detail": null,
+      "name": "newest damaged",
+      "same": true,
+      "source": "snapshot#1",
+      "updatesLoaded": 493
+    },
+    {
+      "asExpected": true,
+      "badSnapshots": 2,
+      "detail": null,
+      "name": "both damaged",
+      "same": true,
+      "source": "ops",
+      "updatesLoaded": 735
+    }
+  ],
+  "test": "T3",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

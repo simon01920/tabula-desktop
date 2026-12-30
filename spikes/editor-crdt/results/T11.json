@@ -1,0 +1,24 @@
+{
+  "args": {
+    "last": true,
+    "phase": 4,
+    "phases": 5,
+    "report": "T11"
+  },
+  "controlWithoutHoldingFails": 17,
+  "delivered": 15606,
+  "failed": 0,
+  "failures": [],
+  "mostWaiting": 472,
+  "pass": true,
+  "phase": 4,
+  "phases": 5,
+  "repairs": 16,
+  "seconds": 142.9,
+  "seeds": 40,
+  "test": "T11deliver",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "waitingAfterRestart": 17359
+}

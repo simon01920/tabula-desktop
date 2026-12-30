@@ -1,0 +1,603 @@
+{
+  "args": {},
+  "cases": [
+    {
+      "name": "merge r2c1+r2c2 / type in r2c2",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1 tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1 tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1 tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1 tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "3×3"
+        }
+      ]
+    },
+    {
+      "name": "merge r2c1+r2c2 / type in r2c1",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1TYPEDB tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1TYPEDB tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1TYPEDB tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3   tr2c1TYPEDB tr2c2  tr2c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×3"
+        }
+      ]
+    },
+    {
+      "name": "merge r2c1+r2c2 / merge r2c1+r3c1",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3       tr2c1 tr2c2 tr3c1  tr2c3   tr3c2  tr3c3 End",
+          "stored": "3,3,2",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3       tr2c1 tr2c2 tr3c1  tr2c3   tr3c2  tr3c3 End",
+          "stored": "3,3,2",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3       tr2c1 tr3c1 tr2c2  tr2c3   tr3c2  tr3c3 End",
+          "stored": "3,3,2",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2  tr1c3       tr2c1 tr3c1 tr2c2  tr2c3   tr3c2  tr3c3 End",
+          "stored": "3,3,2",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "3×4"
+        }
+      ]
+    },
+    {
+      "name": "split / split the same merged cell",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   merged      tr1c3   tr2c1  tr2c2  tr2c3   End",
+          "stored": "4,3",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "2×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   merged      tr1c3   tr2c1  tr2c2  tr2c3   End",
+          "stored": "4,3",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "2×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   merged      tr1c3   tr2c1  tr2c2  tr2c3   End",
+          "stored": "4,3",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "2×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   merged      tr1c3   tr2c1  tr2c2  tr2c3   End",
+          "stored": "4,3",
+          "strayColumns": 1,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "2×4"
+        }
+      ]
+    },
+    {
+      "name": "delete row 2 / type in row 2",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "2×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "2×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "2×3"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "   tr1c1  tr1c2  tr1c3   tr3c1  tr3c2  tr3c3 End",
+          "stored": "3,3",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": "2×3"
+        }
+      ]
+    },
+    {
+      "name": "insert column / insert row",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2    tr1c3   tr2c1  tr2c2    tr2c3            tr3c1  tr3c2    tr3c3 End",
+          "stored": "4,4,3,4",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2    tr1c3   tr2c1  tr2c2    tr2c3            tr3c1  tr3c2    tr3c3 End",
+          "stored": "4,4,3,4",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2    tr1c3   tr2c1  tr2c2    tr2c3            tr3c1  tr3c2    tr3c3 End",
+          "stored": "4,4,3,4",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×4"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   tr1c1  tr1c2    tr1c3   tr2c1  tr2c2    tr2c3            tr3c1  tr3c2    tr3c3 End",
+          "stored": "4,4,3,4",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×4"
+        }
+      ]
+    },
+    {
+      "name": "EDITOR §5.4 step 7: insert column in span / type in r3c2 and insert row",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   r1c1  Readings   r2c1  r2c2  r2c3    r2c4   r3c1  r3c2TYPEDB  r3c3    r3c4              r4c1  r4c2  r4c3    r4c4 End",
+          "stored": "5,5,5,4,5",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "5×5"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   r1c1  Readings   r2c1  r2c2  r2c3    r2c4   r3c1  r3c2TYPEDB  r3c3    r3c4              r4c1  r4c2  r4c3    r4c4 End",
+          "stored": "5,5,5,4,5",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "5×5"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   r1c1  Readings   r2c1  r2c2  r2c3    r2c4   r3c1  r3c2TYPEDB  r3c3    r3c4              r4c1  r4c2  r4c3    r4c4 End",
+          "stored": "5,5,5,4,5",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "5×5"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   r1c1  Readings   r2c1  r2c2  r2c3    r2c4   r3c1  r3c2TYPEDB  r3c3    r3c4              r4c1  r4c2  r4c3    r4c4 End",
+          "stored": "5,5,5,4,5",
+          "strayColumns": 0,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "5×5"
+        }
+      ]
+    },
+    {
+      "name": "EDITOR §5.4 step 8: both split the merged header",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   r1c1  Readings           r2c1  r2c2  r2c3  r2c4       r3c1  r3c2  r3c3  r3c4       r4c1  r4c2  r4c3  r4c4     End",
+          "stored": "6,4,4,4",
+          "strayColumns": 2,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×6"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   r1c1  Readings           r2c1  r2c2  r2c3  r2c4       r3c1  r3c2  r3c3  r3c4       r4c1  r4c2  r4c3  r4c4     End",
+          "stored": "6,4,4,4",
+          "strayColumns": 2,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×6"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   r1c1  Readings           r2c1  r2c2  r2c3  r2c4       r3c1  r3c2  r3c3  r3c4       r4c1  r4c2  r4c3  r4c4     End",
+          "stored": "6,4,4,4",
+          "strayColumns": 2,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×6"
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   r1c1  Readings           r2c1  r2c2  r2c3  r2c4       r3c1  r3c2  r3c3  r3c4       r4c1  r4c2  r4c3  r4c4     End",
+          "stored": "6,4,4,4",
+          "strayColumns": 2,
+          "strayRows": 0,
+          "typedTextLost": [],
+          "view": "4×6"
+        }
+      ]
+    }
+  ],
+  "casesLosingText": [
+    "merge r2c1+r2c2 / type in r2c2",
+    "delete row 2 / type in row 2"
+  ],
+  "converged": true,
+  "lossesNotInRecoveryPrototype": [],
+  "maxStray": 2,
+  "pass": false,
+  "passWithRecoveryPrototype": false,
+  "seconds": 1.3,
+  "test": "T6",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

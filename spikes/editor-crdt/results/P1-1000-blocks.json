@@ -1,0 +1,84 @@
+{
+  "test": "P1-1000-blocks",
+  "info": {
+    "words": 13860,
+    "topLevelBlocks": 1000,
+    "tables": 20,
+    "stateBytes": 327319,
+    "openMs": {
+      "mounted": 77,
+      "painted": 84
+    },
+    "contentVisibility": false,
+    "devicePixelRatio": 1.25,
+    "visibility": "visible"
+  },
+  "keysPerPlace": 200,
+  "places": {
+    "start": {
+      "focused": true,
+      "handled": {
+        "n": 200,
+        "p50": 4.6,
+        "p95": 6.8,
+        "p99": 7.8,
+        "worst": 12.9
+      },
+      "painted": {
+        "n": 200,
+        "p50": 7.4,
+        "p95": 10.7,
+        "p99": 12.4,
+        "worst": 17.6
+      }
+    },
+    "middle": {
+      "focused": true,
+      "handled": {
+        "n": 200,
+        "p50": 4.3,
+        "p95": 7.8,
+        "p99": 9.9,
+        "worst": 14.4
+      },
+      "painted": {
+        "n": 200,
+        "p50": 6.7,
+        "p95": 12,
+        "p99": 14.5,
+        "worst": 21
+      }
+    },
+    "end": {
+      "focused": true,
+      "handled": {
+        "n": 200,
+        "p50": 4.4,
+        "p95": 6.2,
+        "p99": 7.9,
+        "worst": 8.2
+      },
+      "painted": {
+        "n": 200,
+        "p50": 6.4,
+        "p95": 9.2,
+        "p99": 11.5,
+        "worst": 11.5
+      }
+    }
+  },
+  "scroll": {
+    "height": 56110,
+    "n": 200,
+    "p50": 7,
+    "p95": 7.1,
+    "p99": 7.2,
+    "worst": 7.3,
+    "over50ms": 0
+  },
+  "commands": {
+    "selectAll": 13,
+    "paste500": 174,
+    "undo": 27
+  }
+}

@@ -1,0 +1,22 @@
+# Own workspace and lockfile: this disposable spike must not touch the root manifests.
+[workspace]
+
+[package]
+name = "editor-crdt-spike"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+tabula-notes = { path = "../../../crates/tabula-notes" }
+tauri = { version = "=2.13.1", features = [] }
+rusqlite = { version = "=0.44.0", features = ["bundled", "hooks"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[build-dependencies]
+tauri-build = "=2.8.1"
+
+[profile.dev.package."*"]
+opt-level = 3

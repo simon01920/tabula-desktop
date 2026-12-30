@@ -1,0 +1,21 @@
+{
+  "args": {
+    "edits": 1000,
+    "report": "T12-raw",
+    "seeds": 300
+  },
+  "comparisons": 6000,
+  "edits": 1000,
+  "mismatchCount": 0,
+  "mismatches": [],
+  "pass": true,
+  "seconds": 97.5,
+  "seeds": 300,
+  "splitSurrogates": false,
+  "test": "T12raw",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "yjsReopenedDisagrees": 0,
+  "yjsReplicasDisagree": 0
+}

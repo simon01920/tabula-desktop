@@ -1,0 +1,58 @@
+{
+  "test": "T1",
+  "pass": true,
+  "plain": {
+    "sent": 5000,
+    "newlines": 21,
+    "typed": {
+      "characters": 4979,
+      "savedShown": 50,
+      "savedBeforeCommit": 0,
+      "notSavedShown": 0,
+      "operations": 319,
+      "json": null
+    },
+    "reopened": {
+      "args": {
+        "note": "T1",
+        "report": "T1-reopen"
+      },
+      "characters": 4979,
+      "detail": null,
+      "operationsWrittenByOpening": 0,
+      "pass": true,
+      "seconds": 0.4,
+      "test": "T1check",
+      "uncaught": [],
+      "uncaughtCount": 0,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+    }
+  },
+  "faulty": {
+    "sent": 5000,
+    "newlines": 21,
+    "typed": {
+      "characters": 4979,
+      "savedShown": 50,
+      "savedBeforeCommit": 0,
+      "notSavedShown": 53,
+      "operations": 319,
+      "json": null
+    },
+    "reopened": {
+      "args": {
+        "note": "T1",
+        "report": "T1-reopen-faults"
+      },
+      "characters": 4979,
+      "detail": null,
+      "operationsWrittenByOpening": 0,
+      "pass": true,
+      "seconds": 0.5,
+      "test": "T1check",
+      "uncaught": [],
+      "uncaughtCount": 0,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+    }
+  }
+}

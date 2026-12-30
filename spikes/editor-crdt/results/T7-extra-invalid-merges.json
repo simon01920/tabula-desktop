@@ -1,0 +1,344 @@
+{
+  "args": {
+    "report": "T7-extra-invalid-merges"
+  },
+  "cases": [
+    {
+      "name": "callout with two paragraphs: each side deletes a different one",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "End",
+          "typedTextLost": [],
+          "view": null
+        }
+      ]
+    },
+    {
+      "name": "callout: A deletes one paragraph, B deletes the other and types a third",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": " rightKEEPME End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": " rightKEEPME End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": " rightKEEPME End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": " rightKEEPME End",
+          "typedTextLost": [],
+          "view": null
+        }
+      ]
+    },
+    {
+      "name": "both wrap the same paragraph in a toggle, then both type in it",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "body"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   bodyFROMA    bodyFROMB End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "body"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "   bodyFROMA    bodyFROMB End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "body"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   bodyFROMB    bodyFROMA End",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "body"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "   bodyFROMB    bodyFROMA End",
+          "typedTextLost": [],
+          "view": null
+        }
+      ]
+    },
+    {
+      "name": "A unwraps the toggle, B types in its title",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        }
+      ]
+    },
+    {
+      "name": "A unwraps the toggle, B types in its body",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "Title body End",
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null
+        }
+      ]
+    }
+  ],
+  "casesLosingText": [
+    "A unwraps the toggle, B types in its title",
+    "A unwraps the toggle, B types in its body"
+  ],
+  "converged": true,
+  "lossesNotInRecoveryPrototype": [],
+  "pass": false,
+  "seconds": 0.8,
+  "test": "invalidMerge",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

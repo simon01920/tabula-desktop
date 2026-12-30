@@ -39,3 +39,15 @@ Direction for the new work, following the reviewer's recommendation:
 3. **A fourth review** repeats the whole attack set and searches for the worst accepted input.
 
 Recorded for M1 (ADR-0003, workstream N4): whether updates from outside should also be checked in a helper process with a memory limit set by the operating system, so that a miss in the pre-check cannot take the app down.
+
+## After the fourth review: the guarantee moves to the operating system
+
+The fourth review rejected the crate again. The allow-list works (the earlier recipes are refused, no valid editor update is refused), but allowed content alone still beats the memory limit: 142 kB takes 7.3 GB. This is the second time the sum of prices was fooled (the first round's failures were crashes, not memory).
+
+The lead's conclusion: bounding memory by estimate before the library runs is the wrong tool, and a fifth attempt would buy no guarantee. Decision, recorded in [ADR-0003](../adr/0003-editor-persistence-and-authority.md) and as KI-23:
+
+1. **Outside operations will be applied only in a helper process** with memory and time limits set by the operating system (M1, workstream N4). A miss in the check then costs one refused operation, never the app.
+2. **The merge condition of item 2 above is replaced.** The crate may be merged for M0 as a crate that takes **no outside input**, if: the two rules the fourth review gives are added with its recipes as tests; the README says plainly that the crate must not be given outside input until KI-7 to KI-10 and KI-23 are closed, and never on the interface thread; the spike's runner no longer prints "pass" for a part that is refused completely. Soundness of the memory bound is **not** claimed.
+3. **A fifth review** checks exactly those conditions and that nothing regressed (false refusals, the spike's tests). It does not search for new memory recipes: the helper process is the answer to those.
+
+Why this is not lowering the bar: nothing in M0 or M1 before N4 gives the crate outside input, the spike's conclusion (the Yjs format, the stop rule not triggered) has passed four times, and the requirement on the shipped product becomes stronger, since a limit set by the operating system holds even against input nobody has thought of.

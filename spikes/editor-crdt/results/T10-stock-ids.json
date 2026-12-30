@@ -1,0 +1,153 @@
+{
+  "args": {
+    "edits": 1000,
+    "report": "T10-stock-ids",
+    "seeds": 100,
+    "stock": true
+  },
+  "done": {
+    "callout": 2726,
+    "cells": 10306,
+    "check": 3597,
+    "erase": 22012,
+    "heading": 4344,
+    "homework": 1797,
+    "image": 1791,
+    "indent": 362,
+    "join": 4111,
+    "list": 5881,
+    "mark": 12261,
+    "move": 6589,
+    "redo": 109,
+    "remove": 6832,
+    "split": 11660,
+    "splitItem": 774,
+    "table": 1439,
+    "toggle": 3228,
+    "type": 71978,
+    "undo": 5526,
+    "untoggle": 361
+  },
+  "editErrors": {},
+  "editsPerReplica": 1000,
+  "failed": 21,
+  "failures": [
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: bold,code",
+      "phase": "after merge",
+      "seed": 2
+    },
+    {
+      "editorA≠editorB": "at 11270: …ng\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"087C9500-079D-4A67-A108-368B5D683EEC\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ng\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"B9C3F744-3585-472F-AC89-03B64C8EC9F0\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 5
+    },
+    {
+      "editorA≠editorB": "at 5599: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"762D7D85-A1AF-430F-AEBE-E64D1FE21F92\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"581D4A99-C853-4856-A9FD-9C4610D8B3BD\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 6
+    },
+    {
+      "editorA≠editorB": "at 24573: …4FEFAF01B214\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"C8364E7A-6AAB-4E7A-A73B-C47C0CA67BB7\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …4FEFAF01B214\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"2CA43EEA-A4DA-4FD0-A06A-E5AC2667A69F\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 7
+    },
+    {
+      "editorA≠editorB": "at 11325: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"690CBA38-3A54-47CF-AE5A-2D660C6C8B94\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"8D11E208-3AF9-4B03-A39E-7BE25FA9EB54\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 28
+    },
+    {
+      "editorA≠editorB": "at 2437: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"570B68D5-A599-4246-A360-E27F07988DFB\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"CCDB0C4C-B782-4C1D-A515-0E5465583E44\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 31
+    },
+    {
+      "editorA≠editorB": "at 4913: …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"3DB3EB8C-29A5-484F-AB9D-956EA590AA99\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"91BB301D-CA05-4A36-A523-19733D6F763B\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 46
+    },
+    {
+      "editorA≠editorB": "at 188: …50C64E1A420D\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"CCA31296-5917-4D6F-A144-AA43CA85DE06\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …50C64E1A420D\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"535EF5F1-8259-4667-AF3A-663791BE51F9\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 47
+    },
+    {
+      "editorA≠editorB": "at 2558: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"83F2CDB1-5134-44AD-A5AE-5F1A10A01977\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"E372BBF9-8FA6-4D6C-ADC9-DA52350501CA\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 51
+    },
+    {
+      "editorA≠editorB": "at 7112: …FAD78CF7AB21\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"E76EFC9E-E3B7-410A-A499-E22809C29ACB\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …FAD78CF7AB21\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"FB11268D-8D50-4B85-A4E7-3FE187EF51F2\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 56
+    },
+    {
+      "editorA≠editorB": "at 7413: …5EDF3BBCDEC9\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"793B4667-6DD9-44ED-A4EF-533502B0ABD7\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …5EDF3BBCDEC9\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"4C03E619-EC9A-4143-A4B3-BB9337897D6F\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 59
+    },
+    {
+      "editorA≠editorB": "at 2234: …2B9AC44DCB29\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"073657E4-CDD2-4079-A281-DF960E98029E\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …2B9AC44DCB29\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"BBEF10FD-B2FC-453A-A869-AE8230907640\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 62
+    },
+    {
+      "editorA≠editorB": "at 3715: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"99C25CB4-1ED2-4D7F-A161-3FE4D8447276\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"BE5D7B68-0B72-4383-A771-5E3D7BEFE8CE\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 66
+    },
+    {
+      "editorA≠editorB": "at 188: …185DC1D07F0A\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"31426F78-3247-48A5-AAA6-F56005BD2085\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …185DC1D07F0A\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"89A648C8-23B6-45E4-A7DD-8C1EA7673452\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 75
+    },
+    {
+      "editorA≠editorB": "at 2033: …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"B82DD482-9FEF-4DC4-A6F5-2637CD005B91\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"10A1A6CF-95CD-4615-A6F9-099F74847375\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 79
+    },
+    {
+      "editorA≠editorB": "at 3899: …C9D0ECF24D18\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"226AFCE3-1447-4D29-AE34-11E119A986BA\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …C9D0ECF24D18\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"57E8D281-FF47-416D-A5DA-052EE7192772\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 80
+    },
+    {
+      "editorA≠editorB": "at 2451: …E616E7F1D95A\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"8CDBA930-CFFF-4FB1-A050-5C6561EA5BF4\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …E616E7F1D95A\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"EB3694F0-5D4B-4105-A241-6F88C585277C\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 84
+    },
+    {
+      "editorA≠editorB": "at 21436: …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"933E4810-3128-46D8-A099-ABA068C2FFDE\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …\"}],\"type\":\"tableHeader\"},{\"attrs\":{\"align\":null,\"blockId\":\"F47CC65D-76AE-427F-AFF5-5F8722F63E23\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 85
+    },
+    {
+      "editorA≠editorB": "at 18692: …DC4C6647936C\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"517DCC2E-25BD-45FF-A853-2A6C0ACAC8C1\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …DC4C6647936C\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"1ECF3340-D5BB-4B37-A5E0-B66C13C7D0B0\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 90
+    },
+    {
+      "editorA≠editorB": "at 5968: …320275FEBD0C\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"A973D0DC-A211-4BF7-A978-A40F22F5D82D\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …320275FEBD0C\"},\"content\":[{\"attrs\":{\"align\":null,\"blockId\":\"8E47AB17-345B-4D93-AA7E-F8CE09976523\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+      "phase": "after merge",
+      "seed": 93
+    }
+  ],
+  "maxRounds": 2,
+  "openingChangedText": 0,
+  "openingWrote": 49,
+  "pass": false,
+  "seconds": 246.6,
+  "seeds": 100,
+  "test": "T10",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "updates": 166876,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "viewDiffers": 20,
+  "viewExample": {
+    "phase": "after merge",
+    "seed": 5,
+    "view": "at 11235: …2c 2\",\"type\":\"text\"}],\"type\":\"heading\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"087C9500-079D-4A67-A108-368B5D683EEC\",\"colspan\":1,\"colw… ≠ …2c 2\",\"type\":\"text\"}],\"type\":\"heading\"}],\"type\":\"tableCell\"}],\"type\":\"tableRow\"},{\"attrs\":{\"blockId\":\"E689747F-3BE7-4846-AB26-71D7951898C4\"},\"type\":\"t…"
+  }
+}

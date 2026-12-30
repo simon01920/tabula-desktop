@@ -1,0 +1,8 @@
+{
+  "os": "Windows 11 Pro 10.0.26300",
+  "cpu": "AMD Ryzen 7 3700X 8-Core Processor",
+  "threads": 16,
+  "ramGiB": 32,
+  "node": "v24.4.0",
+  "arch": "x64"
+}

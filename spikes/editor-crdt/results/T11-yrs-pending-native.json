@@ -1,0 +1,8 @@
+{
+  "what": "yrs 0.28.2 keeps blocks pending although every predecessor has arrived; their text is hidden",
+  "how": "cargo test -p tabula-notes --release --test yjs_conformance, 40 recordings of the real editor, 100 random arrival orders each, skip_gc on",
+  "arrivalOrders": 4000,
+  "stockYrs": { "stillPending": 170, "stateDiffers": 170 },
+  "withDrainInTabulaNotes": { "stillPending": 0, "stateDiffers": 0 },
+  "firstSeenIn": "T11-before-drain-fix.json (mode closed, 3 of 40 seeds; Yjs integrated the same bytes completely)"
+}

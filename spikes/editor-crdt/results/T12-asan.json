@@ -1,0 +1,8 @@
+{
+  "test": "T12 address sanitizer",
+  "pass": true,
+  "how": "spikes/editor-crdt/asan.sh in WSL Ubuntu, rustc 1.101.0 with -Zsanitizer=address, x86_64-unknown-linux-gnu",
+  "sanitizerReports": 0,
+  "unitTests": { "passed": 12, "failed": 0, "seconds": 251.92, "includes": "25 hostile updates, 63,150 random, truncated or damaged updates" },
+  "conformance": { "passed": 1, "failed": 0, "seconds": 806.56, "recordings": 40, "editorEditsPerReplica": 500, "replays": "in order; every update twice and reversed; 3 random orders; written out and reopened" }
+}

@@ -1,0 +1,78 @@
+{
+  "args": {
+    "report": "T5"
+  },
+  "pass": true,
+  "results": [
+    {
+      "name": "insert column inside merged header",
+      "problems": []
+    },
+    {
+      "name": "delete column under merged header",
+      "problems": []
+    },
+    {
+      "name": "split merged header",
+      "problems": []
+    },
+    {
+      "name": "merge header again",
+      "problems": []
+    },
+    {
+      "name": "delete header row",
+      "problems": []
+    },
+    {
+      "name": "merge 2×2 body cells",
+      "problems": []
+    },
+    {
+      "name": "insert row through merged cell",
+      "problems": []
+    },
+    {
+      "name": "insert column through merged cell",
+      "problems": []
+    },
+    {
+      "name": "split 2×2",
+      "problems": []
+    },
+    {
+      "name": "insert row before",
+      "problems": []
+    },
+    {
+      "name": "delete row",
+      "problems": []
+    },
+    {
+      "name": "toggle header row",
+      "problems": []
+    },
+    {
+      "name": "toggle header column",
+      "problems": []
+    },
+    {
+      "name": "toggle header cell",
+      "problems": []
+    },
+    {
+      "name": "delete table",
+      "problems": []
+    },
+    {
+      "name": "undo all (11) and redo all",
+      "problems": []
+    }
+  ],
+  "seconds": 0.8,
+  "steps": 16,
+  "test": "T5",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

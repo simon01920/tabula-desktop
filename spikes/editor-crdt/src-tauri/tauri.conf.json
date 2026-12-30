@@ -1,0 +1,8 @@
+{
+  "productName": "editor-crdt-spike",
+  "version": "0.0.0",
+  "identifier": "invalid.example.editor-crdt-spike",
+  "build": { "frontendDist": "../dist" },
+  "app": { "windows": [], "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost" } },
+  "bundle": { "active": false }
+}

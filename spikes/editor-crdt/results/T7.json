@@ -1,0 +1,376 @@
+{
+  "args": {},
+  "cases": [
+    {
+      "name": "move block 1 / type in block 1",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "bravo charlie alpha delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "bravo charlie alpha delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "bravo charlie alpha delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "bravo charlie alpha delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        }
+      ]
+    },
+    {
+      "name": "both move block 1",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "alpha"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "bravo alpha charlie delta alpha",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "alpha"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "bravo alpha charlie delta alpha",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "alpha"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "bravo alpha charlie delta alpha",
+          "typedTextLost": [],
+          "view": null
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [
+            "alpha"
+          ],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "bravo alpha charlie delta alpha",
+          "typedTextLost": [],
+          "view": null
+        }
+      ]
+    },
+    {
+      "name": "move block 1 / type in block 3",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "bravo alpha charlieTYPEDB delta",
+          "typedTextIsIn": "charlieTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "bravo alpha charlieTYPEDB delta",
+          "typedTextIsIn": "charlieTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "bravo alpha charlieTYPEDB delta",
+          "typedTextIsIn": "charlieTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "bravo alpha charlieTYPEDB delta",
+          "typedTextIsIn": "charlieTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": false
+        }
+      ]
+    },
+    {
+      "name": "split block 2 / type in its second half",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "alpha brTYPEDB avo charlie delta",
+          "typedTextIsIn": "brTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": true
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [],
+          "result": "alpha brTYPEDB avo charlie delta",
+          "typedTextIsIn": "brTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": true
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "alpha brTYPEDB avo charlie delta",
+          "typedTextIsIn": "brTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": true
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [],
+          "result": "alpha brTYPEDB avo charlie delta",
+          "typedTextIsIn": "brTYPEDB",
+          "typedTextLost": [],
+          "view": null,
+          "wrongBlock": true
+        }
+      ]
+    },
+    {
+      "name": "join block 2 into 1 / type in block 2",
+      "runs": [
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "alphabravo charlie delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "A",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "alphabravo charlie delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "A",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "alphabravo charlie delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        },
+        {
+          "baseTextLost": [],
+          "converged": true,
+          "convergedApartFromIds": true,
+          "duplicated": [],
+          "everyLossHasRecoveryEntry": true,
+          "firstToSync": "B",
+          "lowerClientId": "B",
+          "recovered": [
+            "TYPEDB"
+          ],
+          "result": "alphabravo charlie delta",
+          "typedTextIsIn": null,
+          "typedTextLost": [
+            "TYPEDB"
+          ],
+          "view": null,
+          "wrongBlock": false
+        }
+      ]
+    }
+  ],
+  "casesLosingText": [
+    "move block 1 / type in block 1",
+    "join block 2 into 1 / type in block 2"
+  ],
+  "converged": true,
+  "lossesNotInRecoveryPrototype": [],
+  "pass": false,
+  "passWithRecoveryPrototype": true,
+  "seconds": 0.6,
+  "test": "T7",
+  "typedTextInWrongBlock": false,
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

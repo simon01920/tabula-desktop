@@ -1,0 +1,40 @@
+{
+  "args": {},
+  "first": {
+    "blocks": 589,
+    "notes": 30,
+    "write_attempts": [
+      "not authorized",
+      "not authorized",
+      "not authorized"
+    ]
+  },
+  "hits": {
+    "cislo3": 6,
+    "links": 54,
+    "lunar": 7,
+    "marker7": 1,
+    "nothinghere": 0,
+    "stastie": 37,
+    "tid*": 25
+  },
+  "logHashAfter": "c2e8ada5be3f8615f0002e1a35f879ff5b470bb86f58417fcb9f10f9b6100a6d",
+  "logHashBefore": "c2e8ada5be3f8615f0002e1a35f879ff5b470bb86f58417fcb9f10f9b6100a6d",
+  "notes": 30,
+  "pass": true,
+  "sameResults": true,
+  "second": {
+    "blocks": 589,
+    "notes": 30,
+    "write_attempts": [
+      "not authorized",
+      "not authorized",
+      "not authorized"
+    ]
+  },
+  "seconds": 4.9,
+  "test": "T16",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

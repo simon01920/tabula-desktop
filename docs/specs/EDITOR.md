@@ -305,6 +305,7 @@ Export warns once, listing what this page will lose.
 | H10 | Inline code excludes other marks by default; code on one device and bold on the other then merge into invalid text, and later commands fail (spike) | Inline code allows other marks (`excludes: ''`) |
 | H11 | An emoji cut between its two UTF-16 halves makes two Yjs replicas differ (spike; no editor command did it) | Every position our code computes (find and replace, AI edits, import) is moved to a whole character |
 | H12 | Tiptap's trailing-node helper writes a paragraph into every note that ends with another block | Switched off |
+| H14 | A link address or any other single text attribute longer than 4,096 UTF-16 units is refused by Rust's check on other devices, and that device's later operations then wait behind it (fourth review of the notes crate) | The editor caps every text attribute at 4,096 units when it is typed, pasted or imported, and says so; a longer address is not stored. Test with a pasted ordinary address of 5,000 characters (Tiptap already drops `data:` addresses, so those test nothing) |
 | H13 | A block, attribute or mark that Rust's allow-list does not know is refused when it arrives from another device ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) | Add it to the allow-list in the same change; a test compares the two lists |
 
 ## 9. Test plan

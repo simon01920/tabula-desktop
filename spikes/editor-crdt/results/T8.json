@@ -1,0 +1,36 @@
+{
+  "afterFile": [
+    "shown",
+    "missing"
+  ],
+  "args": {},
+  "beforeFile": [
+    "missing",
+    "missing"
+  ],
+  "deleted": [
+    "missing"
+  ],
+  "detail": null,
+  "images": [
+    {
+      "alt": "late",
+      "attachmentId": "AAAAAAAA-0000-4000-8000-000000000002",
+      "blockId": "9F32C93F-3AD5-448C-A03E-CEDB00611210"
+    },
+    {
+      "alt": "tide table",
+      "attachmentId": "AAAAAAAA-0000-4000-8000-000000000001",
+      "blockId": "8F7271A1-7C01-4D19-9D4E-FC9191C2C946"
+    }
+  ],
+  "pass": true,
+  "present": [
+    "shown"
+  ],
+  "seconds": 0.8,
+  "test": "T8",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

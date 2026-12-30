@@ -1,0 +1,59 @@
+{
+  "args": {},
+  "pass": true,
+  "results": [
+    {
+      "earlyEditKept": true,
+      "name": "stored note, edit in the same task as construction",
+      "storedContentKept": true,
+      "textAtOnce": "EARLYstored one  stored two    storedr1c1  storedr1c2   storedr2c1  storedr2c2",
+      "updatesWritten": 1,
+      "yrs": null
+    },
+    {
+      "earlyEditKept": true,
+      "name": "empty note, edit in the same task as construction",
+      "storedContentKept": true,
+      "textAtOnce": "EARLY",
+      "updatesWritten": 1,
+      "yrs": null
+    },
+    {
+      "earlyEditKept": true,
+      "name": "stored note, whole content replaced by command at once",
+      "storedContentKept": true,
+      "textAtOnce": "EARLY stored one  stored two    storedr1c1  storedr1c2   storedr2c1  storedr2c2",
+      "updatesWritten": 1,
+      "yrs": null
+    },
+    {
+      "earlyEditKept": true,
+      "name": "note opened empty, edited, content arrives afterwards",
+      "storedContentKept": true,
+      "textAtOnce": "EARLY",
+      "updatesWritten": 1,
+      "yrs": null
+    },
+    {
+      "earlyEditKept": true,
+      "name": "stored note, only opened",
+      "storedContentKept": true,
+      "textAtOnce": "stored one  stored two    storedr1c1  storedr1c2   storedr2c1  storedr2c2",
+      "updatesWritten": 0,
+      "yrs": null
+    },
+    {
+      "earlyEditKept": true,
+      "name": "empty note, only opened",
+      "storedContentKept": true,
+      "textAtOnce": "",
+      "updatesWritten": 0,
+      "yrs": null
+    }
+  ],
+  "seconds": 0.8,
+  "test": "T14",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

@@ -1,0 +1,22 @@
+{
+  "appends": 1000,
+  "args": {
+    "report": "P6-save-acknowledgement"
+  },
+  "ms": {
+    "p50": 4,
+    "p95": 8.699999988079071,
+    "worst": 69.80000001192093
+  },
+  "pass": true,
+  "retry": {
+    "first": 1,
+    "otherBytes": "op_id reused with other bytes",
+    "second": 1
+  },
+  "seconds": 5.4,
+  "test": "P6",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

@@ -1,0 +1,85 @@
+{
+  "args": {
+    "report": "T5-stock-ids",
+    "stock": true
+  },
+  "pass": false,
+  "results": [
+    {
+      "name": "insert column inside merged header",
+      "problems": []
+    },
+    {
+      "name": "delete column under merged header",
+      "problems": []
+    },
+    {
+      "name": "split merged header",
+      "problems": []
+    },
+    {
+      "name": "merge header again",
+      "problems": []
+    },
+    {
+      "name": "delete header row",
+      "problems": []
+    },
+    {
+      "name": "merge 2×2 body cells",
+      "problems": []
+    },
+    {
+      "name": "insert row through merged cell",
+      "problems": []
+    },
+    {
+      "name": "insert column through merged cell",
+      "problems": []
+    },
+    {
+      "name": "split 2×2",
+      "problems": [
+        "reload: at 2312: …h\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"21B367D9-EBC9-4F3B-BAC5-9DE51FD0E22F\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[{… ≠ …h\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"29F37390-3981-418C-A775-0AC45CB547A2\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[{…",
+        "reload after redo: at 2311: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"9890942A-4FD2-47A1-9E83-02E566979E29\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"29F37390-3981-418C-A775-0AC45CB547A2\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…"
+      ]
+    },
+    {
+      "name": "insert row before",
+      "problems": [
+        "reload: at 3527: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"919AFB68-E1DB-4F85-AD25-E37F42C63D9A\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"29F37390-3981-418C-A775-0AC45CB547A2\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…",
+        "reload after redo: at 3527: …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"D0F07C2C-376A-46D1-9648-16527C5DF464\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[… ≠ …ph\"}],\"type\":\"tableCell\"},{\"attrs\":{\"align\":null,\"blockId\":\"29F37390-3981-418C-A775-0AC45CB547A2\",\"colspan\":1,\"colwidth\":null,\"rowspan\":1},\"content\":[…"
+      ]
+    },
+    {
+      "name": "delete row",
+      "problems": []
+    },
+    {
+      "name": "toggle header row",
+      "problems": []
+    },
+    {
+      "name": "toggle header column",
+      "problems": []
+    },
+    {
+      "name": "toggle header cell",
+      "problems": []
+    },
+    {
+      "name": "delete table",
+      "problems": []
+    },
+    {
+      "name": "undo all (11) and redo all",
+      "problems": []
+    }
+  ],
+  "seconds": 1.1,
+  "steps": 16,
+  "test": "T5",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

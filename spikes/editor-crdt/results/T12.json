@@ -1,0 +1,21 @@
+{
+  "args": {
+    "edits": 2000,
+    "report": "T12",
+    "seeds": 50
+  },
+  "comparisons": 2000,
+  "editErrors": {},
+  "editsPerReplica": 2000,
+  "emoji": false,
+  "mismatchCount": 0,
+  "mismatches": [],
+  "pass": true,
+  "seconds": 389.4,
+  "seeds": 50,
+  "snapshotsBothWays": 400,
+  "test": "T12",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

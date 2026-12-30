@@ -1,0 +1,37 @@
+{
+  "afterRowDeleted": [
+    "Task not available",
+    "Task not available"
+  ],
+  "afterRowEdit": [
+    "☑ Edited title",
+    "☑ Edited title"
+  ],
+  "args": {
+    "check": true,
+    "report": "T4"
+  },
+  "pass": true,
+  "roundTrip": null,
+  "seconds": 0.2,
+  "shown": [
+    "☐ Read chapter seven",
+    "☐ Read chapter seven"
+  ],
+  "storedAttributes": [
+    {
+      "blockId": "6C4B26F7-3E86-4ECD-8811-B8162F58BBAD",
+      "taskId": "6F9619FF-8B86-4011-B42D-00C04FC964FF"
+    },
+    {
+      "blockId": "681ABD3D-8AF8-43DF-892B-1A07C49C590F",
+      "taskId": "6F9619FF-8B86-4011-B42D-00C04FC964FF"
+    }
+  ],
+  "taskIdInCrdt": true,
+  "test": "T4",
+  "titleInCrdt": false,
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

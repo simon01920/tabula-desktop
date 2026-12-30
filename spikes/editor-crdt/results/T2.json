@@ -1,0 +1,43 @@
+{
+  "test": "T2",
+  "pass": true,
+  "kills": 200,
+  "operationsAtEnd": 753,
+  "snapshotsTaken": 199,
+  "startsAfterKill": {
+    "ok": 209,
+    "failedAttempts": 0,
+    "longestWaitMs": 0,
+    "profilesGivenUp": 0,
+    "waited": false
+  },
+  "sentButNotAcknowledged": {
+    "committed": 5,
+    "lost": 386
+  },
+  "seenWithoutLogLine": 0,
+  "problems": [],
+  "homeworkCommandAborts": {
+    "begin": {
+      "tasks": 0,
+      "ops": 0,
+      "ok": true
+    },
+    "row": {
+      "tasks": 0,
+      "ops": 0,
+      "ok": true
+    },
+    "op": {
+      "tasks": 0,
+      "ops": 0,
+      "ok": true
+    },
+    "commit": {
+      "tasks": 1,
+      "ops": 1,
+      "ok": true
+    }
+  },
+  "note": "process kill, not power loss"
+}

@@ -1,0 +1,37 @@
+{
+  "args": {},
+  "arriving": {
+    "editorCreated": false,
+    "keepsLocalWords": true,
+    "keepsNewBlock": true,
+    "readOnly": true
+  },
+  "controls": {
+    "mountedWithEnableContentCheck": {
+      "blockStillStored": true,
+      "contentErrors": 1,
+      "editable": false,
+      "updatesWritten": 0
+    },
+    "mountedWithoutGate": {
+      "blockStillStored": false,
+      "contentErrors": 0,
+      "editable": true,
+      "updatesWritten": 1
+    }
+  },
+  "gated": {
+    "editorCreated": false,
+    "logUnchanged": true,
+    "operationsWritten": 0,
+    "readOnly": true,
+    "unknownBlockListed": true,
+    "updateBytesSent": 0
+  },
+  "pass": true,
+  "seconds": 0.7,
+  "test": "T13",
+  "uncaught": [],
+  "uncaughtCount": 0,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+}

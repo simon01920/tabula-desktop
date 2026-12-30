@@ -1,0 +1,38 @@
+{
+  "test": "T10",
+  "note": "500 seeds before the inline-code fix; every failure is only the extra schema check, the JSON was identical everywhere",
+  "seeds": 500,
+  "failed": 6,
+  "failures": [
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: bold,code",
+      "phase": "after merge",
+      "seed": 140
+    },
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: code,strike",
+      "phase": "after merge",
+      "seed": 222
+    },
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: code,underline",
+      "phase": "after merge",
+      "seed": 310
+    },
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: bold,code",
+      "phase": "after merge",
+      "seed": 357
+    },
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: code,strike",
+      "phase": "after merge",
+      "seed": 391
+    },
+    {
+      "invalid": "RangeError: Invalid collection of marks for node text: bold,code",
+      "phase": "after merge",
+      "seed": 414
+    }
+  ]
+}
