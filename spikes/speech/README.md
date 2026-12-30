@@ -9,7 +9,7 @@ Needs Rust, a C++ compiler (Windows: Visual Studio 2022 "Desktop development wit
 ```sh
 bash scripts/setup.sh   # fetch, check hashes, build, collect target/stage
 bash scripts/run.sh     # speak and measure; WAVs in target/wav
-bash scripts/leak.sh    # load, speak, release 100 to 200 times; memory after each round
+bash scripts/leak.sh    # load, speak, release 100 to 200 times; and 18,000 sentences to sound symbols
 ```
 
 | Variable | Meaning |
@@ -22,6 +22,7 @@ bash scripts/leak.sh    # load, speak, release 100 to 200 times; memory after ea
 | `SPEECH_LEAK` | set: leaks 4 KB per round on purpose; the test must find it |
 | `SPEECH_NO_ARENA` | settings file for ONNX Runtime under Supertonic (`no-arena.txt`): no memory arena, no memory pattern |
 | `SPEECH_RELIEF` | set: ask the allocator to give back freed pages after each release |
+| `SPEECH_WITHOUT_PIPER` | 1: go on with Supertonic only if `libpiper` does not build. Otherwise that is an error, and a leak fix that no longer applies always is |
 | `CMAKE` | the CMake to use. With one older than 3.26 the script lowers the minimum in the fetched copy |
 
 On the three runners: Actions → `speech-spike` → Run workflow (`.github/workflows/speech-spike.yml`, by hand only).
@@ -33,7 +34,7 @@ On the three runners: Actions → `speech-spike` → Run workflow (`.github/work
 | `src/main.rs` | the interface (load, speak one sentence as PCM, stop, release) and the measurements |
 | `src/piper.rs` | `libpiper`, C API |
 | `src/supertonic.rs` | the official `sherpa-onnx` crate, feature `shared` |
-| `espeak-voice-copy.cmake` | the fix for the memory leak of eSpeak NG inside `libpiper` |
+| `espeak-voice-copy.cmake` | the fix for the memory leak of eSpeak NG inside `libpiper`; a change of GPL code, GPL-3.0-or-later |
 | `src/memory.rs`, `src/leak.rs` | memory of the process; the leak test |
 | `src/wav.rs` | WAV file and the checks a machine can make |
 | `texts/` | the sentences of listening round 2 with the numbers written out; the English ones are written for this spike |

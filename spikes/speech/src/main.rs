@@ -1,6 +1,7 @@
 //! Reads `texts/<lang>.txt` (one sentence per line, numbers written out), writes one WAV per voice, prints measurements.
 //! usage: speech-spike <models dir> <eSpeak data dir> <texts dir> <output dir> <runs> <voice>...
 //!        speech-spike <models dir> <eSpeak data dir> <texts dir> leak <rounds> <voice>...   (leak.rs)
+//!        speech-spike <models dir> <eSpeak data dir> <texts dir> symbols <sentences per block> <Piper voice>
 mod leak;
 mod memory;
 #[cfg(feature = "piper")]
@@ -166,6 +167,17 @@ fn main() -> ExitCode {
             Ok(false) => ExitCode::FAILURE,
             Err(e) => {
                 println!("FAILED | {label} | {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    #[cfg(feature = "piper")]
+    if out == "symbols" {
+        return match leak::symbols(&voices[0], models, espeak, texts, runs) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(e) => {
+                println!("FAILED | {} | {e}", voices[0]);
                 ExitCode::FAILURE
             }
         };

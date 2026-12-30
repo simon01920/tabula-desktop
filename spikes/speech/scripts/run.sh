@@ -15,7 +15,10 @@ case $(uname -s) in
 esac
 echo "=== CPU $cpu"
 echo "=== TARGET $(rustc -vV | sed -n 's/^host: //p'), $(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc) logical processors, $runs runs"
-[ $piper = yes ] || echo "=== NO PIPER ON THIS TARGET, see the build log above"
+if [ $piper = no ]; then
+  echo "=== NO PIPER ON THIS TARGET, see the build log above"
+  [ "${SPEECH_WITHOUT_PIPER:-}" = 1 ] || { echo "EXIT CODE - | Piper is missing and SPEECH_WITHOUT_PIPER is not set"; failed=1; }
+fi
 echo "=== ONE VOICE PER PROCESS"
 for v in "${voices[@]}"; do spike target/stage/espeak-ng-data target/wav "$runs" "$v" || { echo "EXIT CODE $? | $v"; failed=1; }; done
 if [ $piper = yes ]; then

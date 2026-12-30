@@ -7,7 +7,7 @@ on:
         description: How often each text is spoken (1 to 99)
         default: "3"
       test:
-        description: memory = load and release each voice 100 to 200 times; speed = speak and measure; both
+        description: memory = leak tests (sound symbols, then load and release each voice 100 to 200 times); speed = speak and measure; both
         type: choice
         options: [memory, speed, both]
         default: memory
@@ -36,7 +36,7 @@ jobs:
           uname -a
       - name: Build both engines, fetch the voices (386 MB)
         run: bash spikes/speech/scripts/setup.sh
-      - name: Memory after release, 100 to 200 rounds
+      - name: Leak tests
         if: inputs.test != 'speed'
         run: bash spikes/speech/scripts/leak.sh
       - name: Speak and measure
