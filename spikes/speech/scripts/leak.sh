@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Does memory come back when a voice is released? After setup.sh.
 # SPEECH_ROUNDS = loads per test (default 100), SPEECH_LONG = loads in the long tests (default 200).
-# Read the LEAK lines. The rule (src/leak.rs): "allocated" may grow by at most 0.001 MB (1 KB) per round over the last two thirds
+# Section 0 finds small leaks per sentence of Piper; the rest finds leaks per load from about 4 KB (REPORT.md, 2.4).
+# Read the SYMBOL and LEAK lines. The rule (src/leak.rs): "allocated" may grow by at most 0.001 MB (1 KB) per round over the last two thirds
 # of the rounds (and must grow in both halves of them to count as a leak), and stay under 20 MB; "held" (private memory on Windows, physical footprint on macOS) stays under 40 MB
 # after every release.
 set -uo pipefail
@@ -19,6 +20,12 @@ leak() {
 turns=(sk_SK-lili-medium supertonic-sk-M1 cs_CZ-jirka-medium supertonic-cs-F1 en_GB-cori-high supertonic-en-F1)
 
 echo "=== LEAK TEST ON $(rustc -vV | sed -n 's/^host: //p'): load, speak one sentence, release"
+ls target/stage/*piper.* >/dev/null 2>&1 || { echo "=== RESULT: FAILED, there is no Piper to test"; exit 1; }
+echo "=== 0. SOUND SYMBOLS ONLY, 6000 + 12000 sentences without a reload: at most 100 bytes per sentence. Control: 1000 bytes."
+symbols() { target/stage/speech-spike "$models" target/stage/espeak-ng-data texts symbols 6000 "$@"; }
+control=$(SPEECH_LEAK=1 symbols sk_SK-lili-medium); echo "$control"
+if grep -q '^SYMBOL.*| LEAKS |' <<<"$control"; then echo "CONTROL| found, as it must"; else echo "CONTROL| NOT FOUND: the test is blind"; failed=1; fi
+for v in sk_SK-lili-medium cs_CZ-jirka-medium en_GB-cori-high; do symbols "$v" || failed=1; done
 echo "=== 1. CONTROL: 4 KB per round are leaked on purpose. The test must say LEAKS."
 control=$(SPEECH_LEAK=1 SPEECH_RELIEF=1 quiet "$rounds" sk_SK-lili-medium); echo "$control"
 if grep -q '^LEAK .*| LEAKS,' <<<"$control"; then echo "CONTROL| found, as it must"; else echo "CONTROL| NOT FOUND: the test is blind"; failed=1; fi

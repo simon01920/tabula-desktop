@@ -47,15 +47,23 @@ impl Piper {
     }
 }
 
+impl Piper {
+    /// Text to sound symbols, without making sound.
+    pub fn symbols(&mut self, text: &str) -> Result<(), String> {
+        let text = CString::new(text).map_err(|e| e.to_string())?;
+        // SAFETY: `synth` is valid until drop; null options mean the defaults of the voice
+        match unsafe { piper_synthesize_start(self.synth, text.as_ptr(), ptr::null()) } {
+            0 => Ok(()),
+            status => Err(format!("piper_synthesize_start: {status}")),
+        }
+    }
+}
+
 impl Voice for Piper {
     fn speak(&mut self, text: &str, stop: &Arc<AtomicBool>) -> Result<Vec<f32>, String> {
-        let text = CString::new(text).map_err(|e| e.to_string())?;
         let mut pcm = Vec::new();
         self.ids.clear();
-        // SAFETY: `synth` is valid until drop; null options mean the defaults of the voice
-        if unsafe { piper_synthesize_start(self.synth, text.as_ptr(), ptr::null()) } != 0 {
-            return Err("piper_synthesize_start failed".into());
-        }
+        self.symbols(text)?;
         while !stop.load(Ordering::Relaxed) {
             // SAFETY: an all-zero Chunk is valid (null pointers, zero lengths, false)
             let mut chunk: Chunk = unsafe { std::mem::zeroed() };

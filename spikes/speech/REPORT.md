@@ -111,8 +111,8 @@ First leak test: workflow run 52731652043, commit `fb348e2`; 30 rounds of load, 
 
 | What | Finding | What we do |
 |---|---|---|
-| **A real leak, small, on every target** | eSpeak NG makes a 1.4 KB copy of the voice for its own sound generator every time a voice is set. Only that generator frees it; `libpiper` sets the voice for **every sentence** and never runs the generator. So each sentence read by Piper lost 1.4 KB: a note of 1,000 sentences, 1.4 MB | **Found and fixed**: `espeak-voice-copy.cmake`, one line in `DoVoiceChange`. On our PC 60 rounds grew by 0.10 MB before and by 0.02 MB, in one step, after. The sound symbols stay identical |
-| **Memory kept by the allocator after a release** | Windows x64: 17–23 MB after the first release, up to 50–76 MB later. ARM64: 42–69 MB. macOS: 11–24 MB | ask the allocator to give it back after each release ("pressure relief") |
+| **A real leak, small, on every target** | eSpeak NG makes a copy of 1,344 bytes of the voice for its own sound generator every time a voice is set. Only that generator frees it; `libpiper` sets the voice for **every sentence** and never runs the generator. So each sentence read by Piper lost 1.3 KB: a note of 1,000 sentences, 1.3 MB | **Found and fixed**: `espeak-voice-copy.cmake`, one line in `DoVoiceChange`. On our PC 60 rounds grew by 0.10 MB before and by 0.02 MB, in one step, after. The sound symbols stay identical |
+| **Memory kept by the allocator after a release** | Windows x64: 17–23 MB after the first release, up to 50–76 MB later (85 MB in the longer second run). ARM64: 42–69 MB. macOS: 11–24 MB | ask the allocator to give it back after each release ("pressure relief") |
 | **The large macOS figures (up to 781 MB)** | not a leak and not memory in use: the **resident size** counts pages that are already freed | read the physical footprint instead |
 
 **Resident size and physical footprint on macOS.** macOS leaves freed pages in place, marked as reusable, until something else needs them. The resident size counts them, the footprint (the "Memory" column of Activity Monitor) does not. `vmmap` shows it for lili after 10 rounds: the allocator's largest regions have 173, 87 and 73 MB resident but only 64, 160 and 0 KB of them hold data. The whole program had 28.5 MB footprint at 398 MB resident. About 170 MB more are system libraries that all programs share. Neither setting nor relief lowers the resident size (H); the system takes the pages when it needs them.
@@ -132,7 +132,7 @@ First leak test: workflow run 52731652043, commit `fb348e2`; 30 rounds of load, 
 
 1. **Leak:** more than **1 KB per round** over the last two thirds, and growth in both halves of them (a buffer made once grows in one half only); or more than **20 MB** allocated after a release.
 2. **Kept:** more than **40 MB** held after any release.
-3. **Control:** a mode that leaks 4 KB per round on purpose must be called LEAKS, otherwise the job fails. With 2 KB it was found too, but measured as 1.5 KB in 100 rounds (M), because single buffers of 20–30 KB come and go. So a leak near 1 KB per round is found for certain only in longer tests. It also caught a fault of the test itself: at first the compiler had removed the deliberate leak.
+3. **Control:** a mode that leaks 4 KB per round on purpose must be called LEAKS, otherwise the job fails. With 2 KB it was found too, but measured as 1.5 KB in 100 rounds (M), because single buffers of 20–30 KB come and go. It also caught a fault of the test itself: at first the compiler had removed the deliberate leak.
 
 **Settings chosen**
 
@@ -143,7 +143,25 @@ First leak test: workflow run 52731652043, commit `fb348e2`; 30 rounds of load, 
 | the same on macOS | peak 156–199 instead of 169–225 MB, nothing after release | about 15 % slower (0.37–0.47 against 0.30–0.38) | **leave the arena on** |
 | Piper | `libpiper` already runs without arena and memory pattern | — | nothing to set |
 
-A helper process for macOS is **not needed**. **The real crate must run this test in CI** with the same three bounds and the control: 100 rounds per voice, and 200 with voices in turn, at least before each update of an engine.
+A helper process is **not needed for memory**. Whether to have one as protection against a crash of an engine is a separate question (§5, defect 2).
+
+**What each test can and cannot see** (M). The first version of this report trusted the whole-engine test alone. The review ran it with the unpatched library, and it said "no leak" three times out of three (0.85–0.99 KB per round).
+
+| Test | Sees | Does not see |
+|---|---|---|
+| **Sound symbols only** (section 0 of `leak.sh`): load once, 6,000 sentences to warm up, 12,000 measured; limit **100 bytes per sentence**; control 1,000 bytes | leaks per sentence on the way from text to sound symbols in Piper | leaks while making sound, while loading, and anything in Supertonic |
+| **Whole engine** (sections 1 to 4): load, speak one sentence, release; limit 1 KB per round; control 4 KB | leaks from about **4 KB per round** for certain | smaller ones: buffers of 20–35 KB come and go and hide them. 2 KB was caught, 1.3 KB was caught in 60 rounds and missed in 100 and 204 |
+
+The limit of the whole-engine test stays: single buffers alone reach 0.3 KB per round, and the old leak showed as little as 0.85 KB, so a lower limit would leave no safe distance to either side.
+
+| Sound symbols only, our PC | lili | jirka | cori |
+|---|---|---|---|
+| without the fix | **1,344.0** bytes per sentence, LEAKS | **1,344.0**, LEAKS | **1,344.0**, LEAKS |
+| with the fix | **0.0**, no leak | **0.0**, no leak | **0.0**, no leak |
+
+The control was measured as 1,000.0 bytes. Each run takes about 10 seconds.
+
+**The real crate must run both tests in CI**, each with its control, at least before each update of an engine. A clean result still allows a leak of up to about 4 KB per load or per sentence of sound.
 
 ## 3. Sizes
 
@@ -203,16 +221,16 @@ Source of each row: the licence file of the pinned revision unless stated (R).
 | # | Defect | Fix in `tabula-speech` or the app | Must the specification change? |
 |---|---|---|---|
 | 1 | **Folder names outside the Windows code page end the program** (Piper) | program manifest with `activeCodePage` = UTF-8; proven here and on both Windows runners (M, H). Keep the folder test | **Yes**, §5.1 or §5.2: the app needs this manifest; §5.3: voices must load from a user folder with accents |
-| 2 | **A damaged voice file ends the program** (Piper throws a C++ exception through its C interface) (M) | check the SHA-256 before every load, and a small C++ wrapper with `try`/`catch` that returns an error | The hash check is there (§5.3). **Add** the wrapper to §5.2, with a test that a damaged file gives "The voice could not start" |
+| 2 | **A damaged voice file can end the program**: with Piper a cut model or a broken settings file, with Supertonic a cut `tts.json` or `voice.bin` (M) | check the SHA-256 of every file before every load; for Piper also a small C++ wrapper with `try`/`catch`. A helper process would cover the rest: to be decided | The hash check is there (§5.3). **Add** the wrapper to §5.2, with a test that a damaged file gives "The voice could not start" |
 | 3 | **Neither engine stops in mid-sentence** (M, H, R) | the player cuts the sound at once; the engine finishes its sentence in the background and the result is thrown away; a new `speak` waits for that | **Yes**, §5.2 says that `sherpa-onnx` can. §5.4: a new reading may start late, by up to 3 s here |
-| 4 | **Every sentence read by Piper leaks 1.4 KB** (eSpeak NG inside `libpiper`) (M) | the one-line patch `espeak-voice-copy.cmake`; relief after each release; the leak test in CI | **Add** to §5.1: voice released means memory given back, with the bounds of §2.4 |
+| 4 | **Every sentence read by Piper leaks 1.3 KB** (eSpeak NG inside `libpiper`) (M) | the one-line patch `espeak-voice-copy.cmake`; relief after each release; the leak test in CI | **Add** to §5.1: voice released means memory given back, with the bounds of §2.4 |
 
 The numbers 1 to 3 below give the details of the first three; the fourth is in §2.4.
 
 ### Details and needs
 
 1. **Names with accents (M).** `libpiper` reads paths in the Windows code page of the process. With a voice in a folder `Žiačka Ľ 学` the program **ended at once**. With `activeCodePage` = UTF-8 in the program's manifest (`utf8.manifest`) it works. Voices live under the user's folder, so for Slovak and Czech users this is a must. Supertonic works either way. The manifest changes the code page of the whole app; Tauri accepts an own manifest (A).
-2. **`libpiper` throws C++ exceptions through its C interface (M).** A damaged model file ends the whole program (`Rust cannot catch foreign exceptions, aborting`); Supertonic returns an error for the same damage. Checking the hash before loading (already in the specification) prevents the known case; a small C++ wrapper with `try`/`catch` around the calls closes it.
+2. **`libpiper` throws C++ exceptions through its C interface (M).** A damaged model file ends the whole program (`Rust cannot catch foreign exceptions, aborting`); **Supertonic is not safe either** (M): it returns an error for a missing file and for a cut `.onnx` file, but a cut `tts.json` or `voice.bin` **ends the whole program**, inside `sherpa-onnx`, and a cut `unicode_indexer.bin` gives no error at all: it speaks from a damaged table. So the hash of **every** file must be checked immediately before each load. A C++ wrapper with `try`/`catch` closes the exceptions of Piper; whether one would help with `sherpa-onnx` is not tried, because it may end the program itself. Only a helper process protects the unsaved note against every such case.
 3. **Neither engine stops in mid-sentence.** The specification says `sherpa-onnx` can. In 2.0.4 the Supertonic part asks only between text pieces of up to 300 characters (R [8]); a stop during the longest sentence returned after 1.3–2.0 s (Supertonic), 1.2–1.5 s (cori), 0.2–0.4 s (lili, jirka) on our PC (M), and after up to 3.3, 3.0 and 0.6 s on the runners (H). The player must cut the sound at once and let the engine finish in the background. For the same reason the first sound comes only when the first sentence is complete.
 4. `libpiper` can return a sentence in pieces if the voice is split into two files [9]. That would cut cori's first sound, but means changed voice files. Not tried.
 5. **One Piper voice at a time**: eSpeak NG is global, releasing one voice shuts it down for all (R [10]). The design loads one voice at a time anyway.
@@ -221,6 +239,8 @@ The numbers 1 to 3 below give the details of the first three; the fourth is in �
 8. What each file needs. **Windows:** `piper.dll` needs `onnxruntime.dll` and `MSVCP140`, `VCRUNTIME140`, `VCRUNTIME140_1`, which a clean Windows may lack; `sherpa-onnx-c-api.dll` needs `onnxruntime.dll`; `onnxruntime.dll` needs nothing beyond Windows (M: x64 files of our build, ARM64 files of the two ready libraries; the list for the ARM64 `piper.dll` comes with the next run). **macOS:** the libraries need each other through `@rpath`, otherwise only parts of the system: `libc++`, `libSystem`, `libobjc`, `libiconv`, CoreML, Foundation, CoreFoundation (H).
 9. Offline: none of the four Windows program files imports a network library directly (M). Not checked: loading one later, and a network capture.
 10. The folder of the program is searched before `System32`, so our `onnxruntime.dll` should win (A) over the different copy that Windows carries there (M: present on this PC). Check it in the installed app.
+
+**The leak fix is part of the build.** `espeak-voice-copy.cmake` changes GPL code: it carries the licence, the date and a notice of the change, and the changed eSpeak source gets the same notice. If it no longer fits, or if `libpiper` does not build at all, `setup.sh` stops with an error. Only `SPEECH_WITHOUT_PIPER=1` goes on without Piper; `leak.sh` always fails then. With the fix, eSpeak's own speech function (`espeak_Synth`, still exported by the library) must never be called.
 
 **Build traps.** `libpiper` passes include folders to eSpeak NG without quotes, so its build **fails in a folder with a space** (M); `setup.sh` works around it. On the runners it built without any change, with CMake 4.5 (H). It asks for CMake 3.26. A cross-build for ARM64 stops where the new ARM64 `espeak-ng` has to run to make the data; with the x64 program in its place it goes through and the data is identical (M).
 

@@ -2,6 +2,7 @@
 # Fetches the pinned engines and voices, checks every hash, builds libpiper and the spike.
 # Result: target/stage (what an installer would contain) and target/models.
 # SPEECH_MODELS = a folder that already holds the voices: nothing is downloaded, the hashes are still checked.
+# SPEECH_WITHOUT_PIPER=1 = go on with Supertonic only if libpiper does not build (otherwise that is an error).
 # CMAKE = the CMake to use. Needs: Rust, a C++ compiler, CMake, git, curl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -59,8 +60,12 @@ case $root in *' '*)
 esac
 # the leak fix goes into the patches that libpiper applies to eSpeak NG
 sed -i.bak '/^file(WRITE ${ESPEAKNG_PATCH_SCRIPT} /r espeak-voice-copy.cmake' $src/CMakeLists.txt
-grep -q 'Tabula: no copy' $src/CMakeLists.txt || { echo "the leak fix does not fit this libpiper" >&2; exit 1; }
+grep -q 'Tabula: no copy' $src/CMakeLists.txt || { echo "ERROR: the Tabula leak fix does not fit into the patch script of this libpiper" >&2; exit 1; }
 b=$root/target/pb
+# an old build folder does not apply a changed patch again
+patch=$(hash espeak-voice-copy.cmake)
+[ "$(cat target/pb/tabula-patch 2>/dev/null)" = "$patch" ] || rm -rf target/pb
+mkdir -p target/pb; echo "$patch" >target/pb/tabula-patch
 piper=yes
 rm -f target/cmake-*.log
 "$CMAKE" -S "$root/$src" -B "$b" ${platform[@]+"${platform[@]}"} -DCMAKE_BUILD_TYPE=Release -DONNXRUNTIME_DIR="$root/target/ort" >target/cmake-configure.log 2>&1 \
@@ -68,11 +73,19 @@ rm -f target/cmake-*.log
   || piper=no
 case $host in *windows*) out=target/pb/Release lib=piper.dll ;; *) out=target/pb lib=libpiper.dylib ;; esac
 features=()
-if [ $piper = yes ]; then echo "built $out/$lib"
-else # fallback rule of READ_ALOUD 5.2: the target goes on with the other engine
-  echo "FALLBACK: libpiper did not build for $host; the spike goes on with Supertonic only"
+if [ $piper = yes ]; then
+  grep -q 'Tabula: no copy' target/pb/espeak_ng/src/espeak_ng_external/src/libespeak-ng/synthesize.c \
+    || { echo "ERROR: libpiper was built WITHOUT the Tabula leak fix" >&2; exit 1; }
+  echo "built $out/$lib, with the leak fix"
+else
   tail -40 target/cmake-configure.log
   [ ! -f target/cmake-build.log ] || { grep -E 'error|fatal' target/cmake-build.log | head -40 || true; tail -30 target/cmake-build.log; }
+  if grep -q 'Tabula leak fix' target/cmake-*.log; then
+    echo "ERROR: the leak fix no longer applies to eSpeak NG. Look at espeak-voice-copy.cmake; do not go on without it." >&2; exit 1
+  fi
+  # Piper has been built on all three targets, so its absence is an error. The fallback rule of READ_ALOUD 5.2 needs a decision.
+  [ "${SPEECH_WITHOUT_PIPER:-}" = 1 ] || { echo "ERROR: libpiper did not build for $host (SPEECH_WITHOUT_PIPER=1 goes on with Supertonic only)" >&2; exit 1; }
+  echo "FALLBACK: SPEECH_WITHOUT_PIPER=1, the spike goes on with Supertonic only"
   features=(--no-default-features --features supertonic)
 fi
 

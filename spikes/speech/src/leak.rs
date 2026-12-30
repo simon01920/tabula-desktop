@@ -5,7 +5,8 @@ use std::sync::{Arc, atomic::AtomicBool};
 use std::{fs, path::Path, process::Command, thread, time::Duration, time::Instant};
 
 /// The program leaks when what it has allocated still grows after the first third of the rounds.
-/// 0.001 MB = 1 KB per round. The leak found in eSpeak NG was 1.4 KB per sentence.
+/// 0.001 MB = 1 KB per round. Buffers of 20 to 35 KB that come and go hide leaks near this limit: leaks of 4 KB are
+/// found for certain, the 1.3 KB of eSpeak NG were not. `symbols` finds those.
 const MAX_SLOPE: f64 = 0.001;
 /// Bounds after a release, all rounds: what is allocated, and what the process holds.
 const MAX_ALLOCATED: f64 = 20.0;
@@ -19,6 +20,50 @@ fn verdict(points: &[(usize, f64)]) -> (f64, bool) {
     let slope = |from: usize, to: usize| (points[to].1 - points[from].1) / (points[to].0 - points[from].0) as f64;
     let (all, halves) = (slope(0, 2), slope(0, 1).min(slope(1, 2)));
     (all, (all > MAX_SLOPE && halves > MAX_SLOPE / 2.0) || points[2].1 > MAX_ALLOCATED)
+}
+
+/// Bytes per sentence in the symbol test, and what its control leaks.
+#[cfg(feature = "piper")]
+const MAX_PER_SENTENCE: f64 = 100.0;
+#[cfg(feature = "piper")]
+const CONTROL_PER_SENTENCE: usize = 1_000;
+
+/// Load once, then only text to sound symbols: `block` sentences to warm up, then two measured blocks.
+/// Thousands of sentences take seconds, so a small leak per sentence stands far above the buffers.
+#[cfg(feature = "piper")]
+pub fn symbols(name: &str, models: &Path, espeak: &Path, texts: &Path, block: usize) -> Result<bool, String> {
+    let &(_, lang, _) = VOICES.iter().find(|v| v.0 == name && v.2.is_none()).ok_or("not a Piper voice")?;
+    let text = fs::read_to_string(texts.join(format!("{lang}.txt"))).map_err(|e| e.to_string())?;
+    let sentences: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    let mut voice = crate::piper::Piper::load(&models.join(name).join(format!("{name}.onnx")), espeak)?;
+    let control = std::env::var_os("SPEECH_LEAK").is_some();
+    let (mut mb, time) = (vec![], Instant::now());
+    for _ in 0..3 {
+        for i in 0..block {
+            voice.symbols(sentences[i % sentences.len()])?;
+            if control {
+                std::mem::forget(std::hint::black_box(vec![i as u8 | 1; CONTROL_PER_SENTENCE]));
+            }
+        }
+        mb.push(memory::allocated()?.0);
+    }
+    let per = |from: usize, to: usize| (mb[to] - mb[from]) * 1e6 / ((to - from) * block) as f64;
+    let leak = per(0, 2) > MAX_PER_SENTENCE;
+    println!(
+        "SYMBOL | {name}{} | {} | {:.1} bytes per sentence ({:.1}, then {:.1}) | allocated MB after {block}, {}, {} sentences: {:.3}, {:.3}, {:.3} | {:.1} s",
+        if control { ", LEAKING ON PURPOSE" } else { "" },
+        if leak { "LEAKS" } else { "no leak" },
+        per(0, 2),
+        per(0, 1),
+        per(1, 2),
+        2 * block,
+        3 * block,
+        mb[0],
+        mb[1],
+        mb[2],
+        time.elapsed().as_secs_f64(),
+    );
+    Ok(!leak)
 }
 
 fn series(values: &[f64]) -> String {
