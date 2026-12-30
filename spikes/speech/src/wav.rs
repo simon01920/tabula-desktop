@@ -11,10 +11,7 @@ pub fn write(path: &Path, pcm: &[f32], rate: u32) -> io::Result<()> {
     b.extend((rate * 2).to_le_bytes());
     b.extend(b"\x02\0\x10\0data");
     b.extend(size.to_le_bytes());
-    b.extend(
-        pcm.iter()
-            .flat_map(|s| ((s.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes()),
-    );
+    b.extend(pcm.iter().flat_map(|s| ((s.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes()));
     fs::write(path, b)
 }
 
@@ -47,10 +44,7 @@ pub fn check(pcm: &[f32], rate: u32, chars: usize) -> Check {
 impl Check {
     /// Same limits as the listening test, and no hole longer than two seconds.
     pub fn ok(&self) -> bool {
-        self.rms > 0.01
-            && self.clipped == 0
-            && self.longest_silence < 2.0
-            && (4.0..30.0).contains(&self.chars_per_second)
+        self.rms > 0.01 && self.clipped == 0 && self.longest_silence < 2.0 && (4.0..30.0).contains(&self.chars_per_second)
     }
 }
 
@@ -79,8 +73,5 @@ fn tone_passes_silence_and_clipping_do_not() {
     let path = std::env::temp_dir().join("speech-spike-test.wav");
     write(&path, &tone, 8000).unwrap();
     let b = fs::read(&path).unwrap();
-    assert_eq!(
-        (b.len(), &b[36..40], &b[40..44]),
-        (44 + 16000, &b"data"[..], &16000u32.to_le_bytes()[..])
-    );
+    assert_eq!((b.len(), &b[36..40], &b[40..44]), (44 + 16000, &b"data"[..], &16000u32.to_le_bytes()[..]));
 }

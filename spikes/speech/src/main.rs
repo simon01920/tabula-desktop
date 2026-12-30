@@ -1,5 +1,8 @@
 //! Reads `texts/<lang>.txt` (one sentence per line, numbers written out), writes one WAV per voice, prints measurements.
 //! usage: speech-spike <models dir> <eSpeak data dir> <texts dir> <output dir> <runs> <voice>...
+//!        speech-spike <models dir> <eSpeak data dir> <texts dir> leak <rounds> <voice>...   (leak.rs)
+mod leak;
+mod memory;
 #[cfg(feature = "piper")]
 mod piper;
 #[cfg(feature = "supertonic")]
@@ -35,78 +38,18 @@ const VOICES: [(&str, &str, Option<i32>); 9] = [
 ];
 
 #[allow(unused_variables)] // with one engine switched off
-fn load(
-    name: &str,
-    lang: &str,
-    sid: Option<i32>,
-    models: &Path,
-    espeak: &Path,
-) -> Result<Box<dyn Voice>, String> {
+fn load(name: &str, lang: &str, sid: Option<i32>, models: &Path, espeak: &Path) -> Result<Box<dyn Voice>, String> {
     match sid {
         #[cfg(feature = "piper")]
-        None => Ok(Box::new(piper::Piper::load(
-            &models.join(name).join(format!("{name}.onnx")),
-            espeak,
-        )?)),
+        None => Ok(Box::new(piper::Piper::load(&models.join(name).join(format!("{name}.onnx")), espeak)?)),
         #[cfg(feature = "supertonic")]
         Some(sid) => {
-            let threads = env::var("SPEECH_THREADS")
-                .ok()
-                .and_then(|n| n.parse().ok())
-                .unwrap_or(2);
-            Ok(Box::new(supertonic::Supertonic::load(
-                &models.join("supertonic-3-int8"),
-                sid,
-                lang,
-                threads,
-            )?))
+            let threads = env::var("SPEECH_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(2);
+            Ok(Box::new(supertonic::Supertonic::load(&models.join("supertonic-3-int8"), sid, lang, threads)?))
         }
         #[allow(unreachable_patterns)]
         _ => Err("this build does not contain the engine".into()),
     }
-}
-
-/// (memory now, peak) of this process in MB. Now = private bytes on Windows, resident size on macOS.
-#[cfg(windows)]
-fn memory() -> (f64, f64) {
-    #[repr(C)]
-    #[derive(Default)]
-    struct Counters {
-        size: u32,
-        faults: u32,
-        peak_working_set: usize,
-        rest: [usize; 7],
-        private: usize,
-    }
-    unsafe extern "system" {
-        fn GetCurrentProcess() -> isize;
-        fn K32GetProcessMemoryInfo(process: isize, counters: *mut Counters, size: u32) -> i32;
-    }
-    let mut c = Counters {
-        size: size_of::<Counters>() as u32,
-        ..Default::default()
-    };
-    // SAFETY: Counters has the layout of PROCESS_MEMORY_COUNTERS_EX and states its own size
-    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, c.size) };
-    (c.private as f64 / 1e6, c.peak_working_set as f64 / 1e6)
-}
-
-#[cfg(target_os = "macos")]
-fn memory() -> (f64, f64) {
-    let out = std::process::Command::new("ps")
-        .args(["-o", "rss=", "-p", &std::process::id().to_string()])
-        .output();
-    let now = out
-        .ok()
-        .and_then(|o| String::from_utf8(o.stdout).ok()?.trim().parse::<f64>().ok())
-        .unwrap_or(f64::NAN);
-    // SAFETY: rusage is plain data, filled by the call
-    let peak = unsafe {
-        let mut usage: libc::rusage = std::mem::zeroed();
-        libc::getrusage(libc::RUSAGE_SELF, &mut usage);
-        usage.ru_maxrss
-    };
-    (now * 1024.0 / 1e6, peak as f64 / 1e6)
 }
 
 fn median(values: &[f64]) -> f64 {
@@ -115,14 +58,7 @@ fn median(values: &[f64]) -> f64 {
     v[v.len() / 2]
 }
 
-fn measure(
-    name: &str,
-    models: &Path,
-    espeak: &Path,
-    texts: &Path,
-    out: &Path,
-    runs: usize,
-) -> Result<bool, String> {
+fn measure(name: &str, models: &Path, espeak: &Path, texts: &Path, out: &Path, runs: usize) -> Result<bool, String> {
     let &(_, lang, sid) = VOICES.iter().find(|v| v.0 == name).ok_or("unknown voice")?;
     let text = fs::read_to_string(texts.join(format!("{lang}.txt"))).map_err(|e| e.to_string())?;
     if let Some(c) = text.chars().find(|c| c.is_numeric()) {
@@ -131,7 +67,7 @@ fn measure(
     let sentences: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
     let go = Arc::new(AtomicBool::new(false));
 
-    let before = memory().0;
+    let before = memory::now();
     let start = Instant::now();
     let mut voice = load(name, lang, sid, models, espeak)?;
     let load_s = start.elapsed().as_secs_f64();
@@ -181,9 +117,9 @@ fn measure(
     let stop_ms = (t.elapsed().as_secs_f64() - delay.as_secs_f64()).max(0.0) * 1e3;
     timer.join().unwrap();
 
-    let (rate, loaded) = (voice.sample_rate(), memory().0);
+    let (rate, loaded) = (voice.sample_rate(), memory::now());
     drop(voice);
-    let (after, peak) = memory();
+    let after = memory::now();
 
     wav::write(&out.join(format!("{name}.wav")), &pcm, rate).map_err(|e| e.to_string())?;
     if ids.contains(char::is_numeric) {
@@ -199,7 +135,8 @@ fn measure(
         all.iter().copied().fold(0.0, f64::max),
     );
     println!(
-        "MEMORY | {name:<18} | before {before:4.0} MB | loaded {loaded:4.0} MB | after release {after:4.0} MB | peak of the process {peak:4.0} MB"
+        "MEMORY | {name:<18} | before {:4.0} MB | loaded {:4.0} MB | after release {:4.0} MB (resident {:4.0} MB) | peak of the process {:4.0} MB",
+        before.held, loaded.held, after.held, after.resident, after.peak
     );
     let check = wav::check(&pcm, rate, text.chars().count());
     println!("SOUND  | {name:<18} | {check}");
@@ -212,22 +149,30 @@ fn main() -> ExitCode {
         eprintln!("usage: speech-spike <models> <espeak data> <texts> <output> <runs> <voice>...");
         return ExitCode::from(2);
     };
-    let runs = runs
-        .parse()
-        .ok()
-        .filter(|&n| n > 0)
-        .expect("runs must be a positive number");
+    let runs = runs.parse().ok().filter(|&n| n > 0).expect("runs must be a positive number");
+    let (models, espeak, texts) = (Path::new(models), Path::new(espeak), Path::new(texts));
+    if out == "leak" {
+        let set = |name| env::var_os(name).is_some();
+        let label = format!(
+            "{}{}{}",
+            voices.join("+"),
+            if set("SPEECH_NO_ARENA") { ", no arena" } else { "" },
+            if set("SPEECH_RELIEF") { ", relief" } else { "" }
+        );
+        assert!(runs > 2 * voices.len() && !voices.is_empty(), "too few rounds");
+        return match leak::run(&label, voices, models, espeak, texts, runs, set("SPEECH_RELIEF")) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(e) => {
+                println!("FAILED | {label} | {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     fs::create_dir_all(out).expect("output folder");
     let mut good = true;
     for name in voices {
-        match measure(
-            name,
-            Path::new(models),
-            Path::new(espeak),
-            Path::new(texts),
-            Path::new(out),
-            runs,
-        ) {
+        match measure(name, models, espeak, texts, Path::new(out), runs) {
             Ok(ok) => good &= ok,
             Err(e) => {
                 println!("FAILED | {name:<18} | {e}");
@@ -235,9 +180,5 @@ fn main() -> ExitCode {
             }
         }
     }
-    if good {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
+    if good { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }

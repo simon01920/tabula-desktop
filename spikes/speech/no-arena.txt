@@ -1,0 +1,3 @@
+# Settings of ONNX Runtime for sherpa-onnx (provider "cpu:<this file>"): give memory back at once.
+EnableCpuMemArena=0
+EnableMemPattern=0

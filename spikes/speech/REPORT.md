@@ -1,21 +1,24 @@
 # Speech-engine spike: report (P10, step 1)
 
 2026-12-30. Question: [READ_ALOUD §5.2](../../docs/specs/READ_ALOUD.md). How to run it: [README.md](README.md).
-Every fact is marked **M** (measured here), **R** (read today at the source given) or **A** (assumed). **Nobody listened to the sounds of this spike**: they were checked by machine for length, silence and clipping only.
+Every fact is marked **M** (measured on our PC), **H** (measured on a GitHub-hosted runner, one run of the workflow at commit `53d4582`), **R** (read today at the source given) or **A** (assumed). **Nobody listened to the sounds of this spike**: they were checked by machine for length, silence and clipping only.
 
 ## 1. Answer
 
 | Target | Piper (`libpiper` 1.9.3) | Supertonic (`sherpa-onnx` 2.0.4) |
 |---|---|---|
-| Windows x64 | **builds; lili, jirka and cori speak** (M) | **builds; F1 and M1 speak Slovak, Czech, English** (M) |
-| Windows ARM64 | **compiles and links** as an ARM64 library, cross-built on the x64 PC (M). **Not run yet**: workflow | the test program links against the ready ARM64 library (M). **Not run yet**: workflow |
-| macOS ARM64 | upstream builds and tests it on `macos-26` in its own CI (R [1]). **Not built by us yet**: workflow | ready library exists (M: opened). **Not run yet**: workflow |
+| Windows x64 | **builds; lili, jirka and cori speak** (M, H) | **builds; F1 and M1 speak Slovak, Czech, English** (M, H) |
+| Windows ARM64 | **the same** (H) | **the same** (H) |
+| macOS ARM64 | **the same** (H) | **the same** (H) |
 
-- On Windows x64 both engines live in one process with **one** ONNX Runtime, faster than real time, offline.
-- **The fallback rule is not needed so far.** The main unknown, `libpiper` on Windows ARM64, is reduced to "does it run". Were it to fail there, that target offers Supertonic only: still a male and a female voice in each language. The scripts then go on without Piper by themselves and say so in the log.
-- Two changes to the plan are needed: a program manifest for user names with accents (§5.1) and a guard against C++ exceptions of `libpiper` (§5.2).
+- On every target both engines live in one process with **one** ONNX Runtime. **The fallback rule was not needed on any target.**
+- All voices are faster than real time on every machine measured. cori has almost no margin on the ARM64 runner (§2.3).
+- The sound symbols of `libpiper` are identical to those of `piper-tts` on all three targets (M, H).
+- Three defects need work in `tabula-speech` and the specification (§5). Memory on macOS needs one more run (§2.4).
 
-## 2. Measurements, Windows 11 x64 (all M)
+## 2. Measurements
+
+### 2.1 Our PC, Windows 11 x64 (all M)
 
 AMD Ryzen 7 3700X (8 cores, 16 threads). Two series: 12 sentences × 5 runs and × 3 runs, numbers written out. Supertonic: 2 threads, 8 steps. `libpiper` chooses its own number, 4 here. Each voice in a process of its own. Where the series differ, both ends are given. Other builds may have run on the PC at the same time.
 
@@ -46,6 +49,74 @@ AMD Ryzen 7 3700X (8 cores, 16 threads). Two series: 12 sentences × 5 runs and 
 
 **Against the Python figures** (`piper-tts` in WSL, `sherpa-onnx` in Node; 2 threads; other texts, so compare with care): lili 0.07 against 0.09–0.13, jirka 0.07 against 0.08–0.13, cori 0.32–0.36 against 0.53–0.62, Supertonic 0.27–0.32 against 0.34–0.71. The 1.28 of one Slovak sentence did **not** come back in 10 runs of the Slovak F1 text (worst 0.42), but that text has other sentences. Peak memory: Piper 195–257 MB against 466–553 MB, Supertonic about 340 MB against 609 MB.
 
+### 2.2 Hosted runners (all H)
+
+3 runs of the same 12 sentences, one voice per process. The log of this run does not name the processor models (the script prints them from now on). Virtual machines, so other work on the host can disturb.
+
+| Runner | Image | Processors | Threads: Piper, Supertonic |
+|---|---|---|---|
+| `windows-2025` | Windows Server 2025, Visual Studio 2026, x64 | 4 logical | 2, 2 |
+| `windows-11-arm` | Windows 11, Visual Studio 2026, ARM64 | 4 logical | 2, 2 |
+| `macos-15` | macOS 15, Apple silicon, virtual | 3 logical | fast cores, not printed; 2 |
+
+Each cell: Windows x64 / Windows ARM64 / macOS ARM64.
+
+| Voice | Work: median | slowest sentence (its median) | worst single | First sound after loading, s | already loaded, s | Spare time before a gap, s |
+|---|---|---|---|---|---|---|
+| lili | 0.04 / 0.10 / 0.07 | 0.05 / 0.10 / 0.08 | 0.05 / 0.10 / 0.15 | 0.7 / 1.3 / 1.7 | 0.2 / 0.4 / 0.3 | 3.7 / 3.5 / 3.4 |
+| jirka | 0.04 / 0.09 / 0.06 | 0.04 / 0.10 / 0.07 | 0.05 / 0.10 / 0.11 | 0.8 / 1.5 / 1.1 | 0.2 / 0.6 / 0.3 | 5.6 / 5.4 / 5.5 |
+| cori | 0.23 / **0.73** / 0.47 | 0.24 / **0.73** / 0.53 | 0.31 / **0.79** / 0.56 | 1.7 / **3.9** / 2.4 | 0.7 / 2.2 / 1.4 | 1.9 / **−0.06** / 1.0 |
+| Supertonic F1, Slovak | 0.13 / 0.42 / 0.44 | 0.17 / 0.48 / 0.47 | 0.19 / 0.51 / 0.56 | 1.3 / 3.6 / 2.9 | 0.8 / 2.6 / 2.7 | 5.5 / 3.9 / 3.9 |
+| Supertonic M1, Slovak | 0.12 / 0.41 / 0.42 | 0.16 / 0.47 / 0.48 | 0.17 / 0.47 / 0.53 | 1.3 / 3.3 / 3.0 | 0.7 / 2.6 / 2.4 | 5.6 / 4.0 / 3.7 |
+| Supertonic F1, Czech | 0.12 / 0.42 / 0.42 | 0.16 / 0.45 / 0.50 | 0.16 / 0.45 / 0.57 | 1.3 / 3.1 / 3.1 | 0.7 / 2.4 / 2.5 | 5.2 / 3.6 / 3.6 |
+| Supertonic M1, Czech | 0.13 / 0.41 / 0.40 | 0.17 / 0.44 / 0.53 | 0.17 / 0.48 / 0.57 | 1.2 / 3.1 / 2.7 | 0.7 / 2.4 / 2.1 | 5.1 / 3.6 / 3.5 |
+| Supertonic F1, English | 0.13 / 0.43 / 0.47 | 0.15 / 0.48 / 0.55 | 0.15 / 0.48 / 0.55 | 1.0 / 2.3 / 2.1 | 0.5 / 1.6 / 1.6 | 3.0 / 1.6 / 1.2 |
+| Supertonic M1, English | 0.14 / 0.43 / 0.38 | 0.15 / 0.48 / 0.42 | 0.17 / 0.49 / 0.49 | 1.0 / 2.3 / 2.0 | 0.5 / 1.6 / 1.4 | 3.0 / 1.7 / 1.4 |
+
+| Memory, MB | Windows x64: loaded, after release, peak | Windows ARM64: loaded, after release, peak | macOS: peak (resident size) |
+|---|---|---|---|
+| lili | 106, 27, 193 | 124, 59, 210 | 525 |
+| jirka | 110, 29, 231 | 125, 47, 245 | 628 |
+| cori | 165, 25, 253 | 158, 52, 251 | 526 |
+| Supertonic, highest of the six | 367, 38, 339 | 383, 62, 347 | 421 |
+| Both engines, 7 loads in turn | 369, 26–38, 340 | 384, 49–66, 356 | 748, see §2.4 |
+
+Machine check of all 48 sounds: plausible, no clipped sample, longest silence 1.5 s (H).
+
+**The ARM64 job was slow, not stuck.** Its step "Speak and measure" took 12:17 minutes, macOS 10:51, Windows x64 4:02; the upload after it took seconds. The step consists almost only of computing speech, and the ARM64 and macOS runners need about three times as long as the x64 one for the same sentence (Supertonic 0.42 against 0.13).
+
+### 2.3 What this means for a modest laptop
+
+Nobody has measured one. The ARM64 runner is the slowest machine we have. **Suppose** a laptop needs twice its time (A):
+
+| Voice | Work on such a laptop (A) | Result |
+|---|---|---|
+| lili, jirka | about 0.2 | fine |
+| Supertonic | about 0.8–1.0 | just keeps up, or not; the first sound takes about 5 s |
+| cori | about 1.5 | **cannot be used**: 10 s of speech need 15 s |
+
+- **cori on ARM64, −0.06 s:** when a long sentence follows a short one, its sound was 0.06 s late at worst. That is an audible hitch at most.
+- **Waiting for more sentences** cures this kind of gap, where the work is below 1. It cannot cure work above 1: the gap then grows with the length of the note. It also delays the first sound.
+- **Supertonic as the English default** is right, and already specified: on ARM64 it needs 0.43 against 0.73. It is not enough for a slow machine.
+- **A lighter English Piper voice is the real answer.** `en_GB-cori-medium` exists at the same pinned revision (63.2 MB, against 114.2): the same reader, Cori Samuel; recordings CC BY 4.0, so a credit is needed (R [11]). It has the size of lili and jirka, so about 0.1 on ARM64 is likely (A). **Not downloaded, not heard; the owner has to accept it by ear.** It also needs one more eSpeak file (`en-gb-x-rp`, R [11]).
+- **Fewer steps for Supertonic:** 5 instead of 8 took the work from 0.41 to 0.26 and the first sound from 1.4 to 1.0 s; 4 threads instead of 2 gave little (0.36) (M, English F1, single runs). 5 is the engine's own default, but both listening tests used 8, so this too needs the owner's ear.
+
+Rule for the player (proposal): measure the work while the first sentence is made. Below 0.6 start at once. From 0.6 to 0.9 start when two sentences are ready. Above 0.9 say that this voice is too slow for this computer and offer the lightest voice of the language.
+
+### 2.4 Memory on macOS
+
+In one process the resident size went 405, 535, 594, 563, 664, 685, 748 MB over seven loads and never fell after a release.
+
+| Explanation | What we can show |
+|---|---|
+| The reading | **Certainly part of it.** The spike read the resident size (`ps`). As far as we know (A), it still counts pages the program has given back but the system has not reclaimed, and unchanged pages of files. On Windows the spike reads private memory, which has no such effect |
+| The allocator keeps pages | Likely (A). The memory **is** used again: the seven voices alone would add up to about 3,200 MB, and Supertonic added 130 MB as the second voice instead of about 400 |
+| A real leak | **Not shown, not excluded.** Against it: the same versions return to 25–66 MB after each release on Windows x64 and ARM64. But the macOS libraries are other builds, and lili stood at 405 MB the first time and 748 MB the last |
+
+The spike now reads the **physical footprint** (what Activity Monitor shows) and the bytes the program has allocated and not freed, and `scripts/leak.sh` loads and releases every voice 30 times. **The next run decides** and replaces this section. The macOS code was written against the `libc` crate and has not been compiled yet, because the PC has no macOS target.
+
+What `tabula-speech` must do until then: keep one voice at a time, reuse a loaded voice instead of loading it for each reading, and release it after the two minutes of the specification. If the footprint also stays high, run the engine in a **helper process** on macOS that ends after those two minutes; that returns everything, whatever the cause, and also contains a crash of the engine (§5).
+
 ## 3. Sizes
 
 | Windows x64 (M) | Unpacked | Compressed (xz) |
@@ -58,8 +129,17 @@ AMD Ryzen 7 3700X (8 cores, 16 threads). Two series: 12 sentences × 5 runs and 
 | of this only Piper needs | 2.9 MB | 0.8 MB |
 | Visual C++ files `msvcp140`, `vcruntime140`, `vcruntime140_1`, if we put them beside the program | 0.73 MB | not measured |
 
-- **Installer: about 7 MB more on Windows x64**, below the 10–25 MB of the specification (M for the archive; A that the installer compresses about as well).
-- Windows ARM64: 17.64 + 5.85 + 1.98 MB for the same libraries (M), so the same (A for the compressed size). macOS: 28.78 + 6.99 MB without `libpiper` (M); the workflow measures the rest.
+| Runners (H), bytes | Windows x64 | Windows ARM64 | macOS ARM64 |
+|---|---|---|---|
+| ONNX Runtime | 17,799,168 | 17,635,328 | 28,775,120 |
+| `sherpa-onnx-c-api` | 5,864,960 | 5,853,184 | 6,990,576 |
+| `piper` | 2,010,112 | 2,027,520 | 2,330,416 |
+| eSpeak NG data | 930,316 | 930,316 | 930,304 |
+| **Together** | **26.6 MB** | **26.4 MB** | **39.0 MB** |
+| **Together, compressed (xz)** | **6.8 MB** | **6.0 MB** | **7.0 MB** |
+| only Piper, compressed | 0.79 MB | 0.75 MB | 0.83 MB |
+
+- **Installer: 6–7 MB more on every target**, below the 10–25 MB of the specification (A that the installer compresses about as well).
 - **Packs as in the specification** (M, sums of `models.txt`): Supertonic 145.3 MB, lili 63.2, jirka 63.2, cori 114.2. First pack **208.5 MB** (Slovak, Czech) or **259.5 MB** (English), all three 386.0 MB.
 
 ## 4. Licences of everything that would ship
@@ -88,43 +168,60 @@ Source of each row: the licence file of the pinned revision unless stated (R).
 2. Offering `piper.dll` means offering its complete source: `libpiper`, eSpeak NG and Open JTalk at the pinned commits plus our build script. Keep these archives beside each release instead of trusting three foreign repositories.
 3. `cargo deny` with the root rules rejects one crate: `webpki-roots` (CDLA-Permissive-2.0). It belongs to the downloader inside the build script of `sherpa-onnx-sys` and does not ship. The root `deny.toml` needs an exception for this crate, or we bind the C interface ourselves (about 100 lines; removes most of the 150 build crates). Advisories, bans and sources pass (M).
 
-## 5. What the engines need at run time, and traps
+## 5. Run time: three defects, needs, traps
+
+### Defects
+
+| # | Defect | Fix in `tabula-speech` or the app | Must the specification change? |
+|---|---|---|---|
+| 1 | **Folder names outside the Windows code page end the program** (Piper) | program manifest with `activeCodePage` = UTF-8; proven here and on both Windows runners (M, H). Keep the folder test | **Yes**, §5.1 or §5.2: the app needs this manifest; §5.3: voices must load from a user folder with accents |
+| 2 | **A damaged voice file ends the program** (Piper throws a C++ exception through its C interface) (M) | check the SHA-256 before every load, and a small C++ wrapper with `try`/`catch` that returns an error | The hash check is there (§5.3). **Add** the wrapper to §5.2, with a test that a damaged file gives "The voice could not start" |
+| 3 | **Neither engine stops in mid-sentence** (M, H, R) | the player cuts the sound at once; the engine finishes its sentence in the background and the result is thrown away; a new `speak` waits for that | **Yes**, §5.2 says that `sherpa-onnx` can. §5.4: a new reading may start late, by up to 3 s here |
+
+The numbers 1 to 3 below give the details.
+
+### Details and needs
 
 1. **Names with accents (M).** `libpiper` reads paths in the Windows code page of the process. With a voice in a folder `Žiačka Ľ 学` the program **ended at once**. With `activeCodePage` = UTF-8 in the program's manifest (`utf8.manifest`) it works. Voices live under the user's folder, so for Slovak and Czech users this is a must. Supertonic works either way. The manifest changes the code page of the whole app; Tauri accepts an own manifest (A).
 2. **`libpiper` throws C++ exceptions through its C interface (M).** A damaged model file ends the whole program (`Rust cannot catch foreign exceptions, aborting`); Supertonic returns an error for the same damage. Checking the hash before loading (already in the specification) prevents the known case; a small C++ wrapper with `try`/`catch` around the calls closes it.
-3. **Neither engine stops in mid-sentence.** The specification says `sherpa-onnx` can. In 2.0.4 the Supertonic part asks only between text pieces of up to 300 characters (R [8]); measured, a stop during the longest sentence returned after 1.3–2.0 s (Supertonic), 1.2–1.5 s (cori), 0.2–0.4 s (lili, jirka). The player must cut the sound at once and let the engine finish in the background. For the same reason the first sound comes only when the first sentence is complete.
+3. **Neither engine stops in mid-sentence.** The specification says `sherpa-onnx` can. In 2.0.4 the Supertonic part asks only between text pieces of up to 300 characters (R [8]); a stop during the longest sentence returned after 1.3–2.0 s (Supertonic), 1.2–1.5 s (cori), 0.2–0.4 s (lili, jirka) on our PC (M), and after up to 3.3, 3.0 and 0.6 s on the runners (H). The player must cut the sound at once and let the engine finish in the background. For the same reason the first sound comes only when the first sentence is complete.
 4. `libpiper` can return a sentence in pieces if the voice is split into two files [9]. That would cut cori's first sound, but means changed voice files. Not tried.
 5. **One Piper voice at a time**: eSpeak NG is global, releasing one voice shuts it down for all (R [10]). The design loads one voice at a time anyway.
 6. `libpiper` has no setting for the number of threads (R [10]).
 7. Supertonic is not repeatable by default: its random seed is new for each call (R [8]). A fixed `seed` in the extra options makes tests stable.
-8. `piper.dll` needs `MSVCP140.dll`, which a clean Windows may lack; the other two libraries need nothing beyond Windows (M).
+8. What each file needs. **Windows:** `piper.dll` needs `onnxruntime.dll` and `MSVCP140`, `VCRUNTIME140`, `VCRUNTIME140_1`, which a clean Windows may lack; `sherpa-onnx-c-api.dll` needs `onnxruntime.dll`; `onnxruntime.dll` needs nothing beyond Windows (M: x64 files of our build, ARM64 files of the two ready libraries; the list for the ARM64 `piper.dll` comes with the next run). **macOS:** the libraries need each other through `@rpath`, otherwise only parts of the system: `libc++`, `libSystem`, `libobjc`, `libiconv`, CoreML, Foundation, CoreFoundation (H).
 9. Offline: none of the four Windows program files imports a network library directly (M). Not checked: loading one later, and a network capture.
 10. The folder of the program is searched before `System32`, so our `onnxruntime.dll` should win (A) over the different copy that Windows carries there (M: present on this PC). Check it in the installed app.
 
-**Build traps.** `libpiper` passes include folders to eSpeak NG without quotes, so its build **fails in a folder with a space** (M); `setup.sh` works around it. It asks for CMake 3.26. A cross-build for ARM64 stops where the new ARM64 `espeak-ng` has to run to make the data; with the x64 program in its place it goes through and the data is identical (M).
+**Build traps.** `libpiper` passes include folders to eSpeak NG without quotes, so its build **fails in a folder with a space** (M); `setup.sh` works around it. On the runners it built without any change, with CMake 4.5 (H). It asks for CMake 3.26. A cross-build for ARM64 stops where the new ARM64 `espeak-ng` has to run to make the data; with the x64 program in its place it goes through and the data is identical (M).
 
 ## 6. Recommendation for `crates/tabula-speech`
 
 | Topic | Recommendation |
 |---|---|
-| Engines | Both, on all three targets, if the workflow confirms ARM64 and macOS. No new dependency in the core |
-| Build switches | `piper`, `supertonic`, both on by default; a target without Piper is built with `supertonic` alone |
+| Engines | **Both, on all three targets.** The fallback stays in the design but is used nowhere. No new dependency in the core |
+| Build switches | `piper`, `supertonic`, both on by default; `supertonic` alone was built and run on Windows x64 (M) |
 | GPL part | `libpiper` as a separate library file, loaded only by `tabula-speech`; the C++ wrapper lives there too. `tabula-core` and `tabula-page` stay banned from all of it |
 | Linking | Shared libraries, one ONNX Runtime 1.28.2 for both. The static `sherpa-onnx` package would bring a second ONNX Runtime and the other C++ runtime (A) |
 | Libraries | Build `piper` once per target in a hand-started CI job, publish the three libraries as pinned, hashed files, and let `build.rs` only check and link them. Then a normal build needs no CMake. Set `SHERPA_ONNX_LIB_DIR`, otherwise the crate downloads without a checksum |
-| Interface | as in `src/main.rs`: load, speak one sentence, stop, release |
+| Interface | as in `src/main.rs`: load, speak one sentence, stop, release. "Stop" means "make no further sentence" |
+| Speed | the player rule of §2.3; ask the owner to hear `en_GB-cori-medium` and Supertonic with 5 steps |
+| Memory | one voice at a time, reused, released after two minutes; helper process on macOS if the next run shows growth |
+| Safety | UTF-8 manifest, C++ wrapper, hash before each load (§5) |
 | Installer | three libraries, 0.9 MB eSpeak data, licence texts, `msvcp140.dll` beside the program on Windows; on macOS the libraries must be signed with the app |
 | Packs | as specified; no change of sizes |
 | Voice change | reload the voice (1–2.4 s here); show "preparing" |
 
-Defaults of the specification hold: Lili and Jirka start fastest and use least memory. For English both choices compute about the same; cori uses half the memory, Supertonic starts sooner.
+Defaults of the specification hold: Lili and Jirka start fastest and use least memory. For English, Supertonic stays the default: about the same work as cori on our PC, clearly less on ARM64.
 
 ## 7. Open
 
 | Item | How it closes |
 |---|---|
-| Windows ARM64 and macOS: run, speed, memory | start the workflow `speech-spike` |
-| A modest laptop | nobody has measured one; the 2-core run above is no substitute |
+| Memory on macOS: leak or reading | run `speech-spike` once more (§2.4); this also proves that the changed macOS code compiles |
+| **A modest laptop** | the largest risk left. Nobody has measured one; run the spike on a real one before the English voices are fixed |
+| English on slow computers | the owner hears `en_GB-cori-medium` and 5 steps |
+| Hosted runners are virtual machines, one run each | repeat before a speed promise |
 | How the new build sounds | the owner's ears, above all Piper with written-out numbers |
 | Sound symbols | compared for 36 sentences without digits, not for whole notes |
 | ONNX Runtime and `sherpa-onnx` are ready-made files from one author's release page | accept with pinned hashes (these match the digests GitHub lists), or build them ourselves |
@@ -145,3 +242,4 @@ Defaults of the specification hold: Lili and Jirka start fastest and use least m
 8. <https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/sherpa-onnx/csrc/offline-tts-supertonic-impl.cc>
 9. <https://github.com/OHF-Voice/piper1-gpl/blob/v1.9.3/docs/STREAMING.md>
 10. <https://github.com/OHF-Voice/piper1-gpl/blob/v1.9.3/libpiper/src/piper.cpp>
+11. <https://huggingface.co/rhasspy/piper-voices/blob/b35e8d70c72a6e090b48d2886a80bce91d8a9593/en/en_GB/cori/medium/MODEL_CARD>

@@ -19,17 +19,9 @@ struct Chunk {
 }
 
 unsafe extern "C" {
-    fn piper_create(
-        model: *const c_char,
-        config: *const c_char,
-        espeak: *const c_char,
-    ) -> *mut c_void;
+    fn piper_create(model: *const c_char, config: *const c_char, espeak: *const c_char) -> *mut c_void;
     fn piper_free(synth: *mut c_void);
-    fn piper_synthesize_start(
-        synth: *mut c_void,
-        text: *const c_char,
-        options: *const c_void,
-    ) -> c_int;
+    fn piper_synthesize_start(synth: *mut c_void, text: *const c_char, options: *const c_void) -> c_int;
     fn piper_synthesize_next(synth: *mut c_void, chunk: *mut Chunk) -> c_int;
 }
 
@@ -45,27 +37,13 @@ impl Piper {
     pub fn load(model: &Path, espeak: &Path) -> Result<Self, String> {
         // libpiper throws a C++ exception through the C boundary for a missing file
         if !model.is_file() || !espeak.join("phontab").is_file() {
-            return Err(format!(
-                "missing {} or eSpeak data {}",
-                model.display(),
-                espeak.display()
-            ));
+            return Err(format!("missing {} or eSpeak data {}", model.display(), espeak.display()));
         }
-        let c = |p: &Path| {
-            CString::new(p.to_str().ok_or("path is not Unicode")?).map_err(|e| e.to_string())
-        };
+        let c = |p: &Path| CString::new(p.to_str().ok_or("path is not Unicode")?).map_err(|e| e.to_string());
         let (model, espeak) = (c(model)?, c(espeak)?);
         // SAFETY: both strings live through the call; a null config means "<model>.json"
         let synth = unsafe { piper_create(model.as_ptr(), ptr::null(), espeak.as_ptr()) };
-        if synth.is_null() {
-            Err("piper_create failed".into())
-        } else {
-            Ok(Self {
-                synth,
-                rate: 0,
-                ids: vec![],
-            })
-        }
+        if synth.is_null() { Err("piper_create failed".into()) } else { Ok(Self { synth, rate: 0, ids: vec![] }) }
     }
 }
 
@@ -93,10 +71,7 @@ impl Voice for Piper {
                     pcm.extend_from_slice(slice::from_raw_parts(chunk.samples, chunk.num_samples));
                 }
                 if !chunk.phoneme_ids.is_null() {
-                    self.ids.extend_from_slice(slice::from_raw_parts(
-                        chunk.phoneme_ids,
-                        chunk.num_phoneme_ids,
-                    ));
+                    self.ids.extend_from_slice(slice::from_raw_parts(chunk.phoneme_ids, chunk.num_phoneme_ids));
                 }
             }
             if status == DONE {

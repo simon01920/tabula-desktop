@@ -9,6 +9,11 @@ voices=(supertonic-{sk,cs,en}-{F1,M1}) piper=no
 if ls target/stage/*piper.* >/dev/null 2>&1; then piper=yes voices=(sk_SK-lili-medium cs_CZ-jirka-medium en_GB-cori-high "${voices[@]}"); fi
 spike() { target/stage/speech-spike "$models" "$1" texts "$2" "$3" "${@:4}"; }
 
+case $(uname -s) in
+  Darwin) cpu=$(sysctl -n machdep.cpu.brand_string) ;;
+  *) cpu=$(powershell -NoProfile -Command '(Get-CimInstance Win32_Processor).Name' | tr -d '\r') ;;
+esac
+echo "=== CPU $cpu"
 echo "=== TARGET $(rustc -vV | sed -n 's/^host: //p'), $(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc) logical processors, $runs runs"
 [ $piper = yes ] || echo "=== NO PIPER ON THIS TARGET, see the build log above"
 echo "=== ONE VOICE PER PROCESS"
@@ -44,6 +49,10 @@ echo "SIZE   | everything except the test program, xz -9 | $(tar -C target/stage
 echo "=== WHAT THE LIBRARIES NEED FROM THE SYSTEM"
 case $(uname -s) in
   Darwin) for f in target/stage/*.dylib target/stage/speech-spike; do otool -L "$f" | grep -v ':$' | awk -v f="$(basename "$f")" '{print "NEEDS  | " f " | " $1}'; done ;;
+  *) dumpbin=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -find '**\Hostx64\x64\dumpbin.exe' | head -1 | tr -d '\r')
+    for f in target/stage/*.dll target/stage/*.exe; do
+      MSYS_NO_PATHCONV=1 "$dumpbin" /dependents "$f" | tr -d '\r' | awk -v f="$(basename "$f")" '/^ .*\.dll$/ && !/api-ms-win/ {n = n " " $1} END {print "NEEDS  | " f " |" n}'
+    done ;;
 esac
 [ $failed = 0 ] && echo "=== RESULT: every voice of this build spoke (Piper: $piper)" || echo "=== RESULT: SOMETHING FAILED, see above"
 exit $failed
