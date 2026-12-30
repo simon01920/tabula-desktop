@@ -6,24 +6,26 @@
 //! longer or of a newer kind, for example from an imported file: it may stay as it is, but nothing like it can come in.
 //! What the core has and these forms leave out (attachments, reminders, the place in the notes) an edit does not touch.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
-use tabula_core::mutations::bells::BellTemplate;
-use tabula_core::mutations::exams::ExamForm;
+use tabula_core::mutations::absences::AbsenceSettingsForm;
+use tabula_core::mutations::bells::{BellForm, BellTemplate, BellsForm};
+use tabula_core::mutations::exams::{ExamForm, GradeForm};
 use tabula_core::mutations::lessons::LessonForm;
+use tabula_core::mutations::study::{StudyOptions, StudySession};
 use tabula_core::mutations::subjects::SubjectForm;
 use tabula_core::mutations::tasks::{DueChoice, MAX_PARTS, SubtaskForm, TaskForm};
 use tabula_core::mutations::terms::{BreakForm, TermForm, TermsForm};
 use tabula_core::mutations::timetables::{NewTimes, NewTimetable, TimetableForm};
 use tabula_core::mutations::{EditError, Problem};
 use tabula_core::{
-    BreakKind, DayCycle, DayKey, Density, ExamKind, Id, Json, LessonField, LessonLink, LessonPatch,
-    LessonSlot, LessonType, LessonValidity, LocalDate, LocalDateRange, OneOffLesson,
-    OverrideChange, PalettePack, RepeatFrequency, RepeatRule, Rotation, SubjectSymbol, TaskKind,
-    TaskPriority, TextValue, TimetableView, Uuid, WeekCycle, WeekCycleAnchor, WeekParityPolicy,
-    Weekday,
+    AbsenceMode, AbsencePeriod, BreakKind, DayCycle, DayKey, Density, ExamKind, Id, Json,
+    LessonField, LessonLink, LessonPatch, LessonSlot, LessonType, LessonValidity, LocalDate,
+    LocalDateRange, LocalTime, OneOffLesson, OverrideChange, PalettePack, Period, PeriodKind,
+    RepeatFrequency, RepeatRule, Rotation, SubjectSymbol, TaskKind, TaskPriority, TextValue,
+    TimetableView, Uuid, WeekCycle, WeekCycleAnchor, WeekParityPolicy, Weekday,
 };
 use ts_rs::TS;
 
@@ -37,6 +39,12 @@ const NOTES: usize = 20_000;
 const EMOJI: usize = 32;
 /// Topics, things to bring, terms, breaks, labels.
 const LIST: usize = 200;
+/// Bell schedules of a timetable, and periods of a schedule: as many as the mobile apps accept in a shared timetable.
+/// Every pair of overlapping periods is a warning, so their number must stay small.
+const BELLS: usize = 20;
+const PERIODS: usize = 40;
+/// Overlapping pairs in a schedule. Enough for 14 periods, the most lessons a day in the mobile editor, all at once.
+const OVERLAPS: usize = 100;
 
 macro_rules! form {
     ($($(#[$meta:meta])* struct $name:ident { $($(#[$field_meta:meta])* $field:ident: $type:ty),* $(,)? })*) => {$(
@@ -44,7 +52,22 @@ macro_rules! form {
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
         #[serde(rename_all = "camelCase", deny_unknown_fields)]
         pub struct $name { $($(#[$field_meta])* pub $field: $type),* }
+
+        impl Rebase for $name {
+            fn rebase(&mut self, opened: &mut Self, current: &Self) {
+                $(if self.$field == opened.$field {
+                    self.$field.clone_from(&current.$field);
+                    opened.$field.clone_from(&current.$field);
+                })*
+            }
+        }
     )*};
+}
+
+/// Gives every field that the student left alone the present value, in the form and in the opened one. Fields that are
+/// equal in both are not written, so this changes nothing but what the limits see.
+pub trait Rebase {
+    fn rebase(&mut self, opened: &mut Self, current: &Self);
 }
 
 macro_rules! union {
@@ -212,6 +235,82 @@ form! {
         school_year: Option<RangeInput>,
         school: Option<String>,
     }
+
+    struct GradeInput {
+        /// Its timetable becomes the one of the grade.
+        subject_id: Option<String>,
+        /// May be empty.
+        title: String,
+        /// As typed, with a comma or a point: 0 to 1000, at most two decimals.
+        value: String,
+        /// 0.01 to 100, at most two decimals; usually "1".
+        weight: String,
+        date: String,
+        /// The exam that the grade is for. Counts for a new grade only.
+        exam_id: Option<String>,
+    }
+
+    struct StudyOptionsInput {
+        /// 1 to 20.
+        sessions: u32,
+        /// 25, 45, 60 or 90 in the apps.
+        minutes: u16,
+        in_free_periods: bool,
+        /// From 15:00, and at least an hour after the last lesson.
+        after_school: bool,
+        /// Days without lessons, from 10:00.
+        on_days_off: bool,
+        latest_end: String,
+    }
+
+    struct StudySessionInput {
+        date: String,
+        start: String,
+        end: String,
+        /// Absent: the whole exam.
+        topic: Option<String>,
+    }
+
+    struct AbsenceSettingsInput {
+        /// Off keeps the records.
+        is_enabled: bool,
+        /// `perCourse` or `overall`.
+        mode: String,
+        /// Absent: no limit.
+        default_allowance: Option<i64>,
+        period: AbsencePeriodInput,
+        /// Limits by lesson type; the empty key is "no type".
+        type_allowances: BTreeMap<String, i64>,
+        /// Lesson types that do not count; the empty one is "no type".
+        untracked_types: Vec<String>,
+    }
+
+    /// All bell schedules of a timetable: what is missing in the saved form is deleted. In a field error, `usual.periods`
+    /// and `others.0.periods` name the periods of a schedule.
+    struct BellsInput {
+        /// Of every day that no other one has.
+        usual: BellInput,
+        others: Vec<BellInput>,
+    }
+
+    struct BellInput {
+        /// Absent for a new one.
+        id: Option<String>,
+        name: String,
+        periods: Vec<PeriodInput>,
+        /// ISO, 1 = Monday: the days that use this schedule. None for the usual one, and for one that only day changes use.
+        weekdays: Vec<i64>,
+    }
+
+    struct PeriodInput {
+        /// Absent for a new one. The same period in two schedules has one ID, so that lessons find it in both.
+        id: Option<String>,
+        label: Option<String>,
+        start: String,
+        end: String,
+        /// `lesson`, `break` or `lunch`.
+        kind: String,
+    }
 }
 
 union! {
@@ -256,6 +355,16 @@ union! {
         Always,
         Terms { term_ids: Vec<String> },
         Range { start: String, end: String },
+        /// Of a newer app version. It stays unless another choice is made.
+        Unknown,
+    }
+
+    /// The dates over which absences are counted.
+    enum AbsencePeriodInput {
+        CurrentTerm,
+        SchoolYear,
+        Range { start: String, end: String },
+        Term { term_id: String },
         /// Of a newer app version. It stays unless another choice is made.
         Unknown,
     }
@@ -336,6 +445,9 @@ pub enum AnyForm {
     Lesson(LessonInput),
     Terms(TermsInput),
     Timetable(TimetableInput),
+    Grade(GradeInput),
+    AbsenceSettings(AbsenceSettingsInput),
+    Bells(BellsInput),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
@@ -546,7 +658,7 @@ pub fn new_id() -> Result<Uuid, CommandError> {
 }
 
 /// A form of the interface with the one of the core behind it.
-pub trait Input: Clone {
+pub trait Input: Clone + Rebase {
     type Form;
     const ANY: fn(Self) -> AnyForm;
     /// The field that shows an end before its start, and an empty range of dates.
@@ -1328,7 +1440,8 @@ impl NewTimetableInput {
                 break_minutes,
                 lessons,
             } => {
-                check.count("times", break_minutes.len(), 0, LIST);
+                check.count("times", break_minutes.len(), 0, PERIODS);
+                check.count("times", usize::from(*lessons), 0, PERIODS);
                 let first_start = check.parse("times", first_start);
                 first_start.map(|first_start| {
                     let template = BellTemplate {
@@ -1358,6 +1471,301 @@ impl NewTimetableInput {
             like: like?,
             school_year: school_year?,
             school,
+        })
+    }
+}
+
+impl Input for GradeInput {
+    type Form = GradeForm;
+    const ANY: fn(Self) -> AnyForm = AnyForm::Grade;
+    const END: &'static str = "date";
+    const RANGE: &'static str = "date";
+
+    fn of(form: &GradeForm) -> Self {
+        GradeInput {
+            subject_id: text(&form.subject_id),
+            title: form.title.clone(),
+            value: form.value.clone(),
+            weight: form.weight.clone(),
+            date: form.date.to_string(),
+            exam_id: text(&form.exam_id),
+        }
+    }
+
+    fn read(&self, stored: Option<&Self>, check: &mut Check) -> Option<GradeForm> {
+        let subject_id = check.parse_option("subjectId", &self.subject_id);
+        let title = check.text("title", &self.title, stored.map(|old| &*old.title), LINE);
+        // The core reads the numbers and refuses long ones.
+        let value = check.text("value", &self.value, None, LINE);
+        let weight = check.text("weight", &self.weight, None, LINE);
+        let date = check.parse("date", &self.date);
+        let exam_id = check.parse_option("examId", &self.exam_id);
+        Some(GradeForm {
+            subject_id: subject_id?,
+            title,
+            value,
+            weight,
+            date: date?,
+            exam_id: exam_id?,
+        })
+    }
+}
+
+impl From<&StudyOptions> for StudyOptionsInput {
+    fn from(options: &StudyOptions) -> Self {
+        StudyOptionsInput {
+            sessions: u32::try_from(options.sessions).unwrap_or(u32::MAX),
+            minutes: options.minutes,
+            in_free_periods: options.in_free_periods,
+            after_school: options.after_school,
+            on_days_off: options.on_days_off,
+            latest_end: options.latest_end.to_string(),
+        }
+    }
+}
+
+impl StudyOptionsInput {
+    /// The planner itself keeps the numbers in bounds.
+    pub fn read(&self, check: &mut Check) -> Option<StudyOptions> {
+        Some(StudyOptions {
+            sessions: usize::try_from(self.sessions).ok()?,
+            minutes: self.minutes,
+            in_free_periods: self.in_free_periods,
+            after_school: self.after_school,
+            on_days_off: self.on_days_off,
+            latest_end: check.parse("latestEnd", &self.latest_end)?,
+        })
+    }
+}
+
+impl From<&StudySession> for StudySessionInput {
+    fn from(session: &StudySession) -> Self {
+        StudySessionInput {
+            date: session.date.to_string(),
+            start: session.start.to_string(),
+            end: session.end.to_string(),
+            topic: session.topic.clone(),
+        }
+    }
+}
+
+/// The sessions of a plan. Their errors have the position.
+pub fn read_sessions(
+    sessions: &[StudySessionInput],
+    check: &mut Check,
+) -> Option<Vec<StudySession>> {
+    const FIELD: &str = "sessions";
+    /// As many as the planner makes.
+    const SESSIONS: usize = 20;
+    check.count(FIELD, sessions.len(), 0, SESSIONS);
+    let mut read: Vec<StudySession> = Vec::new();
+    for (index, session) in sessions.iter().enumerate() {
+        check.index = u32::try_from(index).ok();
+        let date = check.parse(FIELD, &session.date);
+        let start = check.parse::<LocalTime>(FIELD, &session.start);
+        let range = start.zip(check.parse::<LocalTime>(FIELD, &session.end));
+        let topic = check.line(FIELD, &session.topic, None);
+        let Some((date, (start, end))) = date.zip(range) else {
+            continue;
+        };
+        if end <= start {
+            check.fail::<()>(FIELD, FieldProblem::EndNotAfterStart);
+        } else {
+            let minutes = end.minute_of_day() - start.minute_of_day();
+            check.need(FIELD, (5..=600).contains(&minutes));
+        }
+        // Date and start make the ID: a second one would silently replace the first.
+        let is_new = |other: &StudySession| (other.date, other.start) != (date, start);
+        check.need(FIELD, read.iter().all(is_new));
+        read.push(StudySession {
+            date,
+            start,
+            end,
+            topic,
+        });
+    }
+    check.index = None;
+    Some(read)
+}
+
+impl Input for AbsenceSettingsInput {
+    type Form = AbsenceSettingsForm;
+    const ANY: fn(Self) -> AnyForm = AnyForm::AbsenceSettings;
+    const END: &'static str = "period";
+    const RANGE: &'static str = "period";
+
+    fn of(form: &AbsenceSettingsForm) -> Self {
+        AbsenceSettingsInput {
+            is_enabled: form.is_enabled,
+            mode: form.mode.as_str().to_owned(),
+            default_allowance: form.default_allowance,
+            period: match &form.period {
+                AbsencePeriod::CurrentTerm => AbsencePeriodInput::CurrentTerm,
+                AbsencePeriod::SchoolYear => AbsencePeriodInput::SchoolYear,
+                AbsencePeriod::Range(range) => AbsencePeriodInput::Range {
+                    start: range.start.to_string(),
+                    end: range.end.to_string(),
+                },
+                AbsencePeriod::Term(id) => AbsencePeriodInput::Term {
+                    term_id: id.to_string(),
+                },
+                AbsencePeriod::Unknown(_) => AbsencePeriodInput::Unknown,
+            },
+            type_allowances: form.type_allowances.clone(),
+            untracked_types: form.untracked_types.iter().cloned().collect(),
+        }
+    }
+
+    fn read(&self, stored: Option<&Self>, check: &mut Check) -> Option<AbsenceSettingsForm> {
+        let is_stored = stored.is_some_and(|old| old.mode == self.mode);
+        let mode = open!(check, "mode", AbsenceMode, &self.mode, is_stored);
+        let period = match &self.period {
+            AbsencePeriodInput::CurrentTerm => Some(AbsencePeriod::CurrentTerm),
+            AbsencePeriodInput::SchoolYear => Some(AbsencePeriod::SchoolYear),
+            AbsencePeriodInput::Range { start, end } => {
+                check.range("period", start, end).map(AbsencePeriod::Range)
+            }
+            AbsencePeriodInput::Term { term_id } => {
+                check.parse("period", term_id).map(AbsencePeriod::Term)
+            }
+            // Only stands for the stored one; the command sees to it that it is never written.
+            AbsencePeriodInput::Unknown => {
+                let is_stored = stored.is_some_and(|old| old.period == self.period);
+                check.need("period", is_stored);
+                Some(AbsencePeriod::Unknown(Json::Null))
+            }
+        };
+        let is_known = |name: &String| {
+            name.is_empty() || !matches!(LessonType::from(&**name), LessonType::Unknown(_))
+        };
+        let is_old =
+            |name: &String| stored.is_some_and(|old| old.type_allowances.contains_key(name));
+        let mut types = self.type_allowances.keys();
+        check.need(
+            "typeAllowances",
+            types.all(|name| is_known(name) || is_old(name)),
+        );
+        let is_old = |name: &String| stored.is_some_and(|old| old.untracked_types.contains(name));
+        let mut types = self.untracked_types.iter();
+        check.need(
+            "untrackedTypes",
+            types.all(|name| is_known(name) || is_old(name)),
+        );
+        Some(AbsenceSettingsForm {
+            is_enabled: self.is_enabled,
+            mode,
+            default_allowance: self.default_allowance,
+            period: period?,
+            type_allowances: self.type_allowances.clone(),
+            untracked_types: self.untracked_types.iter().cloned().collect(),
+        })
+    }
+}
+
+impl BellInput {
+    fn of(form: &BellForm) -> Self {
+        BellInput {
+            id: Some(form.id.to_string()),
+            name: form.name.clone(),
+            periods: form
+                .periods
+                .iter()
+                .map(|period| PeriodInput {
+                    id: Some(period.id.to_string()),
+                    label: period.label.clone(),
+                    start: period.start.to_string(),
+                    end: period.end.to_string(),
+                    kind: period.kind.as_str().to_owned(),
+                })
+                .collect(),
+            weekdays: iso(&form.weekdays),
+        }
+    }
+
+    /// `field` is the path of this schedule in the form.
+    fn read(&self, field: &str, stored: &[&BellInput], check: &mut Check) -> Option<BellForm> {
+        let old = stored.iter().find(|old| old.name == self.name);
+        let name = check.text(field, &self.name, old.map(|old| &*old.name), LINE);
+        let id = check.id_or_new(field, &self.id);
+        let weekdays = check.weekdays(field, &self.weekdays);
+        let old: Vec<_> = stored.iter().flat_map(|old| &old.periods).collect();
+        let most = stored.iter().map(|old| old.periods.len()).max();
+        check.count(field, self.periods.len(), most.unwrap_or(0), PERIODS);
+        let list = check.index.take();
+        let field = format!("{field}.periods");
+        let mut periods = Vec::new();
+        for (index, period) in self.periods.iter().enumerate() {
+            check.index = u32::try_from(index).ok();
+            let same = old.iter().find(|old| old.label == period.label);
+            let label = check.line(&field, &period.label, same.map(|old| &old.label));
+            let id = check.id_or_new(&field, &period.id);
+            let start = check.parse(&field, &period.start);
+            let end = check.parse(&field, &period.end);
+            let is_stored = old.iter().any(|old| old.kind == period.kind);
+            let kind = open!(check, &field, PeriodKind, &period.kind, is_stored);
+            let times = start.zip(end);
+            periods.extend(id.zip(times).map(|(id, (start, end))| Period {
+                id,
+                label,
+                start,
+                end,
+                kind,
+            }));
+        }
+        check.index = list;
+        let is_stored = stored.iter().any(|old| old.periods == self.periods);
+        if !is_stored && periods.len() <= PERIODS {
+            let overlaps = |a: &Period, b: &Period| a.start < b.end && b.start < a.end;
+            let after = |(index, a)| {
+                let others = periods.iter().skip(index + 1);
+                others.filter(move |b| overlaps(a, b)).count()
+            };
+            let pairs: usize = periods.iter().enumerate().map(after).sum();
+            check.need(&field, pairs <= OVERLAPS);
+        }
+        Some(BellForm {
+            id: id?,
+            name,
+            periods,
+            weekdays: weekdays?,
+        })
+    }
+}
+
+impl Input for BellsInput {
+    type Form = BellsForm;
+    const ANY: fn(Self) -> AnyForm = AnyForm::Bells;
+    const END: &'static str = "usual";
+    const RANGE: &'static str = "usual";
+
+    fn of(form: &BellsForm) -> Self {
+        BellsInput {
+            usual: BellInput::of(&form.usual),
+            others: form.others.iter().map(BellInput::of).collect(),
+        }
+    }
+
+    fn read(&self, stored: Option<&Self>, check: &mut Check) -> Option<BellsForm> {
+        let old = stored.into_iter();
+        let old: Vec<_> = old
+            .flat_map(|old| std::iter::once(&old.usual).chain(&old.others))
+            .collect();
+        // It has the days that are left; the core would ignore any that are named.
+        check.need("usual", self.usual.weekdays.is_empty());
+        let usual = self.usual.read("usual", &old, check);
+        check.count("others", self.others.len() + 1, old.len(), BELLS);
+        let mut taken = BTreeSet::new();
+        let mut others = Vec::new();
+        for (index, item) in self.others.iter().enumerate() {
+            // A day can have only one schedule; the last one would silently win.
+            let mut days = item.weekdays.iter();
+            let is_free = days.all(|day| taken.insert(*day));
+            check.need(&format!("others.{index}"), is_free);
+            others.push(item.read(&format!("others.{index}"), &old, check));
+        }
+        Some(BellsForm {
+            usual: usual?,
+            others: others.into_iter().collect::<Option<_>>()?,
         })
     }
 }

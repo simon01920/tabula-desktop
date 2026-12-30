@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-delete-grade"
+description = "Enables the delete_grade command without any pre-configured scope."
+commands.allow = ["delete_grade"]
+
+[[permission]]
+identifier = "deny-delete-grade"
+description = "Denies the delete_grade command without any pre-configured scope."
+commands.deny = ["delete_grade"]

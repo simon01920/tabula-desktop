@@ -12,6 +12,6 @@ export type Saved = {
  */
 id: string, changed: Array<ChangedCount>, 
 /**
- * New problems that did not stand in the way.
+ * New problems that did not stand in the way, at most 100.
  */
 warnings: Array<IssueView>, history: UndoHistory, };

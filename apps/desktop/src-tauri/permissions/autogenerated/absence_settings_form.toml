@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-absence-settings-form"
+description = "Enables the absence_settings_form command without any pre-configured scope."
+commands.allow = ["absence_settings_form"]
+
+[[permission]]
+identifier = "deny-absence-settings-form"
+description = "Denies the absence_settings_form command without any pre-configured scope."
+commands.deny = ["absence_settings_form"]

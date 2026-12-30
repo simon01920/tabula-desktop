@@ -8,10 +8,13 @@ use std::sync::atomic::Ordering;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use tabula_core::calendar::Calendar;
-use tabula_core::mutations::absences::{clear_absence, mark_absence};
+use tabula_core::mutations::absences::{clear_absence, mark_absence, set_subject_allowance};
 use tabula_core::mutations::day_changes::{add_day_change, delete_day_change};
-use tabula_core::mutations::exams::{ExamForm, delete_exam, save_exam};
+use tabula_core::mutations::exams::{
+    ExamForm, GradeForm, complete_exam, delete_exam, reopen_exam, save_exam, save_grade,
+};
 use tabula_core::mutations::lessons::{LessonForm, delete_lesson, save_lesson};
+use tabula_core::mutations::study::{StudyPlanner, set_study_plan};
 use tabula_core::mutations::subjects::{SubjectForm, delete_subject, save_subject};
 use tabula_core::mutations::tasks::{
     DueChoice, SubtaskForm, TaskForm, complete_task, delete_task, reopen_task, save_task,
@@ -24,7 +27,7 @@ use tabula_core::mutations::timetables::{
 use tabula_core::mutations::{
     EditError, Editing, SkipReason, Skipped, Stored, Undo, undo as undo_edit,
 };
-use tabula_core::sync::HybridLogicalClock;
+use tabula_core::sync::{HybridLogicalClock, merge_databases};
 use tabula_core::{
     BreakKind, Database, DayKey, EntityType, Id, JsonCodec, LessonSlot, LocalDateRange,
     OverrideChange, TaskKind, TaskPriority, Uuid, Weekday,
@@ -33,7 +36,7 @@ use tabula_store::Outcome;
 
 use super::super::edits::*;
 use super::super::forms::*;
-use super::super::views::{library_view, week_view};
+use super::super::views::{absence_view, library_view, week_view};
 use super::{NOW, id};
 use crate::commands::{CommandError, ErrorCode};
 use crate::state::{AppState, ChangeError, Changed, Dev, Step};
@@ -632,6 +635,666 @@ fn what_is_stored_already_does_not_block_a_form() {
     assert_eq!(problems, expected);
 }
 
+fn grade(run: &Run, value: &str) -> GradeInput {
+    GradeInput {
+        subject_id: Some(run.subject()),
+        title: "Test".to_owned(),
+        value: value.to_owned(),
+        weight: "1".to_owned(),
+        date: "2026-10-12".to_owned(),
+        exam_id: None,
+    }
+}
+
+fn at(field: &str, problem: FieldProblem) -> Vec<(String, FieldProblem)> {
+    vec![(field.to_owned(), problem)]
+}
+
+#[test]
+fn an_exam_is_finished_with_its_result_and_opened_again() {
+    let run = Run::new();
+    let made = run.saved(|state| create_exam(state, &exam("Midterm"))).id;
+    let is_done = || {
+        let data = run.data().expect("data");
+        let mut exams = data.exams.iter();
+        let exam = exams.find(|item| item.id.to_string() == made);
+        exam.expect("exam").completed_at.is_some()
+    };
+    let grades = || {
+        let data = run.data().expect("data");
+        let live = data.grades.iter().filter(|item| !item.meta.is_deleted);
+        live.filter(|item| item.exam_id.is_some_and(|id| id.to_string() == made))
+            .count()
+    };
+    let wrong = grade(&run, "good");
+    let problems = run.problems(|state| complete_exam_command(state, &made, Some(&wrong)));
+    assert_eq!(problems, at("value", FieldProblem::GradeInvalid));
+    assert!(!is_done(), "both or none");
+
+    let result = grade(&run, "1,5");
+    let saved = run.saved(|state| complete_exam_command(state, &made, Some(&result)));
+    let entities: Vec<_> = saved.changed.iter().map(|item| &*item.entity).collect();
+    assert_eq!(entities, ["exam", "grade"]);
+    assert_eq!((is_done(), grades()), (true, 1));
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!((is_done(), grades()), (false, 0), "one step");
+    run.saved(|state| complete_exam_command(state, &made, None));
+    run.saved(|state| reopen_exam_command(state, &made));
+    assert!(!is_done());
+}
+
+#[test]
+fn grades_are_created_changed_and_deleted() {
+    let run = Run::new();
+    let made = run
+        .saved(|state| create_grade(state, &grade(&run, "1,25")))
+        .id;
+    let opened = grade_form(&run, &made).expect("form");
+    assert_eq!(opened.value, "1.25");
+    let form = GradeInput {
+        weight: "2.5".to_owned(),
+        ..opened.clone()
+    };
+    run.saved(|state| update_grade(state, &made, &opened, &form));
+    assert_eq!(grade_form(&run, &made).expect("form"), form);
+    let wrong = GradeInput {
+        subject_id: None,
+        value: "1001".to_owned(),
+        weight: "0".to_owned(),
+        ..form.clone()
+    };
+    let problems = run.problems(|state| update_grade(state, &made, &form, &wrong));
+    let expected = [
+        at("subjectId", FieldProblem::SubjectMissing),
+        at("value", FieldProblem::GradeInvalid),
+        at("weight", FieldProblem::WeightInvalid),
+    ];
+    assert_eq!(problems, expected.concat());
+    let foreign = GradeInput {
+        exam_id: Some("7AB0DE30-0000-4000-8000-00000000FFFF".to_owned()),
+        ..grade(&run, "1")
+    };
+    let refusal = run.refused(|state| create_grade(state, &foreign));
+    assert_eq!(refusal.reason, RefusalReason::NotFound);
+    run.saved(|state| delete_grade_command(state, &made));
+    assert!(grade_form(&run, &made).is_err());
+}
+
+#[test]
+fn a_revision_plan_is_proposed_saved_and_replaced() {
+    let run = Run::new();
+    let form = ExamInput {
+        topics: vec!["Vectors".to_owned(), "Matrices".to_owned()],
+        ..exam("Midterm")
+    };
+    let made = run.saved(|state| create_exam(state, &form)).id;
+    let before = run.encoded();
+    let proposal = study_plan(&run, &made, None).expect("plan");
+    assert_eq!((proposal.options.sessions, proposal.unplaced), (2, 0));
+    assert_eq!(run.encoded(), before, "only a proposal");
+    let topics: Vec<_> = proposal
+        .sessions
+        .iter()
+        .map(|item| item.topic.clone())
+        .collect();
+    assert_eq!(
+        topics,
+        [Some("Vectors".to_owned()), Some("Matrices".to_owned())]
+    );
+    let options = StudyOptionsInput {
+        sessions: 1,
+        minutes: 25,
+        ..proposal.options.clone()
+    };
+    let shorter = study_plan(&run, &made, Some(&options)).expect("plan");
+    assert_eq!((shorter.sessions.len(), &shorter.options), (1, &options));
+    let options = StudyOptionsInput {
+        sessions: u32::MAX,
+        minutes: u16::MAX,
+        ..options
+    };
+    study_plan(&run, &made, Some(&options)).expect("within bounds");
+
+    run.saved(|state| set_study_plan_command(state, &made, &proposal.sessions));
+    let sessions = study_sessions(&run, &made).expect("sessions").sessions;
+    let titles: Vec<_> = sessions.iter().map(|task| &*task.title).collect();
+    assert_eq!(titles, ["Vectors", "Matrices"]);
+    assert_eq!(
+        sessions[0].study_start.as_ref(),
+        Some(&proposal.sessions[0].start)
+    );
+    run.saved(|state| set_study_plan_command(state, &made, &shorter.sessions));
+    assert_eq!(
+        study_sessions(&run, &made)
+            .expect("sessions")
+            .sessions
+            .len(),
+        1
+    );
+
+    let one = &proposal.sessions[0];
+    let set = |sessions: Vec<StudySessionInput>| {
+        let refusal = run.refused(|state| set_study_plan_command(state, &made, &sessions));
+        let error = &refusal.fields[0];
+        assert_eq!(error.field, "sessions");
+        (error.index, error.problem)
+    };
+    let with = |start: &str, end: &str| StudySessionInput {
+        start: start.to_owned(),
+        end: end.to_owned(),
+        ..one.clone()
+    };
+    let invalid = (Some(1), FieldProblem::Invalid);
+    assert_eq!(set(vec![one.clone(), one.clone()]), invalid, "twice");
+    assert_eq!(set(vec![one.clone(), with("06:00", "06:04")]), invalid);
+    let turned = (Some(1), FieldProblem::EndNotAfterStart);
+    assert_eq!(set(vec![one.clone(), with("06:00", "05:00")]), turned);
+    let many = (None, FieldProblem::TooManyParts);
+    assert_eq!(set(vec![one.clone(); 21]), many);
+    let error = study_plan(&run, &id("22"), None).unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
+}
+
+#[test]
+fn a_day_change_is_replaced_in_one_step() {
+    let run = Run::new();
+    let timetable = run.timetable();
+    let cancel = DayChangeInput::CancelLesson {
+        lesson_id: id("22"),
+    };
+    let made = run
+        .saved(|state| create_day_change(state, &timetable, "2026-10-20", &cancel))
+        .id;
+    let list = || day_changes(&run, &timetable).expect("list");
+    let before = list();
+    let day_off = DayChangeInput::CancelDay {
+        note: Some("Trip".to_owned()),
+    };
+    let new = run
+        .saved(|state| update_day_change(state, &made, "2026-10-21", &day_off))
+        .id;
+    assert_eq!(new, made);
+    let after = list();
+    assert_eq!(after.changes.len(), before.changes.len());
+    let own = after.changes.iter().find(|item| item.id == new);
+    let own = own.expect("the new one");
+    assert_eq!(
+        (&*own.date, own.change.as_ref()),
+        ("2026-10-21", Some(&day_off))
+    );
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!(list(), before, "one undo");
+    // A wrong new one leaves the old one.
+    let wrong = DayChangeInput::ModifyLesson {
+        lesson_id: "7AB0DE30-0000-4000-8000-00000000FFFF".to_owned(),
+        patch: LessonPatchInput {
+            subject_id: None,
+            slot: None,
+            room: Some("Gym".to_owned()),
+            building: None,
+            teacher: None,
+            lesson_type: None,
+            notes: None,
+            bring_list: None,
+        },
+    };
+    let refusal = run.refused(|state| update_day_change(state, &made, "2026-10-20", &wrong));
+    assert_eq!(refusal.reason, RefusalReason::Rejected);
+    // The same again is no edit.
+    let told = run.told();
+    let same = update_day_change(&run, &made, "2026-10-20", &cancel).expect("answer");
+    let EditAnswer::Saved(same) = same else {
+        panic!("{same:?}")
+    };
+    assert_eq!(
+        (same.id, same.changed.len(), run.told()),
+        (made.clone(), 0, told)
+    );
+    run.saved(|state| delete_day_change_command(state, &made));
+    let refusal = run.refused(|state| update_day_change(state, &made, "2026-10-21", &day_off));
+    assert_eq!(refusal.reason, RefusalReason::Deleted);
+}
+
+/// The same extra lesson is changed on two devices that are offline.
+#[test]
+fn an_extra_lesson_changed_on_two_devices_stays_one() {
+    let run = Run::new();
+    let (timetable, subject) = (run.timetable(), run.subject());
+    let extra = |room: &str| DayChangeInput::AddLesson {
+        lesson: OneOffLessonInput {
+            subject_id: subject.clone(),
+            slot: slot("17:00", "17:45"),
+            room: Some(room.to_owned()),
+            building: None,
+            teacher: None,
+            lesson_type: None,
+            notes: None,
+            bring_list: Vec::new(),
+        },
+    };
+    let made = run
+        .saved(|state| create_day_change(state, &timetable, "2026-10-20", &extra("1")))
+        .id;
+    let base = Database::clone(&run.data().expect("data"));
+    let id: Id<tabula_core::ScheduleOverride> = made.parse().expect("id");
+    let answer = run.saved(|state| update_day_change(state, &made, "2026-10-20", &extra("2")));
+    assert_eq!(answer.changed[0].count, 1, "one record, in place");
+
+    let clock = HybridLogicalClock::new(99, base.latest_timestamp());
+    let calendar = run.calendar();
+    let mut edit = Editing::new(&base, &clock, &calendar, NOW + 1000);
+    let change = extra("3").read(&mut Check::default()).expect("a change");
+    let date = "2026-10-20".parse().expect("date");
+    let timetable = timetable.parse().expect("id");
+    add_day_change(&mut edit, id, timetable, date, &change).expect("allowed");
+    let other = edit.finish().expect("allowed").database;
+    let merged = merge_databases(&run.data().expect("data"), &other).expect("merged");
+    let week = week_view(&merged, &calendar, NOW, Some("2026-10-20"), None).expect("answer");
+    let days = week.week.expect("week").days;
+    let lessons = days.iter().flat_map(|day| &day.lessons);
+    let own = lessons.filter(|item| item.status == "added" && item.start_time == "17:00");
+    let own: Vec<_> = own
+        .map(|item| (item.id.clone(), item.room.clone()))
+        .collect();
+    assert_eq!(own, [(format!("override:{made}"), Some("3".to_owned()))]);
+}
+
+#[test]
+fn finishing_an_exam_twice_makes_one_grade() {
+    let run = Run::new();
+    let made = run.saved(|state| create_exam(state, &exam("Midterm"))).id;
+    run.saved(|state| complete_exam_command(state, &made, None));
+    // Finished without a result: it can still get one.
+    let result = grade(&run, "1,5");
+    run.saved(|state| complete_exam_command(state, &made, Some(&result)));
+    let (told, before) = (run.told(), run.encoded());
+    for again in [&result, &grade(&run, "2")] {
+        let answer = complete_exam_command(&run, &made, Some(again)).expect("answer");
+        let EditAnswer::Saved(answer) = answer else {
+            panic!("{answer:?}")
+        };
+        assert!(answer.changed.is_empty());
+    }
+    assert_eq!((run.told(), run.encoded()), (told, before));
+    // Opened again, it can have its next result.
+    run.saved(|state| reopen_exam_command(state, &made));
+    let saved = run.saved(|state| complete_exam_command(state, &made, Some(&result)));
+    assert_eq!(saved.changed.len(), 2);
+}
+
+#[test]
+fn absences_outside_the_period_are_not_listed() {
+    let run = Run::new();
+    run.saved(|state| set_absence(state, &id("22"), "2026-10-13", true));
+    let is_listed = || {
+        let records = absence_list(&run).expect("list").records;
+        let mut own = records.iter().filter(|item| item.lesson_id == id("22"));
+        own.any(|item| item.date == "2026-10-13")
+    };
+    let period = |start: &str, end: &str| {
+        let opened = absence_settings_form(&run).expect("form");
+        let form = AbsenceSettingsInput {
+            period: AbsencePeriodInput::Range {
+                start: start.to_owned(),
+                end: end.to_owned(),
+            },
+            ..opened.clone()
+        };
+        run.saved(|state| update_absence_settings(state, &opened, &form));
+    };
+    period("2026-10-13", "2026-10-13");
+    assert!(is_listed());
+    period("2026-10-14", "2026-10-31");
+    assert!(!is_listed());
+}
+
+fn bell(name: &str, count: usize, weekdays: Vec<i64>) -> BellInput {
+    let period = |index: usize| PeriodInput {
+        id: None,
+        label: None,
+        // The first 14 overlap, the others follow one another.
+        start: format!("{}:{index:02}", if index < 14 { "08" } else { "13" }),
+        end: match index < 14 {
+            true => "12:00".to_owned(),
+            false => format!("13:{:02}", index + 1),
+        },
+        kind: "lesson".to_owned(),
+    };
+    BellInput {
+        id: None,
+        name: name.to_owned(),
+        periods: (0..count).map(period).collect(),
+        weekdays,
+    }
+}
+
+fn free_timetable(run: &Run) -> String {
+    let form = new_timetable("Free", NewTimesInput::Free { minutes: 45 });
+    run.saved(|state| create_timetable(state, &form)).id
+}
+
+/// One more of everything than is allowed, then the greatest form, with as many overlaps as it may have.
+#[test]
+fn bell_schedules_are_bounded_and_so_is_the_answer() {
+    let run = Run::new();
+    let free = free_timetable(&run);
+    let bells = |schedules: usize, periods| BellsInput {
+        usual: bell("Usual", periods, Vec::new()),
+        others: vec![bell("Other", periods, Vec::new()); schedules - 1],
+    };
+    let save =
+        |form: &BellsInput| run.problems(|state| save_bells_command(state, &free, None, form));
+    let many = FieldProblem::TooManyParts;
+    assert_eq!(save(&bells(21, 1)), at("others", many));
+    assert_eq!(save(&bells(1, 41)), at("usual", many));
+    let mut wrong = bells(1, 1);
+    wrong.usual.weekdays = vec![1];
+    assert_eq!(save(&wrong), at("usual", FieldProblem::Invalid));
+    let mut wrong = bells(1, 15);
+    wrong.usual.periods[14] = wrong.usual.periods[0].clone();
+    assert_eq!(save(&wrong), at("usual.periods", FieldProblem::Invalid));
+    let mut wrong = bells(1, 1);
+    let period = PeriodInput {
+        start: "x".to_owned(),
+        ..wrong.usual.periods[0].clone()
+    };
+    wrong.usual.periods = vec![period; 5000];
+    assert_eq!(save(&wrong).len(), 100, "errors are bounded too");
+    let times = NewTimesInput::Bells {
+        first_start: "08:00".to_owned(),
+        lesson_minutes: 1,
+        break_minutes: Vec::new(),
+        lessons: 41,
+    };
+    let form = new_timetable("Long", times);
+    let problems = run.problems(|state| create_timetable(state, &form));
+    assert_eq!(problems, at("times", many));
+
+    // Generous for a debug build on a busy machine; without the limits it took more than a minute.
+    let started = std::time::Instant::now();
+    let form = bells(20, 40);
+    let saved = run.saved(|state| save_bells_command(state, &free, None, &form));
+    assert_eq!(saved.warnings.len(), 100);
+    assert!(serde_json::to_string(&saved).expect("JSON").len() < 50_000);
+    run.saved(|state| create_task(state, &task("Next")));
+    for _ in 0..2 {
+        let undone = take_back(&run, Step::Undo).expect("undone");
+        assert_eq!(undone.outcome, UndoOutcome::Done);
+    }
+    let took = started.elapsed();
+    println!("greatest bell form, one more edit and two undos: {took:?}");
+    assert!(took.as_secs() < 20, "{took:?}");
+}
+
+/// What the web view says it opened is no excuse for going beyond a limit.
+#[test]
+fn an_invented_opened_form_does_not_lift_the_limits() {
+    let run = Run::new();
+    let own = run.timetable();
+    let free = free_timetable(&run);
+    let long = "x".repeat(LONG);
+    let mut form = BellsInput {
+        usual: bell(&long, 1, Vec::new()),
+        others: Vec::new(),
+    };
+    form.usual.id = Some("7AB0DE30-0000-4000-8000-00000000AAAA".to_owned());
+    let before = run.encoded();
+    // Free times by now: both are shown, nothing is saved.
+    let answer = save_bells_command(&run, &free, Some(&form), &form).expect("answer");
+    let both = ChangedMeanwhile {
+        yours: AnyForm::Bells(form.clone()),
+        current: AnyForm::Timetable(timetable_form(&run, &free).expect("form")),
+    };
+    assert_eq!(answer, EditAnswer::Changed(Box::new(both)));
+    assert_eq!(run.encoded(), before);
+
+    // A list with a long part that the invented opened form has too.
+    let not_stored = |answer: Result<EditAnswer, CommandError>| {
+        let answer = answer.expect("no failure");
+        assert!(!matches!(answer, EditAnswer::Saved(_)), "{answer:?}");
+        assert!(!run.encoded().contains(&long));
+    };
+    let mut opened = bells_form(&run, &own).expect("answer").form.expect("form");
+    opened.usual.name.clone_from(&long);
+    let mut form = opened.clone();
+    form.usual.periods[0].label = Some("First".to_owned());
+    not_stored(save_bells_command(&run, &own, Some(&opened), &form));
+    let made = run.saved(|state| create_task(state, &task("Essay"))).id;
+    let opened = TaskInput {
+        subtasks: vec![SubtaskInput {
+            id: Some(made.clone()),
+            title: long.clone(),
+            is_done: false,
+        }],
+        ..task("Essay")
+    };
+    let mut form = opened.clone();
+    form.subtasks[0].is_done = true;
+    not_stored(update_task(&run, &made, &opened, &form));
+    run.saved(|state| delete_task_command(state, &made));
+    not_stored(update_task(&run, &made, &opened, &form));
+}
+
+#[test]
+fn absence_settings_limits_and_marks() {
+    let run = Run::new();
+    let opened = absence_settings_form(&run).expect("form");
+    let form = AbsenceSettingsInput {
+        is_enabled: true,
+        mode: "perCourse".to_owned(),
+        default_allowance: Some(3),
+        period: AbsencePeriodInput::SchoolYear,
+        type_allowances: BTreeMap::from([("lecture".to_owned(), 5)]),
+        untracked_types: vec!["lab".to_owned()],
+    };
+    run.saved(|state| update_absence_settings(state, &opened, &form));
+    assert_eq!(absence_settings_form(&run).expect("form"), form);
+    let save = |change: &dyn Fn(&mut AbsenceSettingsInput)| {
+        let mut wrong = form.clone();
+        change(&mut wrong);
+        let refusal = run.refused(|state| update_absence_settings(state, &form, &wrong));
+        let fields = refusal.fields.into_iter();
+        fields
+            .map(|error| (error.field, error.problem))
+            .collect::<Vec<_>>()
+    };
+    let wrong = FieldProblem::Invalid;
+    assert_eq!(
+        save(&|form| form.mode = "newer".to_owned()),
+        at("mode", wrong)
+    );
+    let found = save(&|form| form.default_allowance = Some(1000));
+    assert_eq!(found, at("defaultAllowance", wrong));
+    let found = save(&|form| form.untracked_types.push("x".to_owned()));
+    assert_eq!(found, at("untrackedTypes", wrong));
+    let found = save(&|form| form.type_allowances.extend([("x".to_owned(), 1)]));
+    assert_eq!(found, at("typeAllowances", wrong));
+    let term = |term_id: &str| AbsencePeriodInput::Term {
+        term_id: term_id.to_owned(),
+    };
+    let missing = term("7AB0DE30-0000-4000-8000-00000000FFFF");
+    let found = save(&|form| form.period = missing.clone());
+    assert_eq!(found, at("period", FieldProblem::NotFound));
+    let empty = AbsencePeriodInput::Range {
+        start: "2026-10-02".to_owned(),
+        end: "2026-10-01".to_owned(),
+    };
+    let found = save(&|form| form.period = empty.clone());
+    assert_eq!(found, at("period", wrong));
+    let mut newer = form.clone();
+    newer.period = AbsencePeriodInput::Unknown;
+    let error = update_absence_settings(&run, &form, &newer).unwrap_err();
+    assert_eq!(error.code, ErrorCode::InvalidArgument);
+
+    let subject = run.subject();
+    let own = || {
+        subject_allowances(&run, &subject)
+            .expect("limits")
+            .allowances
+    };
+    let before = own();
+    let set = |kind, limit| {
+        move |state: &AppState| {
+            set_subject_allowance_command(state, &run_subject(state), kind, limit)
+        }
+    };
+    run.saved(set(Some("lecture"), Some(7)));
+    run.saved(set(None, Some(4)));
+    assert_eq!((own().get("lecture"), own().get("")), (Some(&7), Some(&4)));
+    let refusal = run.refused(set(None, Some(-1)));
+    assert_eq!(refusal.fields[0].field, "allowance");
+    let error = set(Some("newer"), Some(1))(&run).unwrap_err();
+    assert_eq!(error.code, ErrorCode::InvalidArgument);
+    run.saved(set(Some("lecture"), None));
+    run.saved(set(None, None));
+    assert_eq!(own(), before);
+
+    let marks = || absence_list(&run).expect("list").records;
+    let count = marks().len();
+    run.saved(|state| set_absence(state, &id("22"), "2026-10-13", true));
+    let list = marks();
+    assert_eq!(list.len(), count + 1);
+    let mark = list.iter().find(|item| item.lesson_id == id("22"));
+    let mark = mark.expect("listed");
+    assert_eq!((&*mark.date, mark.is_cancelled), ("2026-10-13", false));
+    assert!(mark.subject.is_some());
+    let summary = absence_view(&run.data().expect("data"), &run.calendar(), NOW);
+    let total = summary.summary.expect("summary").total;
+    assert_eq!(usize::try_from(total), Ok(list.len()), "the same marks");
+    let timetable = run.timetable();
+    let cancel = DayChangeInput::CancelLesson {
+        lesson_id: id("22"),
+    };
+    run.saved(|state| create_day_change(state, &timetable, "2026-10-13", &cancel));
+    assert!(
+        marks()
+            .iter()
+            .any(|item| item.lesson_id == id("22") && item.is_cancelled)
+    );
+}
+
+fn run_subject(state: &AppState) -> String {
+    let data = state.data().expect("data");
+    let timetable = data.active_timetable().expect("active").id;
+    let mut subjects = data.subjects.iter();
+    let subject = subjects.find(|item| item.timetable_id == timetable);
+    subject.expect("subject").id.to_string()
+}
+
+#[test]
+fn bell_schedules_are_one_form() {
+    let run = Run::new();
+    let timetable = run.timetable();
+    let answer = bells_form(&run, &timetable).expect("answer");
+    let opened = answer.form.expect("bell schedules");
+    assert!(!answer.usage.is_empty());
+    let mut short = opened.usual.clone();
+    short.id = None;
+    short.name = "Short day".to_owned();
+    short.weekdays = vec![5];
+    let mut form = opened.clone();
+    for other in &mut form.others {
+        other.weekdays.retain(|day| *day != 5);
+    }
+    form.others.push(short);
+    run.saved(|state| save_bells_command(state, &timetable, Some(&opened), &form));
+    let read = || bells_form(&run, &timetable).expect("answer").form;
+    let opened = read().expect("form");
+    let found = opened.others.iter().find(|item| item.name == "Short day");
+    assert_eq!(found.expect("saved").weekdays, [5]);
+
+    // The same period is wrong in the second schedule only, and named there.
+    let mut wrong = opened.clone();
+    let last = wrong
+        .others
+        .iter()
+        .position(|item| item.name == "Short day");
+    let last = last.expect("position");
+    wrong.others[last].periods[1].end = wrong.others[last].periods[1].start.clone();
+    wrong.others[last].name = " ".to_owned();
+    let save = |form: &BellsInput| {
+        run.refused(|state| save_bells_command(state, &timetable, Some(&opened), form))
+    };
+    let error = |field: &str, index, problem| FieldError {
+        field: field.to_owned(),
+        index,
+        problem,
+    };
+    let path = format!("others.{last}");
+    let expected = [
+        error(&path, None, FieldProblem::NameMissing),
+        error(
+            &format!("{path}.periods"),
+            Some(1),
+            FieldProblem::EndNotAfterStart,
+        ),
+    ];
+    assert_eq!(save(&wrong).fields, expected);
+    let mut wrong = opened.clone();
+    wrong.usual.periods.clear();
+    wrong.usual.name.clear();
+    let expected = [
+        error("usual", None, FieldProblem::NameMissing),
+        error("usual", None, FieldProblem::LessonPeriodMissing),
+    ];
+    assert_eq!(save(&wrong).fields, expected);
+    // A period that lessons need.
+    let mut wrong = opened.clone();
+    let used = answer.usage.keys().next().expect("used");
+    let has = |id: &Option<String>| id.as_ref() == Some(used);
+    wrong.usual.periods.retain(|period| !has(&period.id));
+    assert_eq!(save(&wrong).reason, RefusalReason::InUse);
+    // A day with two schedules.
+    let mut wrong = opened.clone();
+    let mut twice = wrong.others[last].clone();
+    twice.id = None;
+    wrong.others.push(twice);
+    let path = format!("others.{}", wrong.others.len() - 1);
+    assert_eq!(
+        save(&wrong).fields,
+        [error(&path, None, FieldProblem::Invalid)]
+    );
+
+    // Another timetable's schedules are not there for this form, and free times have none.
+    let new = new_timetable("Free", NewTimesInput::Free { minutes: 45 });
+    let free = run.saved(|state| create_timetable(state, &new)).id;
+    assert_eq!(bells_form(&run, &free).expect("answer").form, None);
+    let refusal = run.refused(|state| save_bells_command(state, &free, None, &opened));
+    assert_eq!(refusal.reason, RefusalReason::NotFound);
+    let mut first = opened.clone();
+    first.others.clear();
+    first.usual.id = None;
+    run.saved(|state| save_bells_command(state, &free, None, &first));
+    let current = bells_form(&run, &free).expect("answer").form.expect("now");
+    // Opened with free times, and there are schedules by now.
+    let answer = save_bells_command(&run, &free, None, &first).expect("answer");
+    let both = ChangedMeanwhile {
+        yours: AnyForm::Bells(first),
+        current: AnyForm::Bells(current),
+    };
+    assert_eq!(answer, EditAnswer::Changed(Box::new(both)));
+}
+
+#[test]
+fn a_timetable_is_put_away_taken_back_and_chosen() {
+    let run = Run::new();
+    let first = run.timetable();
+    let new = new_timetable("Next", NewTimesInput::Free { minutes: 45 });
+    let second = run.saved(|state| create_timetable(state, &new)).id;
+    run.saved(|state| choose_timetable(state, &first));
+    assert_eq!(run.timetable(), first);
+    run.saved(|state| set_timetable_archived(state, &first, true));
+    assert_eq!(run.timetable(), second);
+    let refusal = run.refused(|state| choose_timetable(state, &first));
+    assert_eq!(refusal.reason, RefusalReason::Archived);
+    let refusal = run.refused(|state| create_subject(state, &first, &subject("Art")));
+    assert_eq!(refusal.reason, RefusalReason::Archived);
+    run.saved(|state| set_timetable_archived(state, &first, false));
+    run.saved(|state| choose_timetable(state, &first));
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!(run.timetable(), second);
+}
+
 #[test]
 fn undo_and_redo_go_back_and_forth() {
     let run = Run::new();
@@ -924,9 +1587,46 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
         put(title, kind);
         let opened = task_form(&run, &made.id).expect("form");
         put("Short", TaskKind::Todo);
-        let current = task_form(&run, &made.id).expect("form");
+        // The student did not touch the outdated value: it is not written, so it is not in the way.
         let mut form = opened.clone();
         form.notes = Some(format!("A page, {}", opened.kind));
+        run.saved(|state| update_task(state, &made.id, &opened, &form));
+        let mut merged = task_form(&run, &made.id).expect("form");
+        assert_eq!((&*merged.title, &*merged.kind), ("Short", "todo"));
+        assert_eq!(merged.notes, form.notes);
+        // What the student does wrong stays a refusal.
+        form.notes = Some("x".repeat(LONG));
+        let problems = run.problems(|state| update_task(state, &made.id, &opened, &form));
+        assert!(problems.contains(&("notes".to_owned(), FieldProblem::TooLong)));
+
+        // A list with an outdated value in it, which the student did change.
+        let part = |title: &str| SubtaskInput {
+            id: Some(id.to_string()),
+            title: title.to_owned(),
+            is_done: false,
+        };
+        let parts = |title: &str| {
+            let change = |edit: &mut Editing| {
+                let mut tasks = edit.database().tasks.iter();
+                let stored = tasks.find(|task| task.id == id).expect("task");
+                let opened = TaskForm::of(stored);
+                let mut form = opened.clone();
+                form.subtasks = vec![SubtaskForm {
+                    id: id.to_string().parse().expect("id"),
+                    title: title.to_owned(),
+                    is_done: false,
+                }];
+                save_task(edit, id, Some(&opened), &form)
+            };
+            run.change(Step::Edit("test", &change)).expect("stored");
+        };
+        parts(&long);
+        let opened = task_form(&run, &made.id).expect("form");
+        parts("Short");
+        let current = task_form(&run, &made.id).expect("form");
+        assert_eq!(current.subtasks, [part("Short")]);
+        let mut form = opened.clone();
+        form.subtasks[0].is_done = true;
         let (told, before) = (run.told(), run.encoded());
         let answer = update_task(&run, &made.id, &opened, &form).expect("no failure");
         let both = ChangedMeanwhile {
@@ -935,17 +1635,10 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
         };
         assert_eq!(answer, EditAnswer::Changed(Box::new(both)));
         assert_eq!((run.told(), run.encoded()), (told, before));
-        // The way out, and what the student does wrong stays a refusal.
-        let mut merged = current.clone();
-        merged.notes.clone_from(&form.notes);
+        // The way out.
+        merged.clone_from(&current);
+        merged.subtasks[0].is_done = true;
         run.saved(|state| update_task(state, &made.id, &current, &merged));
-        form.notes = Some("x".repeat(LONG));
-        let problems = run.problems(|state| update_task(state, &made.id, &opened, &form));
-        assert!(problems.contains(&("notes".to_owned(), FieldProblem::TooLong)));
-        // With the outdated value replaced by the student, there is nothing in the way.
-        form = opened.clone();
-        (form.title, form.kind) = ("Poem".to_owned(), "homework".to_owned());
-        run.saved(|state| update_task(state, &made.id, &opened, &form));
     }
     // Other newer values stay, and the form is saved.
     let opened = task_form(&run, &made.id).expect("form");
@@ -1174,7 +1867,7 @@ fn step(run: &Run, mirror: &mut Mirror, dice: &mut Dice) -> &'static str {
         EditAnswer::Saved(saved) => (true, saved.id.parse().expect("ID")),
         EditAnswer::Refused(_) | EditAnswer::Changed(_) => (false, Uuid::from_bytes([9; 16])),
     };
-    let (name, (accepted, _), expected) = match dice.roll(20) {
+    let (name, (accepted, _), expected) = match dice.roll(26) {
         0 | 1 => {
             let part = dice.uuid();
             let subject = dice.pick::<tabula_core::Subject>(&data).map(|item| item.id);
@@ -1540,6 +2233,79 @@ fn step(run: &Run, mirror: &mut Mirror, dice: &mut Dice) -> &'static str {
                 }
             }
         }
+        20 | 21 => {
+            let Some(stored) = dice.pick::<tabula_core::Exam>(&data) else {
+                return "";
+            };
+            let id = stored.id;
+            if stored.completed_at.is_some() {
+                let answer = made(reopen_exam_command(run, &id.to_string()));
+                let same = mirror.edit(|edit| reopen_exam(edit, id));
+                ("reopen_exam", answer, same)
+            } else {
+                // Without a result: the ID of its grade is not in the answer.
+                let answer = made(complete_exam_command(run, &id.to_string(), None));
+                let same = mirror.edit(|edit| complete_exam(edit, id));
+                ("complete_exam", answer, same)
+            }
+        }
+        22 => {
+            let Some(subject) = dice.pick::<tabula_core::Subject>(&data) else {
+                return "";
+            };
+            let value = ["1,5", "2", "x"][dice.roll(3)].to_owned();
+            let form = GradeInput {
+                subject_id: Some(subject.id.to_string()),
+                date: day,
+                ..grade(run, &value)
+            };
+            let answer = made(create_grade(run, &form));
+            let form = GradeForm {
+                title: "Test".to_owned(),
+                value,
+                ..GradeForm::new(Some(subject.id), None, date)
+            };
+            let same = mirror.edit(|edit| save_grade(edit, Id::new(answer.1), None, &form));
+            ("create_grade", answer, same)
+        }
+        23 => {
+            let Some(stored) = dice.pick::<tabula_core::Exam>(&data) else {
+                return "";
+            };
+            let id = stored.id;
+            let plan = study_plan(run, &id.to_string(), None).expect("plan");
+            let answer = made(set_study_plan_command(run, &id.to_string(), &plan.sessions));
+            let planner = StudyPlanner::new(&data, &mirror.calendar, id, NOW).expect("planner");
+            let plan = planner.plan(planner.options());
+            let same = mirror.edit(|edit| set_study_plan(edit, id, &plan.sessions));
+            ("set_study_plan", answer, same)
+        }
+        24 => {
+            let Some(stored) = dice.pick::<tabula_core::ScheduleOverride>(&data) else {
+                return "";
+            };
+            let (id, timetable) = (stored.id, stored.timetable_id);
+            let change = DayChangeInput::CancelDay { note: None };
+            let answer = made(update_day_change(run, &id.to_string(), &day, &change));
+            let change = OverrideChange::CancelDay { note: None };
+            let same = mirror.edit(|edit| add_day_change(edit, id, timetable, date, &change));
+            ("update_day_change", answer, same)
+        }
+        25 => {
+            let Some(stored) = dice.pick::<tabula_core::Subject>(&data) else {
+                return "";
+            };
+            let (id, limit) = (stored.id, i64::try_from(dice.roll(3)).expect("small") - 1);
+            let id_text = id.to_string();
+            let answer = made(set_subject_allowance_command(
+                run,
+                &id_text,
+                None,
+                Some(limit),
+            ));
+            let same = mirror.edit(|edit| set_subject_allowance(edit, id, None, Some(limit)));
+            ("set_subject_allowance", answer, same)
+        }
         18 => {
             take_back(run, Step::Undo).expect("undone");
             mirror.take_back(false);
@@ -1558,7 +2324,7 @@ fn step(run: &Run, mirror: &mut Mirror, dice: &mut Dice) -> &'static str {
 #[test]
 fn random_commands_store_what_the_core_alone_makes() {
     let mut done = BTreeSet::new();
-    for seed in 0..12 {
+    for seed in 0..16 {
         let run = Run::new();
         let mut mirror = Mirror {
             data: Database::clone(&run.data().expect("data")),
@@ -1585,7 +2351,7 @@ fn random_commands_store_what_the_core_alone_makes() {
             undo.is_some()
         );
     }
-    // 20 commands, undo and redo, and the empty name of a step without a record to pick.
+    // 26 commands, undo and redo, and the empty name of a step without a record to pick.
     done.remove("");
-    assert_eq!(done.len(), 22, "{done:?}");
+    assert_eq!(done.len(), 28, "{done:?}");
 }

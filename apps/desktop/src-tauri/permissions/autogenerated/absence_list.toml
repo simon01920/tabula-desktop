@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-absence-list"
+description = "Enables the absence_list command without any pre-configured scope."
+commands.allow = ["absence_list"]
+
+[[permission]]
+identifier = "deny-absence-list"
+description = "Denies the absence_list command without any pre-configured scope."
+commands.deny = ["absence_list"]

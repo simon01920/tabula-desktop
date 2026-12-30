@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bells-form"
+description = "Enables the bells_form command without any pre-configured scope."
+commands.allow = ["bells_form"]
+
+[[permission]]
+identifier = "deny-bells-form"
+description = "Denies the bells_form command without any pre-configured scope."
+commands.deny = ["bells_form"]
