@@ -1,8 +1,8 @@
 # Automatic updates
 
-Status: specification, 2026-12-30, corrected after the [review](../reviews/2026-12-30-updates-spec.md) (pass with conditions). **Nothing here is built.** Pulled forward from M4 by the owner ([../DECISIONS.md](../DECISIONS.md)). The interface (section 6) is **drawn, owner's approval pending**. Related: [SECURITY.md](SECURITY.md) §11, [RECOVERY_AND_MIGRATION.md](RECOVERY_AND_MIGRATION.md) §2 and §5, [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) §8, [PRIVACY.md](PRIVACY.md), [READ_ALOUD.md](READ_ALOUD.md), [../PERFORMANCE.md](../PERFORMANCE.md), [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), [../SECRETS_MAP.md](../SECRETS_MAP.md).
+Status: specification, 2026-12-30, corrected after the [review](../reviews/2026-12-30-updates-spec.md) (pass with conditions). **Step 1 of section 10 is built and reviewed** (contract and update logic in Rust); everything else is not. Pulled forward from M4 by the owner ([../DECISIONS.md](../DECISIONS.md)). The interface (section 6) is **drawn and approved by the owner** (2026-12-30). Related: [SECURITY.md](SECURITY.md) §11, [RECOVERY_AND_MIGRATION.md](RECOVERY_AND_MIGRATION.md) §2 and §5, [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) §8, [PRIVACY.md](PRIVACY.md), [READ_ALOUD.md](READ_ALOUD.md), [../PERFORMANCE.md](../PERFORMANCE.md), [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), [../SECRETS_MAP.md](../SECRETS_MAP.md).
 
-**V [n]** = VERIFIED: read at source n on 2026-12-30 (list at the end). **P** = PROPOSED: our design. **U** = UNVERIFIED: must be tried before we rely on it. In a table the mark is in the last column or at the end of the cell.
+**V [n]** = VERIFIED: read at source n on 2026-12-30 (list at the end). **P** = PROPOSED: our design. **U** = UNVERIFIED: must be tried before we rely on it. In a table the mark is in the last column or at the end of the cell. **"V, built in step 1"** = confirmed by the code of step 1 and its security review.
 
 ## 1. The design in short (P)
 
@@ -108,7 +108,7 @@ The text inside, unfolded:
 }
 ```
 
-- The inner text is the plugin's own format (V [2]) plus `tabula`. **The app fetches it itself**, with a size limit of 256 KB, checks the signature with `minisign-verify` (the library the plugin uses, V [3]) and passes the text to `restore_update`. The plugin's own `check` is not used.
+- The inner text is the plugin's own format (V [2]) plus `tabula`. **The app fetches it itself**, with a size limit of 256 KB, checks the signature with `minisign-verify` (the library the plugin uses, V [3]) and passes the text to `restore_update`. The plugin's own `check` is not used. The app installs the TLS provider (`ring`) itself, because only the plugin's unused `check` does. The target is set to the plain entry (`windows-x86_64`); by itself the plugin tries `…-nsis` first (V, built in step 1).
 - Checks, in this order: signed by a key that may sign manifests (4.1) → `kind` → `channel` is the chosen one → `sequence` → the rest. `sequence` is the time of signing in seconds, so it rises by itself; the workflow refuses to publish one that is not higher.
 - **Rules for `sequence`:** the highest one seen is kept **per channel and per key**; a lower one is refused. One more than **2 days ahead** of the computer's clock is refused and **not remembered**, so nobody can block the future with a huge number. If a computer's clock is far behind, every manifest looks too new: Settings then says "Check the date of this computer".
 - **A manifest signed with the spare key outranks all others.** Once a computer has seen a valid one, it no longer accepts the manifest key of that generation (4.1).
@@ -119,7 +119,7 @@ The text inside, unfolded:
 
 | Topic | Rule |
 |---|---|
-| Channels | **stable** (default) and **beta**, chosen in Settings → Updates. Until the first stable release there is only beta |
+| Channels | **stable** (default) and **beta**, chosen in Settings → Updates. A signed `latest-stable.json` exists from the first day. Until one is reachable the app says "You are up to date", without an error or a check time: this applies only when the first address answers 404 and no manifest of that channel was ever seen; later a 404 is `server` (V, built in step 1) |
 | Version numbers | plain numbers without "-beta". The channel is a property of the manifest, not of the build. So a beta becomes stable by **copying its entry**: students get the very files the testers used, with the same signatures |
 | Leaving beta | nothing is downgraded. The app stays on its version until stable is newer |
 | Staged roll-out | the app draws a random number 1–100 once and keeps it on the computer; it is never sent. It takes the update when the number is within `rollout`. Suggested: 10, a day later 50, then 100. A security fix starts at 100. "Check for updates" and the recovery check (5.7) ignore the stage |
@@ -134,7 +134,7 @@ The text inside, unfolded:
 
 ### 3.6 Database version (P)
 
-- `databaseSchema` is the schema version the build writes. The app **does not take** an update whose number is lower than that of its own database.
+- `databaseSchema` is the schema version the build writes. The app **does not take** an update whose number is lower than that of its own database or the version this build writes, whichever is higher; read from the file at each check (V, built in step 1).
 - With "only newer versions" this can happen only through a release mistake. The workflow therefore also refuses a build whose number is lower than in any earlier release of either channel.
 - Order of events: backup before the installation → new app starts → verified backup and migration in one transaction ([RECOVERY_AND_MIGRATION.md](RECOVERY_AND_MIGRATION.md) §5). If the migration fails, the database is as before and the new app says so.
 - Someone who reinstalls an older version by hand gets the read-only view.
@@ -150,7 +150,7 @@ The program is 13.2 MB today ([../PERFORMANCE.md](../PERFORMANCE.md)); both spee
 | Topic | Rule | Mark |
 |---|---|---|
 | Kind | key pairs made by the Tauri CLI, protected by a password. Losing the key **or** the password ends updates for installed apps | V [2][11] |
-| **Three pairs** | *Main* key: signs program files. *Manifest* key: signs only manifests, so it can choose among files the main key has signed, but not create one. *Spare* key: may replace either; its private half is **never** put on GitHub. All public halves are compiled into the app; the plugin accepts a public key at run time (V [2]) | P |
+| **Three pairs** | *Main* key: signs program files. *Manifest* key: signs only manifests, so it can choose among files the main key has signed, but not create one. *Spare* key: may replace either; its private half is **never** put on GitHub. All public halves are compiled into the app, compared by key material, not text; the same key in two roles means no keys at all (V, built in step 1). The plugin accepts a public key at run time (V [2]) | P |
 | **Each key has one role** | **Program files: only main, or spare. Manifests: only manifest, or spare.** The app chooses the allowed keys by the kind of object first, and only then looks at which of them signed. A program signed with the manifest key is refused, and the reverse. The signed content names its kind as well: `kind` in the manifest; for a program the signed version, and the file must be an installer of this system. So the spare key, the only one with two roles, cannot be tricked either | P |
 | Who makes them | the owner, on his own computer, with the commands in section 9. Never in chat, never in the repository, never by an agent | P |
 | Backup | all private files on two USB sticks kept in different places; the passwords in the password manager, not beside the files | P |
@@ -162,7 +162,7 @@ The program is 13.2 MB today ([../PERFORMANCE.md](../PERFORMANCE.md)); both spee
 | Main or manifest key **lost** | hand-over release and its manifest signed with the **spare** | nothing |
 | Main key **leaked** | at once: remove the secret, check releases and account sessions, hand-over release signed with the spare; it no longer accepts the leaked key; `securityMinimum` raised | the security banner. A thief also needs the manifest key and a place the app reads |
 | Manifest key **leaked** | the same way and just as fast: spare-signed manifest first, it outranks the thief's at once; then the hand-over release | the next update |
-| Main **and** spare lost, manifest key still there | `manualOnly: true`: the app says it cannot update itself and opens the download page, whose address is **compiled in** | one manual reinstall; the data stays |
+| Main **and** spare lost, manifest key still there | `manualOnly: true`: the app says it cannot update itself and opens the download page, whose address is **compiled in**: GitHub's `/releases` now, the project's page later (V, built in step 1) | one manual reinstall; the data stays |
 | All lost | nothing can be announced in the app; only the website and GitHub | the same, if they hear of it |
 
 **Changing a key: generations (P).** Nobody may be left behind, also not a computer that was off for a year.
@@ -242,7 +242,7 @@ On 2026-12-30 an antivirus program deleted builds on a development computer. An 
 | Failed | silent. Again after 1 hour, then 4, then daily |
 | Never | in a development or test build, in a build without public keys, or with "Look for updates once a day" off (then only by hand) |
 
-**Time limits:** connect 10 s; manifest 15 s in all, on quitting 3 s; download: stop after 30 s without data, no limit for the whole. The plugin sets none itself (V [2][3]); the HTTP client offers all of them (V [22]). A limit that is reached is an ordinary failure and frees the way for the next request.
+**Time limits:** connect 10 s; manifest 15 s in all, on quitting 3 s; download: each attempt 2 minutes plus the size at 32 KB/s, no silence limit (V, built in step 1); measure on real HTTPS with and without antivirus web scanning. The plugin sets none itself (V [2][3]); the HTTP client offers all of them (V [22]). A limit that is reached is an ordinary failure and frees the way for the next request.
 
 ### 5.2 Download and storage (P)
 
@@ -274,10 +274,10 @@ Reminders already handed to the system appear also in the few seconds without th
 
 | Step | Detail |
 |---|---|
-| 1 Ask what is open | event `update-prepare`. The interface closes the editor's batch, waits for every acknowledgement ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) and answers. An open form with input: on Restart or Quit the usual "Discard changes?"; in the tray: stop. No answer within 10 s counts as "not ready" |
+| 1 Ask what is open | event `update-prepare`. The interface closes the editor's batch, waits for every acknowledgement ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) and answers. An open form with input: on Restart or Quit the usual "Discard changes?"; in the tray: stop. No answer within 10 s counts as "not ready", error `busy` (V, built in step 1) |
 | 2 A note batch cannot be saved | **no update.** The text stays on the screen |
 | 3 Come to rest | no new writes; wait up to 10 s for a running save, sync round, import, export or backup. If it does not end: stop, error `busy`, the update keeps waiting |
-| 4 Look once more | manifest with the 3 s limit; offline is no obstacle. Withdrawn → delete and stop. Verify the file again |
+| 4 Look once more | manifest with the 3 s limit; offline is no obstacle, except for a version from a channel the student has left (V, built in step 1). Withdrawn → delete and stop. Verify the file again |
 | 5 Back up | the verified backup "before update to X" of RECOVERY §2. If it fails: no update |
 | 6 Remember the place | window position, open page, scroll position |
 | 7 Close | tray and reminders finish as on a normal quit, then the store closes. **On Windows the app does this itself before calling the installer**, because the plugin ends the process at once and the normal exit events do not run (V [3]) |
@@ -339,7 +339,7 @@ type UpdateState =
   | "manual"       // this app cannot update itself
   | "disabled";    // development or test build
 type UpdateError =
-  | "offline" | "server" | "download" | "verification" | "diskSpace"
+  | "offline" | "server" | "clock" | "download" | "verification" | "diskSpace"
   | "unsaved" | "busy" | "backup" | "installer" | "blocked" | "internal";
 
 interface UpdateStatus {
@@ -348,7 +348,7 @@ interface UpdateStatus {
   current: { version: string; channel: Channel; commit: string };
   offer: null | {
     version: string; channel: Channel; bytes: number;
-    lines: string[];                   // notes, best language; the popover shows the first three
+    lines: string[];                   // notes in the language of the interface, else English; the popover shows the first three
     linesLanguage: string;             // differs from the app language when not translated
     publishedAt: number; security: boolean };
   progress: null | { done: number; total: number };
@@ -373,16 +373,18 @@ interface NotesEntry { version: string; publishedAt: number; lines: string[]; la
 
 | Command | Request | Answer | Allowed in |
 |---|---|---|---|
-| `update_status` | – | `UpdateStatus` | always |
+| `update_status` | `{ language }` | `UpdateStatus` | always |
 | `update_check` | – | status, now `checking` | idle, available, failed, manual |
-| `update_download` | – | status, now `downloading` | available; failed with offline, server, download, verification, diskSpace |
+| `update_download` | – | status, now `downloading` | available; failed with offline, server, clock, download, verification, diskSpace |
 | `update_later` | – | status | ready → scheduled; available → hidden for 3 days |
 | `update_restart` | – | status | ready, scheduled; for a security update also available and failed: downloads first |
 | `update_prepared` | `{ token, result: "ready" \| "unsaved" \| "cancelled" }` | – | only as the answer to `update-prepare` |
 | `update_set_options` | `{ automatic, dailyCheck, channel }` | status | always but preparing |
-| `update_notes` | – | `NotesEntry[]`, newest first: compiled-in list of past versions, plus the offer | always |
-| `update_open_page` | `{ page: "download" \| "release" }` | – | always; the addresses are compiled in |
+| `update_notes` | `{ language }` | `NotesEntry[]`, newest first: compiled-in list of past versions, plus the offer | always |
+| `update_open_page` | `{ page: "download" \| "release" }` | – | always; the addresses are compiled in: GitHub's `/releases` now, the project's page later (V, built in step 1) |
 | `update_seen` | – | status, `updatedFrom` null | after the toast |
+
+**Language of the notes** (V, built in step 1): that of the interface, else English; the system's until the interface has said it. The interface calls `update_status` again after a language change.
 
 A command in a state where it is not allowed changes nothing and answers with the present status. A command never fails for update reasons: these are in `error`.
 
@@ -396,12 +398,13 @@ A command in a state where it is not allowed changes nothing and answers with th
 | checking | idle | R | nothing newer, or not yet this computer's stage |
 | checking | available | R | newer, and automatic off (`askFirst`) or metered (`metered`) |
 | checking | downloading | R | newer, automatic on; `quiet` = true |
-| checking | failed / the state before | R | failure of a check by hand (`offline`, `server`) / of a silent check |
+| checking, available, downloading, failed, manual | idle, then checking | S | a change of channel (V, built in step 1) |
+| checking | failed / the state before | R | failure of a check by hand (`offline`, `server`, `clock`) / of a silent check |
 | checking | manual | R | `manualOnly`, no write access, two failed installations |
 | available | downloading | S, R | `update_download`, `quiet` = false; or connection no longer metered, or automatic switched on |
 | downloading | ready | R | verified and stored |
-| downloading | failed | R | `offline` (tries again by itself), `download` after three tries, `verification`, `diskSpace` |
-| failed: offline | downloading | R | connection is back |
+| downloading | failed | R | `offline` (tries again by itself, within the limits of the next row; a TLS error is not "offline"), `download` after three tries, `verification`, `diskSpace`. **With a verified version waiting: back to `ready` or `scheduled`**; an error is shown only if the student had asked (V, built in step 1) |
+| failed: offline | downloading | R | after 5 minutes, doubling up to 4 hours; never with the daily check off; a quiet one only with automatic on; on a metered connection → `available`, `metered` (V, built in step 1) |
 | failed, any other | downloading / checking | S | Retry, Download again, Try again |
 | ready | scheduled | S | `update_later` |
 | available, failed | downloading, `thenRestart` | S | `update_restart`, only for a security update |
@@ -410,17 +413,17 @@ A command in a state where it is not allowed changes nothing and answers with th
 | ready, scheduled | preparing | S, R | `update_restart`; quit, tray, next start |
 | ready, scheduled | downloading or available | R | a newer version replaces the waiting one |
 | ready, scheduled | idle | R | withdrawn, or the channel was changed and does not offer it |
-| preparing | the state before, with `error` | R | `unsaved`, `busy`, `backup`; after the window was opened from the tray without an error |
-| preparing | failed | R | `installer`, `blocked` |
+| preparing | the state before, with `error` | R | `unsaved`, `busy`, `backup`, `offline` (left the channel, new one not reachable) (V, built in step 1); after the window was opened from the tray without an error |
+| preparing | failed | R | `installer`, `blocked`, `verification`, `internal` (V, built in step 1) |
 | preparing | (process ends) | R | the installer runs |
 | after the start | idle, `updatedFrom` and `updatedWhileClosed` set | R | the mark says "to X", and X is running and healthy. **X never ends because of its own mark**, however young it is (5.4) |
 | after the start | failed: installer | R | the mark says "to X", the old version is running, and the mark is older than 3 minutes or the guard started it |
 
 **The two switches.** `automatic` depends on `dailyCheck`. While `dailyCheck` is off, Rust treats `automatic` as off, whatever is stored, and reports `automaticAvailable: false`; the interface shows the switch off and disabled, with the reason. The stored value is kept and applies again when `dailyCheck` is switched on. A request that sets `automatic` while `dailyCheck` is off changes only `dailyCheck` and `channel`. A check by hand then leads to `available`, never to a download by itself.
 
-`automatic: false` means: look daily, download only on a click. What was downloaded then installs like any other. Switching it off during a quiet download drops the download and leads to `available`.
+`automatic: false` means: look daily, download only on a click. What was downloaded then installs like any other. Switching it off during a quiet download drops the download and leads to `available`, or back to `ready` or `scheduled` when a verified version is waiting (V, built in step 1).
 
-**Kept across restarts**, in `updates/state.json`, written to a temporary name and renamed. It is **not** in the database, because 5.7 needs it before the database opens: options; highest sequence per channel and key; whether a spare-signed manifest was seen; last success; stage number; the waiting version with its manifest and file name; `ready` or `scheduled`; hidden until; failures per version; the mark "installing"; the start marks of 5.7; the toast still to show. `checking`, `downloading`, `preparing` and `failed` are not kept: they become `idle`. A missing or damaged file means defaults; the highest sequence then starts at the build time compiled into the app. A manifest signed before the app was built is never newer news, so it counts as "nothing new".
+**Kept across restarts**, in `updates/state.json`, written to a temporary name and renamed. It is **not** in the database, because 5.7 needs it before the database opens: options; highest sequence per channel and key; whether a spare-signed manifest was seen; last success; stage number; the waiting version with its manifest and file name; `ready` or `scheduled`; hidden until; failures per version; `securityMinimum`, versions held for 7 days, and when a channel was last found empty (V, built in step 1); the mark "installing"; the start marks of 5.7; the toast still to show. `checking`, `downloading`, `preparing` and `failed` are not kept: they become `idle`; a known version without a file returns as `available`, unless its file was refused (V, built in step 1). A missing or damaged file means defaults; the highest sequence then starts at the build time compiled into the app. A manifest signed before the app was built is never newer news, so it counts as "nothing new".
 
 **Configuration**, in a separate `tauri.release.conf.json` added with `--config` (merging is V [19]), so ordinary and test builds need no key:
 
@@ -478,7 +481,7 @@ This code is kept small, uses nothing of the planner, and is covered by test 13 
 
 ## 6. Interface
 
-**Drawn on 2026-12-30; owner's approval pending.** The owner has seen the drawings and not answered yet. They are concepts in a private folder; this section describes them in words, and behaviour that is not drawn is marked **not drawn**. Look and measures belong to DESIGN_SYSTEM after the approval.
+**Drawn and approved by the owner on 2026-12-30** ([../DECISIONS.md](../DECISIONS.md)). The drawings are concepts in a private folder; this section describes them in words, and behaviour that is not drawn is marked **not drawn**. Look and measures belong to DESIGN_SYSTEM.
 
 **Places**
 
@@ -496,8 +499,9 @@ This code is kept small, uses nothing of the planner, and is covered by test 13 
 | **`ready`** | **"Update ready"** with dot | "Tabula 1.4.0 is ready", size and channel, three lines, "All changes", **"Your notes are saved first."** | Later · **Restart to update** |
 | `scheduled` | "Installs later", no dot | "Installs when you quit Tabula, or later while its window is closed." "Your notes are saved first." | Close · Restart now |
 | `preparing` | "Preparing the update" (not drawn) | – | – |
-| `failed`: offline | "Waiting for internet" | "The update waits. Tabula tries again by itself when you are online." | Close · Try now |
+| `failed`: offline | "Waiting for internet" | With the daily check on: "The update waits. Tabula tries again by itself when you are online." With it off: "The update waits. Check again when you want." | Close · Try now |
 | `failed`: download, server | "Update failed" | "The download stopped. You still have version 1.3.2 and can keep working." | Close · Retry |
+| `failed`: clock (not drawn) | "Update failed" | "Check the date of this computer" | Close · Try again |
 | `failed`: verification | "Not installed" | "Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed." · "What this means" | Close · Download again |
 | `failed`: diskSpace | "Low disk space" | how much is needed and how much is free | Close · Try again |
 | `failed`: installer, blocked, internal (not drawn) | "Update failed" | "The update didn't work. Nothing was lost." / "Your security software stopped the update." | Close · Download page |
@@ -506,7 +510,7 @@ This code is kept small, uses nothing of the planner, and is covered by test 13 
 
 After the update: a toast, once, 10 seconds, with the one action "What's new": "Updated to 1.4.0", or, when `updatedWhileClosed` is set, "Updated to 1.4.0 while the window was closed" as soon as the student opens the window. `update_seen` follows.
 
-**The drawings are corrected** (reworded for the app that rests in the tray, switch for the daily check added). The words in this section are those of the drawings; the owner's approval is pending.
+**The drawings are corrected** (reworded for the app that rests in the tray, switch for the daily check added). The words in this section are those of the drawings.
 
 **Settings → Updates**
 
@@ -522,6 +526,7 @@ After the update: a toast, once, 10 seconds, with the one action "What's new": "
 
 - While the student types, nothing new appears; it waits for a pause. Not in focus mode, full screen or a review session either; the security banner waits only for the pause.
 - "Later" on `ready` leads to `scheduled`; on `available` it hides the foot line for 3 days. Settings always shows the truth.
+- **Copy for "Waiting for internet"**, chosen by `options.dailyCheck`: on, "Tabula tries again by itself when you are online."; off, "Check again when you want.", because then nothing is tried by itself (5.6).
 
 **Accessibility**
 
@@ -545,12 +550,13 @@ After the update: a toast, once, 10 seconds, with the one action "What's new": "
 | Job | Does | Secrets, extra permissions |
 |---|---|---|
 | 1 `check` | tag = version in the app; the commit is on `main` and CI is green for it; version higher than every release; database version not lower (3.6); notes in English and Slovak exist; licence notices are in the bundle; shows commit, branch and CI result in the summary the owner reads before approving | none |
-| 2 `build` × 3 | `windows-2025` (x64), `windows-11-arm` (ARM64), `macos-15` (ARM64), as in CI. `--bundles nsis`, on macOS `app,dmg`. Signed for the updater with a **throw-away key from the repository**, only so that the updater files are made. A small start test of the installed app | none; later the operating system's signature, see below |
-| 3 `sign` | environment **`release`**, waits for the owner's approval. (a) Installs **only** `@tauri-apps/cli` in the exact version of the lock file, integrity checked, install scripts switched off, before any secret is present. (b) Downloads the artefacts, discards the throw-away signatures, signs again with `tauri signer sign --app-version X` (V [11]) and signs the beta manifest. (c) A small checker built from the app's own verification code verifies every file and the manifest with the public keys of the app. (d) `SHA256SUMS`, SBOM, attestations | main and manifest key, as environment values **of step (b) only**, never as command-line options; `id-token: write`, `attestations: write` |
-| 4 `publish` | draft release with all files, then published as pre-release (from then on immutable); uploads `latest-beta.json` and reads it back | `contents: write` |
+| 2 `build` × 3 | `windows-2025` (x64), `windows-11-arm` (ARM64), `macos-15` (ARM64), as in CI. `--bundles nsis`, on macOS `app,dmg`. Signed for the updater with a **throw-away key pair that the job makes itself** at run time and that disappears with the runner, only so that the updater files are made. A small start test of the installed app | none; later the operating system's signature, see below |
+| 3 `sign` | environment **`release`**, waits for the owner's approval. (a) Installs **only** `@tauri-apps/cli` in the exact version of the lock file, integrity checked, install scripts switched off, before any secret is present. (b) Downloads the artefacts, discards the throw-away signatures, signs again with `tauri signer sign --app-version X` (V [11]) and signs the beta manifest; **on the first run also a first `latest-stable.json`**. (c) A small checker built from the app's own verification code verifies every file and the manifest with the public keys of the app. (d) `SHA256SUMS`, SBOM, attestations | main and manifest key, as environment values **of step (b) only**, never as command-line options; `id-token: write`, `attestations: write` |
+| 4 `publish` | draft release with all files, then published as pre-release (from then on immutable); uploads `latest-beta.json` and reads it back. **First run:** uploads `latest-stable.json` too. It has version 0.0.0 and no platforms, so it offers nothing newer until the first stable release, and 3.4 holds from the first day. An existing stable manifest is never touched here; only `promote.yml` changes it | `contents: write` |
 
 `promote.yml`, started by hand, environment **`stable`**, approval again: copies the entry from beta to stable with a new sequence, signs it with the manifest key, uploads it, reads it back and checks it, marks the release as latest. The same workflow changes the stage and withdraws a version. Secrets: manifest key. Permission: `contents: write`.
 
+- **No private key ever lies in the repository**, not even a test key. Test builds make a throw-away pair inside the job; real releases get their keys only from the protected environments.
 - **Why sign in a job of its own:** the build runs code of hundreds of packages, and none of them should be able to see the key. It protects the **key, not the content**: a hostile package can still change the program that is then signed.
 - **The approval is the real barrier.** The workflow comes from the tagged commit, so whoever can push a tag can also change job 1. Therefore a repository rule lets only the owner create tags `v*`, both environments accept only tags `v*` or `main`, and administrator bypass is off. Self-approval stays allowed, since there is one person.
 - **Signature of the operating system: inside the build, not after it.** The Windows installer packs the program and an uninstaller while it is being made. Signing the finished installer would leave the installed program unsigned, and Smart App Control looks at every program file (V [14]). So signing runs through `signCommand` (V [15]), which Tauri calls for each file. If the credential must not be in the build job, the job is split: compile without bundling, then sign and bundle in an approved job. On macOS the `.app` is signed and notarised first, then packed. Always **before** the updater signature.
@@ -562,9 +568,9 @@ After the update: a toast, once, 10 seconds, with the one action "What's new": "
 
 ## 8. Test plan
 
-No real release and no real key. `tools/update-server` is a small local server with **throw-away key pairs in the repository**, clearly named as such and entered as an exception in the secret scan. It serves manifests and files and can misbehave on command: cut the connection, stay silent, send wrong bytes, old manifests, HTTP errors, redirects, slow data.
+No real release and no real key. `tools/update-server` is a small local server with throw-away keys that **each test makes in memory**, so the secret scan needs no exception (V, built in step 1). It serves manifests and files and can misbehave on command: cut the connection, stay silent, send wrong bytes, old manifests, HTTP errors, redirects, slow data.
 
-The test build talks to `http://127.0.0.1`: under the existing `dev-switches` feature the Rust code sets other addresses, the throw-away public keys and a client that allows HTTP to that one host. Without the feature this code does not exist; a gate proves that no release configuration switches it on, and that no release build contains the throw-away public keys.
+The test build talks to `http://127.0.0.1`: under the existing `dev-switches` feature the Rust code sets other addresses, the throw-away public keys and a client that allows HTTP to that one host. Without the feature this code does not exist; a gate proves that no release configuration switches it on.
 
 Tests 1–8 and 14–16 need no window. Tests 9, 11 and 13 start **installed release builds**, which have no switch for the second screen: they run in CI or in a virtual machine, never on somebody's desktop ([../DEVELOPMENT.md](../DEVELOPMENT.md)).
 
@@ -574,7 +580,7 @@ Tests 1–8 and 14–16 need no window. Tests 9, 11 and 13 start **installed rel
 | 2 | Changed file; other key; empty signature | refused, file deleted, `verification` | same |
 | 3 | Manifest announces 0.9.0 with the file of 0.4.0 | refused: signed version differs | same |
 | 4 | Same or older version; lower `databaseSchema`; `http:` address or redirect to `http:` | not offered | same |
-| 5 | Connection cut at 1, 50, 99 %; silent server; disk full; endless file; metered connection | no half file is ever `ready`; every time limit ends; next try works; metered waits | same |
+| 5 | Connection cut at 1, 50, 99 %; silent server (the limit of 5.1: 2 minutes plus the size at 32 KB/s); disk full; endless file; metered connection | no half file is ever `ready`; every time limit ends; next try works; metered waits | same |
 | 6 | Stage 25: numbers 25 and 26; withdrawn after the download | taken / not taken; file deleted before installing | same |
 | 7 | **Roles:** program signed by main, spare, **manifest key**, unknown key; manifest signed by manifest key, spare, **main key**, unknown key. **Change of keys:** hand-over, next release, then one signed with the old key; a **late computer** that meets only the old address, over one and over two changes | accepted, accepted, refused, refused, for both kinds; accepted, accepted, refused; the late computer reaches the present version | same |
 | 7a | **Leaked manifest key:** sequence 10 years ahead; 1 day ahead; then a spare-signed manifest with a **lower** sequence; then the thief's again; computer clock 2 years behind | refused and not remembered; accepted; accepted and outranks; refused; no update, message about the date | same |
@@ -588,7 +594,7 @@ Tests 1–8 and 14–16 need no window. Tests 9, 11 and 13 start **installed rel
 | 15 | Start-up time and memory with the check on; peak while downloading 40 MB | no slower; peak reported | `scripts/perf.mjs` |
 | 16 | Network capture of three days (clock moved) | one check a day, none at the other starts; only GitHub, `release-assets.githubusercontent.com` and, if asked, the reserve address; no identifier, no version in the check | by hand |
 | 17 | Contract: every transition of 5.6 from a table, every command in every state; every state of section 6 by keyboard and screen reader, light and dark, longest language | as described | unit; renderer test with a fake status; by hand |
-| 18 | Whole pipeline in a separate **public** throw-away repository with throw-away keys (required reviewers exist only for public repositories on the free plan, V [12]): `updates` release, then immutability on, tag, approval, beta, promote, stage, withdraw | the app follows each step; version files locked, manifests changeable; a build step that prints its environment finds no key | once before the first release |
+| 18 | Whole pipeline in a separate **public** throw-away repository with throw-away keys (required reviewers exist only for public repositories on the free plan, V [12]): `updates` release, then immutability on, tag, approval, beta **and the first stable manifest**, a second beta, promote, stage, withdraw | the app follows each step; before the first promotion an app on stable says "You are up to date", and the second beta leaves the stable manifest alone; version files locked, manifests changeable; a build step that prints its environment finds no key | once before the first release |
 
 **Known gaps:** no Mac and no ARM computer for hands-on checks. CI proves installation, not what a student sees.
 
@@ -599,10 +605,10 @@ Tests 1–8 and 14–16 need no window. Tests 9, 11 and 13 start **installed rel
 | UP-1 | Create the keys (below) | three pairs; main and manifest key also in GitHub's protected environment | main key **only** on your own computer, each release signed by hand: safer if your GitHub account is taken over, about 5 minutes more each time | 20 minutes, two USB sticks | before the first test release |
 | UP-2 | Signing for Windows and Apple | **after the first unsigned test release**: then ask SignPath about the logo and the paid plans, and decide; Apple when a Mac version is really offered | a paid Windows certificate in your own name | free if SignPath accepts, otherwise up to about US$300 a year / Apple about US$99 a year (**price not confirmed by the review**) | before a public beta |
 | UP-3 | Channels | stable and beta | one channel; every fault reaches everyone | free | with the first release |
-| UP-4 | Install by itself or ask first | **automatic**: on quit, and silently while Tabula rests in the tray and nothing is due. Can be switched off | on quit only: most students would stay on old versions, because closing the window does not quit | – | before the interface is built |
+| UP-4 | Install by itself or ask first | **Decided 2026-12-30, as drawn: automatic, on by default**: on quit, and silently while Tabula rests in the tray and nothing is due. Students can switch it off; the owner can still change the default | on quit only: most students would stay on old versions, because closing the window does not quit | – | decided |
 | UP-5 | Hosting | GitHub, second address reserved on your own domain | Cloudflare from the start | free | before the first release: the addresses are built into every installed app |
 | UP-6 | **Product name and app identifier**: "Tabula Desktop", `sk.simondev.tabula.desktop` | confirm both, or change them now | – | – | before the first installer. Later, a new name leaves the old copy installed, and with a new identifier the app no longer finds its data (the files stay) |
-| UP-7 | The drawn interface: quiet line and popover, banner only for security, no window that opens by itself. The drawings are corrected ("never restarts by itself" reworded, switch "Look for updates once a day" added) | approve | you asked for "pop ups": a window that opens when an update is ready; it would interrupt work | – | before the interface is built |
+| UP-7 | The drawn interface: quiet line and popover, banner only for security, no window that opens by itself. The drawings are corrected ("never restarts by itself" reworded, switch "Look for updates once a day" added) | **Decided 2026-12-30: approved.** "yes the A, sidebar footer is good and for important updates that message line is also good build it" | you asked for "pop ups": a window that opens when an update is ready; it would interrupt work | – | decided |
 
 **Creating the keys.** Do this yourself, on your own computer, in PowerShell, inside `apps/desktop` of the repository. `E:` is an example for a USB stick. The program asks for a password; use a different long one for each key.
 
@@ -635,9 +641,9 @@ gh secret set MANIFEST_SIGNING_PRIVATE_KEY_PASSWORD --env release --repo simon01
 
 | Step | Work | Tier | Needs |
 |---|---|---|---|
-| 1 | Types and transitions of 5.6 with a fake status; update logic in Rust with `tools/update-server`; tests 1–8 and the contract part of 17 | Opus | nothing |
-| 2 | Interface states and texts against the fake status | Sonnet | the types of step 1; UP-4 and UP-7 |
-| 3 | Restart, quit, tray, next start, marks; recovery mode; tests 9–15 | Opus | 1 |
+| 1 | Types and transitions of 5.6 with a fake status; update logic in Rust with `tools/update-server`; tests 1–8 and the contract part of 17. **Built, reviewed** | Opus | nothing |
+| 2 | Interface states and texts against the fake status | Sonnet | the types of step 1 (there); UP-4 and UP-7 (decided) |
+| 3 | Restart, quit, tray, next start, marks; recovery mode; the client for `http://127.0.0.1` under the `dev-switches` feature (section 8), never in a published release; tests 9–15 | Opus | 1 |
 | 4 | `release.yml`, `promote.yml`; test 18 | Sonnet, reviewed by Opus | 1 |
 | 5 | First beta for the owner's own computer | lead | 3, 4, UP-1, UP-5, UP-6, licence notices |
 
@@ -650,7 +656,10 @@ gh secret set MANIFEST_SIGNING_PRIVATE_KEY_PASSWORD --env release --repo simon01
 - Whether re-signing an artefact built with another key works in every case. The signature is a separate file, so it should (test 18).
 - SignPath's answer on the logo and the paid plans. **Apple's price (US$99 a year) was not confirmed by the review**; check it on Apple's page before deciding.
 - That security software leaves the guard of 5.3 alone.
-- Nothing was built or run for this document.
+- The time limit per download attempt (5.1) on real HTTPS, with and without antivirus web scanning.
+- The Windows ARM64 and macOS builds of step 1.
+- **Not yet built:** the test client for `http://127.0.0.1` under `dev-switches`. The code has it only under `cfg(test)`, so installed test builds cannot reach the local server yet (step 3).
+- Steps 2 to 5 of section 10 are not built.
 
 ## Sources (read 2026-12-30)
 
