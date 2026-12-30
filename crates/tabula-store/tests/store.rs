@@ -773,6 +773,16 @@ fn a_damaged_database_is_refused_and_the_newest_good_backup_put_back() {
     assert!(!dir.path().join("restoring.tmp").exists());
 }
 
+/// The names in a folder, for the message of a failed check.
+fn names(dir: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
 #[test]
 fn other_kinds_of_damage() {
     // Not a database
@@ -789,16 +799,21 @@ fn other_kinds_of_damage() {
     let backup = store.backup(Reason::Manual, NOW).unwrap();
     drop(store);
     fs::remove_file(file(dir.path())).unwrap();
-    assert!(matches!(
-        Store::open(dir.path(), A, NOW).err(),
-        Some(StoreError::Missing)
-    ));
+    // The message names what came back and what lies in the folder: this failed on macOS only.
+    let gone = Store::open(dir.path(), A, NOW).err();
+    assert!(
+        matches!(gone, Some(StoreError::Missing)),
+        "{gone:?}, folder: {:?}",
+        names(dir.path())
+    );
     assert!(!file(dir.path()).exists());
     fs::write(file(dir.path()), b"").unwrap();
-    assert!(matches!(
-        Store::open(dir.path(), A, NOW).err(),
-        Some(StoreError::Missing)
-    ));
+    let empty = Store::open(dir.path(), A, NOW).err();
+    assert!(
+        matches!(empty, Some(StoreError::Missing)),
+        "{empty:?}, folder: {:?}",
+        names(dir.path())
+    );
     let store = restore(dir.path(), &backup.path, B, NOW).unwrap();
     assert_eq!(store.load().unwrap().encode(), database.encode());
 }
