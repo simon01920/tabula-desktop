@@ -7,10 +7,10 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Stage | **M0 in progress** (foundation), with Track S (setup and design) beside it |
+| Stage | **M0 built and reviewed on Windows x64; not closed.** Report: [reports/M0.md](reports/M0.md). Criteria 4, 5 and 6 need the first push (macOS runner, CI) and one real sleep and wake. Track S (setup and design) waits for the owner |
 | Revision | see `git log -1`. Commits use a GitHub no-reply address so that no personal email enters a public history |
 | Remote | `github.com/simon01920/tabula-desktop`, public (named by the owner 2026-12-30). Check `git remote -v` to see whether it has been created and pushed yet |
-| Next safe action | Continue the M0 workstreams of [PLAN.md](PLAN.md) §4 in dependency order; every change goes implementer → independent QA → lead → commit |
+| Next safe action | Wait for the owner's decisions listed in [reports/M0.md](reports/M0.md). Without them: prepare M1 briefs for work that does not depend on the visual direction (helper process for outside note edits, KI-7 to KI-10, KI-19 to KI-23). Do not push, rewrite history, start captures or build M1 interface before the owner answers |
 
 ## Approvals
 
@@ -27,15 +27,7 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 
 ## Work in flight (update at every handoff)
 
-| Workstream | Owner paths | State |
-|---|---|---|
-| W0 scaffold, app skeleton, CI | root manifests, `apps/desktop`, `scripts/`, `.github/` | in progress |
-| W1 core: model, canonical JSON, clocks, merge, backup | `crates/tabula-core` | in progress |
-| W4 fixtures and merge vectors | `tests/fixtures`, `tools/merge-vectors` | delivered, awaiting review |
-| W8 editor and CRDT validation spike | `spikes/editor-crdt`, `crates/tabula-notes` | in progress |
-| S2 skill installs (Tiptap, Svelte best practices) | `.claude/skills` | reviewed: pass |
-| AI study tools proposal | `docs/specs/AI_STUDY_TOOLS.md`, `docs/specs/prompts/` | being revised to the owner's decisions |
-| Not started | W2 schedule and reminders core, W3 store, W5–W7 commands, read-only interface, tray, W9 performance | wait for W1 and W0 |
+Nothing is in flight. The working tree is clean; every M0 workstream (W0 to W9) is committed after review.
 
 Rule while several agents share the working tree: one writer per path, no workspace-wide formatting, nobody but the lead commits.
 
@@ -44,6 +36,8 @@ Rule while several agents share the working tree: one writer per path, no worksp
 - P0 and P1: assessment, design documents, architecture, five ADRs, plan and specifications; two independent reviews (reject, fixes, pass).
 - Track S1: Rust 1.101 with the Windows ARM64 target, pnpm 12.31; Swift 6.4 verified inside WSL; MSVC 2022 and WebView2 present.
 - Mobile conformance fixtures copied in as test input, protected from line-ending conversion.
+- M0 (2026-12-30): `tabula-core`, `tabula-store`, `tabula-notes` (no outside input yet), nine read-only commands, native tray, read-only screens in English and Slovak, the editor spike, comparison tools against the mobile Swift core, first performance figures. Sixteen review files in [reviews/](reviews/); eleven rejections, all resolved.
+- Lead decisions of M0: outside note edits go through a helper process with limits set by the operating system (ADR-0003, KI-23); a lesson link counts only on the due date (parity row P-037); note edits record what their writer had seen and use the device UUID.
 
 ## Last verified gates
 
@@ -51,7 +45,8 @@ Rule while several agents share the working tree: one writer per path, no worksp
 |---|---|
 | Secret scan (`gitleaks`) on every commit | no leaks; the hook blocks a commit when the scanner is missing |
 | Relative links in the documents | checked with a script at each review |
-| Build, format, Clippy, lint, tests | arrive with W0 (`scripts/gates.sh`); results are recorded in the M0 report |
+| Build, format, Clippy, lint, tests, licences | `bash scripts/gates.sh` on the whole repository: passed 2026-12-30 (core 146 tests, store 49, notes 28, app 17, interface 8). CI has never run: no remote yet |
+| Comparison with the mobile Swift core | `tools/core-compare`: 900 databases, 0 differences. It never runs automatically: run it before changing schedule, task or reminder logic |
 
 ## Blockers and gaps
 
@@ -61,7 +56,9 @@ Rule while several agents share the working tree: one writer per path, no worksp
 | Banani integration is read-only | concept generation | owner runs the prompts |
 | No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners after the first push |
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
-| Open specification issues KI-1 to KI-6 | see deadlines | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| Open issues KI-1 to KI-23 | see deadlines; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| No remote yet | M0 criteria 5 and 6 (macOS runner, CI) | the owner's answer on rewriting the local history, then the first push |
+| Long notes (decision D) | the M1 editor | the owner chooses between pages and a block limit; the 10,000-block typing target is missed |
 
 ## Agent readiness (tested)
 
@@ -79,6 +76,8 @@ Rule while several agents share the working tree: one writer per path, no worksp
 ## Usage
 
 P0 and P1 used about 6.3 M subagent tokens (Haiku 0.06, Sonnet 2.9, Opus implementer 2.2, Opus QA 1.1) plus the lead's context. Calibration used in [PLAN.md](PLAN.md) §12: roughly 2.5 M subagent tokens per weekly percentage point and about 29 M per 5-hour window. Paid extra usage is off. M0 actuals are reported in the M0 milestone report.
+
+M0: the weekly plan limit stood at 22 % at the end of M0 (14 % at 01:20 UTC the same day); per-tier figures and their limits are in [reports/M0.md](reports/M0.md).
 
 Design credits: nicelydone 0, Pixlpin 0, Banani 0 of 12. External services: none.
 

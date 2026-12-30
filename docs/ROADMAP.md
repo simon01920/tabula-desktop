@@ -7,7 +7,7 @@ Approved scope and progress. Detail and acceptance criteria: [PLAN.md](PLAN.md).
 | P0 | Inspect mobile apps, references, services; set up the repository | Done 2026-12-29 |
 | P1 | Decision package, reviewed (two independent reviews, PASS after one rejection cycle) | Approved by the owner 2026-12-30 |
 | Track S | Toolchain, skills, captures, Banani concepts, visual approval | In progress (captures wait for the balances) |
-| M0 | Scaffold, core, storage, read-only parity, tray, editor validation spike | In progress |
+| M0 | Scaffold, core, storage, read-only parity, tray, editor validation spike | Built and reviewed on Windows; macOS and CI checks owed ([report](reports/M0.md)) |
 | M1 | Notes MVP in the approved shell | Not started (also blocked by visual approval) |
 | M2 | School workflows, flashcards, on-device quiz and mind map, read-aloud with natural voices, full planner editing, hotkey, notifications | Not started |
 | M3 | Accounts, sync, entitlements, AI proxy with Normal and Smarter models, AI study tools (quiz, summary, mind map; pages, audio and infographics for Ultra), Stripe, importers, guides | Not started |
