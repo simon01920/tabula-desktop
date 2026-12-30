@@ -88,7 +88,7 @@ Our own server must not log request bodies of AI calls. Keep counts, sizes, mode
 | Fact | Status |
 |---|---|
 | GDPR Art. 8: where an online service offered directly to a child relies on **consent**, a child under 16 needs parental consent; states may lower the age to no less than 13. It does not decide processing on other legal bases, nor whether a minor can sign a contract | Regulation text ([GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj), not re-read for this draft); interpretation needs professional confirmation |
-| Slovakia: 16. Below 16 the legal guardian must give or approve consent, and the controller must make reasonable efforts to verify it (Act 18/2018 §15) | VERIFIED [official consolidation](https://static.slov-lex.sk/pdf/SK/ZZ/2018/18/ZZ_2018_18_20260818.pdf), 2026-12-29 |
+| Slovakia: 16. Below 16 the legal guardian must give or approve consent, and the controller must make reasonable efforts to verify it (Act 18/2018 §15, repealed from 2027-01-01 by Act 339/2026, in which we found no age rule; the 16 of GDPR Art. 8 would then apply, to be confirmed by a lawyer) | VERIFIED [Act 18/2018](https://static.slov-lex.sk/pdf/SK/ZZ/2018/18/ZZ_2018_18_20260818.pdf), 2026-12-29; [Act 339/2026](https://static.slov-lex.sk/static/SK/ZZ/2026/339/20270101.portal), 2026-12-30 |
 | US COPPA (under 13): amended rule compliance date 2026-04-22; applies to child-directed services or with actual knowledge | [Federal Register](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule) via search, 2026-12-29 |
 
 Other countries: **weak sources, all need professional confirmation** (secondary sites, 2026-12-29).
