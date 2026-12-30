@@ -1,0 +1,955 @@
+[
+  {
+    "id": "en-collision-01",
+    "class": "collision",
+    "language": "en",
+    "input": "x−3",
+    "spoken": "x minus three",
+    "map": [["x", null], ["−", " minus "], ["3", "three"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-02",
+    "class": "collision",
+    "language": "en",
+    "input": "2x-3 = 7",
+    "spoken": "Two x minus three equals seven",
+    "map": [["2x", "Two x"], ["-", " minus "], ["3", "three"], [" ", null], ["=", "equals"], [" ", null], ["7", "seven"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-03",
+    "class": "collision",
+    "language": "en",
+    "input": "12 : 4 = 3",
+    "spoken": "Twelve divided by four equals three",
+    "map": [["12", "Twelve"], [" ", null], [":", "divided by"], [" ", null], ["4", "four"], [" ", null], ["=", "equals"], [" ", null], ["3", "three"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-04",
+    "class": "collision",
+    "language": "en",
+    "input": "1000 kg/m³",
+    "spoken": "One thousand kilograms per cubic metre",
+    "map": [["1000 kg/m³", "One thousand kilograms per cubic metre"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-05",
+    "class": "collision",
+    "language": "en",
+    "input": "2x a day",
+    "spoken": "Two times a day",
+    "map": [["2x", "Two times"], [" a day", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-06",
+    "class": "collision",
+    "language": "en",
+    "input": "pp. 45 - 52",
+    "spoken": "Pages forty-five to fifty-two",
+    "map": [["pp.", "Pages"], [" ", null], ["45 - 52", "forty-five to fifty-two"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-07",
+    "class": "collision",
+    "language": "en",
+    "input": "12 - 15 pupils",
+    "spoken": "Twelve to fifteen pupils",
+    "map": [["12 - 15", "Twelve to fifteen"], [" pupils", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-08",
+    "class": "collision",
+    "language": "en",
+    "input": "12 - 15 = -3",
+    "spoken": "Twelve minus fifteen equals minus three",
+    "map": [["12", "Twelve"], [" ", null], ["-", "minus"], [" ", null], ["15", "fifteen"], [" ", null], ["=", "equals"], [" ", null], ["-3", "minus three"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-09",
+    "class": "collision",
+    "language": "en",
+    "input": "1939 - 1945",
+    "spoken": "Nineteen thirty-nine to nineteen forty-five",
+    "map": [["1939 - 1945", "Nineteen thirty-nine to nineteen forty-five"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-10",
+    "class": "collision",
+    "language": "en",
+    "input": "(1939 - 1945)",
+    "spoken": "(Nineteen thirty-nine to nineteen forty-five)",
+    "map": [["(", null], ["1939 - 1945", "Nineteen thirty-nine to nineteen forty-five"], [")", null]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-11",
+    "class": "collision",
+    "language": "en",
+    "input": "3 - 5",
+    "spoken": "Three to five",
+    "map": [["3 - 5", "Three to five"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-12",
+    "class": "collision",
+    "language": "en",
+    "input": "5 - 3",
+    "spoken": "Five minus three",
+    "map": [["5", "Five"], [" ", null], ["-", "minus"], [" ", null], ["3", "three"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-collision-13",
+    "class": "collision",
+    "language": "en",
+    "input": "3 - 5 = -2",
+    "spoken": "Three minus five equals minus two",
+    "map": [["3", "Three"], [" ", null], ["-", "minus"], [" ", null], ["5", "five"], [" ", null], ["=", "equals"], [" ", null], ["-2", "minus two"]],
+    "sentences": 1,
+    "review": "unchecked",
+    "mark": "†"
+  },
+  {
+    "id": "en-cardinal-01",
+    "class": "cardinal",
+    "language": "en",
+    "input": "2 books",
+    "spoken": "Two books",
+    "map": [["2", "Two"], [" books", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-cardinal-02",
+    "class": "cardinal",
+    "language": "en",
+    "input": "125 pages",
+    "spoken": "One hundred and twenty-five pages",
+    "map": [["125", "One hundred and twenty-five"], [" pages", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-cardinal-03",
+    "class": "cardinal",
+    "language": "en",
+    "input": "with 3 friends",
+    "spoken": "with three friends",
+    "map": [["with ", null], ["3", "three"], [" friends", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-cardinal-04",
+    "class": "cardinal",
+    "language": "en",
+    "input": "21 pupils",
+    "spoken": "Twenty-one pupils",
+    "map": [["21", "Twenty-one"], [" pupils", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-year-01",
+    "class": "year",
+    "language": "en",
+    "input": "in 1989",
+    "spoken": "in nineteen eighty-nine",
+    "map": [["in ", null], ["1989", "nineteen eighty-nine"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-year-02",
+    "class": "year",
+    "language": "en",
+    "input": "in 1905",
+    "spoken": "in nineteen oh five",
+    "map": [["in ", null], ["1905", "nineteen oh five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-year-03",
+    "class": "year",
+    "language": "en",
+    "input": "in 2004",
+    "spoken": "in two thousand and four",
+    "map": [["in ", null], ["2004", "two thousand and four"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-year-04",
+    "class": "year",
+    "language": "en",
+    "input": "the 1990s",
+    "spoken": "the nineteen nineties",
+    "map": [["the ", null], ["1990s", "nineteen nineties"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-year-05",
+    "class": "year",
+    "language": "en",
+    "input": "the 21st century",
+    "spoken": "the twenty-first century",
+    "map": [["the ", null], ["21st", "twenty-first"], [" century", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-date-01",
+    "class": "date",
+    "language": "en",
+    "input": "15 March 2025",
+    "spoken": "The fifteenth of March twenty twenty-five",
+    "map": [["15 March 2025", "The fifteenth of March twenty twenty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-date-02",
+    "class": "date",
+    "language": "en",
+    "input": "March 15",
+    "spoken": "March the fifteenth",
+    "map": [["March 15", "March the fifteenth"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-date-03",
+    "class": "date",
+    "language": "en",
+    "input": "15/03/2025",
+    "spoken": "The fifteenth of March twenty twenty-five",
+    "map": [["15/03/2025", "The fifteenth of March twenty twenty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-ordinal-01",
+    "class": "ordinal",
+    "language": "en",
+    "input": "3rd chapter",
+    "spoken": "Third chapter",
+    "map": [["3rd", "Third"], [" chapter", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-ordinal-02",
+    "class": "ordinal",
+    "language": "en",
+    "input": "the 2nd lesson",
+    "spoken": "the second lesson",
+    "map": [["the ", null], ["2nd", "second"], [" lesson", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-01",
+    "class": "time",
+    "language": "en",
+    "input": "at 8:45",
+    "spoken": "at eight forty-five",
+    "map": [["at ", null], ["8:45", "eight forty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-02",
+    "class": "time",
+    "language": "en",
+    "input": "at 8:00",
+    "spoken": "at eight o'clock",
+    "map": [["at ", null], ["8:00", "eight o'clock"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-03",
+    "class": "time",
+    "language": "en",
+    "input": "at 14:05",
+    "spoken": "at fourteen oh five",
+    "map": [["at ", null], ["14:05", "fourteen oh five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-04",
+    "class": "time",
+    "language": "en",
+    "input": "8:45",
+    "spoken": "Eight forty-five",
+    "map": [["8:45", "Eight forty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-05",
+    "class": "time",
+    "language": "en",
+    "input": "8:00–8:45",
+    "spoken": "Eight o'clock to eight forty-five",
+    "map": [["8:00–8:45", "Eight o'clock to eight forty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-06",
+    "class": "time",
+    "language": "en",
+    "input": "at 8:05",
+    "spoken": "at eight oh five",
+    "map": [["at ", null], ["8:05", "eight oh five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-time-07",
+    "class": "time",
+    "language": "en",
+    "input": "at 1:00",
+    "spoken": "at one o'clock",
+    "map": [["at ", null], ["1:00", "one o'clock"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-01",
+    "class": "decimal",
+    "language": "en",
+    "input": "3.14",
+    "spoken": "Three point one four",
+    "map": [["3.14", "Three point one four"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-02",
+    "class": "decimal",
+    "language": "en",
+    "input": "1.5 hours",
+    "spoken": "One point five hours",
+    "map": [["1.5", "One point five"], [" hours", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-03",
+    "class": "decimal",
+    "language": "en",
+    "input": "1,250,000",
+    "spoken": "One million two hundred and fifty thousand",
+    "map": [["1,250,000", "One million two hundred and fifty thousand"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-04",
+    "class": "decimal",
+    "language": "en",
+    "input": "3.2",
+    "spoken": "Three point two",
+    "map": [["3.2", "Three point two"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-05",
+    "class": "decimal",
+    "language": "en",
+    "input": "0.1",
+    "spoken": "Zero point one",
+    "map": [["0.1", "Zero point one"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-06",
+    "class": "decimal",
+    "language": "en",
+    "input": "5.5",
+    "spoken": "Five point five",
+    "map": [["5.5", "Five point five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-decimal-07",
+    "class": "decimal",
+    "language": "en",
+    "input": "12,500",
+    "spoken": "Twelve thousand five hundred",
+    "map": [["12,500", "Twelve thousand five hundred"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-01",
+    "class": "unit",
+    "language": "en",
+    "input": "25%",
+    "spoken": "Twenty-five per cent",
+    "map": [["25%", "Twenty-five per cent"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-02",
+    "class": "unit",
+    "language": "en",
+    "input": "3%",
+    "spoken": "Three per cent",
+    "map": [["3%", "Three per cent"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-03",
+    "class": "unit",
+    "language": "en",
+    "input": "5 kg",
+    "spoken": "Five kilograms",
+    "map": [["5 kg", "Five kilograms"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-04",
+    "class": "unit",
+    "language": "en",
+    "input": "20 °C",
+    "spoken": "Twenty degrees Celsius",
+    "map": [["20 °C", "Twenty degrees Celsius"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-05",
+    "class": "unit",
+    "language": "en",
+    "input": "−5 °C",
+    "spoken": "Minus five degrees Celsius",
+    "map": [["−5 °C", "Minus five degrees Celsius"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-06",
+    "class": "unit",
+    "language": "en",
+    "input": "60 km/h",
+    "spoken": "Sixty kilometres per hour",
+    "map": [["60 km/h", "Sixty kilometres per hour"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-07",
+    "class": "unit",
+    "language": "en",
+    "input": "4 m²",
+    "spoken": "Four square metres",
+    "map": [["4 m²", "Four square metres"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-08",
+    "class": "unit",
+    "language": "en",
+    "input": "1 kg",
+    "spoken": "One kilogram",
+    "map": [["1 kg", "One kilogram"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-09",
+    "class": "unit",
+    "language": "en",
+    "input": "€1",
+    "spoken": "One euro",
+    "map": [["€1", "One euro"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-10",
+    "class": "unit",
+    "language": "en",
+    "input": "1%",
+    "spoken": "One per cent",
+    "map": [["1%", "One per cent"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-11",
+    "class": "unit",
+    "language": "en",
+    "input": "2 hours",
+    "spoken": "Two hours",
+    "map": [["2", "Two"], [" hours", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-12",
+    "class": "unit",
+    "language": "en",
+    "input": "£5",
+    "spoken": "Five pounds",
+    "map": [["£5", "Five pounds"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-unit-13",
+    "class": "unit",
+    "language": "en",
+    "input": "£4.50",
+    "spoken": "Four pounds fifty",
+    "map": [["£4.50", "Four pounds fifty"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-01",
+    "class": "range",
+    "language": "en",
+    "input": "pages 12–18",
+    "spoken": "pages twelve to eighteen",
+    "map": [["pages ", null], ["12–18", "twelve to eighteen"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-02",
+    "class": "range",
+    "language": "en",
+    "input": "pp. 12–18",
+    "spoken": "Pages twelve to eighteen",
+    "map": [["pp.", "Pages"], [" ", null], ["12–18", "twelve to eighteen"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-03",
+    "class": "range",
+    "language": "en",
+    "input": "1939–1945",
+    "spoken": "Nineteen thirty-nine to nineteen forty-five",
+    "map": [["1939–1945", "Nineteen thirty-nine to nineteen forty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-04",
+    "class": "range",
+    "language": "en",
+    "input": "1/2",
+    "spoken": "One half",
+    "map": [["1/2", "One half"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-05",
+    "class": "range",
+    "language": "en",
+    "input": "3/4",
+    "spoken": "Three quarters",
+    "map": [["3/4", "Three quarters"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-06",
+    "class": "range",
+    "language": "en",
+    "input": "3:2",
+    "spoken": "Three two",
+    "map": [["3:2", "Three two"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-range-07",
+    "class": "range",
+    "language": "en",
+    "input": "a ratio of 3:2",
+    "spoken": "a ratio of three to two",
+    "map": [["a ratio of ", null], ["3:2", "three to two"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-digits-01",
+    "class": "digits",
+    "language": "en",
+    "input": "07700 900123",
+    "spoken": "Zero seven seven zero zero, nine zero zero one two three",
+    "map": [["07700 900123", "Zero seven seven zero zero, nine zero zero one two three"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-digits-02",
+    "class": "digits",
+    "language": "en",
+    "input": "room 007",
+    "spoken": "room zero zero seven",
+    "map": [["room ", null], ["007", "zero zero seven"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-roman-01",
+    "class": "roman",
+    "language": "en",
+    "input": "Henry VIII",
+    "spoken": "Henry the Eighth",
+    "map": [["Henry ", null], ["VIII", "the Eighth"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-roman-02",
+    "class": "roman",
+    "language": "en",
+    "input": "World War II",
+    "spoken": "World War Two",
+    "map": [["World War ", null], ["II", "Two"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-abbreviation-01",
+    "class": "abbreviation",
+    "language": "en",
+    "input": "e.g. at school",
+    "spoken": "For example at school",
+    "map": [["e.g.", "For example"], [" at school", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-abbreviation-02",
+    "class": "abbreviation",
+    "language": "en",
+    "input": "etc.",
+    "spoken": "Et cetera.",
+    "map": [["etc.", "Et cetera."]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-abbreviation-03",
+    "class": "abbreviation",
+    "language": "en",
+    "input": "i.e.",
+    "spoken": "That is",
+    "map": [["i.e.", "That is"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-abbreviation-04",
+    "class": "abbreviation",
+    "language": "en",
+    "input": "approx.",
+    "spoken": "Approximately",
+    "map": [["approx.", "Approximately"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-abbreviation-05",
+    "class": "abbreviation",
+    "language": "en",
+    "input": "No. 5",
+    "spoken": "Number five",
+    "map": [["No.", "Number"], [" ", null], ["5", "five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-sign-01",
+    "class": "sign",
+    "language": "en",
+    "input": "a² + b² = c²",
+    "spoken": "A squared plus b squared equals c squared",
+    "map": [["a²", "A squared"], [" ", null], ["+", "plus"], [" ", null], ["b²", "b squared"], [" ", null], ["=", "equals"], [" ", null], ["c²", "c squared"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-sign-02",
+    "class": "sign",
+    "language": "en",
+    "input": "v = s / t",
+    "spoken": "v equals s over t",
+    "map": [["v ", null], ["=", "equals"], [" s ", null], ["/", "over"], [" t", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-sign-03",
+    "class": "sign",
+    "language": "en",
+    "input": "3 < 5",
+    "spoken": "Three is less than five",
+    "map": [["3", "Three"], [" ", null], ["<", "is less than"], [" ", null], ["5", "five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-sign-04",
+    "class": "sign",
+    "language": "en",
+    "input": "H₂O",
+    "spoken": "H two O",
+    "map": [["H₂O", "H two O"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-sign-05",
+    "class": "sign",
+    "language": "en",
+    "input": "CO₂",
+    "spoken": "C O two",
+    "map": [["CO₂", "C O two"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-r1-01",
+    "class": "round-1",
+    "language": "en",
+    "input": "Maths homework: solve exercises 3 to 7 on page 42 by Thursday, 15 October.",
+    "spoken": "Maths homework: solve exercises three to seven on page forty-two by Thursday, the fifteenth of October.",
+    "map": [["Maths homework: solve exercises ", null], ["3", "three"], [" to ", null], ["7", "seven"], [" on page ", null], ["42", "forty-two"], [" by Thursday, ", null], ["15 October", "the fifteenth of October"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-r1-02",
+    "class": "round-1",
+    "language": "en",
+    "input": "Speed is distance divided by time; for 120 km in 1.5 hours that is 80 km/h.",
+    "spoken": "Speed is distance divided by time; for one hundred and twenty kilometres in one point five hours that is eighty kilometres per hour.",
+    "map": [["Speed is distance divided by time; for ", null], ["120 km", "one hundred and twenty kilometres"], [" in ", null], ["1.5", "one point five"], [" hours that is ", null], ["80 km/h", "eighty kilometres per hour"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-01",
+    "class": "additional",
+    "language": "en",
+    "input": "In 2010 there were 1,005 pupils; in 1900, 2000 and 2024.",
+    "spoken": "In twenty ten there were one thousand and five pupils; in nineteen hundred, two thousand and twenty twenty-four.",
+    "map": [["In ", null], ["2010", "twenty ten"], [" there were ", null], ["1,005", "one thousand and five"], [" pupils; in ", null], ["1900", "nineteen hundred"], [", ", null], ["2000", "two thousand"], [" and ", null], ["2024", "twenty twenty-four"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-02",
+    "class": "additional",
+    "language": "en",
+    "input": "1200 people came.",
+    "spoken": "One thousand two hundred people came.",
+    "map": [["1200", "One thousand two hundred"], [" people came.", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-03",
+    "class": "additional",
+    "language": "en",
+    "input": "Dr. Smith and Mrs Brown met on March 15, 2025 at 8:45 am.",
+    "spoken": "Doctor Smith and Missis Brown met on March the fifteenth twenty twenty-five at eight forty-five A M.",
+    "map": [["Dr.", "Doctor"], [" Smith and ", null], ["Mrs", "Missis"], [" Brown met on ", null], ["March 15, 2025", "March the fifteenth twenty twenty-five"], [" at ", null], ["8:45", "eight forty-five"], [" ", null], ["am", "A M"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-04",
+    "class": "additional",
+    "language": "en",
+    "input": "See ch. 3 and pp. 5-9.",
+    "spoken": "See chapter three and pages five to nine.",
+    "map": [["See ", null], ["ch.", "chapter"], [" ", null], ["3", "three"], [" and ", null], ["pp.", "pages"], [" ", null], ["5-9", "five to nine"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-05",
+    "class": "additional",
+    "language": "en",
+    "input": "3/4 kg, 1/2 kg, 2½ hours, 5/12",
+    "spoken": "Three quarters of a kilogram, half a kilogram, two and a half hours, five over twelve",
+    "map": [["3/4 kg", "Three quarters of a kilogram"], [", ", null], ["1/2 kg", "half a kilogram"], [", ", null], ["2½", "two and a half"], [" hours, ", null], ["5/12", "five over twelve"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-06",
+    "class": "additional",
+    "language": "en",
+    "input": "£1,250.50 and $0.99",
+    "spoken": "One thousand two hundred and fifty pounds fifty and ninety-nine cents",
+    "map": [["£1,250.50", "One thousand two hundred and fifty pounds fifty"], [" and ", null], ["$0.99", "ninety-nine cents"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-07",
+    "class": "additional",
+    "language": "en",
+    "input": "44 BC, AD 79",
+    "spoken": "Forty-four B C, A D seventy-nine",
+    "map": [["44", "Forty-four"], [" ", null], ["BC", "B C"], [", ", null], ["AD", "A D"], [" ", null], ["79", "seventy-nine"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-08",
+    "class": "additional",
+    "language": "en",
+    "input": "Elizabeth II's reign",
+    "spoken": "Elizabeth the Second's reign",
+    "map": [["Elizabeth ", null], ["II", "the Second"], ["'s reign", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-09",
+    "class": "additional",
+    "language": "en",
+    "input": "Part II.",
+    "spoken": "Part two.",
+    "map": [["Part ", null], ["II.", "two."]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-10",
+    "class": "additional",
+    "language": "en",
+    "input": "The 90s and the 1800s.",
+    "spoken": "The nineties and the eighteen hundreds.",
+    "map": [["The ", null], ["90s", "nineties"], [" and the ", null], ["1800s", "eighteen hundreds"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-11",
+    "class": "additional",
+    "language": "en",
+    "input": "21st, 112th",
+    "spoken": "Twenty-first, one hundred and twelfth",
+    "map": [["21st", "Twenty-first"], [", ", null], ["112th", "one hundred and twelfth"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-12",
+    "class": "additional",
+    "language": "en",
+    "input": "A4, H2O, -5, 3.2.1",
+    "spoken": "A four, H two O, minus five, three point two point one",
+    "map": [["A4", "A four"], [", ", null], ["H2O", "H two O"], [", ", null], ["-5", "minus five"], [", ", null], ["3.2.1", "three point two point one"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-13",
+    "class": "additional",
+    "language": "en",
+    "input": "x² + 3x = 4",
+    "spoken": "X squared plus three x equals four",
+    "map": [["x²", "X squared"], [" ", null], ["+", "plus"], [" ", null], ["3x", "three x"], [" ", null], ["=", "equals"], [" ", null], ["4", "four"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-14",
+    "class": "additional",
+    "language": "en",
+    "input": "2025-03-15",
+    "spoken": "The fifteenth of March twenty twenty-five",
+    "map": [["2025-03-15", "The fifteenth of March twenty twenty-five"]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-15",
+    "class": "additional",
+    "language": "en",
+    "input": "On 4th June, 5 Jan and Sept. 5.",
+    "spoken": "On the fourth of June, the fifth of January and September the fifth.",
+    "map": [["On ", null], ["4th June", "the fourth of June"], [", ", null], ["5 Jan", "the fifth of January"], [" and ", null], ["Sept. 5", "September the fifth"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-16",
+    "class": "additional",
+    "language": "en",
+    "input": "They won 3 : 2 at 8am.",
+    "spoken": "They won three two at eight A M.",
+    "map": [["They won ", null], ["3 : 2", "three two"], [" at ", null], ["8", "eight "], ["am", "A M"], [".", null]],
+    "sentences": 1,
+    "review": "unchecked"
+  },
+  {
+    "id": "en-more-17",
+    "class": "additional",
+    "language": "en",
+    "input": "£3/kg, 9.81 m/s²",
+    "spoken": "Three pounds per kilogram, nine point eight one metres per second squared",
+    "map": [["£3/kg", "Three pounds per kilogram"], [", ", null], ["9.81 m/s", "nine point eight one metres per second"], ["²", " squared"]],
+    "sentences": 1,
+    "review": "unchecked"
+  }
+]

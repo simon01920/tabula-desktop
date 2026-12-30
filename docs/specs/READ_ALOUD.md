@@ -413,6 +413,10 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | thousands – two numbers: `12 500`, `kapitola 5 200 strán` | **thousands** | they look the same; **known limit** |
 | thousands – phone: `602 123 456` | after "tel." and similar **digit string**; otherwise **thousands** | known limit |
 | range – minus – score: `12–18`, `x = 10–3`, `x = 3–5`, `3–2` | a maths sign **on either side** makes it a **minus**; otherwise rising is a **range**, falling a **score** | in a formula a dash is never a range |
+| minus – code: `x-3 = 5`, `2x-3 = 7`, `x²-4 = 0`, `x−3`; `A-12` | with a maths sign (= + × · ÷ < > ≤ ≥ ≈ ± √) in the same formula, behind a power, or written with the real minus sign `−`: **minus**. Otherwise **code** | the formula reaches as far as numbers, single letters, units, signs and brackets go. A falling pair with `−` (`10−3`) is a minus, not a score. **Known limit:** `x-3` alone, with a keyboard hyphen, is read as a code |
+| division – ratio, score, time: `12 : 4 = 3`, `12 : 4`; `3:2`, `10:12` | a colon between two operands is **division** with a maths sign in the same formula, or with a space on both sides. Otherwise the rows for ratio, score and time | it stays a **ratio** after a ratio word or before a thousands group without a maths sign, a **score** near a word such as "zápas", "vyhrali", "skóre" or in a chain (`3 : 2 : 1`), a **time** when a time preposition or minutes and hours stand with it (`8:45 + 15 min`) |
+| full hour – duration: `o 14 hod.`; `do 2 h`, `od 2 h`, `po 2 h` | after "o" (Czech "v", "ve") a bare number with "h" or "hod." is a **time**. After "do", "od", "po", "pred" / "před" it is a **cardinal with "hodina"** in the case of the preposition ("do dvoch hodín") | right for a duration and still understood for a time of day. With minutes it is always a time (`do 14:30`, `do 14.30 h`), and then also the bare hour in `od 8 do 14:30` |
+| how often – unknown x: `2x denne`, `2x + 1 = 5` | `x` or `×` directly behind a whole number and before a word: **how often**; otherwise the letter | `2x` before a sign, a single letter or the end stays algebra |
 | minus – dash: `-5 °C`, `x = -3` | **minus** | the sign stands directly before the number, with a space, a bracket, an operator or the start before it |
 | hyphen – range – date: `2025-03-15` | **date** | year, month, day in this form; longest match |
 | hyphen in a word or code – minus: `A-12`, `5-krát`, `slovensko-český` | **word or code** | a letter stands directly on one side: the hyphen is silent, never a minus |
@@ -424,11 +428,11 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 |---|---|
 | directly before a number, with a space, a bracket, an operator or the start before it | minus: "mínus" / "minus" |
 | between two numbers without spaces | range, score or minus, by the row "range – minus – score" above. `strany 12-18` is a range like `12–18` |
-| between two numbers with spaces on both sides | `-` and `−` are a minus (`10 - 3`); `–` follows the range row |
+| between two numbers with spaces on both sides | with the second number larger, a **range** (`1939 - 1945`, `12 - 15 rokov`, `s. 45 - 52`). A **minus** for `-` and `−` when the second number is not larger (`10 - 3`), when an equals sign or another operator stands in the expression (`3 - 5 = -2`), or in a chain (`10 - 3 - 5`); `–` follows the range row. **Known limit:** a calculation without an equals sign, `3 - 5`, is read as a range |
 | between two dates, with or without spaces | "až" / "až" / "to" |
 | in `2025-03-15` | part of the date |
 | three or more groups of digits that are not a date (`0900-000-000`) | digit string; each hyphen is a short pause |
-| a letter directly on one side (`A-12`, `5-krát`, `slovensko-český`) | silent; between two words without digits the text stays as written |
+| a letter directly on one side (`A-12`, `5-krát`, `slovensko-český`) | in a formula a minus, see the row "minus – code"; otherwise silent; between two words without digits the text stays as written |
 | anywhere else (a dash between words, a list mark) | as written; it carries no number |
 
 **When does the full stop also end the sentence?** For a date, time, school class, Roman numeral or section number: when the block ends or the next word is capitalised. For an ordinal: the table under "Ordinals". For an abbreviation: only those that can end a sentence.
@@ -484,7 +488,40 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | `MIX` → unchanged | `MIX` → unchanged |
 | `1989 korún` → tisíc deväťsto osemdesiatdeväť korún | `1989 korun` → tisíc devět set osmdesát devět korun |
 | `kapitola 5 200 strán` → kapitola päťtisíc dvesto strán | `kapitola 5 200 stran` → kapitola pět tisíc dvě stě stran |
+| `x−3` → iks mínus tri | `x−3` → iks minus tři |
+| `2x-3 = 7` → dva iks mínus tri rovná sa sedem | `2x-3 = 7` → dva iks minus tři rovná se sedm |
+| `(x-3)(x+3)` → (iks mínus tri)(iks plus tri) | `(x-3)(x+3)` → (iks minus tři)(iks plus tři) |
+| `x²-4 = 0` → iks na druhú mínus štyri rovná sa nula | `x²-4 = 0` → iks na druhou minus čtyři rovná se nula |
+| `12 : 4 = 3` → dvanásť delené štyri rovná sa tri | `12 : 4 = 3` → dvanáct děleno čtyři rovná se tři |
+| `12:4 = 3` → dvanásť delené štyri rovná sa tri | `12:4 = 3` → dvanáct děleno čtyři rovná se tři |
+| `(12 : 3) + 4` → (dvanásť delené tri) plus štyri | `(12 : 3) + 4` → (dvanáct děleno tři) plus čtyři |
+| `12 : 4` → dvanásť delené štyri | `12 : 4` → dvanáct děleno čtyři |
+| `Vyhrali sme 3 : 2.` → Vyhrali sme tri dva. | `Vyhráli jsme 3 : 2.` → Vyhráli jsme tři dva. |
+| `mierka 1 : 50 000` → mierka jedna ku päťdesiattisíc | `měřítko 1 : 50 000` → měřítko jedna ku padesáti tisícům |
+| `s. 45 - 52` → strany štyridsaťpäť až päťdesiatdva | `s. 45 - 52` → strany čtyřicet pět až padesát dva |
+| `o 14 hod.` → o štrnástej | `v 14 hod.` → v čtrnáct hodin |
+| `od 8 do 14 h` → od ôsmich do štrnástich hodín | `od 8 do 14 h` → od osmi do čtrnácti hodin |
+| `do 2 h` → do dvoch hodín | `do 2 h` → do dvou hodin |
+| `od 2 h` → od dvoch hodín | `od 2 h` → od dvou hodin |
+| `po 2 h` → po dvoch hodinách | `po 2 h` → po dvou hodinách |
+| `do 14.30 h` → do štrnástej tridsať | `do 14.30 h` → do čtrnácti třicet |
+| `od 8 do 14:30` → od ôsmej do štrnástej tridsať | `od 8 do 14:30` → od osmi do čtrnácti třicet |
+| `12 - 15 rokov` → dvanásť až pätnásť rokov | `12 - 15 let` → dvanáct až patnáct let |
+| `5 - 8 °C` → päť až osem stupňov Celzia | `5 - 8 °C` → pět až osm stupňů Celsia |
+| `1939 - 1945` → tisíc deväťsto tridsaťdeväť až tisíc deväťsto štyridsaťpäť | `1939 - 1945` → devatenáct set třicet devět až devatenáct set čtyřicet pět |
+| `(1939 - 1945)` → (tisíc deväťsto tridsaťdeväť až tisíc deväťsto štyridsaťpäť) | `(1939 - 1945)` → (devatenáct set třicet devět až devatenáct set čtyřicet pět) |
+| `3 - 5` → tri až päť | `3 - 5` → tři až pět |
+| `5 - 3` → päť mínus tri | `5 - 3` → pět minus tři |
+| `3 - 5 = -2` → tri mínus päť rovná sa mínus dva | `3 - 5 = -2` → tři minus pět rovná se minus dva |
+| `12 - 15 = -3` → dvanásť mínus pätnásť rovná sa mínus tri | `12 - 15 = -3` → dvanáct minus patnáct rovná se minus tři |
+| `2x denne` → dvakrát denne | `2x denně` → dvakrát denně |
+| `1000 kg/m³` → tisíc kilogramov na kubický meter | `1000 kg/m³` → tisíc kilogramů na metr krychlový |
+| `300 000 km/s` → tristotisíc kilometrov za sekundu | `300 000 km/s` → tři sta tisíc kilometrů za sekundu |
+| `3 mld. €` → tri miliardy eur | `3 mld. Kč` → tři miliardy korun |
+| `2 autá` → dve autá | `2 auta` → dvě auta |
 | `602 123 456` → šesťsto dva miliónov stodvadsaťtritisíc štyristo päťdesiatšesť | `602 123 456` → šest set dva milionů sto dvacet tři tisíc čtyři sta padesát šest |
+
+English: `x−3` → x minus three; `2x-3 = 7` → two x minus three equals seven; `12 : 4 = 3` → twelve divided by four equals three; `1000 kg/m³` → one thousand kilograms per cubic metre; `2x a day` → two times a day; `pp. 45 - 52` → pages forty-five to fifty-two; `12 - 15 pupils` → twelve to fifteen pupils; `12 - 15 = -3` → twelve minus fifteen equals minus three; `1939 - 1945` → nineteen thirty-nine to nineteen forty-five; `(1939 - 1945)` → (nineteen thirty-nine to nineteen forty-five); `3 - 5` → three to five; `5 - 3` → five minus three; `3 - 5 = -2` → three minus five equals minus two (all †).
 
 **Counted things**
 
@@ -497,7 +534,7 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | `do 5 dní` → do piatich dní | `do 5 dnů` → do pěti dnů | |
 | `21 žiakov` → dvadsaťjeden žiakov | `21 žáků` → dvacet jedna žáků | |
 
-*Fallback:* the counting form ("dva", "tri"; for 1 "jeden" in Slovak, "jedna" in Czech). An unknown feminine noun then sounds wrong: "dva" instead of "dve". A number **after** its noun ("strana 2", "kapitola 5") always takes the counting form.
+*Fallback:* the counting form ("dva", "tri"; for 1 "jeden" in Slovak, "jedna" in Czech). After 2 to 4 a noun in -á (Slovak), or in -a without a preposition (not Slovak -ia), is a neuter plural: "dve autá", "dvě auta". An unknown feminine noun then sounds wrong: "dva" instead of "dve". A number **after** its noun ("strana 2", "kapitola 5") always takes the counting form.
 
 **Years, decades, centuries**
 
@@ -593,7 +630,7 @@ Every example below is also a fixture (§10); it shows the phrase inside a sente
 | `2 €` → dve eurá | `100 Kč` → sto korun | `£5` → five pounds |
 | `4,50 €` → štyri eurá päťdesiat centov | `2 Kč` → dvě koruny | `£4.50` → four pounds fifty |
 
-*Rule:* the unit is written out in the form its number needs, and 1 and 2 take the gender of the unit (jedno euro, dve eurá, jedna tona, dva metre): 1 singular; 2–4 nominative plural; 0 and 5 or more genitive plural; after a decimal genitive singular ("percenta", "kilogramu"). M2 units: mm, cm, dm, m, km and their squares and cubes; g, dkg, kg, t; ml, dl, l; s, min, h; °, °C; km/h, m/s; N, J, kJ, W, kW, V, A, Hz, Pa, kPa, mol; €, Kč, $, £. A unit counts only directly after a number. `s` is seconds only before punctuation, a sign or the end, otherwise it is the preposition ("úloha 5 s riešením"). *Fallback:* an unknown unit stays as written. *Limits:* after a preposition the unit keeps this form ("s 5 kg" → "s päť kilogramov"). "10% roztok": an adjective that agrees with its noun like an ordinal; Slovak joins the number (jedno-, dvoj-, troj-, štvor-, päť-percentný), Czech uses its genitive (jedno-, dvou-, tří-, čtyř-, pětiprocentní).
+*Rule:* the unit is written out in the form its number needs, and 1 and 2 take the gender of the unit (jedno euro, dve eurá, jedna tona, dva metre): 1 singular; 2–4 nominative plural; 0 and 5 or more genitive plural; after a decimal genitive singular ("percenta", "kilogramu"). M2 units: mm, cm, dm, m, km and their squares and cubes; g, dkg, kg, t; ml, dl, l; s, min, h; °, °C; km/h, m/s; N, J, kJ, W, kW, V, A, Hz, Pa, kPa, mol; €, Kč, $, £; **any of these over any other** ("kg/m³": "na kubický meter", "na metr krychlový", "per cubic metre"; before a time and after a currency "za"); and *tis., mil., mld.* also with a currency behind them. A unit counts only directly after a number. `s` is seconds only before punctuation, a sign or the end, otherwise it is the preposition ("úloha 5 s riešením"). *Fallback:* an unknown unit stays as written. *Limits:* after a preposition the unit keeps this form ("s 5 kg" → "s päť kilogramov"). "10% roztok": an adjective that agrees with its noun like an ordinal; Slovak joins the number (jedno-, dvoj-, troj-, štvor-, päť-percentný), Czech uses its genitive (jedno-, dvou-, tří-, čtyř-, pětiprocentní).
 
 **Ranges, fractions, scores, ratios**
 
@@ -650,7 +687,7 @@ M2 list, about 30 per language: the ones above and *cca, resp., a pod./apod., a 
 | `H₂O` → há dva ó | `H₂O` → há dva ó | `H₂O` → H two O |
 | `CO₂` → cé ó dva | `CO₂` → cé ó dva | `CO₂` → C O two |
 
-*Rule:* + − = × · ÷ / < > ≤ ≥ ≈ ± √ ² ³ are read only next to a number or a single letter; elsewhere they are silent. Single letters next to a sign get their letter names, otherwise "v" and "s" would sound like prepositions. A token of letters and digits is read letter by letter with numbers, which covers simple chemical formulas and codes ("A4" → "á štyri"). Digits may be written small or normal ("H2O"). *Fallback:* the sign is skipped. *Limits:* brackets, charges and formulas without a digit ("NaCl") are not treated specially.
+*Rule:* + − = × · ÷ / < > ≤ ≥ ≈ ± √ ² ³ are read only next to a number or a single letter; elsewhere they are silent. Single letters next to a sign get their letter names, otherwise "v" and "s" would sound like prepositions. A token of letters and digits is read letter by letter with numbers, which covers simple chemical formulas and codes ("A4" → "á štyri"). Digits may be written small or normal ("H2O"). *Fallback:* the sign is skipped. A piece in which nothing is spoken (a lone emoji) belongs to the sentence beside it; a block in which nothing is spoken gives no sentence. *Limits:* brackets, charges and formulas without a digit ("NaCl") are not treated specially.
 
 **Maths blocks and code blocks.** A KaTeX formula is spoken as one word: "vzorec" / "vzorec" / "formula". Its source (`\frac{a}{b}`) read aloud is noise, and reading mathematics correctly is a project of its own in each language. One word tells the listener to look at the screen, and the sentence around it stays whole. Code blocks are skipped in silence: they stand between sentences and are not made for listening.
 
@@ -663,6 +700,8 @@ Rules alone cannot decline a language fully: that needs an analysis of the whole
 | every class of §9.5 in Slovak, Czech and English | other languages: no read-aloud |
 | gender and case for nouns in the word list, or with a clear ending or preposition | other nouns: counting form or nominative; the wrong ending may be heard |
 | masculine personal "dvaja, traja, štyria" for listed nouns and the endings -ovia, -telia | other persons: "dva", "tri" |
+| minus and division in formulas (rows "minus – code" and "division") | `x-3` alone with a keyboard hyphen: a code. `od V.A. Nováka`: initials behind a preposition are read as a school class |
+| ranges typed with a hyphen between spaces (`1939 - 1945`) | `3 - 5` meant as a calculation, without an equals sign: a range |
 | dates in the genitive or with a written month | numeric dates in other cases: genitive |
 | cardinals up to 999 999 999 999, ordinals to 100. | above: digit by digit; ordinals: cardinal |
 | "5-krát" → "päťkrát" / "pětkrát" | "3-izbový", "15-ročný", "90-te": number and word side by side ("tri izbový") |

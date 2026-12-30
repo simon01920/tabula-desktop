@@ -10,6 +10,7 @@ pub mod lesson_work;
 pub mod model;
 pub mod reminders;
 pub mod schedule;
+pub mod spoken;
 pub mod sync;
 pub mod tasks;
 
