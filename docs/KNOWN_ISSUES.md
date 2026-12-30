@@ -14,6 +14,11 @@ Found in the re-review of the technical specifications ([reviews/2026-12-29-p1-t
 | KI-4 | If a damaged note operation's content exists nowhere and later operations depend on it, the page stays incomplete on other devices | [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §6.1 | State the way out: the student saves the last readable state as a new page | before M3 |
 | KI-5 | A server restored from a backup older than an erasure or an account deletion brings the erased data back | [specs/RECOVERY_AND_MIGRATION.md](specs/RECOVERY_AND_MIGRATION.md) | Keep a separate list of erasures to apply again after any restore; describe it in the owner's M3 runbook | before M3 |
 | KI-6 | Shortcut choices rest on documented system behaviour, not on a keyboard test | [specs/SHORTCUTS.md](specs/SHORTCUTS.md) §5 | Run the layout and screen-reader checks | M1 |
+| KI-7 | About 5 % of accepted synthetic update sets make a note refuse later edits | `crates/tabula-notes`; [reviews/2026-12-30-w8-spike.md](reviews/2026-12-30-w8-spike.md), re-review | Find the cause; a note must never become uneditable through accepted input | before M1 N4 uses the crate |
+| KI-8 | A waiting invalid operation gets its valid predecessor refused; with both stored, opening the replica fails | same | Set the invalid operation aside alone; opening must succeed without it | before M1 N4 |
+| KI-9 | Repeated attribute writes take quadratic time (312 kB, 15 s) | same | Bound the work or fix the algorithm | before M1 N4 |
+| KI-10 | Checking every small update costs 60 to 206 ms on notes of 3,000 to 10,000 blocks | same | Store this device's own operations first; check outside operations after storage, before display (ADR-0003 to be amended) | before M1 N4 |
+| KI-11 | Typing in a 10,000-block note takes 48 to 89 ms at the 95th percentile (target 16 ms), and browser-level skipping of off-screen blocks does not help. Typing in ordinary notes was measured on a 143 Hz display only | [adr/0001](adr/0001-crdt-engine.md), `spikes/editor-crdt/REPORT.md` | Owner decision on long notes (split into pages, or a block limit); measure on a 60 Hz display | before M1 N5 |
 
 ## Verification gaps
 

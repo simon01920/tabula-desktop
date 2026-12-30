@@ -12,15 +12,19 @@ use tabula_core::calendar::Calendar;
 use tabula_core::exams::{ExamRow, ExamUrgency, exam_list};
 use tabula_core::grades::{GradePeriod, grade_summary};
 use tabula_core::reminders::{
-    DropReason, PlanOptions, ReminderPlan, ReminderSource, TextArg, plan,
+    DropReason, PlanOptions, ReminderPlan, ReminderSource, TextArg, TierChange, plan,
 };
-use tabula_core::schedule::{ConflictKind, LessonChange, LessonStatus, Resolver, WarningKind};
+use tabula_core::schedule::{
+    ConflictKind, LessonChange, LessonStatus, Resolver, WarningKind, lesson_blocks,
+};
+use tabula_core::tasks::due_next_lesson;
 use tabula_core::{
     Absence, AbsenceMode, AbsencePeriod, AppSettings, BreakKind, Database, DayKey, DeliveryTier,
-    Exam, FollowUp, FollowUpOverride, Grade, Hlc, Id, Json, JsonCodec, Lesson, LessonPatch,
-    LessonSlot, LessonValidity, LocalDate, LocalDateRange, LocalTime, OccurrenceId, OverrideChange,
-    Profile, QuietHours, ReminderOffset, ReminderOverride, ReminderTarget, Rotation,
-    ScheduleOverride, TaskDue, Term, TimeStructure, Uuid, WeekCycle, WeekCycleAnchor, Weekday,
+    Exam, FollowUp, FollowUpOverride, Grade, Hlc, Id, Json, JsonCodec, Lesson, LessonLink,
+    LessonPatch, LessonSlot, LessonValidity, LocalDate, LocalDateRange, LocalTime, OccurrenceId,
+    OverrideChange, Period, Profile, QuietHours, ReminderOffset, ReminderOverride, ReminderTarget,
+    Rotation, RuleOrigin, ScheduleOverride, TaskDue, Term, TimeStructure, Uuid, WeekCycle,
+    WeekCycleAnchor, Weekday,
 };
 
 fn date(text: &str) -> LocalDate {
@@ -919,4 +923,359 @@ fn a_reminder_shown_before_the_lessons_does_not_come_back() {
     options.shown_early.insert(first.notifications[0].id);
     let again = plan(&database, &calendar, start, &options);
     assert_eq!(clocks(&again), []);
+}
+
+#[test]
+fn lessons_run_only_while_they_are_valid() {
+    let mut database = tuesday(&[("08:00", "08:45")]);
+    let timetable_id = database.timetables[0].id;
+    let mut term = database_term();
+    term.id = id(1);
+    term.range = range("2026-10-13", "2026-10-20");
+    let mut deleted = term.clone();
+    deleted.id = id(2);
+    deleted.meta.is_deleted = true;
+    database.terms = vec![term, deleted];
+    let mut runs = |validity| {
+        database.lessons[0].validity = validity;
+        let resolver = Resolver::new(&database, timetable_id, &bratislava()).unwrap();
+        ["2026-10-06", "2026-10-13", "2026-10-20", "2026-10-27"]
+            .map(|text| resolver.day(date(text)).lessons.len())
+    };
+    let terms = |ids: &[u8]| LessonValidity::Terms {
+        term_ids: ids.iter().map(|number| id(*number)).collect(),
+    };
+    assert_eq!(runs(LessonValidity::Always), [1, 1, 1, 1]);
+    assert_eq!(runs(terms(&[1])), [0, 1, 1, 0]);
+    assert_eq!(runs(terms(&[1, 2, 3])), [0, 1, 1, 0]);
+    // A deleted term, a missing one, none at all, and a kind of a newer version.
+    assert_eq!(runs(terms(&[2])), [0; 4]);
+    assert_eq!(runs(terms(&[3])), [0; 4]);
+    assert_eq!(runs(terms(&[])), [0; 4]);
+    assert_eq!(runs(LessonValidity::Unknown(Json::Null)), [0; 4]);
+    let range = range("2026-10-20", "2026-10-27");
+    assert_eq!(runs(LessonValidity::Range { range }), [0, 0, 1, 1]);
+}
+
+fn database_term() -> Term {
+    database("mobile-golden/secondary.database.json").terms[0].clone()
+}
+
+fn range(start: &str, end: &str) -> LocalDateRange {
+    let (start, end) = (date(start), date(end));
+    LocalDateRange { start, end }
+}
+
+#[test]
+fn a_day_cycle_counts_in_both_directions() {
+    let mut database = tuesday(&[]);
+    database.breaks.clear();
+    database.timetables[0].rotation = read(
+        r#"{"kind":"dayCycle","dayCycle":{"length":3,"anchorDate":"2026-10-14","anchorIndex":1,
+        "schoolDays":[1,2,3,4,5],"skipsBreaks":true}}"#,
+    );
+    let resolver = Resolver::new(&database, database.timetables[0].id, &bratislava()).unwrap();
+    let days = (0..11).map(
+        |days| match resolver.day(date("2026-10-08").add_days(days)).day_key {
+            Some(DayKey::CycleDay { index }) => index,
+            _ => 0,
+        },
+    );
+    // Thursday to Sunday, the week with the anchor on Wednesday.
+    assert_eq!(days.collect::<Vec<_>>(), [3, 1, 0, 0, 2, 3, 1, 2, 3, 0, 0]);
+}
+
+/// Tuesday with one lesson and three bell schedules: 1 is the usual one, 2 and 3 have other periods. The number of a
+/// period is its ID.
+fn bells(period_id: u8) -> Database {
+    let mut database = tuesday(&[("08:00", "08:45")]);
+    let period_id = id(period_id);
+    database.lessons[0].slot = LessonSlot::Period { period_id, span: 1 };
+    let mut template = database.bell_schedules[0].clone();
+    let schedules: [&[(u8, &str, &str)]; 3] = [
+        &[
+            (11, "08:00", "lesson"),
+            (12, "09:00", "break"),
+            (13, "10:00", "lesson"),
+        ],
+        &[
+            (21, "11:00", "lesson"),
+            (22, "12:00", "lesson"),
+            (23, "13:00", "break"),
+        ],
+        &[(31, "14:00", "lesson"), (32, "15:00", "lesson")],
+    ];
+    database.bell_schedules.clear();
+    for (number, periods) in (1..).zip(schedules) {
+        template.id = id(number);
+        template.periods = periods
+            .iter()
+            .map(|(number, start, kind)| {
+                let start: LocalTime = start.parse().unwrap();
+                let end = LocalTime::from_minute_of_day(start.minute_of_day() + 45).unwrap();
+                let (id, label, kind) = (id(*number), None, (*kind).into());
+                Period {
+                    id,
+                    label,
+                    start,
+                    end,
+                    kind,
+                }
+            })
+            .collect();
+        database.bell_schedules.push(template.clone());
+    }
+    database.timetables[0].time_structure = TimeStructure::BellSchedule {
+        default_id: id(1),
+        per_weekday: [(Weekday::Wednesday, id(3))].into(),
+    };
+    database
+}
+
+/// The start of the only lesson of 13 October after `change`.
+fn start_after(mut database: Database, change: OverrideChange) -> Option<String> {
+    let template = common::database("mobile-golden/secondary.database.json")
+        .overrides
+        .remove(0);
+    let date = date("2026-10-13");
+    database.overrides = vec![ScheduleOverride {
+        date,
+        change,
+        ..template
+    }];
+    let resolver = Resolver::new(&database, database.timetables[0].id, &bratislava()).unwrap();
+    let lessons = resolver.day(date).lessons;
+    lessons.first().map(|lesson| lesson.start_time.to_string())
+}
+
+#[test]
+fn a_missing_period_is_replaced_by_number_and_kind() {
+    let other_bells = |period| {
+        let bell_schedule_id = id(2);
+        start_after(
+            bells(period),
+            OverrideChange::UseBellSchedule { bell_schedule_id },
+        )
+    };
+    // The second lesson period, although it is the third of the day; and the first break.
+    assert_eq!(other_bells(13).as_deref(), Some("12:00"));
+    assert_eq!(other_bells(12).as_deref(), Some("13:00"));
+    assert_eq!(other_bells(99), None);
+}
+
+#[test]
+fn a_followed_day_keeps_the_bells_of_the_real_weekday() {
+    let wednesday = |period| {
+        let mut database = bells(period);
+        let weekday = Weekday::Wednesday;
+        database.lessons[0].occurrence.day = DayKey::Weekday { weekday };
+        let day = DayKey::Weekday { weekday };
+        let cycle_week = None;
+        start_after(database, OverrideChange::FollowDay { day, cycle_week })
+    };
+    assert_eq!(wednesday(11).as_deref(), Some("08:00"));
+    // Only the bells of Wednesday know this period. Its number is looked up there, its time is that of Tuesday.
+    assert_eq!(wednesday(32).as_deref(), Some("10:00"));
+}
+
+#[test]
+fn the_next_lesson_is_searched_for_31_days() {
+    let calendar = bratislava();
+    let mut database = tuesday(&[("08:00", "08:45")]);
+    let lesson_day = "2026-11-17";
+    database.lessons[0].validity = LessonValidity::Range {
+        range: range(lesson_day, lesson_day),
+    };
+    database.breaks.clear();
+    let resolver = Resolver::new(&database, database.timetables[0].id, &calendar).unwrap();
+    let is_found = |days: i64| {
+        let now = calendar.start_of_day(date(lesson_day).add_days(-days));
+        resolver.now_and_next(now).next.is_some()
+    };
+    assert_eq!([0, 1, 31, 32].map(is_found), [true, true, true, false]);
+}
+
+#[test]
+fn due_next_lesson_is_never_the_one_that_starts_now() {
+    let calendar = bratislava();
+    let database = tuesday(&[("08:00", "08:45")]);
+    let resolver = Resolver::new(&database, database.timetables[0].id, &calendar).unwrap();
+    let start = calendar.instant(date("2026-10-13"), "08:00".parse().unwrap());
+    let subject = database.lessons[0].subject_id;
+    let day = |now| {
+        due_next_lesson(&resolver, &calendar, subject, now)
+            .unwrap()
+            .lesson
+            .date
+    };
+    assert_eq!(day(start - 1), date("2026-10-13"));
+    assert_eq!(day(start), date("2026-10-20"));
+}
+
+#[test]
+fn lessons_without_a_gap_are_one_block() {
+    let calendar = bratislava();
+    let times = [
+        ("08:00", "08:45"),
+        ("08:45", "09:30"),
+        ("08:50", "09:00"),
+        ("09:31", "10:00"),
+    ];
+    let database = tuesday(&times);
+    let resolver = Resolver::new(&database, database.timetables[0].id, &calendar).unwrap();
+    let day = date("2026-10-13");
+    let at = |clock: &str| calendar.instant(day, clock.parse().unwrap());
+    let blocks = lesson_blocks(&resolver.day(day).lessons);
+    assert_eq!(blocks, [at("08:00")..at("09:30"), at("09:31")..at("10:00")]);
+}
+
+#[test]
+fn a_reminder_at_the_deadline_still_comes() {
+    let (mut database, calendar, now) = one_task();
+    database.reminder_rules[0].follow_up = Some(FollowUp::AfterMinutes { minutes: 60 });
+    let at = |minutes| ReminderOffset::MinutesBefore { minutes };
+    database.reminder_rules[0].offsets = vec![at(0), at(59)];
+    let plan = plan(&database, &calendar, now, &PlanOptions::default());
+    // The follow-ups come a minute and an hour too late.
+    assert_eq!(
+        clocks(&plan),
+        [("11:01".to_owned(), false), ("12:00".to_owned(), false)]
+    );
+    let dropped: Vec<_> = plan.dropped.iter().map(|item| item.reason).collect();
+    assert_eq!(dropped, [DropReason::AfterDue; 2]);
+}
+
+#[test]
+fn a_loud_alarm_heeds_only_the_quiet_hours_of_its_rule() {
+    let (mut database, calendar, now) = one_task();
+    let hours = |text: &str| Some(read(text));
+    database.settings.alarm_policy.is_enabled = true;
+    database.settings.global_quiet_hours = hours(r#"{"start":"10:00","end":"11:30"}"#);
+    let rule = &mut database.reminder_rules[0];
+    (rule.tier, rule.origin, rule.follow_up) = (DeliveryTier::Alarm, RuleOrigin::User, None);
+    let ring = |database: &Database, can_ring| {
+        let options = PlanOptions {
+            can_ring,
+            ..PlanOptions::default()
+        };
+        let plan = plan(database, &calendar, now, &options);
+        let all = plan.alarms.iter().chain(&plan.notifications);
+        all.map(|item| (item.local_fire.1.to_string(), item.tier.clone()))
+            .collect::<Vec<_>>()
+    };
+    let (alarm, urgent) = (DeliveryTier::Alarm, DeliveryTier::TimeSensitive);
+    assert_eq!(ring(&database, true), [("11:00".to_owned(), alarm.clone())]);
+    // As a notification it waits.
+    assert_eq!(ring(&database, false), [("11:30".to_owned(), urgent)]);
+    database.reminder_rules[0].quiet_hours = hours(r#"{"start":"10:00","end":"11:15"}"#);
+    assert_eq!(ring(&database, true), [("11:15".to_owned(), alarm)]);
+}
+
+#[test]
+fn the_first_reason_against_an_alarm_is_given() {
+    let (mut database, calendar, now) = one_task();
+    let options = PlanOptions {
+        can_ring: false,
+        ..PlanOptions::default()
+    };
+    let mut reasons = |origin, is_enabled| {
+        database.reminder_rules[0].tier = DeliveryTier::Alarm;
+        database.reminder_rules[0].origin = origin;
+        database.settings.alarm_policy.is_enabled = is_enabled;
+        database.settings.alarm_policy.allows_preset_rules = false;
+        let plan = plan(&database, &calendar, now, &options);
+        let changes = plan.notifications.iter().map(|item| item.tier_changes[0]);
+        changes.collect::<Vec<_>>()
+    };
+    use TierChange::{AlarmsDisabled, AlarmsUnavailable, FollowUpNeverAlarm, PresetRuleAlarm};
+    let (preset, user) = (RuleOrigin::Preset, RuleOrigin::User);
+    assert_eq!(
+        reasons(preset, false),
+        [PresetRuleAlarm, FollowUpNeverAlarm]
+    );
+    assert_eq!(reasons(user, false), [AlarmsDisabled, FollowUpNeverAlarm]);
+    assert_eq!(reasons(user, true), [AlarmsUnavailable, FollowUpNeverAlarm]);
+}
+
+#[test]
+fn the_same_thing_for_two_subjects_counts_twice() {
+    let calendar = bratislava();
+    let mut database = tuesday(&[("08:00", "08:45"), ("09:00", "09:45")]);
+    let first = database.lessons[0].subject_id;
+    let mut others = database.subjects.iter().map(|subject| subject.id);
+    database.lessons[1].subject_id = others.find(|id| *id != first).unwrap();
+    for lesson in &mut database.lessons {
+        lesson.bring_list = vec!["Atlas".into()];
+    }
+    let mut rule = one_task().0.reminder_rules.remove(0);
+    rule.target = ReminderTarget::PackTonight;
+    database.reminder_rules = vec![rule];
+    database.tasks.clear();
+    database.exams.clear();
+    let now = calendar.start_of_day(date("2026-10-13"));
+    let options = PlanOptions {
+        days: 1,
+        ..PlanOptions::default()
+    };
+    let plan = plan(&database, &calendar, now, &options);
+    assert_eq!(plan.notifications[0].text.body.args[0], TextArg::Integer(2));
+}
+
+#[test]
+fn a_lesson_link_counts_only_on_the_due_date() {
+    let calendar = bratislava();
+    let mut database = tuesday(&[("10:00", "10:45")]);
+    let (other, _, now) = one_task();
+    database.tasks = other.tasks;
+    database.reminder_rules = other.reminder_rules;
+    database.exams.clear();
+    database.settings.global_quiet_hours = None;
+    let lesson_id = database.lessons[0].id;
+    let (due, next_week) = (date("2026-10-13"), date("2026-10-20"));
+    let mut first = |link: LocalDate| {
+        database.tasks[0].due = Some(TaskDue::Date { date: due });
+        database.tasks[0].linked_lesson = Some(LessonLink {
+            lesson_id,
+            date: link,
+        });
+        clocks(&plan(&database, &calendar, now, &PlanOptions::default()))
+            .remove(0)
+            .0
+    };
+    // An hour before the lesson, else an hour before 08:00.
+    assert_eq!(first(due), "09:00");
+    assert_eq!(first(next_week), "07:00");
+}
+
+#[test]
+fn grades_say_what_was_counted() {
+    let mut database = database("mobile-golden/secondary.database.json");
+    let timetable_id = database.timetables[0].id;
+    let counted = |period| {
+        let summary = grade_summary(&database, timetable_id, period, date("2026-10-13"));
+        (summary.period, summary.range)
+    };
+    let term = (GradePeriod::Term, Some(range("2026-10-01", "2026-10-31")));
+    let year = (
+        GradePeriod::SchoolYear,
+        Some(range("2026-09-01", "2027-08-31")),
+    );
+    assert_eq!(counted(GradePeriod::SchoolYear), year);
+    assert_eq!(counted(GradePeriod::All), (GradePeriod::All, None));
+    let mut own = database.terms[0].clone();
+    own.range = range("2026-10-01", "2026-10-31");
+    own.timetable_id = timetable_id;
+    database.terms = vec![own];
+    let summary = |database: &Database| {
+        let summary = grade_summary(
+            database,
+            timetable_id,
+            GradePeriod::Term,
+            date("2026-10-13"),
+        );
+        (summary.period, summary.range)
+    };
+    assert_eq!(summary(&database), term);
+    database.terms.clear();
+    assert_eq!(summary(&database), year);
 }

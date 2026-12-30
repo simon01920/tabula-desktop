@@ -136,12 +136,7 @@ fn items<'a>(
     options: &PlanOptions,
     lessons: &BTreeMap<OccurrenceId, ResolvedLesson>,
 ) -> Vec<Item<'a>> {
-    let archived: BTreeSet<Id<Timetable>> = database
-        .timetables
-        .iter()
-        .filter(|timetable| timetable.archived_at.is_some())
-        .map(|timetable| timetable.id)
-        .collect();
+    let archived = database.archived_timetables();
     let is_archived = |id: Option<Id<Timetable>>| id.is_some_and(|id| archived.contains(&id));
     let item = |source, target, date, time: Option<LocalTime>, choices, words| {
         let anchor_time = time.unwrap_or(options.time_of_dates);

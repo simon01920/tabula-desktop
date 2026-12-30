@@ -227,19 +227,16 @@ fn live_terms(database: &Database, timetable_id: Id<Timetable>) -> impl Iterator
     terms.filter(move |term| !term.is_deleted() && term.timetable_id == timetable_id)
 }
 
-/// The term with `today`, the one that starts first when there are several; else the school year.
+/// The term with `today`, the one that starts first when there are several.
 pub(crate) fn current_term(
     database: &Database,
     timetable_id: Id<Timetable>,
     today: LocalDate,
-) -> LocalDateRange {
+) -> Option<LocalDateRange> {
     live_terms(database, timetable_id)
         .filter(|term| term.range.contains(today))
         .min_by_key(|term| (term.range.start, term.id))
-        .map_or_else(
-            || LocalDateRange::school_year(today),
-            |term| term.range.clone(),
-        )
+        .map(|term| term.range.clone())
 }
 
 fn absence_period(
@@ -257,16 +254,17 @@ fn absence_period(
         };
         return archived.school_year.clone().unwrap_or_else(created);
     }
+    let term_or_year = || {
+        current_term(database, timetable_id, today)
+            .unwrap_or_else(|| LocalDateRange::school_year(today))
+    };
     match AbsenceSettings::of(&database.settings).period {
         AbsencePeriod::SchoolYear | AbsencePeriod::Unknown(_) => LocalDateRange::school_year(today),
         AbsencePeriod::Range(range) => range,
-        AbsencePeriod::CurrentTerm => current_term(database, timetable_id, today),
+        AbsencePeriod::CurrentTerm => term_or_year(),
         AbsencePeriod::Term(id) => live_terms(database, timetable_id)
             .find(|term| term.id == id)
-            .map_or_else(
-                || current_term(database, timetable_id, today),
-                |term| term.range.clone(),
-            ),
+            .map_or_else(term_or_year, |term| term.range.clone()),
     }
 }
 

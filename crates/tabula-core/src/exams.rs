@@ -5,7 +5,8 @@ use std::cmp::Reverse;
 
 use crate::calendar::Calendar;
 use crate::model::{
-    BreakKind, CalendarBreak, Database, Exam, LocalDate, LocalDateRange, LocalTime, Profile, Record,
+    BreakKind, CalendarBreak, Database, Exam, Id, LocalDate, LocalDateRange, LocalTime, Profile,
+    Record, Timetable,
 };
 
 /// How close an exam is.
@@ -83,6 +84,9 @@ pub struct ExamList<'a> {
 
 /// The exams as seen on `today`. An exam is upcoming until the end of its day, unless it is completed.
 ///
+/// Exams and exam periods of archived timetables are left out. To show those of an earlier year, pass its exams to
+/// [`ExamRow::new`].
+///
 /// Exam periods are breaks of the kind [`BreakKind::ExamPeriod`]. If there is none, a university student with two or more
 /// upcoming exams gets one derived period from the first to the last of them.
 pub fn exam_list<'a>(
@@ -90,10 +94,12 @@ pub fn exam_list<'a>(
     calendar: &Calendar,
     today: LocalDate,
 ) -> ExamList<'a> {
+    let archived = database.archived_timetables();
+    let is_in_use = |id: Option<Id<Timetable>>| id.is_none_or(|id| !archived.contains(&id));
     let (mut upcoming, mut history): (Vec<&Exam>, Vec<&Exam>) = database
         .exams
         .iter()
-        .filter(|exam| !exam.is_deleted())
+        .filter(|exam| !exam.is_deleted() && is_in_use(exam.timetable_id))
         .partition(|exam| exam.completed_at.is_none() && exam.date >= today);
     // Exams without a time come at the end of their day.
     upcoming.sort_by(|a, b| {
@@ -108,7 +114,7 @@ pub fn exam_list<'a>(
         ))
     });
 
-    let mut periods = exam_periods(database, &upcoming, today);
+    let mut periods = exam_periods(database, &upcoming, today, is_in_use);
     let mut weeks: Vec<ExamWeek> = Vec::new();
     for (index, exam) in upcoming.iter().enumerate() {
         let period = periods.iter_mut().find(|period| period.applies_to(exam));
@@ -150,6 +156,7 @@ fn exam_periods<'a>(
     database: &'a Database,
     upcoming: &[&Exam],
     today: LocalDate,
+    is_in_use: impl Fn(Option<Id<Timetable>>) -> bool,
 ) -> Vec<ExamPeriod<'a>> {
     let (Some(first), Some(last)) = (upcoming.first(), upcoming.last()) else {
         return Vec::new();
@@ -165,6 +172,7 @@ fn exam_periods<'a>(
             && item.kind == BreakKind::ExamPeriod
             && !item.range.is_empty()
             && item.range.end >= today
+            && is_in_use(item.timetable_id)
     };
     let mut breaks: Vec<_> = database.breaks.iter().filter(is_period).collect();
     breaks.sort_by_key(|item| (item.range.start, item.range.end, item.id));

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The database document: all records of a user in one JSON object.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::hash::Hash;
 
@@ -129,6 +129,16 @@ impl Database {
             }
         }
         latest
+    }
+
+    /// The timetables that are put away. Their tasks and exams belong to earlier years: not to Today, not to lists of
+    /// what comes next, and not to reminders.
+    pub fn archived_timetables(&self) -> BTreeSet<Id<Timetable>> {
+        let timetables = self.timetables.iter();
+        timetables
+            .filter(|timetable| timetable.archived_at.is_some())
+            .map(|timetable| timetable.id)
+            .collect()
     }
 
     /// Every record with its root key: settings, the record types of this crate, then the records in unknown root

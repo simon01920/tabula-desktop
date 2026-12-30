@@ -53,7 +53,7 @@ Instants are `i64` milliseconds; `now` is always passed in. Results own their da
 | Repeating tasks | `rule.next_date(date)`, `tasks::next_task(&task)`: stamp and insert it only if no task has its ID, live or deleted |
 | "Due next lesson" | `tasks::due_next_lesson(&resolver, &calendar, subject_id, now)`: a fixed date and the link |
 | Exams | `exams::exam_list(&database, &calendar, today)`: next, periods, weeks, history; `ExamRow::new` for one countdown |
-| Grades | `grades::grade_summary(&database, timetable_id, period, today)` |
+| Grades | `grades::grade_summary(&database, timetable_id, period, today)`; label the view with the `period` and `range` of the result: without a term today the school year is counted |
 | Absences | `absences::absence_summary(&database, timetable_id, &calendar, today)`, `AbsenceSettings::of(&settings)` |
 | Reminders | `reminders::plan(&database, &calendar, now, &options)`, then `ReminderDiff::between(old, new)` or `from_pending(ids, new)` |
 
@@ -83,6 +83,18 @@ for resolver in Resolver::all(&database, &calendar) {
 - Which zone: `settings.time_zone_mode`; for a name that is not known, and for `FollowDevice`, the zone of the device. Which first weekday: `settings.week_start_override`, else that of the locale. Make a new `Calendar` when the system's zone changes, and plan again.
 - A clock time that is skipped moves forward by the gap; of a repeated one the first counts.
 - A resolver borrows the database. Build it after a change and keep it for all questions until the next one.
+- **Archived timetables:** `Resolver::all`, `exam_list` and `plan` leave them out. `group_tasks` and `completed_tasks` do **not**: they show the tasks they are given. Filter first, for Today and the task list:
+
+  ```rust
+  # use tabula_core::{AppSettings, Database};
+  # let database = Database::new(AppSettings::untouched());
+  let archived = database.archived_timetables();
+  let is_in_use = |id: Option<_>| id.is_none_or(|id| !archived.contains(&id));
+  let tasks = database.tasks.iter().filter(|task| is_in_use(task.timetable_id));
+  # assert_eq!(tasks.count(), 0);
+  ```
+
+  For "Earlier years" turn it round: pass the tasks of one archived timetable, and its exams to `ExamRow::new`.
 - `next_replan` is the latest moment to plan again; also plan after every change of the data.
 - Text keys of reminders: `reminder.task.*`, `study`, `exam`, `lesson`, `packTonight`, `followUp.title`, `room`. They are the keys of the mobile translations.
 
@@ -120,8 +132,8 @@ The merge rules and their invariants are at the top of `src/sync/merge.rs`.
 
 | Difference | Consequence |
 |---|---|
-| Archived timetables, a desktop field, are not in `Resolver::all`, and their tasks and exams cause no reminders. Their absences are counted over their own school year | Mobile does not know `archivedAt` (DATA_MODEL §3) |
-| `next_task` does not copy `sourceNote` and unknown keys | As mobile, which knows neither. Both platforms must create the same record |
+| Archived timetables, a desktop field, are not in `Resolver::all`, their exams and exam periods not in `exam_list`, and their tasks and exams cause no reminders. Their absences are counted over their own school year | Mobile does not know `archivedAt` (DATA_MODEL §3) |
+| `next_task` does not copy `sourceNote` and unknown keys | Deliberate: mobile knows neither, and both platforms must create the same record. If only the desktop copied the link, it would depend on the device that completes the task. A view that wants it follows the completed task |
 | Texts are compared by bytes, see above: titles in sorting, changed fields, things to bring | Only for text that is not in composed form |
 | Week cycles longer than 1,000 weeks are not checked to their end in `template_conflicts` | Damaged files only; mobile would not return |
 | One type `PlannedReminder` for notifications and alarms. A changed kind of a task also counts as a change of its alarm | The alarm is set again |
@@ -154,4 +166,4 @@ Written for this repository from the owner's specification and the observed beha
 
 `cargo test -p tabula-core`. `tests/conformance.rs` and `tests/vectors.rs` compare with files produced by the mobile Swift core and need `tests/fixtures/` of this repository; so do `tests/schedule.rs` and `tests/reminders.rs`. Of the results files the sections `week*`, `templateConflicts`, `nowNext`, `absences`, `grades` and `lessonIntervals` are covered; `grid*`, `blocks*`, `studyPlans` and `share` belong to later work.
 
-On 2026-12-30 the schedule and planner were also compared with the Swift core (revision `5cc0ace`) on 2,500 random databases with random rotations, changes, breaks, rules, tasks, exams, grades and absences in nine time zones: three weeks, now and next, tasks, exams, two reminder plans and their diff each. All results were identical. That comparison is not part of the repository.
+`tools/core-compare` compares the schedule, planner and reminders with the Swift core on random databases; run it after every change of them. On 2026-12-30 all results were identical (author: 2,500 databases, independent review: 6,000 in 18 time zones). `jiff` and Swift Foundation have different clock changes for Havana and Casablanca, so an app and a phone with time-zone data of different age can be an hour apart there; the tool uses the offsets of Swift.

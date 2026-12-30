@@ -10,7 +10,7 @@ use crate::model::{Database, Grade, Id, LocalDate, LocalDateRange, Record, Subje
 /// Which grades count. Chosen in the view, never stored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GradePeriod {
-    /// The term with today; the school year when there is none.
+    /// The term with today. Without one the school year counts, and [`GradeSummary::period`] says so.
     Term,
     SchoolYear,
     All,
@@ -26,6 +26,10 @@ pub struct SubjectAverage {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GradeSummary<'a> {
+    /// What was counted: [`GradePeriod::SchoolYear`] when a term was asked for and there is none today.
+    pub period: GradePeriod,
+    /// The dates of it, both included; `None` for all grades.
+    pub range: Option<LocalDateRange>,
     /// The mean of the subjects' means before they are rounded; every subject counts the same.
     pub overall: Option<i64>,
     /// By subject ID; subjects without grades are left out.
@@ -42,10 +46,15 @@ pub fn grade_summary(
     period: GradePeriod,
     today: LocalDate,
 ) -> GradeSummary<'_> {
-    let range = match period {
-        GradePeriod::Term => Some(current_term(database, timetable_id, today)),
-        GradePeriod::SchoolYear => Some(LocalDateRange::school_year(today)),
-        GradePeriod::All => None,
+    let term = || current_term(database, timetable_id, today);
+    let school_year = || Some(LocalDateRange::school_year(today));
+    let (period, range) = match period {
+        GradePeriod::Term => match term() {
+            Some(range) => (GradePeriod::Term, Some(range)),
+            None => (GradePeriod::SchoolYear, school_year()),
+        },
+        GradePeriod::SchoolYear => (period, school_year()),
+        GradePeriod::All => (period, None),
     };
     let subjects = database.subjects.iter().filter(|item| !item.is_deleted());
     let subjects: BTreeSet<_> = subjects.map(|subject| subject.id).collect();
@@ -82,6 +91,8 @@ pub fn grade_summary(
         count,
     };
     GradeSummary {
+        period,
+        range,
         overall: (!sums.is_empty()).then_some(overall),
         subjects: sums.into_iter().map(average).collect(),
         grades,
