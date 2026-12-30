@@ -12,11 +12,13 @@ mod vocabulary;
 pub use database::{Database, OpenError};
 pub(crate) use database::{is_record_array, record_id, with_collections};
 pub use id::{
-    Id, SETTINGS_ID, Uuid, absence_id, added_lesson_occurrence_id, derived_uuid,
+    Id, OccurrenceId, SETTINGS_ID, Uuid, absence_id, added_lesson_occurrence_id, derived_uuid,
     lesson_occurrence_id, next_subtask_id, next_task_id, study_session_id,
 };
 pub use meta::{EntityMeta, Hlc};
 pub use records::*;
+pub(crate) use time::days_in_month;
 pub use time::{LocalDate, LocalDateRange, LocalTime, Millis, Weekday};
 pub use values::*;
+pub(crate) use vocabulary::closed_vocabulary;
 pub use vocabulary::*;

@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use sha2::{Digest, Sha256};
 use tabula_core::backup::{Backup, BackupError};
 use tabula_core::{
-    AppSettings, Database, Json, Millis, OpenError, absence_id, lesson_occurrence_id,
+    AppSettings, Database, EntityMeta, Hlc, Json, JsonCodec, Millis, Object, OpenError, absence_id,
+    lesson_occurrence_id,
 };
 
 /// The files with this ending; fails when there are not exactly six, so a missing folder cannot pass.
@@ -418,6 +419,104 @@ fn inserting_something_that_is_not_a_record_fails() {
     no_meta.remove("meta");
     assert!(database.insert("pages", no_meta).is_err());
     assert_eq!(database, before);
+}
+
+fn object(text: &str) -> Object {
+    let Json::Object(object) = Json::parse(text.as_bytes()).unwrap() else {
+        panic!("{text}")
+    };
+    object
+}
+
+/// One at a time and all at once, for a type this crate knows and one it does not.
+#[test]
+fn inserting_a_changed_record_replaces_the_old_one() {
+    let meta = EntityMeta::created(Hlc::ZERO).to_json().to_canonical();
+    let task = |number: u8, title: &str| {
+        object(&format!(
+            r#"{{"id":"00000000-0000-4000-8000-00000000000{number}","meta":{meta},"title":"{title}","kind":"todo",
+            "priority":"normal","subtasks":[],"attachments":[]}}"#
+        ))
+    };
+    let page = |number: u8, title: &str| {
+        object(&format!(
+            r#"{{"id":"P{number}","meta":{meta},"title":"{title}"}}"#
+        ))
+    };
+    let titles = |database: &Database| {
+        let records = database.records().filter(|(key, _)| *key != "settings");
+        let title =
+            |(key, record): (&str, Object)| format!("{key} {}", record["title"].as_str().unwrap());
+        records.map(title).collect::<Vec<_>>().join(", ")
+    };
+    let records = [
+        ("pages", page(1, "a")),
+        ("tasks", task(1, "a")),
+        ("pages", page(2, "b")),
+        ("tasks", task(2, "b")),
+        ("pages", page(1, "changed")),
+        ("tasks", task(1, "changed")),
+        ("tasks", task(3, "c")),
+        ("pages", page(3, "c")),
+    ];
+    let expected = "tasks changed, tasks b, tasks c, pages changed, pages b, pages c";
+    let mut single = Database::new(AppSettings::untouched());
+    for (root_key, record) in records.clone() {
+        single.insert(root_key, record).unwrap();
+    }
+    assert_eq!(titles(&single), expected);
+    let mut bulk = Database::new(AppSettings::untouched());
+    bulk.insert_all(records).unwrap();
+    assert_eq!(bulk, single);
+
+    // Into data that is there already.
+    let changes = [
+        ("pages", page(2, "new")),
+        ("pages", page(4, "d")),
+        ("tasks", task(3, "new")),
+    ];
+    bulk.insert_all(changes).unwrap();
+    let expected = "tasks changed, tasks b, tasks new, pages changed, pages new, pages c, pages d";
+    assert_eq!(titles(&bulk), expected);
+
+    // One bad record, and nothing of the rest goes in.
+    let before = bulk.clone();
+    for bad in [
+        ("pages", object(r#"{"id":"P9"}"#)),
+        ("tasks", page(9, "no task")),
+    ] {
+        assert!(
+            bulk.insert_all([("tasks", task(4, "x")), ("pages", page(5, "x")), bad])
+                .is_err()
+        );
+        assert_eq!(bulk, before);
+    }
+}
+
+/// As many cards as a student can have. Comparing each with all others would take minutes here.
+#[test]
+fn many_records_go_in_at_once() {
+    let meta = EntityMeta::created(Hlc::ZERO).to_json().to_canonical();
+    let cards = |side: &str| -> Vec<(&str, Object)> {
+        let card = |number| {
+            object(&format!(
+                r#"{{"id":"{number}","meta":{meta},"side":"{side}"}}"#
+            ))
+        };
+        (0..50_000).map(|number| ("cards", card(number))).collect()
+    };
+    let mut database = Database::new(AppSettings::untouched());
+    database.insert_all(cards("old")).unwrap();
+    database.insert_all(cards("new")).unwrap();
+    let Json::Array(items) = &database.extra["cards"] else {
+        panic!()
+    };
+    assert_eq!(items.len(), 50_000);
+    assert!(
+        items
+            .iter()
+            .all(|card| card.get("side") == Some(&Json::from("new")))
+    );
 }
 
 /// Numbers in fields of newer versions keep their text through a decode, an edit elsewhere and an encode.

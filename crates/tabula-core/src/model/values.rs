@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Values inside records. Each merges as a whole.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::str::FromStr;
@@ -90,6 +91,21 @@ value_object! {
     QuietHours {
         start: LocalTime = "start",
         end: LocalTime = "end",
+    }
+}
+
+impl QuietHours {
+    /// Never true when `start` equals `end`.
+    pub fn contains(&self, time: LocalTime) -> bool {
+        if self.crosses_midnight() {
+            time >= self.start || time < self.end
+        } else {
+            time >= self.start && time < self.end
+        }
+    }
+
+    pub fn crosses_midnight(&self) -> bool {
+        self.end < self.start
     }
 }
 
@@ -190,6 +206,23 @@ tagged_union! {
     }
 }
 
+impl Eq for DayKey {}
+impl PartialOrd for DayKey {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+/// Weekdays before cycle days.
+impl Ord for DayKey {
+    fn cmp(&self, other: &Self) -> Ordering {
+        let key = |day: &DayKey| match day {
+            DayKey::Weekday { weekday } => (0, weekday.iso()),
+            DayKey::CycleDay { index } => (1, *index),
+        };
+        key(self).cmp(&key(other))
+    }
+}
+
 tagged_union! {
     TimeStructure {
         BellSchedule {
@@ -197,6 +230,19 @@ tagged_union! {
             per_weekday: BTreeMap<Weekday, Id<BellSchedule>> = "perWeekday" or BTreeMap::new(),
         } = "bellSchedule",
         FreeForm { default_duration_minutes: i64 = "defaultDurationMinutes" } = "freeForm",
+    }
+}
+
+impl TimeStructure {
+    /// The bell schedule of this weekday; `None` with free times.
+    pub fn bell_schedule_on(&self, weekday: Weekday) -> Option<Id<BellSchedule>> {
+        match self {
+            TimeStructure::BellSchedule {
+                default_id,
+                per_weekday,
+            } => Some(*per_weekday.get(&weekday).unwrap_or(default_id)),
+            TimeStructure::FreeForm { .. } => None,
+        }
     }
 }
 
@@ -270,6 +316,7 @@ tagged_union! {
 
 value_object! {
     /// Changes to one occurrence. `None` keeps the value; an empty text or list clears it.
+    #[derive(Default)]
     LessonPatch {
         subject_id: Option<Id<Subject>> = "subjectID",
         slot: Option<LessonSlot> = "slot",
@@ -302,6 +349,23 @@ tagged_union! {
         Date { date: LocalDate = "date" } = "date",
         DateTime { date: LocalDate = "date", time: LocalTime = "time" } = "dateTime",
     } unknown Unknown
+}
+
+impl TaskDue {
+    /// `None` for an unknown kind: the task then counts as undated.
+    pub fn date(&self) -> Option<LocalDate> {
+        match self {
+            TaskDue::Date { date } | TaskDue::DateTime { date, .. } => Some(*date),
+            TaskDue::Unknown(_) => None,
+        }
+    }
+
+    pub fn time(&self) -> Option<LocalTime> {
+        match self {
+            TaskDue::DateTime { time, .. } => Some(*time),
+            _ => None,
+        }
+    }
 }
 
 value_object! {

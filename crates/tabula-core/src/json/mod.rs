@@ -21,9 +21,13 @@ pub use object::Object;
 pub const MAX_NESTING: usize = 64;
 /// Deepest nesting accepted in a single record: inside a database it sits two levels deeper.
 pub const MAX_RECORD_NESTING: usize = MAX_NESTING - 2;
-/// Most values accepted in a document. Real data has one value per 15 bytes or more, so the largest backup stays
-/// below; with it a tree never needs more than a few hundred megabytes.
+/// Most values accepted in a document, unless the caller sets another limit. Real data has one value per 15 bytes or
+/// more, so the largest backup stays below. For desktops: reading a hostile file at this limit can need about 1 GB of
+/// memory (1,008 MB measured, with 4.4 million different keys in 45 MB).
 pub const MAX_VALUES: usize = 4_500_000;
+/// The limit to pass on iOS and Android, where the system may end an app long before 1 GB. The worst case needs about
+/// a quarter of the memory, and the limit is still far above years of school data.
+pub const MAX_VALUES_PHONE: usize = 1_000_000;
 
 /// Any JSON value. Integers stay apart from other numbers, so 64-bit values survive a round trip.
 #[derive(Clone, Debug, PartialEq)]
@@ -39,13 +43,19 @@ pub enum Json {
 }
 
 impl Json {
-    /// Reads untrusted bytes. Never panics; nesting beyond [`MAX_NESTING`] is refused.
+    /// Reads untrusted bytes. Never panics; nesting beyond [`MAX_NESTING`] and more than [`MAX_VALUES`] values are
+    /// refused.
     pub fn parse(bytes: &[u8]) -> Result<Json, DecodeError> {
-        parse::parse(bytes, MAX_NESTING)
+        Self::parse_limited(bytes, MAX_VALUES)
     }
 
-    pub(crate) fn parse_record(bytes: &[u8]) -> Result<Json, DecodeError> {
-        parse::parse(bytes, MAX_RECORD_NESTING)
+    /// [`Json::parse`] with another limit for the number of values.
+    pub fn parse_limited(bytes: &[u8], max_values: usize) -> Result<Json, DecodeError> {
+        parse::parse(bytes, MAX_NESTING, max_values)
+    }
+
+    pub(crate) fn parse_record(bytes: &[u8], max_values: usize) -> Result<Json, DecodeError> {
+        parse::parse(bytes, MAX_RECORD_NESTING, max_values)
     }
 
     /// The canonical text: sorted keys, no spaces, slashes not escaped.
@@ -106,7 +116,7 @@ pub enum DecodeError {
     Syntax { offset: usize, reason: &'static str },
     /// Nested deeper than the limit for untrusted input.
     TooDeep,
-    /// More than [`MAX_VALUES`] values.
+    /// More values than the limit, normally [`MAX_VALUES`].
     TooManyValues,
     /// JSON of the wrong shape; `path` leads to the value, e.g. `tasks[3].due.date`.
     Invalid { path: String, reason: String },
@@ -220,6 +230,11 @@ mod tests {
             Json::parse(zeros(MAX_VALUES).as_bytes()),
             Err(DecodeError::TooManyValues)
         );
+        assert!(Json::parse_limited(b"[0,{\"a\":0}]", 4).is_ok());
+        assert_eq!(
+            Json::parse_limited(b"[0,{\"a\":0}]", 3),
+            Err(DecodeError::TooManyValues)
+        );
     }
 
     #[test]
@@ -290,7 +305,7 @@ mod tests {
             Err(DecodeError::TooDeep)
         );
         assert_eq!(
-            Json::parse_record(nested(MAX_RECORD_NESTING + 1).as_bytes()),
+            Json::parse_record(nested(MAX_RECORD_NESTING + 1).as_bytes(), MAX_VALUES),
             Err(DecodeError::TooDeep)
         );
         // Brackets inside strings do not count.

@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 #![doc = include_str!("../README.md")]
+pub mod absences;
 pub mod backup;
+pub mod calendar;
+pub mod exams;
+pub mod grades;
 pub mod json;
 pub mod model;
+pub mod reminders;
+pub mod schedule;
 pub mod sync;
+pub mod tasks;
 
 pub use json::{DecodeError, Json, JsonCodec, Object};
 pub use model::*;

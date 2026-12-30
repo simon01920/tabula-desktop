@@ -409,6 +409,64 @@ fn records_in_json_form_are_stamped() {
     ));
 }
 
+#[test]
+fn an_absent_child_collection_stays_absent() {
+    let mut a = clock(1);
+    let record =
+        |title: &str| Object::from([("id".into(), "P".into()), ("title".into(), title.into())]);
+    let made = stamp_record(None, &record("a"), &["items"], &mut a, 10).unwrap();
+    let edited = stamp_record(Some(&made), &record("b"), &["items"], &mut a, 20).unwrap();
+    for record in [made, edited] {
+        let keys: Vec<_> = record.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["id", "meta", "title"]);
+    }
+}
+
+/// A new version without `meta` says "not deleted". With the old `meta` a deleted record stays deleted.
+#[test]
+fn an_edit_without_meta_revives_a_deleted_record() {
+    let mut a = clock(1);
+    let record =
+        |title: &str| Object::from([("id".into(), "P".into()), ("title".into(), title.into())]);
+    let is_deleted = |record: &Object| EntityMeta::from_json(&record["meta"]).unwrap().is_deleted;
+    let made = stamp_record(None, &record("a"), &[], &mut a, 10).unwrap();
+    let mut gone = made.clone();
+    let meta = EntityMeta {
+        is_deleted: true,
+        ..EntityMeta::created(hlc(10, 1))
+    };
+    gone.insert("meta".into(), meta.to_json());
+    let gone = stamp_record(Some(&made), &gone, &[], &mut a, 20).unwrap();
+    assert!(is_deleted(&gone));
+
+    let revived = stamp_record(Some(&gone), &record("b"), &[], &mut a, 30).unwrap();
+    assert!(!is_deleted(&revived));
+    let mut edited = record("b");
+    edited.insert("meta".into(), gone["meta"].clone());
+    let edited = stamp_record(Some(&gone), &edited, &[], &mut a, 30).unwrap();
+    assert!(is_deleted(&edited));
+}
+
+/// A clock that starts from the data must be ahead of its children too.
+#[test]
+fn the_latest_timestamp_can_be_that_of_a_child() {
+    let mut database = Database::new(AppSettings::untouched());
+    let mut parent = task(1, "x");
+    parent.subtasks = vec![subtask(2, "y")];
+    parent.attachments = vec![attachment(3)];
+    database.tasks.push(parent);
+    let base = database.latest_timestamp();
+    let later = hlc(base.millis() + 5, 1);
+    database.tasks[0].subtasks[0]
+        .meta
+        .field_clocks
+        .insert("title".into(), later);
+    assert_eq!(database.latest_timestamp(), later);
+    let last = hlc(base.millis() + 9, 1);
+    database.tasks[0].attachments[0].meta.updated_at = last;
+    assert_eq!(database.latest_timestamp(), last);
+}
+
 /// Text is compared by bytes. Mobile treats both forms of an accented letter as equal; see the README.
 #[test]
 fn composed_and_decomposed_text_differ() {

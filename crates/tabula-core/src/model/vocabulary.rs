@@ -63,10 +63,10 @@ macro_rules! open_vocabulary {
 }
 
 macro_rules! closed_vocabulary {
-    ($($(#[$meta:meta])* $name:ident { $($variant:ident = $text:literal),* $(,)? })*) => {$(
+    ($($(#[$meta:meta])* $name:ident { $($(#[$variant_meta:meta])* $variant:ident = $text:literal),* $(,)? })*) => {$(
         $(#[$meta])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-        pub enum $name { $($variant),* }
+        pub enum $name { $($(#[$variant_meta])* $variant),* }
 
         impl $name {
             pub const ALL: &'static [$name] = &[$(Self::$variant),*];
@@ -80,17 +80,18 @@ macro_rules! closed_vocabulary {
             }
         }
 
-        impl JsonCodec for $name {
-            fn to_json(&self) -> Json {
-                Json::from(self.as_str())
+        impl $crate::json::JsonCodec for $name {
+            fn to_json(&self) -> $crate::json::Json {
+                $crate::json::Json::from(self.as_str())
             }
-            fn from_json(json: &Json) -> Result<Self, DecodeError> {
-                let text = json.as_str().ok_or_else(|| DecodeError::expected("a string", json))?;
-                Self::from_name(text).ok_or_else(|| DecodeError::invalid("unknown value"))
+            fn from_json(json: &$crate::json::Json) -> Result<Self, $crate::json::DecodeError> {
+                let text = json.as_str().ok_or_else(|| $crate::json::DecodeError::expected("a string", json))?;
+                Self::from_name(text).ok_or_else(|| $crate::json::DecodeError::invalid("unknown value"))
             }
         }
     )*};
 }
+pub(crate) use closed_vocabulary;
 
 open_vocabulary! {
     LessonType { Lecture = "lecture", Seminar = "seminar", Lab = "lab", Tutorial = "tutorial" }

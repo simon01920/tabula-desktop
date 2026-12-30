@@ -15,11 +15,14 @@ use std::fmt;
 use sha2::{Digest, Sha256};
 
 use crate::json::codec::{put, read_member, value_object};
-use crate::json::{DecodeError, Json, JsonCodec, Object};
+use crate::json::{DecodeError, Json, JsonCodec, MAX_VALUES, Object};
 use crate::model::{Database, Entity, EntityType, Millis, OpenError, with_collections};
 
 /// Larger files are refused. Check the size of a file against this before reading it into memory.
 pub const MAX_BACKUP_BYTES: usize = 64 * 1024 * 1024;
+
+/// The manifest has about 20 values; the rest is room for newer formats.
+const MAX_MANIFEST_VALUES: usize = 10_000;
 
 const MAGIC_LINE: &[u8] = b"TABULA-BACKUP";
 const FORMAT: &str = "tabula.backup";
@@ -107,7 +110,7 @@ impl Backup {
         else {
             return Err(BackupError::NotABackup);
         };
-        let manifest = Json::parse(manifest)
+        let manifest = Json::parse_limited(manifest, MAX_MANIFEST_VALUES)
             .and_then(|json| BackupManifest::from_json(&json))
             .map_err(BackupError::Manifest)?;
         if manifest.format != FORMAT {
@@ -137,7 +140,13 @@ impl Backup {
 
     /// The database inside, when this version can use it.
     pub fn database(&self) -> Result<Database, BackupError> {
-        Database::open(&self.database).map_err(BackupError::Database)
+        self.database_limited(MAX_VALUES)
+    }
+
+    /// [`Backup::database`] with another limit for the number of values, on a phone
+    /// [`MAX_VALUES_PHONE`](crate::json::MAX_VALUES_PHONE).
+    pub fn database_limited(&self, max_values: usize) -> Result<Database, BackupError> {
+        Database::open_limited(&self.database, max_values).map_err(BackupError::Database)
     }
 }
 

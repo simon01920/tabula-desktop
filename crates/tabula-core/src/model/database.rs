@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The database document: all records of a user in one JSON object.
 
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
+use std::hash::Hash;
 
 use super::*;
 use crate::json::codec::take;
-use crate::json::{DecodeError, Json, JsonCodec, Object};
+use crate::json::{DecodeError, Json, JsonCodec, MAX_VALUES, Object};
 
 /// Every record of a user, as the mobile apps store it and as backups contain it.
 #[derive(Clone, Debug, PartialEq)]
@@ -66,7 +68,13 @@ impl Database {
     /// Reads untrusted bytes of exactly [`Database::SCHEMA_VERSION`]. A newer version is recognised even when its
     /// shape is not.
     pub fn open(bytes: &[u8]) -> Result<Self, OpenError> {
-        let mut json = Json::parse(bytes)?;
+        Self::open_limited(bytes, MAX_VALUES)
+    }
+
+    /// [`Database::open`] with another limit for the number of values, on a phone
+    /// [`MAX_VALUES_PHONE`](crate::json::MAX_VALUES_PHONE).
+    pub fn open_limited(bytes: &[u8], max_values: usize) -> Result<Self, OpenError> {
+        let mut json = Json::parse_limited(bytes, max_values)?;
         match take(&json, "schemaVersion")? {
             Self::SCHEMA_VERSION => {}
             version if version > Self::SCHEMA_VERSION => return Err(OpenError::Newer(version)),
@@ -151,47 +159,69 @@ impl Database {
     }
 
     /// Puts one record under its root key, in place of the one with the same ID. Of a type this crate does not know
-    /// only `id` and `meta` are checked.
+    /// only `id` and `meta` are checked. Looks at all records of the type: use [`Database::insert_all`] for many.
     pub fn insert(&mut self, root_key: &str, record: Object) -> Result<(), DecodeError> {
-        fn place<E: Entity>(records: &mut Vec<E>, record: &Json) -> Result<(), DecodeError> {
-            let record = E::from_json(record)?;
-            // shortcut: a linear search, fine for the few thousand records of a student; index by ID beyond that.
-            match records.iter_mut().find(|other| other.id() == record.id()) {
-                Some(other) => *other = record,
-                None => records.push(record),
-            }
-            Ok(())
+        self.insert_all([(root_key, record)])
+    }
+
+    /// [`Database::insert`] for many records in one pass, in time proportional to the old and new records. Of new
+    /// records with the same ID the last one stays. On an error nothing is changed.
+    pub fn insert_all<'k>(
+        &mut self,
+        records: impl IntoIterator<Item = (&'k str, Object)>,
+    ) -> Result<(), DecodeError> {
+        fn read<E: Entity>(records: Option<Vec<Object>>) -> Result<Vec<E>, DecodeError> {
+            let records = records.unwrap_or_default().into_iter();
+            records
+                .map(|record| E::from_json(&Json::Object(record)))
+                .collect()
         }
-        let Some(known) = EntityType::from_root_key(root_key) else {
-            if root_key == "schemaVersion" {
-                return Err(DecodeError::invalid("not a record array").at(root_key));
-            }
-            record_id(&record)?;
-            EntityMeta::of_record(&record)?;
-            if !self.extra.contains_key(root_key) {
-                self.extra
-                    .insert(root_key.to_owned(), Json::Array(Vec::new()));
-            }
-            let Some(Json::Array(items)) = self.extra.get_mut(root_key) else {
-                return Err(DecodeError::invalid("not a record array").at(root_key));
-            };
-            let id = record.get("id");
-            match items.iter_mut().find(|item| item.get("id") == id) {
-                Some(item) => *item = Json::Object(record),
-                None => items.push(Json::Object(record)),
-            }
-            return Ok(());
-        };
-        let record = Json::Object(record);
-        macro_rules! choose {
+        let mut by_key: BTreeMap<&str, Vec<Object>> = BTreeMap::new();
+        for (root_key, record) in records {
+            by_key.entry(root_key).or_default().push(record);
+        }
+        // Everything that can fail comes before the first change.
+        let settings: Vec<AppSettings> = read(by_key.remove(EntityType::Settings.root_key()))?;
+        let mut new = Database::new(self.settings.clone());
+        macro_rules! read_known {
             ($($field:ident),*) => {
-                $(if root_key_of(&self.$field) == known.root_key() {
-                    return place(&mut self.$field, &record);
-                })*
+                $(new.$field = read(by_key.remove(root_key_of(&self.$field)))?;)*
             };
         }
-        with_collections!(choose);
-        self.settings = AppSettings::from_json(&record)?;
+        with_collections!(read_known);
+        for (root_key, records) in &by_key {
+            let is_array = matches!(self.extra.get(root_key), None | Some(Json::Array(_)));
+            if *root_key == "schemaVersion" || !is_array {
+                return Err(DecodeError::invalid("not a record array").at(root_key));
+            }
+            for record in records {
+                record_id(record)?;
+                EntityMeta::of_record(record)?;
+            }
+        }
+
+        macro_rules! place_known {
+            ($($field:ident),*) => {
+                $(place(&mut self.$field, new.$field, Record::id, |record, id| record.id() == *id);)*
+            };
+        }
+        with_collections!(place_known);
+        if let Some(last) = settings.into_iter().next_back() {
+            self.settings = last;
+        }
+        for (root_key, records) in by_key {
+            if !self.extra.contains_key(root_key) {
+                let empty = Json::Array(Vec::new());
+                self.extra.insert(root_key.to_owned(), empty);
+            }
+            if let Some(Json::Array(items)) = self.extra.get_mut(root_key) {
+                let records = records.into_iter().map(Json::Object).collect();
+                let id = |item: &Json| item.get("id").and_then(Json::as_str).map(str::to_owned);
+                place(items, records, id, |item, id| {
+                    item.get("id").and_then(Json::as_str) == id.as_deref()
+                });
+            }
+        }
         Ok(())
     }
 
@@ -216,6 +246,34 @@ impl Database {
 
 fn root_key_of<E: Entity>(_: &[E]) -> &'static str {
     E::TYPE.root_key()
+}
+
+/// Replaces the first item with the same ID, or appends.
+fn place<T, K: Eq + Hash>(
+    items: &mut Vec<T>,
+    new: Vec<T>,
+    id: impl Fn(&T) -> K,
+    has_id: impl Fn(&T, &K) -> bool,
+) {
+    let mut positions = HashMap::new();
+    // One record is not worth an index of all others.
+    if let [item] = new.as_slice() {
+        let id = id(item);
+        if let Some(position) = items.iter().position(|old| has_id(old, &id)) {
+            positions.insert(id, position);
+        }
+    } else if !new.is_empty() {
+        for (position, item) in items.iter().enumerate() {
+            positions.entry(id(item)).or_insert(position);
+        }
+    }
+    for item in new {
+        let position = *positions.entry(id(&item)).or_insert(items.len());
+        match items.get_mut(position) {
+            Some(old) => *old = item,
+            None => items.push(item),
+        }
+    }
 }
 
 /// The ID of a record in JSON form.

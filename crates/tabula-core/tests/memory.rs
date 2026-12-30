@@ -4,6 +4,7 @@
 use peak_alloc::PeakAlloc;
 use sha2::{Digest, Sha256};
 use tabula_core::backup::{Backup, BackupError};
+use tabula_core::json::MAX_VALUES_PHONE;
 use tabula_core::{AppSettings, Database, DecodeError, OpenError};
 
 #[global_allocator]
@@ -80,4 +81,25 @@ fn memory_stays_a_small_multiple_of_the_file() {
         )))
     );
     assert!(peak < 1024 * MB, "{} MB", peak / MB);
+
+    // The worst file of the review, different keys in the settings, with the limit for phones: just below it, and far
+    // above it.
+    for (count, is_accepted) in [(999_000, true), (4_400_000, false)] {
+        let mut members = String::new();
+        for number in 0..count {
+            members.push_str(&format!("\"k{number}\":0,"));
+        }
+        let database = Database::new(AppSettings::untouched()).encode();
+        let start = format!("\"settings\":{{{members}");
+        let database = database.replacen("\"settings\":{", &start, 1);
+        drop((members, start));
+        let before = MEMORY.current_usage();
+        MEMORY.reset_peak_usage();
+        let result = Database::open_limited(database.as_bytes(), MAX_VALUES_PHONE).map(|_| ());
+        let peak = MEMORY.peak_usage() - before;
+        println!("phone, {count} keys: {} MB, {result:?}", peak / MB);
+        let too_many = Err(OpenError::Decode(DecodeError::TooManyValues));
+        assert_eq!(result, if is_accepted { Ok(()) } else { too_many });
+        assert!(peak < 300 * MB, "{} MB", peak / MB);
+    }
 }

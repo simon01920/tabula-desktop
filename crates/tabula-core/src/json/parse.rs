@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Strict JSON reader for untrusted bytes.
 
-use super::{DecodeError, Json, MAX_VALUES, Number, Object};
+use super::{DecodeError, Json, Number, Object};
 
-pub(super) fn parse(bytes: &[u8], max_depth: usize) -> Result<Json, DecodeError> {
+pub(super) fn parse(
+    bytes: &[u8],
+    max_depth: usize,
+    max_values: usize,
+) -> Result<Json, DecodeError> {
     let text = std::str::from_utf8(bytes).map_err(|error| DecodeError::Syntax {
         offset: error.valid_up_to(),
         reason: "not UTF-8",
@@ -13,7 +17,7 @@ pub(super) fn parse(bytes: &[u8], max_depth: usize) -> Result<Json, DecodeError>
         at: if text.starts_with('\u{FEFF}') { 3 } else { 0 },
         depth: 0,
         max_depth,
-        values: 0,
+        values_left: max_values,
     };
     let value = parser.value()?;
     match parser.peek() {
@@ -27,7 +31,7 @@ struct Parser<'a> {
     at: usize,
     depth: usize,
     max_depth: usize,
-    values: usize,
+    values_left: usize,
 }
 
 impl Parser<'_> {
@@ -51,10 +55,10 @@ impl Parser<'_> {
     }
 
     fn value(&mut self) -> Result<Json, DecodeError> {
-        self.values += 1;
-        if self.values > MAX_VALUES {
-            return Err(DecodeError::TooManyValues);
-        }
+        self.values_left = self
+            .values_left
+            .checked_sub(1)
+            .ok_or(DecodeError::TooManyValues)?;
         match self.peek() {
             Some(b'{') => self.nested(Self::object),
             Some(b'[') => self.nested(Self::array),

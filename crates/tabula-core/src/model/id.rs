@@ -32,6 +32,11 @@ impl Uuid {
         Self::with_version(bytes, 0x40)
     }
 
+    /// A version 8 UUID: the caller says what the bytes mean.
+    pub(crate) const fn custom(bytes: [u8; 16]) -> Self {
+        Self::with_version(bytes, 0x80)
+    }
+
     const fn with_version(mut bytes: [u8; 16], version: u8) -> Self {
         bytes[6] = bytes[6] & 0x0F | version;
         bytes[8] = bytes[8] & 0x3F | 0x80;
@@ -160,7 +165,7 @@ pub const SETTINGS_ID: Id<AppSettings> = Id::new(Uuid([
 pub fn derived_uuid(name: &str) -> Uuid {
     let mut bytes = [0; 16];
     bytes.copy_from_slice(&Sha256::digest(name.as_bytes())[..16]);
-    Uuid::with_version(bytes, 0x80)
+    Uuid::custom(bytes)
 }
 
 /// The task that follows the repeating task `completed`. Insert it only if no task has this ID, live or deleted.
@@ -194,14 +199,35 @@ pub fn study_session_id(
     Id::new(derived_uuid(&name))
 }
 
-/// The occurrence of a recurring lesson on `date`. Reminder identifiers build on this text.
-pub fn lesson_occurrence_id(lesson: Id<Lesson>, date: LocalDate) -> String {
-    format!("lesson:{lesson}:{date}")
+/// One lesson on one date. The text form is frozen, reminder identifiers build on it; the order is that of the text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum OccurrenceId {
+    /// A recurring lesson, whatever was changed about it on that date.
+    Lesson {
+        lesson_id: Id<Lesson>,
+        date: LocalDate,
+    },
+    /// A lesson that exists only through this override.
+    Added { override_id: Id<ScheduleOverride> },
 }
 
-/// The occurrence of a lesson that exists only through `added_by`.
-pub fn added_lesson_occurrence_id(added_by: Id<ScheduleOverride>) -> String {
-    format!("override:{added_by}")
+impl fmt::Display for OccurrenceId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            OccurrenceId::Lesson { lesson_id, date } => write!(f, "lesson:{lesson_id}:{date}"),
+            OccurrenceId::Added { override_id } => write!(f, "override:{override_id}"),
+        }
+    }
+}
+
+/// The text of [`OccurrenceId::Lesson`].
+pub fn lesson_occurrence_id(lesson_id: Id<Lesson>, date: LocalDate) -> String {
+    OccurrenceId::Lesson { lesson_id, date }.to_string()
+}
+
+/// The text of [`OccurrenceId::Added`].
+pub fn added_lesson_occurrence_id(override_id: Id<ScheduleOverride>) -> String {
+    OccurrenceId::Added { override_id }.to_string()
 }
 
 #[cfg(test)]

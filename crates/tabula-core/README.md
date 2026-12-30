@@ -1,8 +1,8 @@
 # tabula-core
 
-Tabula's data core: the thirteen record types of the mobile apps, canonical JSON, IDs, clocks, merge and the `.tabulabackup` file. Bytes are compatible with the mobile apps (schema version 1).
+Tabula's core. Data: the thirteen record types of the mobile apps, canonical JSON, IDs, clocks, merge and the `.tabulabackup` file. Rules: which lessons take place on a date, now and next, tasks, exams, grades, absences and the reminder planner. Bytes and results are those of the mobile apps (schema version 1).
 
-Pure logic: no clock, random source, file or network inside. Times are passed as milliseconds since 1970, random numbers as bytes, files as byte slices.
+Pure logic: no clock, random source, time-zone data, file or network inside. Times are passed as milliseconds since 1970, random numbers as bytes, files as byte slices, the time zone as a function.
 
 Licence: MIT OR Apache-2.0. Only permissive dependencies, no workspace crate, nothing copied from other projects.
 
@@ -21,6 +21,8 @@ Licence: MIT OR Apache-2.0. Only permissive dependencies, no workspace crate, no
 | After a merge | `clock.receive(remote.latest_timestamp(), now_ms)`, then `sync::clean_up_after_merge(db, today, clock, now_ms)` |
 | Backup | `Backup::new(db, created_at)?.to_bytes()`; `Backup::read(bytes)`, then `manifest()` and `database()` |
 | IDs | `Id<T>`, `Uuid::from_random(bytes)`, `derived_uuid(name)`, `next_task_id`, `next_subtask_id`, `absence_id`, `study_session_id`, `lesson_occurrence_id`, `added_lesson_occurrence_id` |
+| Many records at once | `database.insert_all(records)`: one pass, and all or nothing |
+| Untrusted files on a phone | `Database::open_limited`, `Backup::database_limited`, `Record::decode_limited` with `json::MAX_VALUES_PHONE` |
 | JSON | `Json::parse`, `to_canonical`; every type has `to_json` and `from_json` (trait `JsonCodec`) |
 
 ```rust
@@ -37,6 +39,53 @@ assert_eq!(Database::open(database.encode().as_bytes())?, database);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+### Schedule and planner
+
+Instants are `i64` milliseconds; `now` is always passed in. Results own their data, except lists of tasks, exams and grades, which borrow from the database.
+
+| Need | Use |
+|---|---|
+| A time zone | `calendar::Calendar::new(offset, first_weekday)`; then `local(instant)`, `instant(date, time)`, `start_of_day`, `start_of_week` |
+| Lessons of a date, with conflicts and warnings | `schedule::Resolver::new(&database, timetable_id, &calendar)`, `resolver.day(date)`; `Resolver::all` for every timetable in use |
+| Now and next | `resolver.now_and_next(now)`: state, current and next lesson, milliseconds left |
+| Other questions about lessons | `resolver.lessons_between(range)`, `next_school_day(date, days)`, `template_conflicts()`; `schedule::lesson_blocks(lessons)` |
+| Task list | `tasks::group_tasks(tasks, &calendar, now, order)`, `task_group`, `completed_tasks` |
+| Repeating tasks | `rule.next_date(date)`, `tasks::next_task(&task)`: stamp and insert it only if no task has its ID, live or deleted |
+| "Due next lesson" | `tasks::due_next_lesson(&resolver, &calendar, subject_id, now)`: a fixed date and the link |
+| Exams | `exams::exam_list(&database, &calendar, today)`: next, periods, weeks, history; `ExamRow::new` for one countdown |
+| Grades | `grades::grade_summary(&database, timetable_id, period, today)` |
+| Absences | `absences::absence_summary(&database, timetable_id, &calendar, today)`, `AbsenceSettings::of(&settings)` |
+| Reminders | `reminders::plan(&database, &calendar, now, &options)`, then `ReminderDiff::between(old, new)` or `from_pending(ids, new)` |
+
+The crate has no time-zone data. The caller supplies the offset from UTC for an instant **in seconds**, here with the crate `jiff` (test dependency only):
+
+```rust
+use jiff::{Timestamp, tz::TimeZone};
+use tabula_core::calendar::Calendar;
+use tabula_core::schedule::{NowState, Resolver};
+use tabula_core::{AppSettings, Database, Weekday};
+
+let zone = TimeZone::get("Europe/Bratislava")?;
+let offset = move |seconds| match Timestamp::from_second(seconds) {
+    Ok(instant) => zone.to_offset(instant).seconds(),
+    Err(_) => 0, // Outside the years that jiff knows.
+};
+let calendar = Calendar::new(offset, Weekday::Monday);
+
+let database = Database::new(AppSettings::untouched());
+for resolver in Resolver::all(&database, &calendar) {
+    let now = resolver.now_and_next(1_791_879_600_000);
+    assert_ne!(now.state, NowState::InLesson);
+}
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- Which zone: `settings.time_zone_mode`; for a name that is not known, and for `FollowDevice`, the zone of the device. Which first weekday: `settings.week_start_override`, else that of the locale. Make a new `Calendar` when the system's zone changes, and plan again.
+- A clock time that is skipped moves forward by the gap; of a repeated one the first counts.
+- A resolver borrows the database. Build it after a change and keep it for all questions until the next one.
+- `next_replan` is the latest moment to plan again; also plan after every change of the data.
+- Text keys of reminders: `reminder.task.*`, `study`, `exam`, `lesson`, `packTonight`, `followUp.title`, `room`. They are the keys of the mobile translations.
+
 ## Rules for callers
 
 - **Every local change goes through `stamp`, `delete` or `restore`.** Never write `meta` by hand. No change gives the old record back and does not move the clock.
@@ -48,7 +97,8 @@ assert_eq!(Database::open(database.encode().as_bytes())?, database);
 - `today` of the clean-up is the date in the time zone of the settings. Run it only after a complete pull.
 - `OpenError::Newer` means: written by a newer app. Do not overwrite.
 - Check the size of a backup file against `MAX_BACKUP_BYTES` before loading it. `Backup::new` refuses what `Backup::read` or `Backup::database` would refuse.
-- Untrusted JSON is limited to 64 levels and 4.5 million values (`DecodeError::TooDeep`, `TooManyValues`). Reading needs a small multiple of the file size (`tests/memory.rs`).
+- Untrusted JSON is limited to 64 levels and 4.5 million values (`DecodeError::TooDeep`, `TooManyValues`). A hostile file at that limit can need about 1 GB while it is read, which a desktop can bear and a phone cannot: there pass `MAX_VALUES_PHONE`, one million.
+- `stamp_record` without `meta` in the new version **revives a deleted record**: a missing `meta` means "not deleted".
 - Decoding checks shape, not meaning: a lesson may refer to a missing subject, and an exam may end before it starts.
 
 The merge rules and their invariants are at the top of `src/sync/merge.rs`.
@@ -66,9 +116,19 @@ The merge rules and their invariants are at the top of `src/sync/merge.rs`.
 | Trailing commas and more than 4.5 million values are refused | No app writes either |
 | System times after the year 9999 are clamped at another value | None |
 
+### Schedule and planner
+
+| Difference | Consequence |
+|---|---|
+| Archived timetables, a desktop field, are not in `Resolver::all`, and their tasks and exams cause no reminders. Their absences are counted over their own school year | Mobile does not know `archivedAt` (DATA_MODEL §3) |
+| `next_task` does not copy `sourceNote` and unknown keys | As mobile, which knows neither. Both platforms must create the same record |
+| Texts are compared by bytes, see above: titles in sorting, changed fields, things to bring | Only for text that is not in composed form |
+| Week cycles longer than 1,000 weeks are not checked to their end in `template_conflicts` | Damaged files only; mobile would not return |
+| One type `PlannedReminder` for notifications and alarms. A changed kind of a task also counts as a change of its alarm | The alarm is set again |
+
 ## Not here yet
 
-Schedule resolver, date and weekday arithmetic, reminders, date of the next repetition, validation, restoring a backup in "replace" mode, share codes, imports and exports.
+Grid and block layouts of the views, study planner, marking of absences, validation, restoring a backup in "replace" mode, delivery and buttons of reminders, share codes, imports and exports.
 
 ## Provenance
 
@@ -83,8 +143,15 @@ Written for this repository from the owner's specification and the observed beha
 | `sync::stamp` | DOMAIN_MODEL §2.2 | `Sync/MutationStamper` | `stamper.json` |
 | `sync::merge` | DOMAIN_MODEL §2.2, §7.3; SYNC_CONTRACT §4 | `Sync/SyncMerge`, `SyncRecord` | `record-merge*.json`, `duplicates.json`, `database-merge.json` |
 | `sync::cleanup` | DATA_MODEL §3.8 | `Schedule/AbsenceCounter`, `GradeAverage`; `StudySessions` in the UI package | `cleanup.json`; the study sessions by own tests only |
+| `calendar`, `model::time` | DOMAIN_MODEL §4.1, §9 | `Calendar/` | `now-next.json`, own tests for clock changes |
+| `schedule` | DOMAIN_MODEL §3.4 to §3.8, §4.3, §9; ASSESSMENT §2.2 | `Schedule/` except the layouts, `Model/ScheduleTypes` | `mobile-golden/*.results.json`, `desktop/` |
+| `tasks`, `exams` | DOMAIN_MODEL §3.9; ASSESSMENT §2.2 | `Model/TaskRepetition`; `Tasks/TaskListModel`, `Tasks/NextLessonResolver`, `Exams/ExamListModel` of the UI package | own tests, random comparison |
+| `grades`, `absences` | STUDENT_TOOLS §5, ABSENCES of the mobile repository | `Schedule/GradeAverage`, `Schedule/AbsenceCounter`, `Model/Absence` | `mobile-golden/*.results.json` |
+| `reminders` | NOTIFICATIONS, STUDENT_TOOLS §2 of the mobile repository | `Reminders/`; `Reminders/ReminderInputBuilder` of the UI package | `mobile-golden/*.plan.json`, `*.plan-quiet.json` |
 | `backup` | description in `Sync/BackupArchive` | `Sync/BackupArchive`, size limit of `BackupSupport` | `mobile-golden` |
 
 ## Tests
 
-`cargo test -p tabula-core`. `tests/conformance.rs` and `tests/vectors.rs` compare with files produced by the mobile Swift core and need `tests/fixtures/` of this repository.
+`cargo test -p tabula-core`. `tests/conformance.rs` and `tests/vectors.rs` compare with files produced by the mobile Swift core and need `tests/fixtures/` of this repository; so do `tests/schedule.rs` and `tests/reminders.rs`. Of the results files the sections `week*`, `templateConflicts`, `nowNext`, `absences`, `grades` and `lessonIntervals` are covered; `grid*`, `blocks*`, `studyPlans` and `share` belong to later work.
+
+On 2026-12-30 the schedule and planner were also compared with the Swift core (revision `5cc0ace`) on 2,500 random databases with random rotations, changes, breaks, rules, tasks, exams, grades and absences in nine time zones: three weeks, now and next, tasks, exams, two reminder plans and their diff each. All results were identical. That comparison is not part of the repository.

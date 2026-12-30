@@ -83,19 +83,8 @@ pub struct LocalDate {
 impl LocalDate {
     /// `None` when there is no such day.
     pub fn new(year: u16, month: u8, day: u8) -> Option<Self> {
-        let leap = year.is_multiple_of(4) && !year.is_multiple_of(100) || year.is_multiple_of(400);
-        let days = match month {
-            4 | 6 | 9 | 11 => 30,
-            2 if leap => 29,
-            2 => 28,
-            1..=12 => 31,
-            _ => return None,
-        };
-        ((1..=9999).contains(&year) && (1..=days).contains(&day)).then_some(LocalDate {
-            year,
-            month,
-            day,
-        })
+        ((1..=9999).contains(&year) && (1..=days_in_month(year, month)).contains(&day))
+            .then_some(LocalDate { year, month, day })
     }
 
     pub const fn year(self) -> u16 {
@@ -106,6 +95,109 @@ impl LocalDate {
     }
     pub const fn day(self) -> u8 {
         self.day
+    }
+
+    pub const MIN: LocalDate = LocalDate {
+        year: 1,
+        month: 1,
+        day: 1,
+    };
+    pub const MAX: LocalDate = LocalDate {
+        year: 9999,
+        month: 12,
+        day: 31,
+    };
+
+    /// Days since 1970-01-01, negative before it.
+    pub fn days_since_epoch(self) -> i64 {
+        let months = (1..self.month).map(|month| i64::from(days_in_month(self.year, month)));
+        days_before_year(i64::from(self.year)) + months.sum::<i64>() + i64::from(self.day)
+            - 1
+            - EPOCH
+    }
+
+    /// `None` outside the years 1 to 9999.
+    pub fn from_days_since_epoch(days: i64) -> Option<Self> {
+        if !(Self::MIN.days_since_epoch()..=Self::MAX.days_since_epoch()).contains(&days) {
+            return None;
+        }
+        let days = days + EPOCH;
+        // The average length of a year gives the year or a neighbour of it.
+        let mut year = days * 400 / 146_097 + 1;
+        while days_before_year(year) > days {
+            year -= 1;
+        }
+        while days_before_year(year + 1) <= days {
+            year += 1;
+        }
+        let mut rest = days - days_before_year(year);
+        for month in 1..=12 {
+            let length = i64::from(days_in_month(year as u16, month));
+            if rest < length {
+                return LocalDate::new(year as u16, month, rest as u8 + 1);
+            }
+            rest -= length;
+        }
+        None
+    }
+
+    /// The date `days` later (earlier when negative), or `None` outside the years 1 to 9999.
+    pub fn checked_add_days(self, days: i64) -> Option<Self> {
+        Self::from_days_since_epoch(self.days_since_epoch().checked_add(days)?)
+    }
+
+    /// [`LocalDate::checked_add_days`] that stops at [`LocalDate::MIN`] and [`LocalDate::MAX`].
+    pub fn add_days(self, days: i64) -> Self {
+        let limit = if days < 0 { Self::MIN } else { Self::MAX };
+        self.checked_add_days(days).unwrap_or(limit)
+    }
+
+    /// Days from this date to `other`, negative when `other` is earlier.
+    pub fn days_until(self, other: Self) -> i64 {
+        other.days_since_epoch() - self.days_since_epoch()
+    }
+
+    pub fn weekday(self) -> Weekday {
+        // 1970-01-01 was a Thursday.
+        Weekday::Thursday.plus(self.days_since_epoch())
+    }
+
+    /// The first day of the week with this date, when weeks start on `first`.
+    pub fn start_of_week(self, first: Weekday) -> Self {
+        self.add_days(-first.days_until(self.weekday()))
+    }
+
+    /// The ISO 8601 year and week: weeks start on Monday and belong to the year of their Thursday.
+    pub fn iso_week(self) -> (u16, u8) {
+        let thursday = self.add_days(Weekday::Thursday.iso() - self.weekday().iso());
+        let new_year = LocalDate {
+            month: 1,
+            day: 1,
+            ..thursday
+        };
+        let week = new_year.days_until(thursday) / 7 + 1;
+        (thursday.year, week as u8)
+    }
+}
+
+/// Days from 0001-01-01 to 1970-01-01.
+const EPOCH: i64 = 719_162;
+
+/// Days from 0001-01-01 to the first day of `year`.
+fn days_before_year(year: i64) -> i64 {
+    let past = year - 1;
+    past * 365 + past / 4 - past / 100 + past / 400
+}
+
+/// 0 when there is no such month.
+pub(crate) fn days_in_month(year: u16, month: u8) -> u8 {
+    let leap = year.is_multiple_of(4) && !year.is_multiple_of(100) || year.is_multiple_of(400);
+    match month {
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        1..=12 => 31,
+        _ => 0,
     }
 }
 
@@ -137,13 +229,25 @@ text_codec!(LocalDate);
 pub struct LocalTime(u16);
 
 impl LocalTime {
+    pub const MIDNIGHT: LocalTime = LocalTime(0);
+
     /// `None` from 1440 on.
-    pub fn from_minute_of_day(minute: u16) -> Option<Self> {
-        (minute < 24 * 60).then_some(LocalTime(minute))
+    pub const fn from_minute_of_day(minute: u16) -> Option<Self> {
+        if minute < 24 * 60 {
+            Some(LocalTime(minute))
+        } else {
+            None
+        }
     }
 
     pub const fn minute_of_day(self) -> u16 {
         self.0
+    }
+
+    /// The time `minutes` earlier on the same day.
+    pub(crate) fn minutes_earlier(self, minutes: i64) -> Option<Self> {
+        let minute = i64::from(self.0).checked_sub(minutes)?;
+        Self::from_minute_of_day(u16::try_from(minute).ok()?)
     }
 }
 
@@ -176,6 +280,34 @@ value_object! {
     }
 }
 
+impl LocalDateRange {
+    pub fn is_empty(&self) -> bool {
+        self.end < self.start
+    }
+
+    pub fn contains(&self, date: LocalDate) -> bool {
+        self.start <= date && date <= self.end
+    }
+
+    /// Whether both have a day in common.
+    pub fn overlaps(&self, other: &Self) -> bool {
+        !self.is_empty() && !other.is_empty() && self.start <= other.end && other.start <= self.end
+    }
+
+    /// The school year with `date`: 1 September to 31 August.
+    pub fn school_year(date: LocalDate) -> Self {
+        let first = if date.month >= 9 {
+            date.year
+        } else {
+            date.year - 1
+        };
+        LocalDateRange {
+            start: LocalDate::new(first.max(1), 9, 1).unwrap_or(LocalDate::MIN),
+            end: LocalDate::new((first + 1).min(9999), 8, 31).unwrap_or(LocalDate::MAX),
+        }
+    }
+}
+
 /// ISO day of the week, stored as 1 (Monday) to 7 (Sunday).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Weekday {
@@ -205,6 +337,17 @@ impl Weekday {
 
     pub const fn iso(self) -> i64 {
         self as i64
+    }
+
+    /// The weekday `days` later, earlier when negative.
+    pub fn plus(self, days: i64) -> Self {
+        let index = (self.iso() - 1 + days.rem_euclid(7)).rem_euclid(7);
+        Self::ALL[index as usize]
+    }
+
+    /// Days from this weekday to the next `other`, 0 to 6.
+    pub fn days_until(self, other: Self) -> i64 {
+        (other.iso() - self.iso()).rem_euclid(7)
     }
 }
 
@@ -245,6 +388,41 @@ mod tests {
         }
         for bad in ["24:00", "12:60", "8:00", "08:00:00", "0800", "+8:00"] {
             assert!(bad.parse::<LocalTime>().is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn every_day_has_its_place() {
+        assert_eq!(LocalDate::MIN.weekday(), Weekday::Monday);
+        let mut date = LocalDate::MIN;
+        let mut count = 1;
+        while let Some(next) = date.checked_add_days(1) {
+            assert!(next > date);
+            assert_eq!(next.days_until(date), -1);
+            assert_eq!(next.weekday(), date.weekday().plus(1));
+            date = next;
+            count += 1;
+        }
+        assert_eq!((date, count), (LocalDate::MAX, 3_652_059));
+        assert_eq!(LocalDate::new(1970, 1, 1).unwrap().days_since_epoch(), 0);
+        for days in [i64::MIN, i64::MAX] {
+            assert_eq!(date.checked_add_days(days), None);
+        }
+        assert_eq!(date.add_days(i64::MIN), LocalDate::MIN);
+    }
+
+    #[test]
+    fn iso_weeks() {
+        for (date, week) in [
+            ("2026-01-01", (2026, 1)),
+            ("2026-12-28", (2026, 53)),
+            ("2027-01-03", (2026, 53)),
+            ("2027-01-04", (2027, 1)),
+            ("2024-12-30", (2025, 1)),
+            ("2021-01-03", (2020, 53)),
+        ] {
+            let parsed = date.parse::<LocalDate>().unwrap();
+            assert_eq!(parsed.iso_week(), week, "{date}");
         }
     }
 

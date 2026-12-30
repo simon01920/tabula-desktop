@@ -91,7 +91,10 @@ pub fn stamp<E: Entity>(
 }
 
 /// [`stamp`] for a record in JSON form, of a type this crate does not know. The caller knows every key here, so a key
-/// missing in `new` is a removal. `new` may lack `meta`.
+/// missing in `new` is a removal.
+///
+/// `new` may lack `meta`, and that means "not deleted": **an edit of a deleted record without `meta` revives it.** Keep
+/// the old `meta` in `new` to leave a deleted record deleted.
 pub fn stamp_record(
     old: Option<&Object>,
     new: &Object,

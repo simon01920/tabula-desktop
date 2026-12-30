@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Weighted averages of grades, in hundredths like the grades themselves.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::absences::current_term;
+use crate::model::{Database, Grade, Id, LocalDate, LocalDateRange, Record, Subject, Timetable};
+
+/// Which grades count. Chosen in the view, never stored.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GradePeriod {
+    /// The term with today; the school year when there is none.
+    Term,
+    SchoolYear,
+    All,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubjectAverage {
+    pub subject_id: Id<Subject>,
+    pub average: i64,
+    /// Grades in it, at least 1.
+    pub count: usize,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct GradeSummary<'a> {
+    /// The mean of the subjects' means before they are rounded; every subject counts the same.
+    pub overall: Option<i64>,
+    /// By subject ID; subjects without grades are left out.
+    pub subjects: Vec<SubjectAverage>,
+    /// The latest first.
+    pub grades: Vec<&'a Grade>,
+}
+
+/// The grades of a timetable and their averages, rounded half up. Grades of deleted subjects and grades outside the
+/// valid range (0 to 1000, weight 0.01 to 100) are left out.
+pub fn grade_summary(
+    database: &Database,
+    timetable_id: Id<Timetable>,
+    period: GradePeriod,
+    today: LocalDate,
+) -> GradeSummary<'_> {
+    let range = match period {
+        GradePeriod::Term => Some(current_term(database, timetable_id, today)),
+        GradePeriod::SchoolYear => Some(LocalDateRange::school_year(today)),
+        GradePeriod::All => None,
+    };
+    let subjects = database.subjects.iter().filter(|item| !item.is_deleted());
+    let subjects: BTreeSet<_> = subjects.map(|subject| subject.id).collect();
+    let counts = |grade: &&Grade| {
+        !grade.is_deleted()
+            && grade.timetable_id == timetable_id
+            && subjects.contains(&grade.subject_id)
+            && (0..=100_000).contains(&grade.value_hundredths)
+            && (1..=10_000).contains(&grade.weight_hundredths)
+            && range
+                .as_ref()
+                .is_none_or(|range| range.contains(grade.date))
+    };
+    let mut grades: Vec<_> = database.grades.iter().filter(counts).collect();
+    grades.sort_by_key(|grade| (Reverse(grade.date), grade.id));
+
+    let mut sums: BTreeMap<Id<Subject>, (i64, i64, usize)> = BTreeMap::new();
+    for grade in &grades {
+        let (points, weight, count) = sums.entry(grade.subject_id).or_default();
+        *points += grade.value_hundredths * grade.weight_hundredths;
+        *weight += grade.weight_hundredths;
+        *count += 1;
+    }
+    // In the order of the IDs: the mobile apps add the same doubles in the same order.
+    let means: f64 = sums
+        .values()
+        .map(|(points, weight, _)| *points as f64 / *weight as f64)
+        .sum();
+    // The small extra keeps an exact half, like 1/3 + 1/6, from ending just below.
+    let overall = (means / sums.len() as f64 + 0.5 + 1e-9).floor() as i64;
+    let average = |(subject_id, (points, weight, count))| SubjectAverage {
+        subject_id,
+        average: (2 * points + weight) / (2 * weight),
+        count,
+    };
+    GradeSummary {
+        overall: (!sums.is_empty()).then_some(overall),
+        subjects: sums.into_iter().map(average).collect(),
+        grades,
+    }
+}

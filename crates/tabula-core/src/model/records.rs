@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::*;
 use crate::json::codec::{put, read_member, take};
-use crate::json::{DecodeError, Json, JsonCodec, Object};
+use crate::json::{DecodeError, Json, JsonCodec, MAX_VALUES, Object};
 
 /// A record with an ID and sync metadata: an entity, or a child inside one.
 pub trait Record: JsonCodec + Clone + PartialEq {
@@ -31,7 +31,13 @@ pub trait Record: JsonCodec + Clone + PartialEq {
     /// Reads one record from untrusted bytes. The nesting limit is lower than for a database, so that every
     /// record accepted here can also be read back from inside one.
     fn decode(bytes: &[u8]) -> Result<Self, DecodeError> {
-        Self::from_json(&Json::parse_record(bytes)?)
+        Self::decode_limited(bytes, MAX_VALUES)
+    }
+
+    /// [`Record::decode`] with another limit for the number of values, on a phone
+    /// [`MAX_VALUES_PHONE`](crate::json::MAX_VALUES_PHONE).
+    fn decode_limited(bytes: &[u8], max_values: usize) -> Result<Self, DecodeError> {
+        Self::from_json(&Json::parse_record(bytes, max_values)?)
     }
 }
 
@@ -321,6 +327,18 @@ record! {
         duration_minutes: Option<i64> = "durationMinutes",
         /// Desktop: where in the notes the task was written.
         source_note: Option<SourceNote> = "sourceNote",
+    }
+}
+
+impl TaskItem {
+    /// When a revision session starts: its length before the due time. `None` for other tasks, a length outside 5 to
+    /// 600 minutes, and a start on the day before.
+    pub fn study_start(&self) -> Option<LocalTime> {
+        let minutes = self.duration_minutes?;
+        if self.kind != TaskKind::Study || !(5..=600).contains(&minutes) {
+            return None;
+        }
+        self.due.as_ref()?.time()?.minutes_earlier(minutes)
     }
 }
 
