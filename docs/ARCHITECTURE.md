@@ -137,7 +137,7 @@ sequenceDiagram
 
 **E. Server generation** (only after the student presses the button)
 
-Features: flashcards, quiz, summary, mind map (Pro and Ultra); page, audio, infographic, and the **Smarter** option for any feature (Ultra only). What each does: [AI_STUDY_TOOLS](specs/AI_STUDY_TOOLS.md).
+Features: flashcards (Pro and Ultra); quiz, summary, mind map, page, audio, infographic, lesson notes, and the **Smarter** option (Ultra only). What each does: [AI_STUDY_TOOLS](specs/AI_STUDY_TOOLS.md).
 
 1. The UI shows the exact text, script or brief that will leave, the provider, its region and the cost. Rust sends it with the user's token and an idempotency key.
 2. The Edge Function checks token, plan (including Smarter and the other Ultra-only parts), limits, **the provider's switch and its age gate**. A refusal happens here: nothing is reserved and nothing goes to a provider.

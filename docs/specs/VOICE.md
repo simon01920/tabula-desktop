@@ -10,7 +10,7 @@ Marks: **V** decided by the owner, or a fact read at its source; **P** proposed 
 |---|---|---|
 | What | speak, and the text appears in the note | record a lesson, get a transcript, let the AI write the summary and school notes |
 | Plan | **free for everyone, no account** (V) | **Ultra only** (V) |
-| Limits | **none**: no time limit, no forced stop, no gate, no warning (V) | recording and transcript: none but disk space. AI notes: a monthly number (§5, P) |
+| Limits | **none**: no time limit, no forced stop, no gate, no warning (V) | recording and transcript: none but disk space. AI notes: no limit of their own; they use the student's one AI allowance (§5, V) |
 | Where speech becomes text | on the computer | on the computer |
 | Sound | only in memory | on the computer until the transcript is complete, **then deleted** (V) |
 | Leaves the computer | nothing | the transcript text, when the student sends it to make notes; transcript and notes sync like other content |
@@ -207,7 +207,7 @@ Settings → Voice lists recordings that are still waiting, with date and size.
 | Preview | the usual dialog (COSTS §6): title "Send this transcript to make notes?" (its "not sent" line is adapted: subject and lesson date **are** sent), the exact text passage by passage with checkboxes, subject, date, topic (editable), language, school level, where it goes, what it costs, what is left | V rule |
 | Model | Normal = Mistral Large in the EU. The **Smarter** switch as in the other tools, with its own notice | V rule |
 | Sent | what the preview shows, and the core prompt [LESSON_NOTES_PROMPT](prompts/LESSON_NOTES_PROMPT.md). No other notes, no timetable, no names from the account | P |
-| Length | up to 90 minutes of transcript in one request. A longer transcript is offered in parts, cut at the longest pause; each part is a request of its own | P |
+| Length | whatever fits into one request (§5; about two and a half hours of lesson). A longer transcript is offered in parts, cut at the longest pause; each part has its own estimate | P |
 | Working | a background job, up to 10 minutes. The student can go on or close the window | P |
 
 **The result as native blocks**
@@ -233,58 +233,53 @@ Every block carries `aiMade` and `sourceSegments` (Appendix B). **A click on a t
 | Action | Rule |
 |---|---|
 | Add to note | the chosen sections go below the recording block as **one undo step** |
-| Make again | a new request with the same preview; counts again (§5), and says so. The earlier result stays until the new one is accepted |
+| Make again | a new request with the same preview; uses the allowance again (§5), and says so. The earlier result stays until the new one is accepted |
 | Make again later, from the block | the new notes are inserted below the old ones; nothing the student wrote is replaced |
-| Discard | nothing enters the note. The transcript stays, and the request has been counted |
+| Discard | nothing enters the note. The transcript stays, and the units stay used |
 | Closed without a choice | the result waits as a draft (below); the block says "Notes ready" |
 | Report a mistake | as in the other tools |
-| Too little content | "There was too little in this lesson for notes." The summary is offered. Never counted: the server decides this from the answer's status |
-| Failure, unusable answer | not counted; "The notes could not be made. You weren't charged." |
+| Too little content | "There was too little in this lesson for notes." The summary is offered. Never charged: the server decides this from the answer's status |
+| Failure, unusable or cut-off answer | not charged; "The notes could not be made. You weren't charged." |
 
 **Where an unreviewed result lives: the draft.** As soon as the answer arrives, the app stores it in a local table, `lesson_notes_draft`, tied to the transcript, and only then confirms receipt to the server.
 
 | Topic | Rule (P) |
 |---|---|
 | Kept | across closing, restart and sleep, with no time limit, until **Add to note** or **Discard** |
-| Counted | **once**, by its request ID, when the server delivers it. Opening, closing, adding or discarding the draft changes nothing |
+| Charged | **once**, by its request ID, when the server delivers it. Opening, closing, adding or discarding the draft changes nothing |
 | App closed when the answer arrives | the server keeps its copy for up to 24 hours (existing rule); the app fetches it at the next start with the same request ID, without a second charge |
 | Make again | the new result is a second draft; the review shows the newest and can switch to the one before. At most two are kept; accepting one deletes both |
-| Other devices | do not see the draft and do not know of it. The block there still offers **Make notes**; that would be a new request, and the preview shows how many are left |
+| Other devices | do not see the draft and do not know of it. The block there still offers **Make notes**; that would be a new request, and the preview shows its cost and what is left |
 | Transcript or note deleted | the draft goes with it and comes back with it from the trash |
 
-## 5. The Ultra limit
+## 5. What notes use of the AI allowance
 
-**What counts:** one request to make notes. Recording and transcribing cost us nothing and are not counted.
+**There is no limit for lesson notes of their own** (V, 2026-12-31). They draw from the student's one monthly AI allowance, in units, like every other AI feature, and each student spends it as they like. Meaning of a unit, weights, reservation, reset and rollover: COSTS §3 to §5 and TOOLS §3. Nothing here adds a second meter. Recording and transcribing happen on the computer and use no units.
 
-Units (COSTS §2 and TOOLS §3; Large = 5 per input token, 14 per output token; 130 words a minute, 2.5 tokens a word; ESTIMATE):
+**Before anything is sent**, the preview shows the line every AI tool has (COSTS §6): "Uses up to {x} units, usually less. {y} left." {x} is the server's reservation for exactly the ticked passages and changes when passages are unticked. **A longer lesson simply costs more.** After the notes are made, only what was really used is taken, and the rest of the reservation comes back.
 
-| Transcript | Input | Usual answer | Units | At the 12,000-token cap |
+| Lesson (ESTIMATE) | Input tokens | Answer | Usually uses | Preview says "up to" |
 |---|---|---|---|---|
-| 45 min | 19,000 | 8,000 | 207,000, $0.033 | 263,000 |
-| 60 min | 24,500 | 9,300 | 253,000, $0.040 | 290,500 |
-| 90 min | 35,600 | 12,000 | 346,000, $0.055 | 346,000 |
+| 45 min | 19,000 | 8,000 | 207,000 units, $0.033 | 272,500 |
+| 60 min | 24,500 | 9,300 | 253,000 units, $0.040 | 302,750 |
+| 90 min | 35,600 | 12,000 | 346,000 units, $0.055 | 363,800 |
 
-Typical use of the other Ultra tools is 5,100,000 of the 9,000,000 units (TOOLS §9), so 3,900,000 are left.
+Normal model (Large: 5 per input token, 14 per output token), 130 words a minute, 2.5 tokens a word. "Up to" = input × 1.1 × 5 + 12,000 × 14. A faster speaker costs more. Smarter costs several times more and says so with its own notice. The allowance is 12,000,000 units a month (owner decision, 2026-12-31): about 57 lesson notes of 45 minutes if spent on nothing else (TOOLS §9).
 
-**The server counts, not the app.** One lesson note is a request with **up to 60 minutes and up to 26,000 input tokens**, instructions included. More than either counts as **two**, up to 90 minutes and 52,000 tokens; beyond that the preview offers parts. Tokens are counted by the server with the provider's method, before anything is reserved. Minutes are the added length of the segments that are sent; passages the student unticks do not count. The minutes come from the app, but a changed app gains nothing by lying: the tokens bound the cost. The preview shows the server's answer ("Counts as 1 of 13") before sending.
+**If the allowance does not cover the note**, the app says so before starting, and nothing is sent or charged: "This needs up to {x} units and you have {y}. Your allowance renews on {date}." What it offers, as in COSTS §3.2 (row 17):
 
-| Lesson notes a month | Largest possible units | With typical use | |
-|---|---|---|---|
-| 15 | 15 × (26,000 × 5 + 12,000 × 14 = 298,000) = 4,470,000 | 9,570,000 | over |
-| **13** | 13 × 298,000 = **3,874,000** | **8,974,000** | fits |
+- untick passages, so that it fits; with Smarter on, switch to Normal;
+- wait for the reset: the transcript stays, and **Make notes** works later at any time;
+- go on without AI: read, search and quote the transcript (§4.4).
 
-**Proposed limit: 13 lesson notes a month.** The owner decides the number. What this figure rests on, honestly:
+**Never a half-made note that is charged.** The whole request is reserved before it starts, so it cannot run out of units in the middle. An answer that is cut off or unusable is released.
 
-- 26,000 tokens hold 60 minutes at up to about **140 words a minute** (26,000 − 2,300 for instructions − 2,667 for times, ÷ 2.5 ÷ 60; ESTIMATE). Our tables assume 130. **With a faster speaker, 60 minutes can count as two**, or the student unticks passages. So 13 is a limit on requests, not a promise of 13 full hours of fast speech.
-- It fits beside **typical** use of the other tools (5.1M, itself an ESTIMATE) on the **Normal** model. A student who uses the others heavily, or Smarter (about 1.25M units for 60 minutes at the cap), runs out of units earlier. The preview shows that before sending.
-- A request that counts two has at most 52,000 × 5 + 168,000 = 428,000 units, less than twice 298,000, so it cannot break the sum.
-- Cost to us at 13 of the largest requests: 3,874,000 × $0.000000165 = $0.64, about €0.60, 10 % of the lower monthly net of €5.79 and 16 % of the yearly plan's €3.76. It is inside the known ceiling of the 9M units.
-- Reservation: at most 26,000 × 1.1 × 5 + 12,000 × 14 = 311,000 units for one note; the rest comes back.
+**Safety cap on one request, not a quota:** the general limits of COSTS §4 apply, 60,000 input tokens and 12,000 output tokens. They stop a single request from running away. 60,000 tokens hold about 155 minutes of lesson; beyond that the app offers parts (§4.5). The general limits on rate and on requests running at once also apply unchanged.
 
 ## 6. What Free and Pro see
 
 - **Dictation:** the same as Ultra.
-- **Record lesson:** visible in the same places with the mark "Ultra". A click opens one small card: "Record a lesson and get a transcript and school notes. Part of Ultra. Ultra is bought on desktop or web." with **See Ultra** and **Close**. No terms, no microphone question, nothing recorded.
+- **Record lesson:** visible in the same places with the mark "Ultra". A click opens one small card: "Record a lesson and get a transcript and school notes. Part of Ultra. Ultra is bought on desktop or web." with **See Ultra** and **Close**. No terms, no microphone question, nothing recorded. Pro's five monthly AI generations are for flashcard sets only and cannot pay for lesson notes; the card does not offer them.
 - No badge outside the places in §4.1, no reminder, no countdown.
 - **After Ultra ends:** transcripts and notes stay and open as before; a recording still waiting is transcribed. New recordings and new notes from old transcripts need Ultra.
 - Offline, the cached plan decides about recording, by the 30-day rule of ENTITLEMENTS §6. Making notes is checked on the server.
@@ -317,7 +312,7 @@ Typical use of the other Ultra tools is 5,100,000 of the 9,000,000 units (TOOLS 
 | T7 | Backup, export, sync and search while a recording waits; restore of that backup | no sound in any of them; no ghost recording after the restore; finished transcripts are in backup and export |
 | T8 | Notes from ten synthetic transcripts with planted errors, noise, an instruction inside, a cancelled homework, a history lesson with historical persons | shape valid; historical persons stay, people in the room are not named; every block has a real source; the instruction is not followed; no added fact, number or date |
 | T9 | Dates: "next lesson", "on Tuesday", "in two weeks", a holiday, a rotating timetable | as the core's lesson dates; not resolvable = empty |
-| T10 | Free, Pro, Ultra, ended Ultra, no confirmation, limit reached, two devices at once | §5 and §6; the server refuses, whatever the client says; 13 never becomes 14; a fast speaker (180 words a minute) and exactly 26,000 / 26,001 tokens count as §5 says |
+| T10 | Free, Pro, Ultra, ended Ultra, no confirmation; allowance one unit too small; two devices at once; transcripts of 10, 60 and 155 minutes and one over the request cap | §5 and §6; the server refuses before sending, whatever the client says; the estimate is never below the charge; a cut-off answer is not charged; no count of lesson notes exists anywhere |
 | T11 | Terms: accept, cancel, second device, offline, new version | §7 |
 | T12 | Old build opens a note with `recordingBlock` | read-only, nothing deleted |
 | T13 | Keyboard only, Narrator, NVDA, VoiceOver, reduced motion, 200 % zoom, 13 languages | every control reachable and named; terms fit |
@@ -343,7 +338,7 @@ Typical use of the other Ultra tools is 5,100,000 of the 9,000,000 units (TOOLS 
 | 2 | Spike: engine on three targets, listening test | – | early M2 |
 | 3 | Capture, pack, dictation | 2, the pack code of read-aloud | M2 |
 | 4 | Recording, transcript, transcript page | 3, notes, tray | M3 |
-| 5 | Make notes, review, limit, terms on the server | 4, the AI server path and entitlements | M3 |
+| 5 | Make notes, review, use of the allowance, terms on the server | 4, the AI server path and entitlements | M3 |
 
 Later, not in this version: Serbian, Japanese and Chinese; telling speakers apart; transcribing an uploaded sound file; spoken commands; dictation outside notes; iPadOS and Android (transcript format, prompt and rules carry over).
 
@@ -351,9 +346,8 @@ Later, not in this version: Serbian, Japanese and Chinese; telling speakers apar
 
 | # | Question | Recommended |
 |---|---|---|
-| 1 | Monthly number of lesson notes | **13**, counted by the server (§5) |
-| 2 | The Slovak and English terms in Appendix A | read the Slovak text first |
-| 3 | Listening test: the owner's own microphone, or invited adults | invited adults, several voices |
+| 1 | The Slovak and English terms in Appendix A | read the Slovak text first |
+| 2 | Listening test: the owner's own microphone, or invited adults | invited adults, several voices |
 
 One fact to know, not a condition: Mistral's terms exclude personal information of children below the age of digital consent (RES §4.1). The core prompt therefore keeps persons out of the notes, but the transcript itself is sent as the student sees it in the preview.
 
@@ -507,19 +501,19 @@ Dialog title, buttons and text. The text is one paragraph without placeholders. 
 
 ### B.4 ENTITLEMENTS.md
 
-- **§1, row U:** "… learning page, audio, infographic **and lesson recording with AI notes** (Ultra only)". Sentence below the table: "No plan gates … read-aloud **or dictation** on desktop."
-- **§4, `usage_period`:** counters for "pages, audio minutes, images **and lesson notes**". New record: "`feature_terms` | user + feature + text version (unique), language, accepted at. Written by the server from the app's report".
-- **§5, "Ultra monthly limits":** "PROPOSED: 10 pages, 30 audio minutes, 15 images, **13 lesson notes (one = up to 60 minutes and 26,000 input tokens, counted by the server; more counts two)**, inside the units; whichever comes first".
+- **§1, row U:** "lesson notes" becomes "**lesson recording with AI notes**". Sentence below the table: "No plan gates … read-aloud **or dictation** on desktop."
+- **§4, `usage_period`:** no change. New record: "`feature_terms` | user + feature + text version (unique), language, accepted at. Written by the server from the app's report".
+- **§5, rows "Ultra" and "Ultra, per tool":** no change; lesson notes are already named there.
 - **§6, "What the cache can never do":** add "It may allow a lesson recording to start offline; making notes is checked on the server."
-- **§7:** row "Learning page, audio, infographic, **lesson recording** and the Smarter toggle on Free and Pro"; Ultra column: "Includes Smarter, learning pages, audio, infographics **and lesson recording**."
+- **§7:** add "**lesson recording**" to the row "Learning page, audio, infographic and the Smarter toggle on Free and Pro"; Ultra column: "Includes AI quizzes, summaries, mind maps, learning pages, audio, infographics, **lesson recording** and Smarter."
 
 ### B.5 AI_AND_COSTS.md and AI_STUDY_TOOLS.md
 
 - **COSTS §1.1, row "Normal, harder tasks":** add "lesson notes".
 - **COSTS §2:** "Lesson notes, 45 / 60 / 90 minutes of transcript: $0.033 / $0.040 / $0.055 on Large ([VOICE.md](VOICE.md) §5)."
-- **COSTS §3.3, expiry:** lesson notes 10 minutes. **§4, monthly limits:** as in B.4; new row "Transcript per request: 90 minutes and 52,000 input tokens".
-- **COSTS §6:** title "Send this transcript to make notes?".
-- **TOOLS §1, new row:** "Lesson notes | transcript with times, search | summary, notes, homework and exam suggestions by Large | **Ultra** | M3". **§3.4:** "lesson notes: under half of the blocks with a valid source, or no section". "status `too_little`: never counted". **§9:** "Lesson notes, 45 / 60 / 90 min: 207k / 253k / 346k units".
+- **COSTS §3.3, expiry:** lesson notes 10 minutes. **§4:** no new limit; the general caps of one request (60,000 input, 12,000 output tokens) apply.
+- **COSTS §6:** title "Send this transcript to make notes?". The cost line exists already ("Uses up to {x} units, usually less. {y} left."). The text for a balance that does not suffice is there too, one for all tools.
+- **TOOLS §1, new row:** "Lesson notes | transcript with times, search | summary, notes, homework and exam suggestions by Large | **Ultra** | M3". **§3.4:** "lesson notes: under half of the blocks with a valid source, or no section". "status `too_little`: never charged". **§9:** "Lesson notes, 45 / 60 / 90 min: 207k / 253k / 346k units".
 
 ### B.6 Other specifications and plans
 

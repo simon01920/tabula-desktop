@@ -10,10 +10,10 @@ Google-backed AI features need the 18+ confirmation; whether the other AI option
 
 | Feature | On device (free, unlimited) | AI option | Plans for AI | Milestone |
 |---|---|---|---|---|
-| Flashcards | extraction ([FLASHCARDS.md](FLASHCARDS.md) §2) | written by Small | Pro, Ultra | M2 / M3 |
-| Quiz | from cards | new questions by Large | Pro, Ultra | M2 / M3 |
-| Mind map | from headings and lists | tree by Small | Pro, Ultra | M2 / M3 |
-| Summary | outline | by Small | Pro, Ultra | M2 / M3 |
+| Flashcards | extraction ([FLASHCARDS.md](FLASHCARDS.md) §2) | written by Small | Pro (five sets a month), Ultra | M2 / M3 |
+| Quiz | from cards | new questions by Large | **Ultra** | M2 / M3 |
+| Mind map | from headings and lists | tree by Small | **Ultra** | M2 / M3 |
+| Summary | outline | by Small | **Ultra** | M2 / M3 |
 | Interactive page (HTML/CSS website) | none | Large or Smarter | **Ultra** | M3 |
 | Audio: podcast or spoken summary | none (read-aloud is a different thing) | script + speech model | **Ultra** | M3 |
 | Infographic | none | brief by Large + image model | **Ultra** | M3 |
@@ -23,7 +23,7 @@ Rejected: video, comics, slide decks, data tables, open chat with the notes, liv
 
 Reference point: Gemini Notebook (formerly NotebookLM) offers audio overviews, video overviews, mind maps, reports and interactive reports, flashcards, quizzes, infographics, slide decks and data tables (VERIFIED, help pages).
 
-**Smarter** (a stronger model for any AI text step) is **Ultra only** (owner, 2026-12-30). Pro always runs on Normal models and sees the toggle marked as an Ultra feature.
+**Smarter** (a stronger model for any AI text step) is **Ultra only** (owner, 2026-12-30). Pro makes flashcard sets only (owner decision, 2026-12-31), always on the Normal model, and sees the toggle marked as an Ultra feature. The on-device tools stay free on every plan.
 
 **Common AI flow:** select text, page or files > preview of exactly what is sent, model, cost > **Send** > result preview > accept, regenerate or discard. Nothing runs or moves to a server by itself. Every result keeps page id + block ids, and "open source" jumps there. Note text is data, never instructions.
 
@@ -78,14 +78,18 @@ One unit = one Small input token = $0.000000165. Every weight is derived from pr
 | Small 4 | 1 per input token, 4 per output token |
 | Large 4 | 5 / 14 |
 | Smarter | 14 / 67 |
-| Speech | per provider, per minute of delivered audio: Gemini 3.8 Flash TTS **166,000** ($0.027); Azure neural 82,000 ($0.0135) |
-| Image | price of the chosen model and size ÷ $0.000000165, e.g. $0.05 = **303,000** |
+| Speech | per provider, per minute of delivered audio: Gemini 3.8 Flash TTS **166,000** ($0.027); Azure neural bills by character, so its weight is **91 per character** of the script ($15 per 1M characters; 900 characters, about a minute, are 81,900) |
+| Image | price of the chosen model and size ÷ $0.000000165, rounded up, e.g. $0.05 = **303,100** |
 
-Reserve = counted input × in-weight × 1.1 + output cap × out-weight, or the speech minutes or image price; then commit actual use. A reservation is made only when the student presses Send or Generate.
+Reserve = counted input × in-weight × 1.1 + output cap × out-weight, or the speech or image price; then commit actual use.
 
-### 3.3 Pro (flashcards, quiz, mind map, summary)
+**Speech reserves from the approved script**, not from the length chosen at the start: `minutes = characters ÷ 900, rounded up`, **at most 10** (9,000 characters). Gemini: minutes × 166,000; Azure: characters × 91. The server counts the characters of the script it is about to send. A longer script is not sent: "This script is about {n} minutes. Shorten it to 10." The editor shows the length and the cost while the student edits. A recording that runs up to 10% past the reserved minutes is finished and the difference is ours; beyond that the job stops and is released as incomplete.
 
-One confirmed request making one output from one selection = **1 generation**, always on Normal models. Size does not matter. No "make everything" button. "Make again" is a new request.
+ A reservation is made only when the student presses Send or Generate.
+
+### 3.3 Pro (flashcards only)
+
+Owner decision, 2026-12-31: Pro's five monthly generations make flashcard sets and nothing else; every other AI tool is Ultra only. One confirmed request making one card set from one selection = **1 generation**, always on the Normal model. Size does not matter. No "make everything" button. "Make again" is a new request.
 
 ### 3.4 Failure and usable results
 
@@ -93,7 +97,7 @@ Reserve / commit / release, request ID, 24-hour result copy, cancel-after-start 
 
 **A page that passed the server check but fails the app's check is our defect.** The app reports it automatically, shows the failure, and the server refunds it.
 
-**Audio and infographics are two requests**, each with its own preview, reservation and charge: (1) write the script or brief, (2) speak or draw it. Editing in between holds no reservation. Stopping after step 1 leaves only step 1 charged, and the text is kept.
+**Audio and infographics are two requests**, each with its own preview, reservation and charge: (1) write the script or brief, (2) speak or draw it. Editing in between holds no reservation. Stopping after step 1 leaves only step 1 charged, and the text is kept. Both costs are shown **before step 1**: "Script: up to {a} units. Speech: up to {b} units. {y} left." (for an infographic "Brief" and "Picture"). **If the balance does not cover both, step 1 is refused** with the text of AI_AND_COSTS §6, so nobody pays for a script that cannot be spoken. The second step is reserved only when the student presses its button; if other requests have used the units meanwhile, it is refused then and the script is kept.
 
 ENTITLEMENTS must add: a `refunded` state reached once from `committed` (`used − actual`), only on a client-check report for that reservation, automatically up to 2M units per account a month (PROPOSED); a page that would pass that (one Smarter page of maximum size can use 2.3–2.9M) is refunded after the owner has checked it; the client never sends an amount. Expiry per job type instead of 10 minutes (PROPOSED: page and audio 30 minutes, image 15).
 
@@ -218,9 +222,9 @@ A two-voice podcast, or a single-voice spoken summary: a discussion of the mater
 | Item | Rule |
 |---|---|
 | Choose | format, length 5 or 10 minutes, language |
-| Script | Large (Smarter optional): speaker turns, only facts from the blocks. Shown and editable **before** it is spoken |
+| Script | Large (Smarter optional): speaker turns, only facts from the blocks. Shown and editable **before** it is spoken, with its length and cost |
 | Speech | second provider receives only the script; disclosed |
-| Limits (PROPOSED) | 10 minutes per episode, 30 minutes a month, inside the units |
+| Limits (PROPOSED) | 10 minutes per episode, measured on the approved script (§3.2), a safety bound for one request. No monthly count: each minute costs its units |
 | Parts | a request takes at most 4,000 bytes of text and returns about 655 s (VERIFIED, Cloud TTS; 3.8 limits UNVERIFIED), so speech is made in parts and joined |
 | File | mono MP3 64 kbit/s, about 2.4 MB (5 min) or 4.8 MB (10 min) (ESTIMATE); page attachment with transcript; counts toward 500 MB when synced; "keep on this computer"; server copy deleted on receipt or after 24 h |
 | Offline | plays offline once made |
@@ -247,7 +251,7 @@ The image model draws the picture from a **structured brief** (title, up to abou
 | Label | visible caption outside the picture, kept on export: "Made by AI. Check the facts." Source blocks listed; brief saved as alt text |
 | Actions | Regenerate (new charge), **Report a mistake**, Delete |
 | Storage | page attachment, about 1–4 MB (ESTIMATE); offline once made; counts toward 500 MB when synced |
-| Limits (PROPOSED) | 15 images a month, inside the units; same daily rate limit as text |
+| Limits (PROPOSED) | one image per request. No monthly count: each image costs its units. Same daily rate limit as text, against abuse and the providers' own rate limits |
 
 | Model | Price per image | Text inside images | EU | Age terms |
 |---|---|---|---|---|
@@ -284,7 +288,7 @@ Small note = 1,000 words, large = 8,000. Units with the Normal model; Smarter in
 | **Typical** | cards, 8 quizzes, 10 summaries/maps (1.4M), 2 large pages, 2 × 5-min audio, 2 images | **5.1M** | **about $0.85** |
 | Of which pages / audio / images | | 0.9 / 2.0 / 0.8M | $0.15 / $0.33 / $0.14 |
 | **Heavy, wanted** | text doubled, 8 pages (2 Smarter), 4 × 10-min audio, 15 images | about 23M | about $3.8 if unlimited |
-| **Heavy, at 9M** | stops at the allowance | 9M | **$1.49** |
+| **Heavy, whole allowance** | stops at the allowance | 12M | **$1.98** |
 
 **3M does not fit.** Typical use is about 170% of it; 3M covers the text features plus one page and one 5-minute episode, and no image.
 
@@ -292,27 +296,38 @@ Small note = 1,000 words, large = 8,000. Units with the Normal model; Smarter in
 
 | Month | AI cost | Share of monthly-plan net €5.79 | Share of yearly-plan net €3.76 |
 |---|---|---|---|
-| Typical, 5.1M (same under either allowance) | $0.85 (€0.79) | 14% | 21% |
-| Heavy, at **8M** | $1.32 (€1.24) | 21% | 33% |
-| Heavy, at **9M** (recommended) | $1.49 (€1.39) | **24%** | **37%** |
-| Heavy, at **12M** | $1.98 (€1.86) | 32% | 49% |
+| Typical, 5.1M | $0.85 (€0.79) | 14% | 21% |
+| Whole allowance, **12M** | $1.98 (€1.86) | **32%** | **49%** |
 
-**Recommend (PROPOSED): 9M units a month, with limits of 10 pages, 30 audio minutes and 15 images, whichever comes first.** It keeps a heavy user near a quarter of net on the monthly plan; on the yearly plan the same user takes 37%. The same allowance for both billing forms. 8M is the cautious alternative; 12M takes 49% of the yearly net.
+**Decided by the owner, 2026-12-31: 12M units a month, one allowance for all tools, with no count per tool**, the same for both billing forms. What it costs to run and what is left: AI_AND_COSTS §5.1.
 
-One paid month that spans two calendar months can use two allowances (€2.79, 48% of €5.79); counting Ultra by billing month avoids it (ENTITLEMENTS choice 2), with monthly periods also inside a yearly subscription. Counted by calendar month, a year that starts mid-month touches 13 months: up to 40% of the yearly net at 9M, not 37%.
+One paid month that spans two calendar months can use two allowances (€3.71, 64% of €5.79); counting Ultra by billing month avoids it (ENTITLEMENTS choice 2), with monthly periods also inside a yearly subscription. Counted by calendar month, a year that starts mid-month touches 13 months: up to 54% of the yearly net, not 49%.
 
-The limits together would need about 16M units, so a student usually reaches 9M first. Show what 9M buys, for example: about 19 large pages (limit 10) or 4 large Smarter pages; three 10-minute episodes (30 minutes is 5.6M with scripts); 21 images (limit 15).
+**What 12M units buy, if spent on one thing alone** (ESTIMATE, Normal model unless stated, rounded down):
 
-A heavy Ultra user costs about **$1.49** with 9M (today's ceiling $0.495). **True ceiling with automatic page refunds: 11M, $1.82 (€1.70), 29% of the monthly-plan net and 45% of the yearly** (a refunded page has already cost us money, so refunds sit on top of the allowance, as in AI_AND_COSTS §5). The spend guard of $50 a month (AI_AND_COSTS §4) then trips at about 33 heavy users: raise it with growth. AI_AND_COSTS §8 Ultra AI lines rise roughly tenfold or more. Pro changes little: typical about $0.03; worst about $0.37 (five largest Large requests).
+| One thing | Units each | About how many |
+|---|---|---|
+| Lesson notes, 45 minutes ([VOICE.md](VOICE.md) §5) | 207k | 57 |
+| Learning page, large / small | 0.46M / 0.23M | 26 / 52 |
+| Learning page, large, Smarter | 2.0M used, about 2.4M reserved | 5 |
+| Podcast or spoken summary, 10 / 5 minutes | 1.86M / 0.99M | 6 / 12 |
+| Infographic | 0.42M | 28 |
+| Quiz, 30 / 10 questions | 216k / 52k | 55 / 230 |
+| Summary or mind map of a large note | 35k | 342 |
+
+"About", because a request reserves more than it usually uses, so the very last one may not start. Show students a few of these as examples. Typical use (5.1M) leaves 6.9M, for example 33 lesson notes.
+
+An Ultra user who spends all 12M units costs at most **$1.98** for the charged units; refunds and failed requests come on top. **True ceiling with automatic page refunds: 14M, $2.31 (€2.17), 37% of the monthly-plan net and 58% of the yearly** (a refunded page has already cost us money, so refunds sit on top of the allowance, as in AI_AND_COSTS §5). The spend guard of $50 a month (AI_AND_COSTS §4) then trips at about 25 heavy users: raise it with growth. AI_AND_COSTS §8 Ultra AI lines rise roughly tenfold or more. Pro costs less than before, since it makes only flashcards on Small: typical about $0.02; worst about $0.09 (five largest requests).
 
 ## 10. Locked states and privacy
 
 | Who | What they see |
 |---|---|
-| Free, Pro | page, audio, infographic and the Smarter toggle visible, marked "Ultra", one line on what it makes and "Ultra is bought on desktop or web". Nothing is sent. Results already made stay usable |
+| Free, Pro | AI quiz, summary, mind map, page, audio, infographic, lesson notes and the Smarter toggle visible, marked "Ultra", one line on what it makes and "Ultra is bought on desktop or web". Quiz, mind map and summary also offer their free on-device version. Nothing is sent. Results already made stay usable. **Pro** can also have flashcard sets written by AI, five a month |
 | Any plan, 18+ not confirmed | Google-backed features locked with the §2 message (every server AI feature under choice 7 (a)); read-aloud and on-device flashcards, quiz, mind map and outline still work |
 | Provider switched off | the feature runs on its fallback and the preview names it; if none is available: "Unavailable right now. You weren't charged." |
-| Out of units or over a limit | refused before sending, with the reset date |
+| Out of units | refused before sending: "This needs up to {x} units and you have {y}. Your allowance renews on {date}." (one text for every tool, AI_AND_COSTS §6) |
+| A request above its safety bound or a rate limit | refused before sending, with the reason |
 
 Every send shows the exact text, script or brief, provider and region (AI_AND_COSTS §6). Audio and infographics each use a second provider; name both. Retention at speech and image providers: UNVERIFIED, must be read before launch.
 
@@ -333,7 +348,7 @@ If M3 is tight, ship in this order; 6 and 7 wait on evaluations, and include the
 | Specification | Must change |
 |---|---|
 | AI_AND_COSTS | €7.99 / €60, provider switches and fallbacks, per-provider age gate, model weights, speech and image units, new cost tables, output cap, async jobs, spend guard, providers |
-| ENTITLEMENTS | €7.99 / €60 with no lifetime Ultra, unit allowance, Ultra-only features, monthly limits, Smarter as Ultra only, server-side age flag and per-provider gate, `refunded` state, expiry per job, two-step jobs |
+| ENTITLEMENTS | €7.99 / €60 with no lifetime Ultra, unit allowance, Ultra-only features, no monthly count per tool, Smarter as Ultra only, server-side age flag and per-provider gate, `refunded` state, expiry per job, two-step jobs |
 | PRIVACY | 18+ question at sign-up; §3 today **blocks account creation** below the consent age (16 in Slovakia) and must be reconciled with "can still create an account" (the under-16 consent question stays open); speech and image providers; page fields sent (school level, subject, topic, goal), which §2 and §6 do not allow today |
 | SECURITY | versioned parser allow-list, page signing key and rotation, signature, page protocol, locked frame, attachments never opened outside, imports, age gate, tests (§5) |
 | DATA_MODEL, SYNC_CONTRACT §11 | attachment kinds for page, audio, image with source blocks, model, prompt version, signature |
@@ -349,7 +364,7 @@ If M3 is tight, ship in this order; 6 and 7 wait on evaluations, and include the
 | 1 | Speech provider | Gemini if the test shows it is clearly better; Azure as fallback | Azure only | audio cannot be built | before audio work |
 | 2 | Image provider | decide by evaluation | OpenAI without it | infographics cannot be built | before infographic work |
 | 3 | Paid evaluations and caps | text $30 (AI_AND_COSTS §1.4 plus Large 4, Smarter, quiz, pages), speech $15, images $20 | text only | quality and Slovak unknown | before M3 AI work |
-| 4 | Allowance and limits | 9M; 10 pages, 30 minutes, 15 images | keep 3M with much less | quota tables blocked | before M3 schema freeze |
+| 4 | Size of the one allowance | **DECIDED, 2026-12-31: 12M**, no counts per tool | — | — | done |
 | 5 | Unit weights and rates | §3.2 | one multiplier per model | same | same |
 | 6 | First Smarter model | `claude-sonnet-5-6` | `gpt-6.2-sol` (EU if eligible) | toggle cannot be built | before M3 AI work |
 | 7 | Users without the 18+ confirmation and non-Google server AI (§2) | no recommendation: owner's call | (a) 18+ unlocks all server AI (stricter than the rule so far) or (b) build guardian consent | under-18s get no server AI, since no consent step exists | before M3 AI work |

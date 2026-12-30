@@ -113,7 +113,7 @@ Reminder expectation: OS-scheduled notifications should fire with the app quit (
 | Read-aloud voices | every voice of the line-up speaks on each target: Lili, Jirka, Cori, Supertonic female and male; a target without one engine offers the other's voices ([READ_ALOUD.md](READ_ALOUD.md) §5.2); the sentences of listening round 2 by ear per engine version | M2 |
 | Read-aloud text expansion | all fixtures and property tests pass; each shipped language approved by a native speaker (English: a fluent reader); a note with every number form is read and no digit reaches an engine; the right sentence is marked; the note is unchanged ([READ_ALOUD.md](READ_ALOUD.md) §9, §10) | M2 |
 | Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code blocks, says "formula" for a maths block; does not talk over a screen reader by default | M2 |
-| Ultra-only | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Ultra: preview, generate, charge or release, offline replay; limits reached refused with reset date | M3 |
+| Ultra-only | Free and Pro see AI quiz, summary, mind map, page, audio, infographic, lesson notes and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Pro can make a flashcard set, and it counts 1 of 5; Ultra: preview, generate, charge or release, offline replay; a request the allowance cannot cover is refused with the renewal date | M3 |
 
 ### 6.2 Spellcheck
 

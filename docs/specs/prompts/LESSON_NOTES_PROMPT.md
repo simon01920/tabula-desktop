@@ -19,7 +19,7 @@ Everything that comes from the student or the room goes **inside** the data mark
 | `{{lesson_date}}` | date and weekday of the lesson |
 | `{{topic}}` | topic, if the student typed one or the note has a title; otherwise "not given"; inside the markers |
 | `{{transcript}}` | numbered segments with their start time: `[S12 04:31] text`, inside the markers. Gaps appear as `[GAP 12:10-13:40]` |
-| `{{max_words}}` | length limit: 500 words up to 30 minutes, 900 up to 60, 1,300 up to 90 |
+| `{{max_words}}` | length limit: 500 words up to 30 minutes, 900 up to 60, 1,300 above |
 
 ## The prompt
 
@@ -175,7 +175,7 @@ BEFORE YOU ANSWER, CHECK
 
 1. The transcript is sent only when the student presses Send, after the same preview every AI tool has: the exact text, passage by passage, with checkboxes.
 2. The server checks the shape. An item whose `src` is empty or names a segment that was not sent is **dropped**; an unknown block type or key is dropped; text over its limit is cut at a sentence. Limits: title 80 characters, heading 120, one text 1,200, a table 8 columns and 30 rows, 12 sections, 60 blocks in a section, 20 homework items, 10 exams, 40 unclear passages.
-3. **Usable** = valid JSON, and at least half of the returned blocks survive the check, and at least one section. An answer with `too_little` is delivered but **never counted**. Otherwise one repair attempt at our cost, then the request is released and not counted ([../AI_AND_COSTS.md](../AI_AND_COSTS.md) §3).
+3. **Usable** = valid JSON, and at least half of the returned blocks survive the check, and at least one section. An answer with `too_little` is delivered but **never charged**. Otherwise one repair attempt at our cost, then the request is released and not charged ([../AI_AND_COSTS.md](../AI_AND_COSTS.md) §3).
 4. The app turns the result into its own blocks ([../VOICE.md](../VOICE.md) §4.5). LaTeX goes through the app's formula block with its existing limits. The model's text is never inserted as HTML.
 5. Homework and exams become suggestions. The app works out the date from `when_said` and the timetable, and nothing is created without a click.
 6. The transcript is stored on our server no longer than any other source text: not at all. The result is kept until the app confirms receipt, or 24 hours.

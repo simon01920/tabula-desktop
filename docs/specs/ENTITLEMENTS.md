@@ -9,8 +9,8 @@ Labels: **VERIFIED** (page read 2026-12-29 or 2026-12-30, source in section 12),
 | Code | Plan | Server AI per month | On-device tools and review | Themes | Sold where |
 |---|---|---|---|---|---|
 | **F** | Free | 0 | unlimited | default light and dark | not sold |
-| **P** | Pro | 5 generations, **Normal models only**: flashcards, quiz, summary, mind map | unlimited | default + Pro | mobile app only (App Store, Google Play) |
-| **U** | Ultra | token allowance, PROPOSED 9,000,000 units. The same tools, plus **the Smarter option, learning page, audio and infographic (Ultra only)** | unlimited | default + Pro + Ultra-only | desktop or web only (Stripe): **€7.99 a month or €60 a year, no lifetime purchase** |
+| **P** | Pro | 5 generations, **flashcard sets only**, on the Normal model (owner decision, 2026-12-31) | unlimited | default + Pro | mobile app only (App Store, Google Play) |
+| **U** | Ultra | token allowance, **12,000,000 units** (owner decision, 2026-12-31). Flashcards, and **only on Ultra**: AI quiz, summary, mind map, learning page, audio, infographic, lesson notes, the Smarter option | unlimited | default + Pro + Ultra-only | desktop or web only (Stripe): **€7.99 a month or €60 a year, no lifetime purchase** |
 
 Follow-system appearance and the light/dark override work on every plan. No plan gates planner features, notes, sync, exports or read-aloud on desktop. On-device flashcards, quiz, mind map and outline are free for everyone, with or without an account. Results already made (pages, audio and infographics too) stay usable offline on every plan, also after Ultra ends.
 
@@ -20,10 +20,10 @@ A plan alone is not enough. The server checks all of these **before** it reserve
 
 | Condition | If not met |
 |---|---|
-| The plan includes the tool **and the mode** | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra" (section 7) |
+| The plan includes the tool **and the mode** | Free and Pro see AI quiz, summary, mind map, page, audio, infographic, lesson notes and the Smarter toggle marked "Ultra" (section 7) |
 | The provider's age condition. **Google-backed features need the user's 18+ confirmation** (owner decision). For the other providers the condition of each provider applies; how users without the confirmation are handled is **OPEN** ([AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) choice 7) | locked, row 48. The plan itself does not change |
 | The provider is switched on, or its fallback is | "Unavailable right now. You weren't charged." |
-| Allowance and monthly limits suffice | refused with the reset date |
+| The allowance suffices; for podcast and infographic it must cover **both** steps before the first | refused before sending: "This needs up to {x} units and you have {y}. Your allowance renews on {date}." |
 
 The confirmation is asked at registration and can be given later in Settings. The account, the plan and every on-device tool work without it. The server stores only "confirmed: yes" and the date. A mistaken confirmation can be taken back in Settings: the server deletes it and the features lock again at once (PROPOSED).
 
@@ -38,7 +38,7 @@ Two layers. Mixing them is what causes wrong revocations.
 
 **Ultra takes precedence** because it includes every Pro theme. When Ultra ends, the same calculation returns Pro if a Pro contract still grants. No "restore Pro" step exists, so it cannot be forgotten.
 
-**AI allowances stay with their contract.** With both active, Ultra's balance is used first. If it cannot cover a request, the app offers (never automatically) one of the five Pro generations, because the student is paying for both (PROPOSED, choice 5). Such a reserve generation runs on a Normal model only, and Pro generations never pay for Smarter or for Ultra-only tools.
+**AI allowances stay with their contract.** With both active, Ultra's balance is used first. If it cannot cover a **flashcard** request, the app offers (never automatically) one of the five Pro generations, because the student is paying for both (PROPOSED, choice 5). Such a reserve generation runs on the Normal model only. For every other tool there is no such offer, because Pro generations make flashcard sets and nothing else.
 
 ### Contract types
 
@@ -95,15 +95,15 @@ One product "Ultra" with **two prices**: €7.99 a month and €60 a year, VAT i
 | 1 | F → Ultra paid, webhook verified → **U** | all themes, Ultra balance | Stripe | when the server confirms payment | none | Monthly: "Ultra is active. It renews every month, next on {date}. Manage it in Settings > Plan." Yearly: "Ultra is active. It renews every year, next on {date}. Manage it in Settings > Plan." |
 | 2 | F → back from Checkout, webhook not here yet → **F** | F | Stripe (`pending`) | unchanged; app re-checks on focus and for 2 minutes | wait or "Check again" | "We're waiting for the payment to be confirmed. This usually takes a moment. You don't need to pay again." |
 | 3 | F → Checkout cancelled or payment failed → **F** | F | none | unchanged | try again | "The purchase wasn't completed. Ultra is not active." |
-| 4 | F → Pro bought in the mobile app, linked → **P** | Pro themes, 5 generations | Apple or Google | when the server verifies it | none | "Pro is active on this account. It's managed in {App Store / Google Play}." |
+| 4 | F → Pro bought in the mobile app, linked → **P** | Pro themes, 5 generations (flashcard sets) | Apple or Google | when the server verifies it | none | "Pro is active on this account. It's managed in {App Store / Google Play}." |
 | 5 | P → user clicks "Get Ultra" → **P** | P | Apple/Google | before payment, always shown | continue or go back | "You already pay for Pro through {App Store / Google Play}. Ultra includes everything in Pro, but it does not stop your Pro payments. To avoid paying for both, turn off Pro renewal in {App Store / Google Play}." |
-| 6 | P → Ultra paid → **U** (Pro + Ultra) | U, plus 5 Pro generations as a reserve (Normal only) | Stripe **and** Apple/Google | at once; no credit moves between them | turn off Pro renewal | "Ultra is active. You're also still paying for Pro in {App Store / Google Play} (renews {date}). Open {store} to stop it. You keep Pro until {date}." |
+| 6 | P → Ultra paid → **U** (Pro + Ultra) | U, plus 5 Pro generations as a reserve (flashcard sets, Normal only) | Stripe **and** Apple/Google | at once; no credit moves between them | turn off Pro renewal | "Ultra is active. You're also still paying for Pro in {App Store / Google Play} (renews {date}). Open {store} to stop it. You keep Pro until {date}." |
 | 7 | U → Pro bought on mobile → **U** (Pro + Ultra) | as row 6 | both | at once | stop one | "Pro is linked, but Ultra already includes its themes. You're paying for both. Pro is managed in {store}, Ultra in Settings > Plan." |
 | 8 | P (subscription) → lifetime Pro bought → **P** | P, still 5 generations | lifetime + old subscription | at once | stop the subscription | "Your lifetime Pro is active. Your Pro subscription still renews on {date}. Turn it off in {store}." |
 | 9 | P from Apple → Pro also bought on Google → **P** | P, **not** 10 generations | both | at once | stop one | "You have Pro from both the App Store and Google Play. They don't add up. Stop one of them to avoid paying twice." |
 | 10 | U → second Ultra attempt, same or other billing period → **U** | U | Stripe | blocked before Checkout | open portal | "Ultra is already active on this account. You can manage it here." |
 | 11 | U → second Ultra paid anyway (race) → **U** | U, one allowance | Stripe ×2 | server cancels the newer subscription and queues its refund for the owner | none | "You were charged for Ultra twice. We stopped the second subscription and will refund that payment. Ultra stays active." |
-| 45 | U monthly → switched to yearly in the portal → **U** | U; same allowance, used units and limits continue | same Stripe subscription | at once; the billing date moves to the day of the switch (VERIFIED). Credit for unused days is calculated by Stripe | none | "You now pay for Ultra yearly. It renews on {date}. Your allowance hasn't changed." |
+| 45 | U monthly → switched to yearly in the portal → **U** | U; same allowance, used units continue | same Stripe subscription | at once; the billing date moves to the day of the switch (VERIFIED). Credit for unused days is calculated by Stripe | none | "You now pay for Ultra yearly. It renews on {date}. Your allowance hasn't changed." |
 | 46 | U yearly → switched to monthly in the portal → **U** | U; unchanged | same Stripe subscription | PROPOSED: at the end of the paid year, so no credit is needed | can undo until then | "Ultra changes to monthly payment on {date}. Until then your yearly plan continues." |
 | 47 | U → payment for the switch fails → **U** (`grace`) | U | Stripe `past_due`: the switch itself still succeeds (VERIFIED) | as row 18 | update card | Row 18 text |
 
@@ -114,7 +114,7 @@ One product "Ultra" with **two prices**: €7.99 a month and €60 a year, VAT i
 | 12 | U → cancelled in the portal → **U** until paid-through | U | Stripe (`ending`) | end of paid period | can resume | "Ultra is cancelled and stays active until {date}. You won't be charged again." |
 | 13 | P → renewal turned off in store → **P** until paid-through | P | Apple/Google (`ending`) | end of paid period | can resume in store | "Pro is cancelled and stays active until {date}. You can turn it back on in {store}." |
 | 14 | U only → paid period ends → **F** | F | none | paid-through time | subscribe again | "Ultra ended on {date}. Your notes, cards and files are unchanged, and everything you made stays yours. Tools on this computer are still free." |
-| 15 | Pro + Ultra → Ultra ends → **P** | P; this month's unused Pro generations | Apple/Google | paid-through time | none | "Ultra ended on {date}. You still have Pro, managed in {store}: {n} of 5 generations left until {date}." |
+| 15 | Pro + Ultra → Ultra ends → **P** | P; this month's unused Pro generations | Apple/Google | paid-through time | none | "Ultra ended on {date}. You still have Pro, managed in {store}: {n} of 5 AI flashcard sets left until {date}." |
 | 16 | Pro + Ultra → Pro ends → **U** | U | Stripe | paid-through time | none | "Pro ended. Nothing changes, because Ultra includes it. You're now paying for Ultra only." |
 | 17 | P only → paid period ends → **F** | F | none | paid-through time | renew in store | "Pro ended on {date}. Your notes, cards and files are unchanged, and everything you made stays yours. Tools on this computer are still free." |
 | 18 | U → renewal fails → **U** (`grace`) | U | Stripe `past_due` | up to 14 days | update card | "We couldn't take the payment for Ultra. Update your card by {date} to keep it." |
@@ -204,8 +204,8 @@ Google purchase tokens stop working 60 days after expiry (VERIFIED), so re-verif
 |---|---|
 | `billing_contract` | id, user ID (nullable when unlinked), provider, provider reference (unique per environment), plan, billing period, state, paid-through, will-renew, `version`, last snapshot time, last verified. After account deletion the row stays without a user ID until the store contract ends and its last usage month is over |
 | `provider_event` | provider + event ID (unique), type, received, `processed` (empty until applied), attempts, lease until, outcome. No card data or email |
-| `usage_period` | Pro: **contract ID** + month (unique). Ultra: user + month (unique). Both: bucket (`pro_count` / `ultra_units`), limit, used, reserved. Ultra also has counters with limit, used and reserved for **pages, audio minutes and images** |
-| `usage_reservation` | user + request ID (unique), content fingerprint, bucket, **contract ID charged** (Pro), month, tool, model, amount, monthly-limit amount, state (`reserved`, `committed`, `released`, `refunded`), reason, expiry, actual usage |
+| `usage_period` | Pro: **contract ID** + month (unique). Ultra: user + month (unique). Both: bucket (`pro_count` / `ultra_units`), limit, used, reserved. No counter per tool |
+| `usage_reservation` | user + request ID (unique), content fingerprint, bucket, **contract ID charged** (Pro), month, tool, model, amount, state (`reserved`, `committed`, `released`, `refunded`), reason, expiry, actual usage |
 | `age_confirmation` | user (unique), confirmed yes, date. Written by the server only; the row is deleted when the user takes the confirmation back |
 
 Clients can read their own summary and write none of these. Test and live environments are separate; a sandbox purchase never grants a live plan.
@@ -216,14 +216,14 @@ What counts as one generation is defined with examples in [AI_AND_COSTS.md](AI_A
 
 | Topic | Rule |
 |---|---|
-| Pro | 5 generations per month (locked). Every request counts 1 and runs on a Normal model; Smarter is Ultra only |
-| Ultra | monthly allowance, PROPOSED **9,000,000 units**, the same for monthly and yearly billing. Weights per model, audio minute and image: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §3.2 |
-| Ultra monthly limits | PROPOSED: 10 pages, 30 audio minutes, 15 images, inside the units; whichever comes first |
+| Pro | 5 generations per month (locked). **Flashcard sets only** (owner decision, 2026-12-31). Every request counts 1 and runs on the Normal model; a request for any other AI tool is refused before it is reserved |
+| Ultra | monthly allowance, **12,000,000 units** (owner decision, 2026-12-31), the same for monthly and yearly billing. Weights per model, audio minute and image: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §3.2 |
+| Ultra, per tool | **no monthly counts** (owner decision, 2026-12-31). Pages, audio, images, quizzes, summaries, mind maps and lesson notes all draw units from the one allowance at their weight. Bounds for a single request and the hourly and daily rate limits (against abuse and provider rate limits) are in AI_AND_COSTS §4 and are not a quota |
 | Reset | PROPOSED: 1st of each calendar month, 00:00 **UTC**, both plans. The app shows it in local time ("1 February, 01:00" in Bratislava) |
 | Why not the billing date | A calendar month works the same for monthly, yearly and lifetime purchases, and renewing or resubscribing does not start a second allowance in the same month |
 | Who the counter belongs to | **Pro: the purchase contract.** Unlinking a purchase and claiming it from another account continues the same count. Ultra: the user, because an Ultra contract cannot be moved |
 | Several Pro purchases on one account | still 5 in total: `used + reserved` is added up over every Pro contract linked to the account, ended ones included, and the generation is charged to one active contract that has room |
-| Known effect | A one-month Ultra subscription can span two calendar months and so two allowances. AI cost then up to €2.79 against €5.79 net at €7.99, 48%; with maximum page refunds €3.40, 59% (ESTIMATE; AI_AND_COSTS, section 5). Counting Ultra by billing month, also inside a yearly plan, would avoid it (choice 2) |
+| Known effect | A one-month Ultra subscription can span two calendar months and so two allowances. AI cost then up to €3.71 against €5.79 net at €7.99, 64%; with maximum page refunds €4.33, 75%; failed requests come on top (ESTIMATE; AI_AND_COSTS, section 5). Counting Ultra by billing month, also inside a yearly plan, would avoid it (choice 2) |
 | Switching monthly ↔ yearly | the month's counters continue; no second allowance |
 | First month | full allowance, not reduced |
 | Resubscribing in the same month | the month's counter continues; say so before Checkout: "You've used this month's allowance. A new one starts on {date}." |
@@ -239,18 +239,18 @@ Reserve, commit, release, expire and refund are each **one short transaction**. 
 
 | Step | What happens |
 |---|---|
-| **Reserve** | Check the plan, age condition, provider switch and limits. For pages, audio and images also reserve the monthly-limit amount. Insert the reservation under the unique key `user + request ID`. Increase `reserved` only if `used + reserved + amount ≤ limit`. For Pro, first lock the counters of all linked Pro contracts in a fixed order, then check both the total and the charged contract. If no row changes, refuse |
+| **Reserve** | Check the plan, age condition, provider switch, the bounds of one request and the rate limits. Insert the reservation under the unique key `user + request ID`. Increase `reserved` only if `used + reserved + amount ≤ limit`. For Pro, first lock the counters of all linked Pro contracts in a fixed order, then check both the total and the charged contract. If no row changes, refuse |
 | **Run** | Provider call with a hard output limit, so a job cannot cost the user more than was reserved |
-| **Commit** | If the reservation is still `reserved`: `reserved − amount`, `used + actual`, state `committed`. Actual is never above the reservation; we absorb any excess |
+| **Commit** | If the reservation is still `reserved`: `reserved − amount`, `used + actual`, state `committed`. Actual is never above the reservation; we absorb any excess. For speech the excess is bounded: the reservation comes from the approved script, and the job stops 10% past it (AI_STUDY_TOOLS §3.2) |
 | **Release** | If still `reserved`: `reserved − amount`, state `released`. Nothing used |
 | **Expire** | A sweeper releases reservations past their expiry (PROPOSED: text 10 minutes, image 15, page and audio 30). If the result arrives later, the user gets it free |
-| **Refund** | Only `committed` → `refunded`, once: `used − actual`, monthly-limit amount returned. Triggered only by the app's report that a delivered page failed its check, for that reservation; the client never sends an amount. PROPOSED cap: 2M units per account and month, so the true monthly ceiling is 11M units ($1.82), not 9M. A page that would pass the cap (one Smarter page of maximum size can use 2.3–2.9M) is refunded after the owner's check. Text within the cap: "Tabula couldn't show this page. It has been reported and refunded." Above it: "Tabula couldn't show this page. It has been reported. You get your units back after we have checked it." |
+| **Refund** | Only `committed` → `refunded`, once: `used − actual`. Triggered only by the app's report that a delivered page failed its check, for that reservation; the client never sends an amount. PROPOSED cap on **automatic** refunds, against abuse of the report: 2M units per account and month, so the true monthly ceiling is 14M units ($2.31), not 12M; failed requests, which are not charged, come on top. A page that would pass the cap (one Smarter page of maximum size can use 2.3–2.9M) is refunded after the owner's check. Text within the cap: "Tabula couldn't show this page. It has been reported and refunded." Above it: "Tabula couldn't show this page. It has been reported. You get your units back after we have checked it." |
 
 A reservation moves out of `reserved` exactly once, so it cannot be both charged and released. `refunded` is final.
 
 | Case | Outcome |
 |---|---|
-| Two devices spend the last generation together | one reserve succeeds; the other sees "No generations left this month" and the on-device option |
+| Two devices spend the last generation together | one reserve succeeds; the other sees "No AI flashcard sets left this month" and the on-device option |
 | Page not shown because app and server use different rule versions | re-check for the app's version, free; not a failure and no refund |
 | Same request sent twice (retry, double click) | same request ID returns the same job and result, one charge |
 | Same request ID after its reservation was **released** | returns the final status `released` with the reason (failed, cancelled, expired), "nothing was used", and any late or partial cards, free. It never starts a new job or a new charge. "Try again" creates a **new** request ID |
@@ -297,9 +297,10 @@ Remaining = `limit − used − reserved`. The app shows running jobs separately
 | Place | Exact text |
 |---|---|
 | Plans page, Pro column | "Not available yet. Pro will be sold only in the Tabula mobile app, and it can't be bought there today. We'll say so here when that changes." No price, date, waiting list or disabled "Buy" button |
-| Plans page, Ultra column | "€7.99 a month or €60 a year. Renews until you cancel." (amounts read from Stripe, never hard-coded), allowance and the three monthly limits, "Includes Smarter, learning pages, audio and infographics.", "Paid by card in your browser". No lifetime offer |
+| Plans page, Ultra column | "€7.99 a month or €60 a year. Renews until you cancel." (amounts read from Stripe, never hard-coded), the monthly allowance with examples of what it buys (AI_STUDY_TOOLS §9), "Includes AI quizzes, summaries, mind maps, learning pages, audio, infographics and Smarter.", "Paid by card in your browser". No lifetime offer |
 | Plans page, Free column | "Everything for planning, notes and review, with unlimited flashcards, quizzes and mind maps made on this computer." |
-| AI flashcards, quiz, summary, mind map on Free | "AI needs Ultra. Pro will also include this when it's available. The version made on this computer is free and unlimited." |
+| AI flashcards on Free | "AI flashcards need Ultra. Pro will also include five sets a month when it's available. The version made on this computer is free and unlimited." |
+| AI quiz, summary, mind map on Free **and Pro** | marked "Ultra": "The AI version is part of Ultra. The version made on this computer is free and unlimited." Nothing is sent |
 | Learning page, audio, infographic **and the Smarter toggle** on Free and Pro | visible, marked "Ultra", one sentence on what it makes or does, and "Ultra is bought on desktop or web." Nothing is sent |
 | Restore | "Restore checks your Tabula account for a plan. Pro purchases don't exist yet, so only Ultra can be restored today." |
 | "The mobile app gives me everything" | Help text: "Tabula on your phone currently has no paid plan. That isn't a Pro purchase, so it doesn't unlock Pro here." |
@@ -328,7 +329,7 @@ Mobile's planned Pro has 11 items: unlimited timetables, large widgets, Lock Scr
 
 | Option | What the customer sees | Effect |
 |---|---|---|
-| **A. One Pro, listed per device (recommended)** | "On your phone: … On your computer: Pro themes and 5 server generations." Exports and timetables stay free on desktop | no work lost; needs a clear comparison page; some items are free on one device and paid on the other |
+| **A. One Pro, listed per device (recommended)** | "On your phone: … On your computer: Pro themes and 5 AI flashcard sets a month." Exports and timetables stay free on desktop | no work lost; needs a clear comparison page; some items are free on one device and paid on the other |
 | B. Align mobile to the desktop table | Pro = AI + themes everywhere | simplest promise; Pro on mobile becomes much thinner, mobile spec and pricing must be redone |
 | C. Gate the same 11 items on desktop | same list everywhere | **conflicts with the locked desktop plan**; not proposed |
 
@@ -339,11 +340,11 @@ Open inside A: does **Ultra** unlock mobile's Pro features? Recommended promise:
 | Item | Value |
 |---|---|
 | Net from €24.99, after 23% VAT and an assumed 15% store fee | about €17.27 (ESTIMATE; the 15% rate and eligibility are UNVERIFIED) |
-| AI cost, typical use | about $0.03/month, €0.34 a year (ESTIMATE) |
-| AI cost, most expensive possible use every month (five requests of maximum size on Large) | about $0.37/month, €4.16 a year (ESTIMATE) |
-| Time until AI cost alone consumes the net price | about 4.2 years at maximum use; about 50 years at typical use |
+| AI cost, typical use (five card sets on Small, three small and two large) | about $0.02/month, €0.24 a year (ESTIMATE) |
+| AI cost, most expensive possible use every month (five card requests of maximum size on Small) | about $0.09/month, €1.00 a year (ESTIMATE) |
+| Time until AI cost alone consumes the net price | about 17 years at maximum use; about 73 years at typical use |
 
-Typical cost is small, but tools that run on Large, such as the quiz, raised the worst case. The main risk is the open-ended promise: model prices, storage, support and backend running costs continue with no income.
+Both costs are small, because Pro makes only flashcards and those run on Small. The main risk is the open-ended promise: model prices, storage, support and backend running costs continue with no income.
 
 | Option | Trade-off |
 |---|---|
@@ -378,7 +379,7 @@ All use synthetic users. "Simulated" evidence must not be reported as store evid
 | T8 | Purchase before linking, then link | rows 29–30 |
 | T8a | Use 5 Pro generations, unlink, claim from another account; also delete the account and claim again | 0 left until the next month |
 | T8b | Two Pro purchases on one account, 20 parallel requests | 5 in total |
-| T8c | Pro: six Normal requests in parallel with 5 left | five run, one refused; never above 5 |
+| T8c | Pro: six flashcard requests in parallel with 5 left | five run, one refused; never above 5 |
 | T9 | Different billing email | no effect anywhere |
 | T10 | Invalid Stripe signature, changed body, old timestamp, wrong endpoint secret | rejected, nothing written |
 | T11 | Apple payload with wrong certificate chain, bundle ID or environment; Google push with wrong audience | rejected |
@@ -398,28 +399,28 @@ All use synthetic users. "Simulated" evidence must not be reported as store evid
 | T25 | Texts of section 7 in all 12 languages | present, no "Buy Pro" on desktop, no lifetime Ultra |
 | T26 | Monthly → yearly, yearly → monthly, undo, failed payment, switch twice in a month; second Checkout with the other price; unknown price ID | rows 45–47 and 10; one allowance; unknown price grants nothing |
 | T27 | Google-backed request without the 18+ confirmation, after it was taken back, and with a changed client or cache | refused on the server, nothing reserved or sent |
-| T28 | Free or Pro asks for Smarter, page, audio or infographic, also with a changed app; Smarter paid by a Pro reserve generation | refused on the server, nothing reserved |
+| T28 | Free or Pro asks for AI quiz, summary, mind map, page, audio, infographic, lesson notes or Smarter, also with a changed app; any of these paid by a Pro reserve generation; Pro asks for a flashcard set | the flashcard set runs and counts 1; everything else is refused on the server, nothing reserved |
 | T29 | Page refund reported twice, in parallel, for another user's or a released reservation, above the cap | at most one refund; others refused or sent to review, with the matching text |
 | T30 | Provider switched off with jobs open; fallback on and off | released; row 50 |
-| T31 | Parallel requests at 9 of 10 pages, 25 of 30 minutes, 14 of 15 images | limits never exceeded; released work gives its amount back |
-| T32 | Script written, then abandoned; preview left open | only the script is charged; nothing stays reserved |
+| T31 | Parallel page, audio, image and quiz requests with units for only some of them; 20 images in one month with enough units | `used + reserved` never above the one allowance; released work gives its units back; no request is refused because of a count per tool |
+| T32 | Script written, then abandoned; preview left open; balance covers the script but not the speech; balance used up by another request between the steps; script edited to 9,000, 9,001 and 27,000 characters | only a written script is charged; nothing stays reserved; step 1 is refused when both steps do not fit; the speech step is refused and the script kept; a script above 9,000 characters is not sent |
 
 ## 11. Owner choices
 
 | # | Choice | Recommended default | Strongest alternative | If deferred | Latest useful decision |
 |---|---|---|---|---|---|
 | 1 | Offline theme grace | 30 days since last check | 14 days | cache format can be built, texts cannot be final | before M3 entitlement work |
-| 2 | Reset boundary | calendar month, UTC, no rollover | billing month for Ultra (avoids two allowances in one paid month, worth up to €1.39 more, €1.70 with maximum refunds; more edge cases) | quota tables blocked | before M3 schema freeze |
+| 2 | Reset boundary | calendar month, UTC, no rollover | billing month for Ultra (avoids two allowances in one paid month, worth up to €1.86 more, €2.17 with maximum refunds; more edge cases) | quota tables blocked | before M3 schema freeze |
 | 3 | Ultra failed-payment grace | 14 days, then cancel (matches Stripe's default of up to 8 retries in 2 weeks, VERIFIED) | 7 days | Stripe settings and rows 18–19 open | before Stripe test-mode setup |
 | 4 | Pro meaning across devices | option A, listed per device | option B, thinner mobile Pro | plans page stays vague; no desktop blocker while Pro is unsold | before mobile creates store products |
-| 5 | Pro generations while Ultra is active | kept as an opt-in reserve | hidden while Ultra is active (simpler, but pays for nothing) | row 6 and 15 texts open | before M3 AI work |
+| 5 | Pro generations while Ultra is active | kept as an opt-in reserve, for flashcard sets only | hidden while Ultra is active (simpler, but pays for nothing) | row 6 and 15 texts open | before M3 AI work |
 | 6 | Lifetime Pro | keep, generations "while the service is offered" | no lifetime product | none now; hard to change after the first sale | before mobile store products exist |
 | 7 | Does Ultra unlock mobile Pro features? | intend yes, promise nothing until Apple's rule is checked | no, Ultra covers desktop + shared themes/AI only | do not advertise it | start of the mobile project |
 | 8 | Show Pro before it can be bought | show with the honest text | hide Pro until available | plans page blocked | before M3 plans page |
 | 9 | Family Sharing for Pro | off | on, one shared allowance per purchase | none now | before mobile store products exist |
 | 10 | Apple / Google grace length | 16 / 14 days | 3 / 7 days | store defaults apply | mobile project |
 | 11 | Yearly → monthly Ultra | at the end of the paid year | at once, Stripe credits the rest | portal setting open | before Stripe test-mode setup |
-| 12 | Page refund cap | 2M units per account and month (true ceiling 11M units) | no automatic refund, owner credits by hand | refund step cannot be built | before M3 page work |
+| 12 | Page refund cap | 2M units per account and month (true ceiling 14M units, plus uncharged failures) | no automatic refund, owner credits by hand | refund step cannot be built | before M3 page work |
 
 ## 12. Sources (read 2026-12-29 and 2026-12-30)
 

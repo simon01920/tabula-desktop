@@ -225,9 +225,9 @@ PROPOSED: not drawn. Features, models, limits and age rules: [specs/AI_STUDY_TOO
 | Entry | On this computer | With AI | Where the result lives | Where it opens |
 |---|---|---|---|---|
 | Flashcards | yes | Pro, Ultra | the subject's cards; the note shows a line with the count | **Review** in the page area |
-| Quiz | yes | Pro, Ultra | a quiz block in the note | `page/{id}/quiz/…` in the page area |
-| Mind map | yes | Pro, Ultra | a mind map block: an outline in the note, editable | the drawing in the page area, read-only |
-| Summary | outline | Pro, Ultra | ordinary blocks in the note, marked as made by AI | in the note |
+| Quiz | yes | Ultra | a quiz block in the note | `page/{id}/quiz/…` in the page area |
+| Mind map | yes | Ultra | a mind map block: an outline in the note, editable | the drawing in the page area, read-only |
+| Summary | outline | Ultra | ordinary blocks in the note, marked as made by AI | in the note |
 | Web page | – | Ultra | an attachment of the note, shown as a block | `page/{id}/web/…` in the page area |
 | Audio | – | Ultra | an audio block with its own small player | in the note |
 | Infographic | – | Ultra | an image block | in the note, larger in the page area |

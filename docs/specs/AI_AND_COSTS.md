@@ -67,20 +67,20 @@ Quiz, summary, mind map, page, audio and infographic: cost and units per item in
 
 | Per user and month (ESTIMATE) | Contents | Cost |
 |---|---|---|
-| Pro typical | cards and quizzes on Normal | about $0.03 |
-| Pro worst case | five largest requests on Large | about $0.37 |
+| Pro typical | five flashcard sets on Small, three small and two large | about $0.02 |
+| Pro worst case | five largest flashcard requests on Small | about $0.09 |
 | Ultra typical | TOOLS §9, 5.1M units | about $0.85 |
-| Ultra, whole allowance | full PROPOSED allowance, 9M units | $1.49 |
-| Ultra, true ceiling | 9M plus the 2M units that page refunds can give back (section 5) | **$1.82** |
+| Ultra, whole allowance | all 12M units charged | $1.98 |
+| Ultra, true ceiling | 12M plus the 2M units that page refunds can give back (section 5); failed requests come on top | **$2.31** |
 
 ## 3. What is a billable generation
 
 **One generation = one confirmed request that delivers one usable result** (a card set, quiz, summary, mind map, page, script, recording, brief or image). Size does not matter for Pro. Ultra pays for the size.
 
-- **Pro** (flashcards, quiz, mind map, summary): every request counts 1 of the five and runs on a Normal model.
+- **Pro: flashcard sets only** (owner decision, 2026-12-31). Every request counts 1 of the five and runs on the Normal model.
 - **Ultra**: counts units. Weights per model, per delivered minute of audio and per image are PROPOSED in TOOLS §3.2; for Small they are 1 per input token and 4 per output token. Tokens are the provider's reported usage (input includes our instructions, output includes reasoning). A published weight never gets worse within a month.
-- **Ultra only**: the Smarter option, learning page, audio, infographic. The last three also count against monthly limits (section 4).
-- **Audio and infographics are two requests**: write the script or brief, then speak or draw it. Each has its own preview, reservation and charge.
+- **Ultra only**: AI quiz, summary, mind map, learning page, audio, infographic, lesson notes and the Smarter option. They draw units from the same allowance as every other tool; no tool has a monthly count of its own (owner decision, 2026-12-31).
+- **Audio and infographics are two requests**: write the script or brief, then speak or draw it. Each has its own preview, reservation and charge; **the cost of both is shown before the first, which is refused if the allowance cannot cover both** (TOOLS §3.4).
 - **Usable** cards and quizzes: valid items number at least half of those requested, and at least 3. If fewer pass, the student keeps them **free**. Rules for the other tools: TOOLS §3.4.
 - Cards and questions that can be requested are limited by source length (1 per 40 words, PROPOSED), so short texts cannot be used to provoke free results.
 - **A page that passed the server check but fails the app's check is our defect**: the app reports it and the server refunds it, automatically up to 2M units per account and month, above that after a check (ENTITLEMENTS, section 5).
@@ -89,7 +89,7 @@ Quiz, summary, mind map, page, audio and infographic: cost and units per item in
 
 **A reservation is made only when the student presses Send or Generate.** Opening a preview or editing a script or brief holds nothing.
 
-`reserve (Ultra) = 1.1 × counted input × input weight, rounded up + output limit × output weight`. Speech reserves the requested minutes, an image its price in units. Input is counted with the chosen provider's tokenizer. For cards, `output limit = min(12,000, 1,000 + 250 × cards)`; every other tool has its own fixed cap. Pro reserves 1.
+`reserve (Ultra) = 1.1 × counted input × input weight, rounded up + output limit × output weight`. Speech reserves the length of the **approved script**, at most 10 minutes (TOOLS §3.2), an image its price in units, rounded up. Input is counted with the chosen provider's tokenizer. For cards, `output limit = min(12,000, 1,000 + 250 × cards)`; every other tool has its own fixed cap. Pro reserves 1.
 
 Cards on Small (weights 1 and 4):
 
@@ -102,33 +102,33 @@ The provider call carries the output limit, so usage cannot pass the reservation
 
 ### 3.2 Worked examples
 
-Start of each row: Pro 5 of 5; Ultra 9,000,000 units (PROPOSED allowance). Rows use cards on Small unless stated.
+Start of each row: Pro 5 of 5; Ultra 12,000,000 units (the allowance). Rows use cards on Small unless stated.
 
 | # | Situation | Pro after | Ultra after | Rule |
 |---|---|---|---|---|
-| 1 | Small batch, 10 cards delivered | 4 | 8,989,900 | charged 10,100 |
-| 2 | Large batch, 40 cards delivered | 4 | 8,952,000 | charged 48,000 |
-| 3 | Large batch, then "Generate again" on the same text | 3 | 8,904,000 | regeneration is a new request, shown before it starts |
+| 1 | Small batch, 10 cards delivered | 4 | 11,989,900 | charged 10,100 |
+| 2 | Large batch, 40 cards delivered | 4 | 11,952,000 | charged 48,000 |
+| 3 | Large batch, then "Generate again" on the same text | 3 | 11,904,000 | regeneration is a new request, shown before it starts |
 | 4 | Edit, reject or delete cards afterwards | 4 | as row 1 | no cost and no refund |
-| 5 | Cancel in the preview | 5 | 9,000,000 | nothing was sent |
-| 6 | Cancel after sending, before the provider call starts | 5 | 9,000,000 | released |
+| 5 | Cancel in the preview | 5 | 12,000,000 | nothing was sent |
+| 6 | Cancel after sending, before the provider call starts | 5 | 12,000,000 | released |
 | 7 | Cancel after the provider call starts | 4 | actual usage | text already sent and paid for. The job finishes and the result waits up to 24 h. Button text: "Stop waiting. Your result will still arrive and count." |
-| 8 | Partial: 25 of 40 cards valid | 4 | actual usage, e.g. 8,959,200 (20,800 + 4 × 5,000) | at least half: counted |
-| 9 | Partial: 12 of 40 valid | 5 | 9,000,000 | under half: the 12 cards are free |
-| 10 | Unusable: broken structure, wrong language, refusal, 0 cards | 5 | 9,000,000 | one automatic repair attempt at our cost, then released |
+| 8 | Partial: 25 of 40 cards valid | 4 | actual usage, e.g. 11,959,200 (20,800 + 4 × 5,000) | at least half: counted |
+| 9 | Partial: 12 of 40 valid | 5 | 12,000,000 | under half: the 12 cards are free |
+| 10 | Unusable: broken structure, wrong language, refusal, 0 cards | 5 | 12,000,000 | one automatic repair attempt at our cost, then released |
 | 11 | Cards are valid but the student dislikes them | 4 | charged | not refunded automatically; "Report a mistake" goes to quality review. The owner can add a manual credit |
-| 12 | Provider down, timeout, our crash | 5 | 9,000,000 | released at once, or when the reservation expires (3.3) |
-| 13 | Result arrives after row 12 released it | 5 | 9,000,000 | delivered free |
+| 12 | Provider down, timeout, our crash | 5 | 12,000,000 | released at once, or when the reservation expires (3.3) |
+| 13 | Result arrives after row 12 released it | 5 | 12,000,000 | delivered free |
 | 14 | Network drops, app retries with the **same** request ID | 4 | charged once | returns the same job and result |
 | 15 | Two devices press Generate at the same time (different IDs), both succeed | 3 | two charges | both are real requests |
 | 16 | Same, but Pro has 1 left | 0, second refused | n/a | atomic reservation |
-| 17 | Ultra has 40,000 left, large batch wanted | n/a | 40,000 | refused before sending: "This needs up to 66,880 units and you have 40,000. Choose less text or fewer cards, or make cards on this computer." |
-| 18 | Small batch with **Smarter** (Sonnet, weights 14 and 67) | n/a | 8,839,900 | charged 160,100 |
-| 19 | Pro asks for **Smarter**, for example with a changed app | 5 | n/a | refused before sending, nothing reserved |
-| 20 | Audio: script written, then the student stops | n/a | about 8.84M | only the script (about 0.16M) is charged; the text is kept |
-| 21 | Audio: 5 minutes, script and speech | n/a | about 8.0M | about 0.99M in two charges |
-| 22 | Page passes the server check, the app cannot show it | n/a | 9,000,000 | charged, then refunded once |
-| 23 | Provider switched off while a job is open | 5 | 9,000,000 | released |
+| 17 | Ultra has 40,000 left, large batch wanted | n/a | 40,000 | refused before sending: "This needs up to 66,880 units and you have 40,000. Your allowance renews on 1 February." Ways out shown with it: less text, fewer cards, or cards made on this computer |
+| 18 | Small batch with **Smarter** (Sonnet, weights 14 and 67) | n/a | 11,839,900 | charged 160,100 |
+| 19 | Pro asks for **Smarter** or for any AI tool except flashcards, for example with a changed app | 5 | n/a | refused before sending, nothing reserved |
+| 20 | Audio: script written, then the student stops | n/a | about 11.84M | only the script (about 0.16M) is charged; the text is kept |
+| 21 | Audio: 5 minutes, script and speech | n/a | about 11.0M | about 0.99M in two charges |
+| 22 | Page passes the server check, the app cannot show it | n/a | 12,000,000 | charged, then refunded once |
+| 23 | Provider switched off while a job is open | 5 | 12,000,000 | released |
 
 Running balance with overlap (Ultra, 100,000 units left): job A reserves 66,880, so 33,120 is available. Job B (small) reserves 17,630, so 15,490 is available. A commits 48,000: available 34,370. B fails and releases: available **52,000** = 100,000 − 48,000. Correct in any finishing order.
 
@@ -153,12 +153,12 @@ Idempotency: the app creates a random request ID **before** sending and saves it
 | Photos and scans | not usable for server AI in v1 | image token cost and quality UNVERIFIED; large privacy effect |
 | Cards or questions per request | 5 to 40, default 20, at most 1 per 40 words | |
 | Output | 12,000 tokens hard limit; learning pages have their own cap, starting guess 30,000 (TOOLS §5) | |
-| **Ultra monthly limits** | **10 pages, 30 audio minutes, 15 images**, inside the units; whichever limit comes first | one costly feature cannot use everything |
-| Audio length | at most 10 minutes per episode | |
+| **Monthly use, Ultra** | **the one allowance in units (section 5), nothing else**: no count per tool | owner decision, 2026-12-31: students spend their allowance as they like. All other rows here are safety bounds for a single request, or protect against abuse and provider rate limits; none is a quota |
+| Audio length | at most 10 minutes per episode, worked out from the approved script (9,000 characters); a longer script is not sent | speech is the dearest item; a script edited longer must not be spoken at our cost |
 | Running at once | Pro 1, Ultra 2 | |
 | Rate | 10 per hour, 30 per day per user | |
-| Free failures | after 10 uncharged results in a day, server AI pauses for that user until 00:00 UTC | stops loops and probing |
-| Total spend guard | alert at 50% and 80%, stop at 100% of a daily budget; start at **$5 a day** and **$50 a month** summed over all providers, plus a cap in each provider's console | an error cannot create a large bill. $50 is reached by about 33 users who spend all 9M units (27 at the true ceiling), or 58 typical ones: **raise it as Ultra grows**. When hit: "AI features are paused for now. Tools on this computer still work." Nobody is charged |
+| Free failures | after 10 uncharged results in a day, **or uncharged work worth 2M units (about $0.33)**, whichever comes first, server AI pauses for that user until 00:00 UTC | stops loops and probing, also with dear items. An abuse rule, not a quota: nothing is taken from the allowance |
+| Total spend guard | alert at 50% and 80%, stop at 100% of a daily budget; start at **$5 a day** and **$50 a month** summed over all providers, plus a cap in each provider's console | an error cannot create a large bill. $50 is reached by about 25 users who spend all 12M units (21 at the true ceiling), or 58 typical ones: **raise it as Ultra grows**. When hit: "AI features are paused for now. Tools on this computer still work." Nobody is charged |
 | Wait time | 120 s, then failure. Pages and audio run as background jobs within their expiry time instead | Edge Functions answer within 150 s and run up to 400 s on the paid plan (VERIFIED) |
 | Reset | 1st of the month, 00:00 UTC | see ENTITLEMENTS, section 5 |
 | Rollover | none | |
@@ -167,24 +167,78 @@ Other abuse controls: verified email, server-side plan check, no quota from clie
 
 ## 5. Ultra price and allowance
 
-**Price (owner decision, 2026-12-30): €7.99 a month or €60 a year. No lifetime Ultra.** The allowance is PROPOSED.
+**Price (owner decision, 2026-12-30): €7.99 a month or €60 a year. No lifetime Ultra. Allowance (owner decision, 2026-12-31): 12,000,000 units a month**, for both prices.
 
 `net(P) = P/1.23 − (0.015 P + 0.25) − 0.007 P − T`, where T is 0.005 P (Stripe Tax) or 0.035 P (Managed Payments). It uses 23% Slovak VAT, a standard EEA card and Billing fees (rates VERIFIED). Whether VAT applies at all is a question for an accountant.
 
-`AI cost = units × $0.165 / 1,000,000` at most, because every weight is derived from price (TOOLS §3.2).
+`AI cost of charged units = units × $0.165 / 1,000,000` at most, because every weight is derived from price (TOOLS §3.2). **Refunds and failed requests come on top.**
 
-| Plan | Net per month, Stripe Tax / Managed | 9M units (**PROPOSED**), €1.39 | 8M, €1.24 | 12M, €1.86 |
-|---|---|---|---|---|
-| €7.99 a month | €6.03 / €5.79 | **24%** of the lower net | 21% | 32% |
-| €60 a year | €3.91 / €3.76 | **37%** | 33% | 49% |
+| Plan | Net per month, Stripe Tax / Managed | 12M charged units, €1.86, as a share of the lower net |
+|---|---|---|
+| €7.99 a month | €6.03 / €5.79 | **32%** |
+| €60 a year | €3.91 / €3.76 | **49%** |
 
-**True monthly ceiling at 9M:** a refunded page has already cost us money, and automatic refunds can return up to 2M units a month. So one user can cause at most **11M units: $1.82, €1.70, 29% / 45%** of the lower net. Jobs that fail the server's checks are extra; section 8 adds 20% for them, and the daily limit on free failures and the spend guard bound them.
+**True monthly ceiling:** a refunded page has already cost us money, and automatic refunds can return up to 2M units a month. So one user can cause at most **14M units: $2.31, €2.17, 37% / 58%** of the lower net, plus failed requests, which are not charged. For those section 8 adds 20%, and the daily limit on free failures and the spend guard bound them.
 
 Both billing periods get the **same monthly allowance**; a yearly plan does not get 12 months at once. Typical use (ESTIMATE) is 5.1M units, €0.79. Income tax, contributions and accounting are **not** in these figures.
 
-A single paid month that spans two calendar months can use two allowances: €2.79, 48% of €5.79; with maximum refunds in both months €3.40, 59%. A year that starts mid-month touches 13 calendar months: 40% of the yearly net instead of 37% (49% with maximum refunds). Counting by billing month would avoid both (ENTITLEMENTS choice 2).
+A single paid month that spans two calendar months can use two allowances: €3.71, 64% of €5.79; with maximum refunds in both months €4.33, 75%. A year that starts mid-month touches 13 calendar months: 54% of the yearly net instead of 49% (62% with maximum refunds). Counting by billing month would avoid both (ENTITLEMENTS choice 2).
 
-Show users the exact unit balance and the three monthly limits, with examples of what 9M buys (TOOLS §9), marked as approximations.
+Show users the exact unit balance, with examples of what 12M buys (TOOLS §9), marked as approximations. There is no count per tool (owner decision, 2026-12-31), and none is needed for the cost: 12M **charged** units cost at most $1.98 whatever they are spent on; refunds and failures come on top (above).
+
+### 5.1 What Ultra costs to run and what is left
+
+Per user and month, in euros. One unit costs at most $0.000000165 (TOOLS §3.2). Dollars are divided by **1.0662** (ECB, 2026-12-29, the rate of this document; on 2026-12-30 it was 1.0597 [a], which makes the AI cost 0.6% higher).
+
+**1. AI cost**
+
+| Use | Units | Sum | Cost |
+|---|---|---|---|
+| Typical (ESTIMATE) | 5.1M | 5.1 × $0.165 = $0.84 ÷ 1.0662 | **€0.79** |
+| Whole allowance | 12M | 12 × $0.165 = $1.98 ÷ 1.0662 | **€1.86** |
+| True ceiling, with the most refunds | 14M | 14 × $0.165 = $2.31 ÷ 1.0662 | **€2.17** |
+
+**2. Payment fees** (Stripe's public Slovak price list [b]): cards of the European Economic Area 1.5% + €0.25, subscriptions 0.7%; where tax must be calculated, 0.5% more. The fixed €0.25 is paid once per payment, so once a year on the yearly price.
+
+**3. VAT: two cases.** Whether VAT must be charged is a question for the accountant. With VAT, it is inside the price at the Slovak standard rate of **23%** [c]: price − price ÷ 1.23. For information: under the EU's one-stop-shop rules, customers in other EU countries are charged their own country's rate, with an exception for small sellers below €10,000 a year [d].
+
+| Per month | €7.99 a month, no VAT | €7.99 a month, VAT inside | €60 a year, no VAT | €60 a year, VAT inside |
+|---|---|---|---|---|
+| Price | 7.99 | 7.99 | 60 ÷ 12 = 5.00 | 5.00 |
+| − VAT | 0 | 1.49 | 0 | 0.93 |
+| − fees, percentage part | 2.2% = 0.18 | 2.7% = 0.22 | 2.2% = 0.11 | 2.7% = 0.13 |
+| − fees, fixed part | 0.25 | 0.25 | 0.25 ÷ 12 = 0.02 | 0.02 |
+| **= before AI** | **7.56** | **6.03** | **4.87** | **3.91** |
+
+**4. What is left** (after AI; margin = share of the price; markup = price ÷ AI cost)
+
+| Use | €7.99, no VAT | €7.99, VAT inside | Markup | €60 a year, no VAT | €60 a year, VAT inside | Markup |
+|---|---|---|---|---|---|---|
+| Typical | **€6.77**, 85% | **€5.24**, 66% | 10.1× | **€4.08**, 82% | **€3.12**, 62% | 6.3× |
+| Whole allowance | **€5.71**, 71% | **€4.17**, 52% | 4.3× | **€3.01**, 60% | **€2.05**, 41% | 2.7× |
+| True ceiling | **€5.40**, 68% | **€3.86**, 48% | 3.7× | **€2.70**, 54% | **€1.74**, 35% | 2.3× |
+
+Calculated without rounding in between, so the last digit can differ by one cent. If Stripe also acted as the seller and handled the VAT (Managed Payments, 3.5% [b] instead of the 0.5%), €0.24 a month less would be left on the monthly price and €0.15 on the yearly one.
+
+**"Markup" here means the price divided by the AI cost**, nothing else: for typical use on the monthly plan the price is about ten times the AI cost.
+
+**Without VAT registration, VAT charged on services bought from abroad could raise the AI cost by up to 23%**: in the "no VAT" columns €0.18 less at typical use, €0.43 at the whole allowance, €0.50 at the ceiling. No case turns negative. This too is a question for the accountant.
+
+**In plain words:** no Ultra user makes a loss on AI alone, not even at the ceiling. The weakest case is a yearly customer who uses everything, with VAT: €1.74 a month.
+
+**Not in these figures**
+
+- the back-end: Supabase's paid plan from $25 a month for the whole app [e], plus usage (section 8). The owner has a three-month free trial of that plan (owner's information). One paid plan needs about five typical monthly Ultra customers with VAT, or four without;
+- storage and transfer of synced files (section 9), for paying and for free users;
+- hosting of the voice, dictionary and speech-recognition packs (planned on free GitHub releases);
+- code signing and developer programmes, for example Apple's yearly fee ([PLAN.md](../PLAN.md));
+- failed AI requests that are not charged (section 8 adds 20%), refunds of the price and chargebacks;
+- dearer cards: premium cards from the EEA cost 2.8% instead of 1.5% [b];
+- income tax, contributions, accounting, and the owner's time.
+
+**Pro, the same sum:** at the planned mobile price of €1.99 a month (UNVERIFIED, not on sale; ENTITLEMENTS §8), with VAT inside and a 15% store commission (Apple's small-business rate [f]; Google in Europe 10% + 5% for its billing [g]), 1.99 ÷ 1.23 × 0.85 = €1.38 is left before AI and about **€1.36** after typical AI use (€0.02), 68% of the price.
+
+Read 2026-12-31: [a] [ECB rates](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml) · [b] [Stripe prices, Slovakia](https://stripe.com/en-sk/pricing), [Billing](https://stripe.com/en-sk/billing/pricing) · [c] [VAT Act 222/2004, § 27](https://static.slov-lex.sk/static/SK/ZZ/2004/222/20270101.html) · [d] [One Stop Shop](https://europa.eu/youreurope/business/taxation/vat/one-stop-shop/index_en.htm), [cross-border VAT](https://europa.eu/youreurope/business/taxation/vat/cross-border-vat/index_en.htm) · [e] [Supabase](https://supabase.com/pricing) · [f] [Apple](https://developer.apple.com/app-store/small-business-program/) · [g] [Google Play](https://support.google.com/googleplay/android-developer/answer/112622)
 
 ## 6. Disclosure before sending
 
@@ -198,7 +252,8 @@ Shown every time, before anything leaves the device. The preview itself cannot b
 | Kept | "{Provider} may keep it for up to {n} days to prevent misuse. It isn't used to train their models." Show only what the signed terms and settings support |
 | Warning | "Don't include private information about you or other people." |
 | Not sent | "Your name, email, timetable, grades, absences and other notes are not sent." |
-| Cost | Pro: "Uses 1 of your 5 generations. {n} left." Ultra: "Uses up to {x} units, usually less. {y} left." |
+| Cost | Pro (flashcards): "Uses 1 of your 5 AI flashcard sets. {n} left." Ultra: "Uses up to {x} units, usually less. {y} left." Podcast and infographic: the cost of both steps, before the first (TOOLS §3.4) |
+| **Not enough units** (one text for every tool) | "This needs up to {x} units and you have {y}. Your allowance renews on {date}." Send is off, nothing is sent or charged. Below it the ways out that fit the tool, for example less text, Normal instead of Smarter, or the version made on this computer |
 | Smarter disclaimer | Ultra only: "Smarter uses a stronger model. It takes up to {x} units, about {n} times Normal.", then provider, region and "It can still make mistakes." Full text: TOOLS §3.1 |
 | Buttons | "Send" / "Make it on this computer" (only where an on-device option exists) / "Cancel", equal weight |
 
@@ -238,7 +293,7 @@ Separate from development spend. Excludes: tools used to build the app, domain, 
 | Edge calls per MAU | 100 | 1,000 | 190 |
 | Peak connections | 10% of MAU | same | same |
 | Emails: 2 per MAU (heavy 4) + 10% of registered | | | |
-| AI per payer | Pro $0.03, Ultra $0.85 | Pro $0.37, Ultra $1.49 (all of 9M) | weighted |
+| AI per payer | Pro $0.02, Ultra $0.85 | Pro $0.09, Ultra $1.98 (all of 12M) | weighted |
 | AI failures, repairs and page refunds | +20% | +20% | +20% |
 
 Sizes are guesses until M1 produces real notes. Compute size is not load-tested.
@@ -263,24 +318,24 @@ email = max(0, emails − 300) / 1000 × €0.25        (Scaleway, SECONDARY)
 
 | Registered | Active | Pro / Ultra | Scenario | DB / files / egress GB | Infrastructure | AI | Email | **Total** |
 |---|---|---|---|---|---|---|---|---|
-| 1,000 | 300 | 12 / 3 | typical | 3 / 50 / 4 | 25 | 3.5 | 0.1 | **$29** |
-| | | | mix | 6 / 95 / 7 | 25 | 4.2 | 0.1 | **$29** |
-| | | | heavy | 30 / 500 / 39 | 41 | 10.7 | 0.3 | **$52** |
-| 10,000 | 3,000 | 120 / 30 | typical | 30 / 500 / 39 | 41 | 34.9 | 1.8 | **$78** |
-| | | | mix | 57 / 950 / 74 | 54 | 42.1 | 1.8 | **$98** |
-| | | | heavy | 300 / 5,000 / 390 | 233 | 107 | 3.4 | **$343** |
-| 50,000 | 15,000 | 600 / 150 | typical | 150 / 2,500 / 195 | 154 | 175 | 9.3 | **$338** |
-| | | | mix | 285 / 4,750 / 371 | 233 | 211 | 9.3 | **$453** |
-| | | | heavy | 1,500 / 25,000 / 1,950 | 1,093 | 534 | 17.3 | **$1,644** |
+| 1,000 | 300 | 12 / 3 | typical | 3 / 50 / 4 | 25 | 3.3 | 0.1 | **$28** |
+| | | | mix | 6 / 95 / 7 | 25 | 3.9 | 0.1 | **$29** |
+| | | | heavy | 30 / 500 / 39 | 41 | 8.4 | 0.3 | **$50** |
+| 10,000 | 3,000 | 120 / 30 | typical | 30 / 500 / 39 | 41 | 33.5 | 1.8 | **$76** |
+| | | | mix | 57 / 950 / 74 | 54 | 38.6 | 1.8 | **$94** |
+| | | | heavy | 300 / 5,000 / 390 | 233 | 84.2 | 3.4 | **$321** |
+| 50,000 | 15,000 | 600 / 150 | typical | 150 / 2,500 / 195 | 154 | 167 | 9.3 | **$331** |
+| | | | mix | 285 / 4,750 / 371 | 233 | 193 | 9.3 | **$435** |
+| | | | heavy | 1,500 / 25,000 / 1,950 | 1,093 | 421 | 17.3 | **$1,532** |
 
-Ultra income per month after VAT and fees (Managed Payments figures, before income tax), all on the monthly / all on the yearly price: 3 users €17 / €11, 30 users €174 / €113, 150 users €868 / €564. The mix scenario costs €28, €92 and €425. **So Ultra covers it at 10,000 registered users on either price, but not at 1,000**, if 1% of active users pay. Read-aloud adds no server cost (READ_ALOUD). Pro income is zero until mobile billing exists; while Pro cannot be bought, its AI cost is zero too.
+Ultra income per month after VAT and fees (Managed Payments figures, before income tax), all on the monthly / all on the yearly price: 3 users €17 / €11, 30 users €174 / €113, 150 users €868 / €564. The mix scenario costs €27, €89 and €408. **So Ultra covers it at 10,000 registered users on either price, but not at 1,000**, if 1% of active users pay. Read-aloud adds no server cost (READ_ALOUD). Pro income is zero until mobile billing exists; while Pro cannot be bought, its AI cost is zero too.
 
 ### 8.4 Drivers and free limits
 
 | Rank | Driver | Control |
 |---|---|---|
-| 1 | Files: $530 of $1,644 in the largest heavy case | allowance, per-file limit, clean-up |
-| 2 | AI: $534 there, and **the largest item in the typical case** ($175 of $338) | units, monthly limits, spend guard, provider switches |
+| 1 | Files: $530 of $1,532 in the largest heavy case | allowance, per-file limit, clean-up |
+| 2 | AI: $421 there, and **the largest item in the typical case** ($167 of $331) | units, spend guard, provider switches |
 | 3 | Database growth from note history: $187 | snapshots and trimming of old operations |
 | 4 | Egress $153, compute $100 | download files on demand; measure |
 
@@ -369,7 +424,7 @@ Before launch: confirm Scaleway's price in its console, then test login codes to
 | 1 | First Smarter model, speech and image providers | Sonnet; speech and image decided by the tests (TOOLS choices 1, 2, 6). Normal is decided: Mistral | GPT-6.2 Sol; Azure speech | those parts cannot be built | before M3 AI work |
 | 2 | Paid evaluations | text $30, speech $15, images $20 | text only, $20 as accepted | quality and Slovak unknown; audio and infographics wait | before M3 AI work |
 | 3 | Users without the 18+ confirmation and non-Google server AI | **open, no recommendation** (TOOLS choice 7) | (a) 18+ unlocks all server AI, or (b) guardian consent | they get no server AI, since no consent step exists | before M3 AI work |
-| 4 | Ultra allowance and monthly limits (price is decided) | 9M units; 10 pages, 30 audio minutes, 15 images | 8M (cautious) or 12M | quota tables blocked | before M3 schema freeze |
+| 4 | Size of the one Ultra allowance | **DECIDED by the owner, 2026-12-31: 12M units a month**, no counts per tool | — | — | done |
 | 5 | Limits in section 4 | as proposed | lower: 30,000 tokens, 20 cards | reservation rules not final | before M3 AI work |
 | 6 | Spend guard | $5 a day, $50 a month over all providers, raised with Ultra sales | $2 / $20 | do not put a live key in place | before the first live key |
 | 7 | "Usable" rule and cancel rule | half of requested, min. 3; cancel after start counts | cancel always free (simpler promise, can be abused) | dialog texts open | before M3 AI work |
