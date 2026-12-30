@@ -21,7 +21,7 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 | Capture services limited to web screens (Notion web, Craft web) | owner instruction, 2026-12-29 |
 | Public remote name | `tabula-desktop`, 2026-12-30 |
 | Owner decisions after P1 (quiz and AI study tools, model tiers, age confirmation for Google models, Ultra-only pages, audio and infographics) | recorded in [DECISIONS.md](DECISIONS.md); the specifications they change are being revised and reviewed |
-| Visual direction | **pending** (after captures and Banani concepts). No production shell and no M1 interface work before it |
+| Visual direction | **approved by the owner 2026-12-30** from the concept screens; written down in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). The production interface is built on the branch `feature/shell`. Open: the lesson countdown placement, and the Exams and Absences screens drawn after the approval |
 
 **Still needed from the owner:** the balances of nicelydone, Pixlpin and Banani (captures cannot start without them); running the Banani prompts; a professional's answer on the legal, tax and age questions before M3.
 
@@ -58,8 +58,7 @@ Rule while several agents share the working tree: one writer per path, no worksp
 
 | Item | Blocks | Needs |
 |---|---|---|
-| Design-service balances unknown | captures, then Banani, then the visual checkpoint | numbers from the owner |
-| Banani integration is read-only | concept generation | owner runs the prompts |
+| Design references | pulled from every connected service until its free limit; Banani unused by the owner's decision | nothing |
 | No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners after the first push |
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
 | Open issues KI-1 to KI-23 | see deadlines; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |

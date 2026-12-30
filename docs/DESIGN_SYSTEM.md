@@ -1,9 +1,773 @@
 # Design system
 
-Status: **empty on purpose.** This file records only what the owner has visually approved and what is implemented. Neither exists yet.
+Status: **authoritative for the look of the application.** The owner approved the visual direction on 2026-12-30 ([DECISIONS.md](DECISIONS.md), approvals log). This file turns the approved concept screens into a specification that can be built and reviewed without opening them. The M0 interface is a placeholder and does not follow it. Where later code and this file differ, this file wins until it is changed.
 
-- Evidence from the mobile apps: [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) (includes a PROPOSED desktop token table).
-- Rationale: [UX_PRINCIPLES.md](UX_PRINCIPLES.md).
-- Proposed navigation and layouts: [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md).
+| Document | Holds |
+|---|---|
+| This file | values, components, states, accessibility rules. **No other document repeats a value** |
+| [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) | where things are: navigation, screens, key states |
+| [UX_PRINCIPLES.md](UX_PRINCIPLES.md) | why |
+| [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) | what the mobile apps do, and what carries over |
+| [specs/SHORTCUTS.md](specs/SHORTCUTS.md) | every key. Keys named here are repeated only to describe a component |
+| [specs/REUSE_MAP.md](specs/REUSE_MAP.md) | what is adapted from other projects, and the folder it lands in |
 
-It is filled in after the visual approval checkpoint and before any M1 UI work, with: tokens (light and dark), type scale, spacing, and for every shared component its variants, keyboard behaviour, and focus, loading, empty, error, offline, disabled, hover and selected states in both themes. Planner and editor use the same components.
+**Marks.** Every value carries one.
+
+| Mark | Meaning |
+|---|---|
+| **V** | VERIFIED: read in the concept's own style sheets (`base.css` and the page styles) or measured on its screenshots |
+| **P** | PROPOSED: not drawn, or a correction to what was drawn. The reason is given. May change at implementation review |
+
+In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in `rem` (base 16 px) so that zoom and text scaling work (P).
+
+**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. Exams, absences and the lesson countdown are drawn in the same style but no approval names them: their values are V as *drawn*, not as *approved*. For the countdown the owner has decided what it shows but not where it stands (§8.20).
+
+## 1. Principles
+
+1. **Glass is the room, paper is the work:** the window, the panels and the menus are translucent; anything the student reads for long or writes on is a nearly opaque sheet or card.
+2. **Colour belongs to the subjects:** the shell stays neutral with one blue for actions, so that a subject's colour and emoji are what the eye finds.
+3. **The present moment is the only thing in yellow.**
+4. **One page, one job:** a large title, one row of views and tools, then content; details sit in the inspector, not in a second window.
+5. **Quiet until needed:** handles, carets and secondary actions appear on hover *and* on keyboard focus, and nothing moves to attract attention.
+
+## 2. Colour tokens
+
+Names are the concept's own custom properties without the leading dashes (`pencil` is `--pencil`), so that concept, code and specification say the same word. They describe a role, not a hue: `red` is a light coral in dark.
+
+### 2.1 Roles
+
+| Token | Light | Dark | Use | Mark |
+|---|---|---|---|---|
+| `text` | `#1B1D26` | `#F1F0F0` | primary text | V |
+| `pencil` | `#505462` | `#B0B0B8` | secondary text and quiet icons; may carry data | V |
+| `ink` | `#2541B2` | `#A3B3FF` | links, focus ring, selected outline, today's label | V |
+| `ink-soft` | `rgba(50,84,223,.11)` | `rgba(142,162,255,.16)` | today's row, pressed icon button, selected block or table row | V |
+| `btn` | `#3254DF` | `#4A66E8` | fill of the primary button, checked box, progress, today in a calendar | V |
+| `on-btn` | `#FFFFFF` | `#FFFFFF` | text on `btn` | V |
+| `red` | `#9E1616` | `#FF8A83` | overdue, cancelled, destructive, over a limit, the now-line | V |
+| `changed` | `#8F4A00` | `#FFB340` | a changed lesson, near a limit | V |
+| `hl` | `#FFE04A` | `#FFE04A` | the present moment only (§5); text on it is black | V |
+| `line` | `rgba(38,44,80,.10)` | `rgba(255,255,255,.085)` | hairlines, card outline | V |
+| `line2` | `rgba(38,44,80,.19)` | `rgba(255,255,255,.17)` | outline of buttons, chips, tables | V |
+| `edge` | `#7C8090` as drawn; **build `#686C7C`** | `#8E8E96` | outline of an empty checkbox, neutral dots. The drawn light value is 2.98:1 on the page and 2.58:1 on a selected row; the new one is 3.96 and 3.42 | light P, dark V |
+| `hover` | `rgba(38,44,80,.055)` | `rgba(255,255,255,.055)` | overlay | V |
+| `sel` | `rgba(38,44,80,.085)` | `rgba(255,255,255,.095)` | overlay; also the track of bars and segmented controls | V |
+| `pressed` | `rgba(38,44,80,.12)` | `rgba(255,255,255,.14)` | overlay while the button is held; not drawn | P |
+| `toward` | `#10121A` | `#FFFFFF` | the end a subject colour is mixed towards to become readable text (§4) | V |
+| `text-selection` | `rgba(50,84,223,.22)` | `rgba(142,162,255,.30)` | selected characters; not drawn | P |
+
+### 2.2 Backdrop
+
+The backdrop lies inside the window, behind everything. The desktop behind the window never shows through.
+
+| Part | Light | Dark | Mark |
+|---|---|---|---|
+| Gradient, 155° | `#9DB8F6` 0 %, `#C6CEF8` 36 %, `#EBD6EA` 68 %, `#FBDDA0` 100 % | `#24367F` 0 %, `#1B2250` 38 %, `#1E1730` 70 %, `#4A3A14` 100 % | V |
+| Two large sheets of school paper | squared (22 px grid), rotated −14°, lower left; ruled (28 px lines), rotated 11°, upper right; radius 26 | same | V |
+| Sheet fill | `rgba(255,255,255,.50)` | `rgba(142,162,255,.055)` | V |
+| Sheet lines | `rgba(37,65,178,.20)` | `rgba(142,162,255,.10)` | V |
+| Behaviour | fixed to the window; does not scroll, move or change with the subject; `aria-hidden` | same | V |
+
+### 2.3 Glass and paper surfaces
+
+`blur` is `blur(28px) saturate(1.5)` (V) in both themes, with the `-webkit-` form for WKWebView (V).
+
+| Token | Where | Light | Dark | Blur | Radius | Mark |
+|---|---|---|---|---|---|---|
+| `pane` | the whole window over the backdrop; title bar, sidebar and page lie directly on it | `rgba(255,255,255,.58)` | `rgba(23,23,25,.84)` | yes | 0 | V |
+| `side` | inspector, on top of `pane` | `rgba(255,255,255,.46)` | `rgba(255,255,255,.055)` | yes | 20 | V |
+| `float` | menus, popovers, toolbar, inspector and sidebar as overlays | `rgba(255,255,255,.90)` | `rgba(44,44,49,.92)` | yes | 20; toolbar 14 | V |
+| `paper` | page sheet, timetable sheet | `rgba(255,255,255,.95)` | `rgba(31,31,34,.94)` | no | 26 note, 20 timetable, 24 catch-up page | V |
+| `card` | cards, buttons, selected segment | `#FFFFFF` | `#26262A` | no | §3.1 | V |
+| `nested` | table header, callout, chips on paper, disabled button | `#F1F2F6` | `#2D2D32` | no | §3.1 | V |
+| `pill` | search field, "+" tile, floating icon groups, insert rows | `rgba(255,255,255,.92)` | `rgba(255,255,255,.13)` | no | §3.1 | V |
+| `cream` | "Cream" paper of a page | `#FCF6E4` | `#302C20` | no | as its sheet | V |
+| `glint` | 1 px border of every glass surface | `rgba(255,255,255,.85)` | `rgba(255,255,255,.10)` | – | – | V |
+
+The sidebar has no surface of its own when docked: it is `pane`, without a divider (V).
+
+**Rules (P).** At most three blurred layers above one another (window, panel, one menu); a submenu keeps the `float` fill without a second blur if the performance test needs it. Never blur a surface that scrolls under the pointer, such as cards or rows. Text never sits on the bare backdrop.
+
+### 2.4 The solid variant
+
+Used when the student chooses it, when the system asks for reduced transparency, or when `backdrop-filter` is missing (V). The layout does not change by a pixel.
+
+| Token | Light | Dark | Mark |
+|---|---|---|---|
+| backdrop | `#DDE2F0`, no paper sheets | `#101013`, no paper sheets | V |
+| `pane` | `#F6F7FB` | `#19191B` | V |
+| `side` | `#FFFFFF` | `#202023` | V |
+| `paper` | `#FFFFFF` | `#212124` | V |
+| `float` | `#FFFFFF` | `#2A2A2E` | V |
+| `glint`, blur | transparent, none | transparent, none | V |
+| all other tokens | unchanged | unchanged | V |
+| `pill` | unchanged; over a solid `pane` it reads as white | unchanged | V |
+
+Setting: Settings, Appearance, "Transparency": **System** (default), Glass, Solid (P). `prefers-reduced-transparency` is read by the concept (V); whether each web view reports the system switch is untested, which is why the setting exists on every platform.
+
+### 2.5 More contrast, and Windows contrast themes
+
+| Case | Rule | Mark |
+|---|---|---|
+| `prefers-contrast: more` | solid variant; `line` at 35 % and `line2` at 60 % of its colour; `pencil` `#33363F` / `#D6D6DC`; `edge` becomes `pencil`; `ink` `#1A2F85` / `#B4C2FF` (the mobile values) | P |
+| `forced-colors: active` | system colours for text, surfaces, borders and focus; no backdrop, blur or shadow; subject emblems and tiles keep their fill with `forced-color-adjust: none` and get a 1 px `CanvasText` outline | P |
+
+## 3. Shape, space, type, elevation
+
+### 3.1 Radii
+
+| Radius | Used for | Mark |
+|---|---|---|
+| 5 | square checkbox, year mark, page thumbnail | V |
+| 6 | key cap | V |
+| 7 – 9 | workspace mark 7, icon button 9, blocks 9, chips on paper 9, time-based tile 9 | V |
+| 10 – 12 | sidebar row 10, menu row 11, period tile 11, table 12, list row 12, search field 12, insert row 12, inner page of a cover 12 | V |
+| 13 – 14 | slash row 13, icon group 13, board card 13, "+" tile 14, toolbar 14, callout 14, date tile 14 | V |
+| half the height | buttons, view tabs, segmented control, filter chips | V |
+| 16 – 18 | library list row 16, cards and covers 18, board column 18 | V |
+| 20 – 22 | panels, menus, timetable sheet 20; hero card 22 | V |
+| 26 | the page sheet | V |
+| 36 | the sign-in card | V |
+| size × 0.28 | subject emblem | V |
+
+Nested corners follow the outer one: inner radius = outer radius − gap. A cover is 18 outside, 7 gap, 12 inside (V).
+
+### 3.2 Spacing
+
+The concept has no named scale. The most used distances, in order, are 8, 12, 9, 7, 10, 14 and 20 (V). **Build with 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28** (P) and take an off-scale value only where a component table below names it.
+
+| Distance | Value | Mark |
+|---|---|---|
+| Page side padding | 28; 22 below 1180; 18 below 860 | V |
+| Page top / bottom padding | 8 / 56; 4 / 48 below 1180 | V |
+| Timetable padding | 8 top, 22 sides, 16 bottom; 4, 14, 12 below 1180 | V |
+| Between sections | 24 above the heading, 8 below | V |
+| Between cards | 14 on Today, 16 in the preview layout, 20 in the grid | V |
+| Inspector padding | 16 top, 17 sides, 60 bottom | V |
+| Hover rows extend past the text edge | 12 each side on a page, 9 in the inspector, so that text stays aligned with headings | V |
+
+### 3.3 Type
+
+**Family:** Inter variable (V as drawn; bundled per [DESIGN_LANGUAGE §4.2](DESIGN_LANGUAGE.md#42-fonts)), then `Segoe UI Variable Text`, `Segoe UI`, `system-ui`. Emoji: `Segoe UI Emoji`, `Apple Color Emoji`, `Noto Color Emoji` (V). Code: JetBrains Mono (P). The rounded number font of mobile is **not** used: the approved screens set times in Inter with `font-variant-numeric: tabular-nums`.
+
+| Role | Size | Weight | Line height | Tracking | Mark |
+|---|---|---|---|---|---|
+| Note title | 36; 29 below 1180 | 700 | 1.2 | −0.035 em | V |
+| Subject or exam title | 34 | 700 | 1.15 | −0.035 em | V |
+| Page title | 32; 27 below 1180; timetable 28 | 700 | 1.15 | −0.03 em | V |
+| Large number (days left, totals) | 26 – 30 | 700 | 1.1 – 1.25 | −0.03 em | V |
+| Sign-in title | 26 | 600 | 32 px | −0.02 em | V |
+| Heading inside a note | 23 | 650 | 1.25 | −0.02 em | V |
+| Hero title | 21; 18 below 1180 | 600 | 1.25 | −0.025 em | V |
+| Card title | 17 | 600 | 1.25 | −0.02 em | V |
+| Inspector title | 16 | 600 | 1.25 | −0.015 em | V |
+| Note body | 16 | 400 | 1.6 | 0 | V |
+| Section heading | 15 | 600 | 1.25 | −0.015 em | V |
+| Interface text (base) | 14 | 400 | 1.45 | 0 | V |
+| Control label | 14 | 500; primary and selected 600 | 1.45 | 0 | V |
+| Sidebar section label | 13 | 650 | 1.25 | 0 | V |
+| Secondary data (subject, date in a row) | 13 | 400 | 1.45 | 0 | V |
+| Metadata, inspector labels | 12 | 400; labels 500 | 1.35 | 0 | V |
+| Smallest text that carries data | 11: key caps, weekday initials, week mark | 500 – 700 | – | 0 | V |
+| Preview text inside a page card | 10 – 11 | 400 – 600 | 1.55 | 0 | V, decoration only: hidden from screen readers, never the only place of a fact |
+
+Rules: sentence case everywhere; the word NOW is the only capitals; no text under 11 px outside previews; times, dates, counts and grades always use tabular figures; titles use `text-wrap: balance`; one-line text ends in an ellipsis and its full form is in the tooltip and the accessible name.
+
+### 3.4 Elevation
+
+| Token | Light | Dark | Use | Mark |
+|---|---|---|---|---|
+| `lift` | `0 1px 2px rgba(30,40,90,.07), 0 6px 18px rgba(30,40,90,.07)` | `0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.18)` | cards, "+" tile, timetable sheet | V |
+| `panel` | `0 1px 2px rgba(30,40,90,.06), 0 12px 40px rgba(30,40,90,.11)` | `0 12px 40px rgba(0,0,0,.35)` | inspector, page sheet | V |
+| `pop` | `0 2px 6px rgba(30,40,90,.10), 0 18px 48px rgba(30,40,90,.24)` | `0 2px 6px rgba(0,0,0,.4), 0 20px 52px rgba(0,0,0,.6)` | menus, popovers, overlay panels, a hovered card | V |
+| outline | `0 0 0 1px` of `line`, always with a shadow | same | every raised surface | V |
+| primary button | `inset 0 1px 0 rgba(255,255,255,.22), 0 2px 8px rgba(50,84,223,.30)` | same | primary and split button | V |
+
+### 3.5 Motion
+
+| What | Value | Mark |
+|---|---|---|
+| Colour and shadow of rows, buttons, covers | 120 ms, `ease` | V |
+| Countdown | steps once a minute, without a transition | P |
+| Spinner | one turn in 0.8 s, linear | V |
+| Menu, popover, tooltip | opacity 120 ms and 4 px of travel from the anchor, `cubic-bezier(.23,1,.32,1)`; closes in 80 ms | P |
+| Sidebar or inspector opening | 200 ms, `cubic-bezier(.32,.72,0,1)`; the text column does not change width during it | P |
+| Toast | opacity and 8 px, 160 ms | P |
+
+**Never moves:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. Nothing blinks, loops or shimmers except a spinner while work is running.
+
+**Reduced motion:** every transition is instant, the spinner becomes a static ring with its text, scrolling jumps. The concept only adds motion inside `prefers-reduced-motion: no-preference` (V); keep that direction.
+
+## 4. Subject identity
+
+A subject is a **colour**, an **emoji** (or symbol), a **short code** and a **name**, from the mobile data. `s` below is its colour. All mixing is `color-mix(in srgb, …)`.
+
+| Form | How the colour is used | Mark |
+|---|---|---|
+| **Emblem** | square of `s`, radius 0.28 × size, emoji at 0.58 × size. Sizes: 16 metadata, 18 sidebar and chips, 20 default, 32 – 34 rows, 40 inspector head, 46 page head | V |
+| **Cover** (page preview card) | frame of `s`, 7 px at the top and sides, none at the bottom, inner page radius 12 12 0 0; inner white ring `rgba(255,255,255,.22)` | V |
+| Cover paper: plain / cream | `card` / `cream` | V |
+| Cover paper: subject tint | 17 % `s` in `card`; title 38 % `s` in `#10121A` (light) or `#FFFFFF` (dark) | V |
+| Cover paper: dark | 26 % `s` in `#0C0C10`; text `#F4F3F1`, secondary `#D2D0CE`, title white, in both themes | V |
+| **Chip** | neutral chip with an 18 px emblem; the chip itself is never coloured | V |
+| **Tile, soft** | fill 22 % `s` in `card` (dark 27 %); text 34 % `s` in `#10121A` (dark 38 % in `#FFFFFF`); 4 px left edge of `s` | V |
+| **Tile, full** | fill `s`; text black or white, whichever contrasts more; no edge | V |
+| Tile, past: soft | fill 9 % `s` in `card`; text `pencil`; edge 45 % `s`; emoji at 60 % | V |
+| Tile, past: full | 50 % `s` with `#F7F7FA` (light) or `#151517` (dark), then black or white text | V |
+| **Due bar** in the week | as a soft tile, 22 high, radius 7 | V |
+| Calendar mark | 14 × 4 bar of `s` under the day number | V |
+
+### 4.1 Contrast of subject colours
+
+Computed for all 48 palette colours of [DESIGN_LANGUAGE §3.1](DESIGN_LANGUAGE.md#3-subject-identity) and for black, white and the pure screen colours as custom choices. The number is the worst case (V, computed from the values above).
+
+| Pair | Light | Dark | Rule |
+|---|---|---|---|
+| Text on a soft tile | 6.04 | 6.21 | safe for any colour |
+| Text on a past soft tile | 6.16 | 5.30 | safe |
+| Text on a full tile | 4.58 or better by construction | same | choose black or white by contrast, never by lightness guess |
+| Text on a past full tile | 5.00 | 4.58 | safe |
+| Title on tinted paper | 5.24 | 6.10 | safe |
+| Secondary text on tinted paper | 5.07 | **4.04** | in dark use `text`, not `pencil`, on tinted paper, **both on the page sheet and inside its page cards** (P; the concept uses `pencil`) |
+| Text on dark paper | 7.82, secondary 5.64 | same | safe |
+| Edge, frame or emblem against its surroundings | down to 1.0 | down to 1.0 | **a subject colour is never the only sign of anything**: the name or code is always beside it. If `s` is under 1.5:1 against its surface, add a 1 px `edge` outline (P) |
+
+The colour is data. Set it as a custom property from script (`style.setProperty` or Svelte's `style:` directive); the application's content security policy blocks literal `style` attributes in markup (P).
+
+## 5. The present moment
+
+| Element | Specification | Mark |
+|---|---|---|
+| **NOW marker** | the word NOW in black, 12 px, weight 800, tracking 0.04 em, on the hand-drawn highlighter shape in `hl`; padding 5 10 5 11. The shape is the mobile one, stretched to its content | V |
+| Where it appears | Today's current lesson; the lesson row in the inspector's Info tab; as the shape alone behind the **number of the current period** in the grid header and behind the **minutes** in the last five minutes of the countdown | V |
+| **Current-lesson tile** | full fill with black or white text while its neighbours are soft; ring: 2 px black outside, 3 px `hl` inside; no left edge | V |
+| Ring on a yellow or dark case | when the fill is under 1.5:1 against `hl`, add a 1 px black line inside the yellow; in dark, the outer black line may be invisible, the yellow one carries it | P |
+| Now-line in the week | 1.5 px `red` line across the week, behind the tiles; label with the time (12 px bold on `red`, radius 7) in the hour column; 10 px dot with a 2 px `card` ring on today's column | V |
+| Today's row in the grid | day label on `ink-soft` in `ink`, radius 12 | V |
+| Today in a calendar | `btn` fill, white, radius 8 – 9 | V |
+| Progress of the lesson | 6 px bar in `btn`, always with "25 min left" and the times | V |
+
+**Yellow means now and nothing else.** Two uses are not statements and stay: the application icon, and the stroke drawn on the exercise book behind the sign-in card. A yellow *subject* is an emblem or a tile, never a highlighter shape. The state is also said in words for screen readers ("now").
+
+## 6. Layout
+
+### 6.1 Frame
+
+| Part | Size | Mark |
+|---|---|---|
+| Title bar | 50 high, full width, over sidebar and page; three columns: navigation, centre 200 – 440, tools and window controls | V |
+| Sidebar | 252 docked, full height under the title bar | V |
+| Page | the rest; content at most 1240 wide including padding, centred; library and timetable 1300 | V |
+| Inspector | 306 column = 294 panel + 12 margin at the right and bottom | V |
+| Page sheet (note) | fills the page area with margins 4 left, 14 right, 12 bottom (2, 10, 10 below 1180); scrolls inside itself | V |
+| Text column of a note | 704 including 32 padding, so **640 of text**; below 1180, 54 padding | V |
+| Full width (Style tab) | the column grows to the sheet minus 32 each side | P |
+
+### 6.2 The size table
+
+This is the only place where breakpoints are defined.
+
+| Window width | Sidebar | Inspector | Title bar | Page | Mark |
+|---|---|---|---|---|---|
+| **≥ 1180** | docked, 252 | docked; can be closed | search 200 – 440 | padding 28 | V |
+| **860 – 1179** | docked, 226 | overlay from the right edge, `float`, 306, under the title bar, closed at start | search 180 – 330; "Saved" becomes its icon | padding 22 (timetable 14), smaller titles; the teacher leaves the grid tiles; Today shows 3 recent pages, the library 3 preview columns; the "Created" column goes | V |
+| **600 – 859** | overlay, 252, `float`, 10 px from the edges, closed at start | overlay | search takes the free width | padding 18; from 760 down Today stacks (now, due, rest) | V; grid scrolling below is P |
+| **below 600** | overlay | overlay over the full width | search shrinks to its icon | one column; the timetable becomes its list | P |
+| **Minimum window** | – | – | – | **480 × 360** | height V, width P |
+
+| Window height | Change | Mark |
+|---|---|---|
+| ≤ 760 | the sign-in card tightens: 58 top padding, no minimum height | V |
+| ≤ 700 | the slash menu drops its key hints and shows fewer rows before scrolling | V |
+
+**One rule for the timetable grid** (P, unchanged from the earlier plan). The grid is a data table, which WCAG 1.4.10 exempts from reflow: under 64 px per period it scrolls sideways with the day labels fixed and the current period in view. The list replaces it in exactly three cases: a window under 600 px; fewer than three period columns fit; the student chooses it. Everything else reflows without sideways scrolling at every width and at 200 % zoom.
+
+Opening an overlay moves the focus into it, Esc closes it and returns the focus, and a click outside closes it. Overlays do not dim the page (V: drawn without a scrim).
+
+**Resizing (P).** The sidebar can be dragged between 220 and 360, the inspector between 280 and 420; the edge is a `separator` with arrow keys, and a double-click restores the default. Closed panels are `visibility: hidden`. The text column never changes width while a panel opens or closes if it still fits.
+
+## 7. States common to all components
+
+A component section names only what differs.
+
+| State | Look | Mark |
+|---|---|---|
+| Default | as specified | V |
+| Hover | `hover` overlay on rows and quiet buttons (library rows are drawn with `sel`, which makes hover look like selected: **use `hover` there too**, P); `nested` on outlined buttons and chips; cards keep their place and take `pop`; tiles get an inner 1.5 px ring in their text colour at 40 % | V |
+| Focus-visible | 2 px `ink` outline, 2 px away; follows the radius. Inside a clipped area the outline sits inside the edge (−2 px, P). A focused block has `ink-soft` fill and a 1.5 px `ink` outline | V |
+| Pressed | `pressed` overlay; primary: 88 % `btn` with black | overlay P, primary V (drawn as hover) |
+| Selected | `sel` overlay, weight 600 for a name; secondary text switches to `text`. In a grid or on a board: 2 px `ink` outline | V |
+| Selected and hovered | stays `sel` | P |
+| Disabled | text `pencil` on `nested`, no border or shadow; icon buttons at 45 %. Two kinds: **inactive** (native `disabled`, not operable, no focus) where the missing input is directly above it, as on the sign-in card; **unavailable** (`aria-disabled`, stays focusable, tooltip with the reason) everywhere else. Only the first may fall under 4.5:1 | look V, behaviour P |
+| Loading, short | nothing for 300 ms, then the last content stays with a spinner in the control that started the work, whose label says what is happening ("Sending the code") | spinner and label V, delay P |
+| Loading, first time | blocks of `nested` in the shape of the content, no shimmer | P |
+| Empty | in the content column: one icon at 24 px in `pencil`, one sentence, one button. No illustration is required | P |
+| Error | a card where the content would be: warning icon in `red`, what happened, what to do, one button. The label stays in `text`. Never a toast alone | P; the sign-in error is V |
+| Offline | local work shows nothing. A control that needs the network stays visible, disabled, with the reason. The sidebar footer says "Offline, saved locally" | P |
+
+Colour is never the only sign: selected has weight or outline, error and overdue have an icon and words, changed has its icon, done has a tick and a line through the text.
+
+## 8. Components
+
+Folder names follow [REUSE_MAP §4](specs/REUSE_MAP.md#4-top-fifteen-for-m1-ranked-by-value-and-four-additions); a component without one is our own.
+
+### 8.1 Title bar and window controls (`shell/`)
+
+| Part | Specification | Mark |
+|---|---|---|
+| Left | show or hide sidebar, back, forward: icon buttons, 2 apart, 12 from the edge | V |
+| Centre | the search field; on a note, the **breadcrumb** instead (emblem and subject, "/", page name; items radius 14, padding 4 9). Search stays reachable with its key and from the sidebar's overlay | V; "search stays reachable" P |
+| Right | on a note: "✓ Saved" (13 px, `pencil`) and the star; always: reminders, inspector toggle, window controls. A page without an inspector has no toggle | V |
+| Icon button | 30 × 30, radius 9, icon 16 at stroke 1.75, `pencil`; hover `hover` and `text`; pressed state on: `ink` on `ink-soft` | V |
+| Windows controls | minimise, maximise, close: 42 × 34 each, icon 14 at stroke 1.4, flush with the top right corner | V |
+| Windows controls, hover | `hover`; close: `#C42B1C` with white | P |
+| macOS | the system's own three buttons at the left, vertically centred in the 50 px; navigation starts 78 from the edge; no drawn controls | P |
+| Dragging | every empty part of the bar moves the window; double-click maximises; Windows snap layouts must keep working from the maximise button. **Test before adopting custom decorations; fall back to native decorations if snap or accessibility fails** | P |
+| Breadcrumb, deep path | subject … last two parts; "…" opens a menu of the rest | P |
+| "Saved" | shown only after the local database confirmed the write; "Saving" after 1 s without confirmation; "Not saved" in `red` with a button that shows why | first V, rest P |
+
+Keyboard: the bar is a `toolbar` landmark in the tab order after the page; back and forward are disabled, not hidden, at the ends of the history.
+
+### 8.2 Search field and command palette (`shell/palette/`)
+
+| Part | Specification | Mark |
+|---|---|---|
+| Field | a button that looks like a field: 34 high, radius 12, `pill`, 1 px `line`, icon 16, "Search or jump to", key cap at the right; hover: `line2` | V |
+| Key cap | 11 px, weight 500, `sel` fill, radius 6, padding 2 6, at least 20 wide; shows Ctrl or ⌘ by platform | V; ⌘ P |
+| Palette | `float` panel under the field, same centre, 560 wide (window minus 24 when narrower), at most 440 high; input row 44; rows 40 with an 18 px emblem or icon, title, place in `pencil`, shortcut at the right; group labels as in menus | P, not drawn |
+| Palette states | opens with recent items; first result selected; late results never move a selection the student made; loading per source; "Nothing found for …" with "Search everywhere"; offline makes no difference, because the index is local | P |
+
+Keyboard: ↑ ↓ move, Enter opens, Esc closes and restores the focus; `combobox` with `aria-activedescendant`.
+
+### 8.3 Sidebar (`shell/tree/`)
+
+| Part | Specification | Mark |
+|---|---|---|
+| Order | workspace switcher, New page, main views, Subjects, Starred, Years, footer ([DESIGN_PROPOSAL §2](DESIGN_PROPOSAL.md#2-navigation-map)) | V |
+| Row | 28 high, radius 10, padding 0 9, gap 10, icon 17 in `pencil` or an 18 px emblem, name, optional count (12 px, tabular) | V |
+| Row states | hover; current: `sel`, weight 600, icon in `text`, `aria-current="page"`; not coloured | V |
+| Page row under a subject | no icon, text starts at 37, `pencil`; hover or current: `text` | V |
+| Caret | 16 px at the right of a subject, on hover, on focus and while open; turned 90° when open. Clickable area 24 × 28 (P) | V |
+| Section label | 13 px, weight 650, padding 13 9 5; not a button | V |
+| Year mark | 18 × 18, radius 5, `sel`, the class number | V |
+| Scrolling | the list scrolls between switcher and footer without a visible bar and fades out over its last 28 px; a thin bar appears while scrolling with a mouse (P) | V |
+| Footer | hairline, settings, recently deleted, and the storage line ("Saved locally"; signed in: "Synced 10:42", "Offline, saved locally", "Not synced" with an icon) at 12 px. A failed sync or save is never shown only here: the title bar shows it too | first V, rest P |
+| Comfortable density | rows 32 high, chosen in Settings | P |
+| Empty subject list | one quiet row: "Add your subjects" | P |
+
+Keyboard: one `tree` with levels; ↑ ↓ move, → opens, ← closes or goes to the parent, Home and End, Enter opens the page, F2 renames (§12.2), the context menu holds everything the mouse can do, including "Move to…" instead of dragging.
+
+### 8.4 Workspace switcher
+
+24 px mark (radius 7, `btn`, class code in white, bold; drawn at 10 px, **build at 11**, P), name at weight 600, chevron 14; row radius 10, padding 5 9 (V). Opens a menu (P): the timetables of this year with a tick, "Earlier years", "New timetable", and, when signed in, the account line. Keyboard as a menu button.
+
+### 8.5 Buttons
+
+| Kind | Specification | Mark |
+|---|---|---|
+| Outlined (default) | 32 high, radius 16, padding 0 14, gap 7, weight 500, `card`, 1 px `line2`; hover `nested` | V |
+| **Primary** | same size, `btn`, white, weight 600, elevation of §3.4; hover 88 % with black. One per region: page header, inspector or dialog | V |
+| Quiet | no fill or border, `pencil`, padding 0 10; hover `hover` and `text` | V |
+| Split "New" | 32 high; "New" and a chevron part with a 1 px `rgba(255,255,255,.28)` divider; the chevron opens kinds and templates | V |
+| "+" tile | 44 × 44, radius 14, `pill`, `lift`; inside, a 22 px disc in `text` with a "+" in `card`. Creates the main thing of the page: a page on Today and All notes, a task, an exam, an absence, a lesson | look V, meaning per page P |
+| Icon group | 40 high, radius 13, padding 4, `pill`, `lift`; buttons 34 × 32, radius 9, icon 18; on: `sel` | V |
+| Text link | `ink`, weight 500; underline on hover; in running text always underlined (P) | V |
+| Destructive | outlined with `red` text and an icon; as the confirming button of a dialog, `red` fill with `card` text | P |
+| Loading | the label changes to what is happening, spinner 15 px in front, width does not shrink, `aria-busy` | V in sign-in |
+
+Keyboard: Enter and Space. A split button is two buttons in the tab order.
+
+### 8.6 Chips and tags
+
+| Kind | Specification | Mark |
+|---|---|---|
+| Chip | 28 high, radius 14, 13 px, `card`, 1 px `line2`, emblem or icon, optional chevron; hover `nested` | V |
+| Chip on a page (note header) | 30 high, radius 9, `nested`, no border | V |
+| Add chip | dashed 1 px `line2`, `pencil`, "+" | V |
+| Editable chip (quick add, homework) | a chip that opens a menu or a date picker; Tab moves between chips, Backspace on a focused chip resets it to the guess (§12.2) | first V, keys P |
+| Tag | not interactive: 20 high, radius 10, 12 px, `pencil` on `sel` | V |
+| Status pill | 24 high, radius 12, 13 px, weight 600, dot 8 px; overdue: icon, `red` on 12 % `red`; today: `ink` on `ink-soft` | V |
+
+### 8.7 Cards
+
+| Card | Specification | Mark |
+|---|---|---|
+| Base | `card`, radius 18, outline `line`, `lift` | V |
+| **Page card, grid** | 286 high, padding 17 17 0, columns of at least 206 (236 in the library), gap 20; title 17 px, then emblem 16 and date, hairline, live preview, 44 px fade at the bottom | V |
+| **Page card, preview** (cover) | the cover of §4 with the page's own paper; heights follow the content; columns 16 apart: 4 in the library, 3 below 1180 | V |
+| Preview order | the reading and tab order is the sort order, not column by column | P |
+| Page thumbnail | 34 × 44, radius 5, a real preview at 20 % | V |
+| **Current lesson** (hero) | 262 high (236 below 1180), radius 22; left 1.5 parts: NOW and "until 10:45", emblem 46 with title, room, teacher, period, then minutes left, bar, two buttons; right 1 part: the linked page in its cover | V |
+| Lesson row | padding 7 12, radius 14; start and end time (44 wide), emblem 32, name and one line of state, room at the right | V |
+| **Exam card, small** | emblem 32, name, date and period, days left at the right; padding 12 14 | V |
+| Exam card, next | 230 high (212 below 1180), radius 22, built like the hero; days left at 28 px; topic segments; "3 of 5 topics ready" | V as drawn |
+| Exam row | date tile 54 × 54 (radius 14, day 18 px, weekday 12 px), emblem 34, title and place, segments 168 wide, days left 62 wide | V as drawn |
+| Notice | card with an icon, a bold sentence, a second line and one button; in the inspector radius 14, padding 10 12, icon in `changed` | V |
+
+States: the whole card is one link named by title, subject and date; its preview is hidden from screen readers. Selected (multi-select): 2 px `ink` outline and a tick (P). Loading: `nested` block of the same size (P). A page whose preview cannot be drawn shows its first line (P). Hero without a linked page: the right part holds "No page yet" and **New page** on a frame in the subject's colour (P). The hero keeps the five mobile states ([DESIGN_PROPOSAL §4](DESIGN_PROPOSAL.md#4-key-states)); outside a lesson there is no NOW marker (P).
+
+### 8.8 List rows with dates (`shell/pages/`)
+
+| Row | Specification | Mark |
+|---|---|---|
+| Plain dated row (subject page) | 38 high, radius 12, page icon 18, title at weight 600, optional tag, date at the right in `pencil`, at least 96 wide, tabular; full date ("13 October 2026") | V |
+| Library row | 62 high, radius 16, thumbnail, emblem 18 and title 15 px, one line of text; columns Lesson 132, Updated 100, Created 100 | V |
+| Column header | 38 high, hairline under it; the sorted column in `text` with an arrow; a second click turns the order (P) | V |
+| Last row | "+ New page" in `pencil` | V |
+
+States: hover, current and focus as §7. Empty: "No pages in Biológia yet" and **New page**. Loading: five blocks. A page is never dropped because a date is missing: it shows "–" (all P). Keyboard: a `grid` or list with ↑ ↓, Enter, Delete with undo, Shift+↑ ↓ to select a range (§12.2).
+
+### 8.9 View tabs and the three-way view switch
+
+- **View tabs:** 32 high, radius 16, padding 0 13, icon 16, label at weight 500, count at 12 px; current: `sel`, weight 600; row 2 apart, 14 above the content (V). Tools and "New" stand at the right end of the same row (V). When the row is too narrow, tabs move into "More" from the end; the current tab always stays (P). Role `tablist`; ← → move, the content follows on Enter or Space (P).
+- **View switch:** an icon group with **Grid**, **Preview cards**, **List** (V). A `radiogroup` with names and tooltips (P). The choice is remembered per place (all notes; each subject) and does **not** depend on the theme. The concept opened light as cards and dark as a list only to show both.
+
+### 8.10 Segmented control
+
+Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0 11, radius 13, weight 500; on: `card` (dark `#47474D`) with `0 1px 3px rgba(20,30,70,.16)` (V). For two to four short choices that change the same content: Week A / B, Periods / Times, 1st / 2nd term (V). More than four become a menu button (P). Role `radiogroup`, ← → move and choose (P).
+
+### 8.11 Menus and popovers (`editor/slash/`, `editor/handle/`, `editor/table/`)
+
+| Part | Specification | Mark |
+|---|---|---|
+| Panel | `float` glass, radius 20, padding 8, `pop` | V |
+| Row | 33 high, radius 11, padding 0 11, icon 17 in `pencil`, label, shortcut 12 px or chevron or tick | V |
+| Active row | `sel`; its hint text switches to `text` | V |
+| Separator, label | hairline with margin 7 10; label 12 px, weight 500, `pencil` | V |
+| Destructive row | last, `red` text and icon; when active the text becomes `text` and the icon stays `red` | last sentence P |
+| Toggle in a menu | switch 28 × 17, knob 13, `btn` when on, `edge` when off; `menuitemcheckbox` | on V, off P |
+| Unavailable row | shown, disabled, with the reason in its tooltip | P |
+| **Slash menu** | 344 wide; groups School, Blocks (and Study, [DESIGN_PROPOSAL §4.12](DESIGN_PROPOSAL.md#412-study-tools)); row: icon tile 36 (radius 10, outline `line2`), name, one-line hint, command; padding 4 9 4 5, radius 13; footer with key hints. A preview card 204 wide beside it when there is room, never the only explanation | V |
+| Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |
+| Slash menu, height | at most 400 and never past the window; opens upwards when there is more room | P |
+| **Block menu** | 262 wide, submenu 196 wide beside it, 8 apart; opened from the handle, the "⋯" button at the block's end, or the context-menu key. Turn into, Colour, Make homework, Make flashcard, insert above and below, Copy link, Duplicate, Move to another page, Delete | V |
+| **Table menu** | 236 wide, from the row or column grip (18 × 26, radius 7, `btn`, dots in white); the row is marked with `ink-soft` and a 2 px `ink` outline. Header row, colour, insert, duplicate, clear, delete | V |
+| Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
+| Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
+
+Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawing. **Four labels in the concept are wrong and must not be built:** Make homework is Ctrl/Cmd+Shift+M (drawn: Ctrl Shift H, which is Highlight); Focus mode is Ctrl/Cmd+Shift+F (drawn: F11, which is full screen); Duplicate has no key (drawn: Ctrl D); Delete block has no key of its own (drawn: Del). The single letters drawn beside inspector actions (E, X, A, N, P, G, R) are not assigned either, and N already means "new task" in the task list: show no letter until the table has it. Keys this document uses that the table lacks are listed in §12.2.
+
+Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, Esc closes one level, letters jump to a row (except in the slash menu, where they filter). Focus returns to the origin.
+
+### 8.12 The page sheet and the note
+
+| Part | Specification | Mark |
+|---|---|---|
+| Sheet | `paper`, radius 26, `panel` elevation | V |
+| Title | §3.3; then a row of chips between two hairlines: subject, lesson, exam, "+ Link" | V |
+| Block | padding 4 8, radius 9; text aligned with the title | V |
+| **Handle** | "+" and six dots left of the block, aligned with its first line; on hover, on focus within the block and while its menu is open. Drawn 22 × 26; **build 24 × 26** (target size) | position V, width P |
+| Empty line | "Type / for homework, tables and more" in `pencil`, only on the focused empty block of a page and on an empty page | text V, when P |
+| Checklist item | square checkbox 18; done: line through and `pencil` | V |
+| Table | outline 1 px `line2`, radius 12, inner lines `line`, header `nested` at weight 600, 15 px, cell padding 8 12 | V |
+| Selected cells | `ink-soft` and a 2 px `ink` outline | V |
+| Callout | `nested`, radius 14, padding 12 15, icon 20 in `ink` | V |
+| Homework block | `card`, 1 px `line2`, `lift`, radius 14, padding 11 15: round checkbox, title, "Homework, due tomorrow, 2nd period", **Open task** | V |
+| Papers | Plain, Cream, Subject tint, Dark (§4). In a dark paper all tokens inside the sheet switch to the dark values | choice V, on the sheet P |
+| Link bar ("Link this page to today's lesson") | a notice under the chips, one line, dismissible | P |
+
+States: **loading** shows title and chips from the index at once and blocks for the text; **error** keeps the stored text readable and says what could not be opened; **read-only** (newer format, someone else's lock) shows a notice under the chips and disables the toolbar with the reason; an unknown block is a `nested` box "Made with a newer version"; a deleted linked task shows "Deleted task" with **Restore** (all P). Behaviour: [EDITOR.md](specs/EDITOR.md).
+
+### 8.13 Formatting toolbar
+
+A floating bar, centred at the top of the sheet, that stays while the text scrolls: 40 high, radius 14, `float` glass, padding 0 6, 10 from the top edge; buttons 30 × 30, 1 apart; groups divided by an 18 px line (V). **Always visible**, also with nothing selected.
+
+| Group, as drawn (V) | Contents |
+|---|---|
+| Block style | "Text ▾" |
+| Marks | bold, italic, underline |
+| Lists | bulleted, numbered, checklist |
+| Insert | table, formula, link |
+| School | **Make homework**, icon and words in `ink` |
+
+The other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) are not drawn. Placement (P): undo and redo before "Text ▾" when at least 660 px are free; everything else (strike, highlight, colour, clear, align, indent, image, find, read aloud, export) behind a "⋯" button at the right end, in the same groups. When narrower, the groups leave from the middle: Insert, then Lists; block style, marks, Make homework and "⋯" never leave. No sideways scrolling and no second row (the concept scrolls below 760; do not build that).
+
+States: on: `ink` on `ink-soft` with `aria-pressed`; mixed: off, and "Mixed" as the style name; disabled with the reason in the tooltip. Keyboard: `toolbar` with one tab stop, ← → inside, Esc back to the text (P).
+
+### 8.14 Inspector (`shell/inspector/`)
+
+One panel for details of the selected thing. Glass `side` when docked, `float` as an overlay (V).
+
+| Content | Specification | Mark |
+|---|---|---|
+| Head | emblem 40 and title 16 px with one line under it; for a task: its checkbox and title | V |
+| Field row | icon 16, value; at least 29 high; an old value is struck through in `pencil` | V |
+| Actions | one primary and one outlined button, 8 apart | V |
+| Group label | 12 px, weight 500, `pencil`, 18 above, 5 below | V |
+| Linked row | 36 or more high, radius 12, icon or checkbox, title and 12 px line, at the right a link, tag or number | V |
+| Command row | 32 high, icon, label, optional key cap | V |
+| **Tabs, on a note** | Insert, Format, Style, Info: 15 px, gap 16, current in `text` at weight 650, others `pencil`, hairline below | V |
+| Insert | hint line, then rows 37 high (radius 12, `pill`, outline `line`, icon, name, dots). School first with icons in `ink`: Homework, Exam; then Text; Media and data | V |
+| Insert, group **Study** | after School: Flashcards and the other study tools ([DESIGN_PROPOSAL §4.12](DESIGN_PROPOSAL.md#412-study-tools)). The approved screen shows Flashcards under School; it **moves** to Study and appears in one group only | P |
+| Insert, use | drag into the page, or Enter to insert below the caret; a click inserts too (P) | V |
+| Format | text style and list type of the current block | V |
+| Style | paper (2 × 2 buttons, 84 high, radius 14, chosen: 2 px `ink`), page width | V |
+| Info | lesson, homework from this page, exam, outline, pages that link here, actions | V |
+
+States: nothing selected: the page's own summary (Today: next lesson; timetable: month; exams: revision week), never an empty panel; loading keeps the head; a deleted item closes the panel with a toast (P). It opens docked on wide windows (V as drawn) and remembers being closed (P). Unsaved form input survives a click elsewhere (P). Keyboard: F6 cycles the regions; tabs as §8.9; Esc closes an overlay, not a docked panel.
+
+### 8.15 Checkbox, progress, small controls
+
+| Control | Specification | Mark |
+|---|---|---|
+| Checkbox | 18 × 18, 1.5 px `edge`; **round for a task or topic, square (radius 5) for a checklist line, a step or a consent**; on: `btn` with a white tick; hover: `ink` outline on `ink-soft`. Clickable area at least 24 × 24, usually the row (P) | V |
+| Progress bar | 6 high, radius 3, track `sel`, fill `btn`; always beside its number in words | V |
+| Segments (topics, steps) | 6 high, radius 3, 4 apart, one per topic; more than 10 topics use the bar (P) | V |
+| Ring | 23 px, stroke 3 of 24, track `sel`, progress `btn`, a dot of the subject's colour in the middle; a break: `edge` | V |
+| Limit bar (absences) | 8 high; fill `edge`, `changed`, `red`; the limit is a 2 × 16 line in `text`; always with percent, icon and words | V as drawn |
+| Grade scale | 4 high track, 12 px dot in `btn`; the average stands beside it | V as drawn |
+| Switch | 40 × 24, knob 18, `btn` on, `edge` off; always beside a label; `role="switch"` | on V, off P |
+| Text field | 36 high, radius 10, `card`, 1 px `edge`, 14 px, label above it; error: 1 px `red`, icon and sentence under it | P |
+
+In dark, `btn` on its track is only 2.2 – 2.7:1. That is allowed because the number is always written beside it; a bar without its number is not allowed.
+
+### 8.16 Tooltip, toast, dialog (none is drawn)
+
+| Component | Specification (all P) |
+|---|---|
+| **Tooltip** | `float`, radius 10, padding 5 9, 12 px, name and key cap; after 500 ms, at once when moving between neighbours, at once on keyboard focus; stays while hovered; Esc hides it. Every icon-only button has one. It never holds the only copy of information |
+| **Toast** | bottom centre of the page area, 16 above the edge (and above the reading bar); `float`, radius 16, 44 high, at most 420 wide; icon, sentence, one action ("Undo"). 8 s with an action, 4 s without; waits while hovered or focused; one at a time. `role="status"`; reachable with F6 while shown (§12.2). Undo also works with its key |
+| **Dialog** | centred, `float`, radius 24, padding 24, 440 wide (560 for the AI send preview), over a scrim `rgba(16,18,26,.28)` light, `rgba(0,0,0,.5)` dark; title 17 px, text, buttons at the right with the primary last. Used only to confirm a loss, to send data out, or for a short form that has no place. Focus starts on the safe action; Tab stays inside; Esc is Cancel; the window behind is `inert` |
+
+### 8.17 Sign-in card
+
+Structure chosen by the owner ([DECISIONS.md](DECISIONS.md), 2026-12-30): a centred translucent card over a soft sky backdrop, one primary action, quiet secondary links. Scene, icon, wording and drawing are our own.
+
+| Part | Specification | Mark |
+|---|---|---|
+| Scene, light | 180° `#AEC3F3` 0 %, `#CFDBF7` 45 %, `#F0F3FB` 100 %; four floating sheets of squared and ruled paper with a printed dot shade | V |
+| Scene, dark | 180° `#0D1434` 0 %, `#151C42` 50 %, `#1D2246` 100 %; the same sheets in blue | V |
+| Card | 588 wide (never wider than the window), at least 663 high, radius 36, padding 100 24 30, `blur(22px) saturate(1.3)`, 1.5 px `glint` | V |
+| Card fill | light 180° `rgba(222,231,251,.66)` to `rgba(244,246,253,.80)`; dark `rgba(30,38,80,.70)` to `rgba(26,31,62,.82)` | V |
+| Card shadow | `0 0 0 1px rgba(52,78,150,.10), 0 24px 60px rgba(40,60,130,.20), 0 4px 14px rgba(40,60,130,.08)` | V |
+| Solid variant | card `#EFF3FD` on `#D3DDF6`; dark `#1C2247` on `#0F1430` | V |
+| Icon tile | 60 px, turned −4°, 30 above the edge | V |
+| Controls | 320 × 41, radius 10, 15 px, weight 600, 8 apart | V |
+| Field | light `rgba(52,78,150,.10)` with border `rgba(52,78,150,.17)`; dark `rgba(200,212,255,.09)` and `.18` | V |
+| Focus of the field and of the active code box | 2 px `ink`: 6.09:1 light and 6.33:1 dark on the card, at least 5.09:1 against the field. The concept draws `btn`, which is only 2.64:1 and 2.12:1 in dark: do not build that | P |
+| Field border | 1.27:1 light, 1.56:1 dark as drawn. **Build the border in `edge`** (3.75:1 light, 3.91:1 dark on the card; 3:1 needed, WCAG 1.4.11) | P |
+| Continue, ready | `btn`, white | V |
+| Continue and Sign in, not ready | **truly disabled**, as in the concept: the native `disabled` attribute, no focus, no click, no action. Fill `#9DB3F5` with white (dark `#3C4F9E` with `#C6D0FA`). White on the light fill is 2.06:1; WCAG 1.4.3 exempts inactive controls, and the exemption holds **only while the button cannot be operated** | V |
+| Providers | outlined, mark 19 px, "Continue with Google", "Continue with Apple". The drawn letters stand in for the providers' own marks, which must follow their brand rules (P) | V |
+| Code | six boxes 46 × 54, radius 12, 8 apart, 22 px tabular | V |
+| Age box | "I am 18 or older. Optional. Unlocks the Google AI features. Everything else works without it."; never ticked in advance | V |
+| Legal line | 12.5 px, two underlined links | V |
+| Under the card | **Use Tabula without an account**, always visible, in every state | V |
+
+| State | What changes | Mark |
+|---|---|---|
+| Start | field empty, Continue not ready | V |
+| Email typed | Continue ready | V |
+| Sending | spinner and "Sending the code"; providers disabled at 55 %; **the card does not change size** | V |
+| Code | title "Check your email", address with "Change email", six boxes, "Sign in", "You can also open the link in that email on this computer", new code after a visible wait | V |
+| Wrong or expired | boxes in `red`, icon and sentence, **Send a new code**, password link; `role="alert"` | V |
+| Password | field "Password", **Sign in**, "Forgot password?", back to the code | P |
+| Waiting for the browser | "Finish in your browser", **Open again**, **Cancel**; after a cancel the start state with "Sign-in was cancelled" | P |
+| Offline | one line above the field: "You are offline. Tabula works without an account."; Continue and providers disabled | P |
+| Signed in | the card is replaced by the next onboarding step or by the place the student came from | P |
+
+Because the disabled button cannot explain itself, the field does: it has a visible or programmatic label, and Enter with an empty or malformed address shows "Type your email address" under it (P). Continue becomes ready with the first plausible address, not only after leaving the field (P). The six boxes are one field for assistive technology, accept a pasted code and the system's one-time-code autofill, and submit by themselves when complete (P). Keyboard: order follows the picture; Enter in the field runs Continue when it is ready.
+
+### 8.18 Timetable tiles
+
+**Header row of the page:** "+" tile, week as the title, previous, **Today**, next, Week A / B, Periods / Times (V).
+
+| Period grid | Specification | Mark |
+|---|---|---|
+| Table | days as rows, periods as columns; day column 48; gap 4; header 42 high with number 15 px and start time 12 px | V |
+| Tile | height from 68 to 132, filling the window; radius 11; padding 8 4 7 11 (6 6 5 10 below 1180) | V |
+| Content | emoji 16 px top left; badge top right; code 15 px bold, room and teacher 12 px at the bottom | V |
+| What goes first | teacher (below 1180), then room, then emoji (P); code and colour always stay | V |
+| Double lesson | one tile over two columns | V |
+| Free period | `hover` fill, empty; on hover or focus a dashed 1.5 px `edge` outline and "+" | V |
+| Legend | one 12 px line under the grid, naming every sign in use | V |
+
+| Time-based week | Specification | Mark |
+|---|---|---|
+| Columns | hour column 50, days equal, hairlines per hour and day; day head 15 px, today's number filled | V |
+| "Due" row | above the hours: homework of the day as due bars; several collapse to "+2" (P) | V |
+| Event | position and height from the clock; radius 9, padding 6 26 4 12, 3 – 4 from the lines; name 13 px, then time and room | V |
+| Hour height | fills the window, at least 500 for the whole day; a day that does not fit scrolls | V |
+| Overlap | two lanes; a third shows as "+1" (also in the period grid) | P |
+
+| State of a lesson | Look | Mark |
+|---|---|---|
+| Past, current | §4, §5 | V |
+| Selected | 2 px `ink` outline, 1.5 away; the inspector shows it | V |
+| Changed | round 21 px badge with the change icon in `changed`; the same icon under the day's name | V |
+| Cancelled | past look, dashed outline, text struck through, × badge in `red` | V |
+| Homework due, extra lesson | badge with the task or "+" icon | V |
+| Only in week A or B | the letter in a small outlined square | V |
+| Exam, absent | badge with the cap or the absent icon | P |
+| Several badges | one, in the order cancelled, absent, exam, homework, changed, extra; the rest in the inspector | P (mobile order; "extra" added) |
+
+Tile colour **Soft** is drawn as the default and **Full** as the other option (both V); where the choice lives is open ([DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner)).
+
+Keyboard: `grid`; arrows move, Enter opens the notes, Space shows the lesson in the inspector, Enter on a free cell adds; the accessible name says subject, day, period, room and every state ("Matematika, Thursday, period 2, room 118, room changed").
+
+States: no timetable: §7 empty with "Set up my timetable"; holiday: the day's row says its name instead of tiles; week without lessons: one sentence over the empty grid (P).
+
+### 8.19 Tasks and the board
+
+| Part | Specification | Mark |
+|---|---|---|
+| Quick add | card with a 2 px `ink` ring while in use: "+", text 15 px, a row of chips (subject, due, type) and **Add task**; at rest one line without chips (P) | V |
+| Row | 39 high, radius 12: checkbox, title at weight 500, steps "2/5", page icon if written in a note, subject 186 wide, due 80 wide at the right | V |
+| Group head | status pill and count: Overdue, Today, Tomorrow, This week, Later, No date | V; "No date" P |
+| Overdue | "1 day late" in `red`, weight 500 | V |
+| Done | tick, line through, `pencil`; leaves after the undo toast | first V, rest P |
+| **Board** | up to 4 columns, 12 apart, radius 18, padding 9; column tint: overdue 7 % `red`, today 8 % `ink`, others `hover` | V |
+| Board card | `card`, radius 13, padding 10 11; title may wrap; 12 px line with emblem, due, steps; selected: 2 px `ink` | V |
+| Board columns | Overdue, Today, This week, Later; "Add task" at the end of each except Overdue. A card dropped on a column changes its due date; Overdue accepts nothing; the same from the keyboard with "Move to…" | columns V, behaviour P |
+| Narrow | below 860 the board scrolls column by column; below 600 it becomes the list | P |
+
+States: empty: "Nothing to do" with quick add in focus; all done: "All done for today"; filtered to nothing: "No tasks match" and **Clear filter** (P). Keyboard: ↑ ↓, Space completes, Enter opens in the inspector, N new, Delete with undo.
+
+### 8.20 Lesson countdown (placement open)
+
+Decided by the owner on 2026-12-30 ([DECISIONS.md](DECISIONS.md)): the countdown shows **only the time left** of the running lesson, at rest. **Nothing opens on hover.** The first round's hover card and floating pill are rejected and must not be built. The place is not decided; **the four variants below are candidates, none is chosen.** Do not build one before the owner's pick.
+
+| What it shows | Look, in every variant | Mark |
+|---|---|---|
+| Lesson | a ring or dot in the subject's colour and the minutes: "25 min" | V as drawn |
+| Last five minutes | the minutes in black on the yellow highlighter shape | V as drawn |
+| Break | "Break 10 min", the ring or bar in grey (`edge`), or a cup icon in the sidebar rows | V as drawn |
+| No lesson and no break | nothing; the space is not reserved | P |
+
+| Candidate | As drawn (V) | What it costs |
+|---|---|---|
+| **Top island** | dark capsule in the exact top centre in both themes: 28 high, at least 108 wide, radius 14, `#0B0B0E`, ring 19 px in `#8EA2FF`, white minutes at weight 600 (19.65:1). The page name or the search field moves left, beside back and forward | the centre of the title bar; a shorter search field below 1180 |
+| **Top glass pill** | right of the search field or page name: 32 high, radius 16, `pill`, 1 px `line`, ring 23 px, subject code and minutes at 13 px; below 1180 without the code | room in the title bar |
+| **Sidebar row under "New page"** | an ordinary 28 px row: 10 px dot, subject name, minutes at 12 px where other rows have their count, a 2 px bar at the bottom edge | one row; the subject list folds to seven and "5 more" |
+| **Sidebar foot row** | above the footer, under a hairline: emblem 18, subject name, minutes, 3 px bar | one taller row; the subject list folds the same way |
+
+**Sidebar collapsed or an overlay:** a sidebar variant becomes a 16 px ring and the minutes beside the sidebar button (V as drawn). The top variants do not change. Whether a subject's code or name stands beside the time is part of the choice.
+
+**Behaviour (P).** No click action: **none is specified**. It is not a control, takes no focus and has no tooltip. It is text with `role="timer"` and a name such as "25 minutes left in Slovenský jazyk"; it does not announce each minute. It never blinks, is hidden in focus mode and full screen, and can be switched off in Settings (switch V as drawn).
+
+### 8.21 Study tools and read-aloud (not drawn)
+
+Placement: [DESIGN_PROPOSAL §4.12 and §4.13](DESIGN_PROPOSAL.md#412-study-tools). Everything here is P and uses the parts above.
+
+| Component | Specification |
+|---|---|
+| Quiz, mind map or audio block in a note | card, radius 14, `card`, 1 px `line2`, like the homework block: icon 20 in `ink`, title, one line of state, one button |
+| Quiz session | page sheet, one question in the 640 column; answers are full-width outlined buttons, at least 44 high, radius 12; right: tick, "Right", 2 px `ink`; not yet: ×, "Not yet", 2 px `red`; explanation in a callout; segments and "4 of 10" at the top |
+| Flashcard review | the same column; question, **Show answer**, then four equal buttons with grade, next interval and key |
+| Mind map | outline in the note; the drawing in the page sheet, read-only, nodes as `card` with 1 px `line2`, the root with the subject's edge; zoom buttons as an icon group; the outline is its text alternative |
+| AI-written page | §8.12's sheet; a bar of the application, 44 high, with a hairline, above the locked frame. The frame never touches the sheet's edge and cannot look like the bar |
+| Locked feature | visible, with a tag "Ultra" or "18+", one sentence, no blur, no picture of a result |
+| Reading bar | `float` glass, 44 high, radius 22, bottom centre of the sheet, 16 above its edge: previous sentence, play or pause, next, speed, voice, close; the sentence being read has `ink-soft` behind it (never yellow) |
+
+### 8.22 Icons
+
+Lucide shapes and the mobile hand-drawn set, 24 px grid, stroke 1.75, round caps and joins (V); 14, 16, 17, 18, 20 px (V). One concept, one icon, everywhere. Icons take the text colour; only a subject's emoji has its own colours. Names and licences: [DESIGN_LANGUAGE §6](DESIGN_LANGUAGE.md#6-icons).
+
+## 9. Accessibility
+
+Target: **WCAG 2.2 AA**, in glass and solid, light and dark.
+
+### 9.1 Contrast on glass
+
+Text on glass is measured against the **worst backdrop**, not the average: the gradient sampled along its whole length, without and with the paper sheets and their lines, saturated as the blur does, then each layer on top. The lowest value counts (V, computed twice independently; pixels of four screenshots agree: secondary text on the light title bar is 5.78 measured, 5.73 computed).
+
+| Surface | `text` | `pencil` | `ink` | `red` | `changed` |
+|---|---|---|---|---|---|
+| Light: window (`pane`) | 12.76 | 5.73 | 6.44 | 6.18 | 5.07 |
+| Light: selected row on the window | 11.02 | 4.94 | 5.56 | 5.34 | **4.38** |
+| Light: inspector | 14.45 | 6.49 | 7.29 | 7.00 | 5.74 |
+| Light: menu over any colour or black | 13.39 | 6.01 | 6.76 | 6.49 | 5.32 |
+| Light: page sheet | 16.58 | 7.44 | 8.36 | 8.03 | 6.58 |
+| Light: `nested` | 15.01 | 6.74 | 7.58 | 7.28 | 5.96 |
+| Light: tag on a hovered row | 10.06 | 4.51 | – | – | – |
+| Light: overdue pill; the same on its board column | – | – | – | 5.03; 4.51 | – |
+| Light: today pill; the same on its board column | – | – | 5.58; 4.99 | – | – |
+| Light: sign-in card; its field | 12.07; 10.51 | 5.42; 4.72 | 6.09; 5.31 | 5.85; 5.09 | – |
+| Dark: window | 14.42 | 7.61 | 8.16 | 7.20 | 9.19 |
+| Dark: selected row on the window | 10.85 | 5.73 | 6.14 | 5.41 | 6.92 |
+| Dark: inspector | 12.26 | 6.48 | 6.94 | 6.12 | 7.82 |
+| Dark: insert row (`pill`) in the inspector | 8.14 | **4.30** | 4.61 | **4.06** | 5.19 |
+| Dark: `nested` | 12.04 | 6.36 | 6.82 | 6.01 | 7.68 |
+| Dark: tag on a hovered row | 9.15 | 4.83 | – | – | – |
+| Dark: overdue pill; the same on its board column | – | – | – | 5.82; 5.14 | – |
+| Dark: today pill; the same on its board column | – | – | 6.09; 5.21 | – | – |
+| Dark: sign-in card; its field | 11.18; 8.99 | 5.90; 4.75 | 6.33; 5.09 | 5.58; 4.49 | – |
+| Dark: menu over white content | 9.52 | 5.02 | 5.39 | 4.75 | 6.07 |
+| Dark: active row of that menu | 7.13 | **3.76** | **4.04** | **3.56** | 4.55 |
+| Dark: page sheet | 14.45 | 7.63 | 8.18 | 7.21 | 9.22 |
+
+White on `btn`: 6.05 light, 4.82 dark. Black on `hl`: 16.01.
+
+Rules that follow (the first is drawn, the rest P): on a selected or active row secondary text uses `text`; coloured words there keep a coloured icon and take `text`; `changed` is never the colour of text on a selected row in light; on an insert row in dark, `pencil` and `red` colour icons only, never text; an error word never stands inside a sign-in field; a new backdrop or theme is accepted only if this table is recomputed and every pair used stays at 4.5, or 3 for large text, icons that carry meaning and control outlines. An automated test computes the table from the token file.
+
+### 9.2 The rest
+
+| Topic | Rule | Mark |
+|---|---|---|
+| Focus | visible on everything, 2 px, `ink`: 6.44 light and 8.16 dark on the window; never hidden under the title bar, the toolbar or an overlay (SC 2.4.11): sticky bars set `scroll-padding` | first V, rest P |
+| Targets | at least 24 × 24, controls normally 30 – 32; a small drawing gets a larger clickable area | P |
+| Never colour alone | see §7; check every screen in greyscale | P |
+| Names | every icon button has a name equal to its tooltip; a tile, card or row reads as one sentence; emoji, covers and previews are hidden, because the name is beside them | V in the concept's markup |
+| Structure | one `h1` per page; landmarks: navigation, main, complementary (inspector); skip with F6 | first part V, F6 P |
+| Language | note text carries its own `lang`, separate from the interface | V |
+| Live changes | saved, undo, search counts: `status`. Errors that block: `alert`. A running lesson speaks only at its change | P |
+| Dragging | everything draggable has a command (SC 2.5.7) | P |
+| Text size | 200 % zoom and the system text size without loss; rows grow, they do not clip | P |
+| Motion, transparency, contrast | §3.5, §2.4, §2.5 | as marked there |
+
+## 10. What is not allowed
+
+A reviewer rejects these on sight.
+
+- A second accent colour, a coloured sidebar, or a decorative gradient. **Approved and allowed:** the backdrop, the application icon, drawn pictures, the fill of the sign-in card, the fade at the end of a page preview and of the sidebar list.
+- Glass on content: blurred cards, blurred rows, text directly on the backdrop.
+- Yellow for warnings, favourites, badges or "new".
+- Dashboards made of equal boxes with one big number each (the three plain numbers at the top of Absences are an **open question for the owner**, [DESIGN_PROPOSAL §11](DESIGN_PROPOSAL.md#11-open-choices-for-the-owner): neither a precedent nor a fault until answered); an icon in a coloured circle above every heading; three feature cards in a row.
+- Cards inside cards. **Approved and allowed:** the linked page's cover inside the current-lesson card, and the same pattern in the next-exam card. Also not allowed: a card around a plain list; a border *and* a different fill to say the same thing.
+- Decorative dots, sparkles, glows, "AI" gradients, emoji as interface icons (emoji belong to subjects).
+- Letter-spaced capitals above headings; capitals for buttons.
+- Slogans, greetings with exclamation marks, "Let's get started", jokes in empty states; more than one sentence where one will do.
+- Badges and counters that only create pressure: streaks, red dots without a task behind them.
+- Pop-ups at start, tours that block the page, upgrade cards in the sidebar or between list rows.
+- Movement on hover, staggered entrances, animated numbers, shimmer.
+- Placeholder text as the only label, unavailable controls without a reason (§7), icon-only buttons without a tooltip.
+- Copies of another product: its artwork, icons, words or screens.
+
+## 11. Values nobody has verified
+
+| Open | Settled by |
+|---|---|
+| Cost of the blurred window on an integrated graphics chip (typing under 16 ms, memory under 250 MB) in WebView2 and WKWebView | measurement in the first shell build; the fallback is the solid variant |
+| Whether each web view reports the system's reduced-transparency switch | test on Windows and macOS |
+| Custom title bar with snap layouts, screen readers and high contrast on Windows; the button area on macOS | spike before the shell |
+| Emoji look: drawn with Windows' emoji font; macOS draws them differently | look on a Mac |
+| Tooltip, toast, dialog, palette, empty and error states, onboarding steps, study tools, reading bar, everything below 860 px except the overlay sidebar | first implementation, reviewed on screenshots |
+| Slovak and longer languages in every fixed width of §8 | text-expansion test |
+
+## 12. Not yet specified
+
+### 12.1 Open: do not invent
+
+An implementer who reaches one of these **stops and asks for a specification**. What other sections say in passing about these items (for example that something can be dragged) is intent, not a specification.
+
+| Open item | What is missing | Needed by |
+|---|---|---|
+| **Drag and drop** | what is lifted and how it looks; the insertion line; valid and invalid targets; scrolling at the edge; cancelling | insert panel, block handle, table rows, board, sidebar |
+| **Editor blocks that are not drawn** | bulleted and numbered lists, headings 1 to 3 (one size is drawn), quote, code, formula, image, file, divider, toggle | the note, insert panel, [EDITOR §2](specs/EDITOR.md#2-block-families) |
+| **Forms** | editing a lesson, a change on one day, a task, an exam, an absence, a grade, a subject; select, time field, radio choice, colour choice, validation and unsaved changes. The text field in §8.15 is a proposal only | inspector actions such as "Edit the change" |
+| **Find in page** and replace; the search results page | the bar, its place, match marks, counts; result rows and filters | [DESIGN_PROPOSAL §5](DESIGN_PROPOSAL.md#5-finding-things) |
+| **Reminders** | what the bell in the title bar opens; list, empty state, permission request | every screen |
+| **Settings** | page layout, sections, rows; the settings named in this document have no place yet | §2.4, §8.3, §8.18, §8.20 |
+| Recently deleted; "Earlier year" and sample-data banners | rows, restore, look of a banner | DESIGN_PROPOSAL §2, §4.10, §4.11 |
+| Title bar of an inactive window | colours of text, buttons and window controls | custom decorations |
+
+### 12.2 Keys to add to the shortcut table
+
+[SHORTCUTS](specs/SHORTCUTS.md) is the only place that assigns keys. This document uses four that it lacks. **They are proposals for that table and count only once they are in it.**
+
+| Key | Where | Command |
+|---|---|---|
+| F2 | sidebar tree, page lists | rename |
+| Shift+↑, Shift+↓ | page lists | extend the selection |
+| Backspace | a focused editable chip | back to the guessed value |
+| F6, Shift+F6 | while a toast is shown | the toast joins the regions that F6 visits |
