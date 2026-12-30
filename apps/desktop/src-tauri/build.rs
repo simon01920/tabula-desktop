@@ -1,4 +1,11 @@
 fn main() {
+    // Manifests signed before this moment are never news (`updates/`).
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    println!(
+        "cargo::rustc-env=TABULA_BUILT_AT={}",
+        now.map_or(0, |time| time.as_secs())
+    );
+
     // Every app command is listed here so that no window may call it unless a
     // capability grants `allow-<command>`.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
@@ -62,6 +69,16 @@ fn main() {
             "save_bells",
             "set_timetable_archived",
             "set_active_timetable",
+            "update_status",
+            "update_check",
+            "update_download",
+            "update_later",
+            "update_restart",
+            "update_prepared",
+            "update_set_options",
+            "update_notes",
+            "update_open_page",
+            "update_seen",
         ]),
     ))
     .expect("tauri build script failed");

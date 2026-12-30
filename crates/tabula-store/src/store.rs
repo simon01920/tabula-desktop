@@ -746,6 +746,11 @@ impl Reader {
         })
     }
 
+    /// Of this file; higher than [`crate::SCHEMA_VERSION`] when a newer version of the app has written it.
+    pub fn schema_version(&self) -> Result<u32> {
+        Ok(u32::try_from(schema::version(&self.conn)?).unwrap_or(u32::MAX))
+    }
+
     /// The whole planner in one consistent state, without records of types this version does not know.
     pub fn load(&self) -> Result<Database> {
         load(&self.conn, true)

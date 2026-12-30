@@ -25,6 +25,7 @@ exceptions = [
     { crate = "tabula-notes", allow = ["AGPL-3.0-only"] },
     { crate = "tabula-store", allow = ["AGPL-3.0-only"] },
     { crate = "tabula-sync", allow = ["AGPL-3.0-only"] },
+    { crate = "tabula-update-server", allow = ["AGPL-3.0-only"] },
 ]
 unused-allowed-license = "allow"
 unused-license-exception = "allow"

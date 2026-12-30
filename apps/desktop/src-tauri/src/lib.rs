@@ -2,6 +2,7 @@ mod commands;
 mod reminders;
 mod state;
 mod tray;
+mod updates;
 mod watch;
 
 use std::thread;
@@ -33,11 +34,14 @@ pub fn run() {
                     .unwrap_or_else(|| refuse(&format!("no monitor for {at:?}")))
             });
             // Before the window, so that no command can arrive without it.
-            let profile = match app.path().app_local_data_dir() {
-                Ok(directory) => directory.join("profile"),
+            let directory = match app.path().app_local_data_dir() {
+                Ok(directory) => directory,
                 Err(error) => fail_to_start(&error),
             };
-            app.manage(AppState::open(&profile, dev));
+            let profile = directory.join("profile");
+            let updates = updates::open(app.handle(), &directory, &profile, &dev);
+            let state = AppState::open(&profile, dev);
+            app.manage(state.with_updates(updates));
             // Before the window: creating a web view whose process dies can hang for good.
             watch::start(app.handle().clone());
             // The window has `"create": false`: created by Tauri itself, a web
