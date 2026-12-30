@@ -41,5 +41,12 @@ export function formatRange(locale: string, from: string, to: string) {
   const text = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).formatRange(utc(from), utc(to));
   return locale.startsWith("en") ? text.replace(/\s*–\s*/, " to ") : text;
 }
+/** A moment on this computer's clock: its day ("yesterday", "1 March") and its time. */
+export function formatMoment(locale: string, at: number, now: number): [day: string, time: string] {
+  const day = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+  const days = Math.round((day(at) - day(now)) / 86_400_000);
+  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(at);
+  return [days === 0 || days === -1 ? inDays(locale, days) : date, new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(at)];
+}
 /** Whole days from one date to another. */
 export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);

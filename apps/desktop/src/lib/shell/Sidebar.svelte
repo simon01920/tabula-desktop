@@ -17,7 +17,9 @@
   import { workspaceMark } from "../views/logic";
   import { subjectsThatFit, type Countdown } from "./countdown";
   import LessonCountdown from "./LessonCountdown.svelte";
-  import Settings from "./Settings.svelte";
+  import Dot from "../ui/Dot.svelte";
+  import UpdateFoot from "../updates/UpdateFoot.svelte";
+  import { updates } from "../updates/updates.svelte";
   import { shell } from "./shell.svelte";
 
   let { today, countdown }: { today?: Today; countdown?: Countdown } = $props();
@@ -124,11 +126,10 @@
   </div>
 
   {#if countdown}<LessonCountdown now={countdown} />{/if}
-  <div class="foot">
-    <Settings />
+  <div class="foot" data-foot>
+    <Button kind="icon" icon="settings" id="settings" label={updates.foot?.isAsking ? `${t("settings.title")}, ${t(updates.foot.key)}` : t("settings.title")} lang={langOf("settings.title")} href={resolve("/settings/[[what]]", {})} aria-current={page.url.pathname.startsWith("/settings") ? "page" : undefined} aria-keyshortcuts="Control+,">{#if updates.foot?.isAsking}<Dot corner />{/if}</Button>
     <Button kind="icon" icon="trash" label={t("nav.trash")} lang={langOf("nav.trash")} href={soon("trash")} />
-    <span class="grow"></span>
-    <span class="saved cut" lang={langOf("nav.saved")}>{t("nav.saved")}</span>
+    <UpdateFoot><span class="saved cut" lang={langOf("nav.saved")}>{t("nav.saved")}</span></UpdateFoot>
   </div>
 </nav>
 
@@ -148,8 +149,8 @@
   .count { font-size: 12px; color: var(--pencil); font-weight: 500; }
   .year { width: 18px; height: 18px; border-radius: 5px; background: var(--sel); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--pencil); }
   .foot { border-top: 1px solid var(--line); margin: 0 12px; padding: 7px 0 9px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pencil); }
-  .saved { padding-right: 8px; }
-  .floats { grid-area: auto; position: fixed; left: 10px; top: 50px; bottom: 10px; width: 252px; max-width: calc(100vw - 20px); z-index: 30; background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); padding-top: 6px; }
+  .saved { padding-right: 8px; margin-left: auto; }
+  .floats { grid-area: auto; position: fixed; left: 10px; top: var(--top); bottom: 10px; width: 252px; max-width: calc(100vw - 20px); z-index: 30; background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); padding-top: 6px; }
   @media (prefers-reduced-motion: no-preference) {
     .floats { animation: enter 0.2s var(--drawer); }
     @keyframes enter { from { transform: translateX(-100%); } }

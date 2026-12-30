@@ -76,7 +76,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape puts the form away) -->
-<form class={{ open: isOpen }} onsubmit={add} {onfocusout} {onkeydown} onfocusin={() => (isOpen = true)}>
+<form class={{ open: isOpen }} data-draft={title.trim() ? "" : undefined} onsubmit={add} {onfocusout} {onkeydown} onfocusin={() => (isOpen = true)}>
   <div class="line">
     <Icon name="plus" />
     <input bind:this={input} bind:value={title} aria-label={t("tasks.new")} placeholder={t("tasks.new")} lang={langOf("tasks.new")} autocomplete="off" aria-invalid={problems.length ? true : undefined} aria-describedby={problems.length ? "quick-problem" : undefined} />

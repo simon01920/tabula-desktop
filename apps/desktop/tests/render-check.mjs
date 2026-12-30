@@ -17,7 +17,13 @@ const sideways = `Math.max(document.documentElement.scrollWidth - innerWidth, ..
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(shots, { recursive: true });
 
-async function withApp(env, run) {
+/** The checks, by the environment they need: those with the same one share a start of the app, in the order of this file. */
+const checks = new Map();
+function withApp(env, run) {
+  const key = JSON.stringify(env);
+  checks.set(key, [...(checks.get(key) ?? []), run]);
+}
+async function startApp(env, runs) {
   // The app is single-instance: a second one would hand over to the first and close.
   const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
   for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
@@ -102,14 +108,18 @@ async function withApp(env, run) {
       await js(`localStorage.clear(); localStorage.setItem("locale", "${locale}"); location.replace("/")`);
       await sleep(900);
     };
-    await start("en");
-    await size(1024, 640);
-    await run({ js, size, click, button, more, shot, start, send, sleep, press });
-    // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
-    // that job) and its "new version?" request when the window regains focus.
-    const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
-    assert.deepEqual(problems.filter((text) => !known.some((part) => text.includes(part))), []);
-    await js(`localStorage.clear()`);
+    for (const run of runs) {
+      problems.length = 0;
+      await start("en");
+      await size(1024, 640);
+      await run({ js, size, click, button, more, shot, start, send, sleep, press });
+      // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
+      // that job) and its "new version?" request when the window regains focus.
+      const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
+      assert.deepEqual(problems.filter((text) => !known.some((part) => text.includes(part))), []);
+      await send("Emulation.setEmulatedMedia", { features: [] });
+      await js(`localStorage.clear()`);
+    }
   } finally {
     socket?.close();
     app.kill();
@@ -146,14 +156,14 @@ async function wholeTiles({ js, size, click, button, more, shot }, name) {
 const nav = (path) => `nav a[href$="${path}"]`;
 
 // All thirteen languages: no sideways scrolling, no cut control labels, no clipped lines in the grid.
-await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
+withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
   const clipped = () =>
     js(`[
       ...[...document.querySelectorAll("nav h2, header button, main h1, main h2, main th, main th > *, main button:not(.lesson, .toast *), main a, main label, aside h2, aside button")]
         .filter((e) => e.clientWidth > 0 && !e.closest(".hidden, .cover") && e.scrollWidth > e.clientWidth + 1),
     ].map((e) => e.textContent.trim()).concat(${cutLines})`);
   await click("#settings");
-  const locales = await js(`[...document.querySelectorAll("nav option")].map((o) => o.value)`);
+  const locales = await js(`[...document.querySelectorAll("main option")].map((o) => o.value)`);
   assert.equal(locales.length, 13);
   const shown = ["de", "ja", "uk", "zh-Hans"];
   const failures = [];
@@ -179,7 +189,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
     }
     for (const [width, height] of [[1024, 640], [800, 600], [560, 640]]) {
       await size(width, height);
-      for (const [path, view] of [["/", "today"], ["/timetable", "grid"], ["/tasks", "tasks"], ["/exams", "exams"]]) {
+      for (const [path, view] of [["/", "today"], ["/timetable", "grid"], ["/tasks", "tasks"], ["/exams", "exams"], ["/settings", "settings"]]) {
         await click(nav(path));
         await sleep(100);
         const name = `${view}-${locale}-${width}`;
@@ -197,7 +207,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
 
 // What Today says at every instant, against tests/fixtures/scenarios.json; then every other view.
 for (const { name } of instants) {
-  await withApp(at(name), async ({ js, size, click, shot, button, more }) => {
+  withApp(at(name), async ({ js, size, click, shot, button, more }) => {
     assert.equal(await js(`document.querySelector("[data-state]").dataset.state`), states[name], name);
     const { expected } = instants.find((instant) => instant.name === name);
     const said = await js(`(async () => {
@@ -246,7 +256,7 @@ for (const { name } of instants) {
 }
 
 // The frame: panels, shortcuts, history, menus, and every control with the keyboard alone.
-await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) => {
+withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) => {
   const there = (selector) => js(`!!document.querySelector(${JSON.stringify(selector)})`);
   const focused = () => js(`(() => { const e = document.activeElement; return e.dataset.toggle ?? e.id ?? "" })()`);
   const path = () => js(`location.pathname`);
@@ -333,7 +343,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
   assert(!(await there(":popover-open:not([aria-hidden])")), "Escape closes the menu");
   assert(await js(`document.activeElement === document.querySelector("nav button")`), "and returns the focus");
   await press(",", 2, "Comma");
-  assert(await there("[role=dialog]:popover-open"), "Ctrl+, opens the settings");
+  assert.equal(await path(), "/settings", "Ctrl+, opens the settings");
   await sleep(200);
   await shot("settings");
   await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Dark").click()`);
@@ -343,8 +353,6 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
   await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Solid").click()`);
   assert(await js(`document.documentElement.classList.contains("solid")`), "the solid variant");
   await js(`document.querySelectorAll("[role=radio]")[0].click(); document.querySelectorAll("[role=radio]")[3].click()`);
-  await press("Escape");
-  assert(await js(`document.activeElement === document.querySelector("nav button")`), "focus back to where the shortcut was pressed");
   await click('[aria-label="Reminders"]');
   await sleep(200);
   await shot("reminders");
@@ -432,7 +440,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
 });
 
 // The other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
-await withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, start, send, sleep, press }) => {
+withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, start, send, sleep, press }) => {
   const scheme = (value) => send("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-color-scheme", value }] : [] });
   await scheme("light");
   await shot("light-today");
@@ -505,7 +513,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, sta
 });
 
 // One edit there and back, with the keyboard: add, refuse, change in the dialog, delete, undo and redo.
-await withApp(at("in-lesson"), async ({ js, size, click, shot, send, sleep, press }) => {
+withApp(at("in-lesson"), async ({ js, size, click, shot, send, sleep, press }) => {
   await size(1440, 900);
   await click(nav("/tasks"));
   const titles = () => js(`window.__TAURI_INTERNALS__.invoke("tasks").then((list) => list.groups.flatMap((group) => group.tasks).map((task) => task.title))`);
@@ -547,10 +555,34 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, sleep, pres
   await press("y", 2);
   await sleep(300);
   assert.deepEqual(await titles(), before, "Ctrl+Y");
+  // The last task goes, and the focus lands in the quick-add line, which was typed in before: Ctrl+Z still brings the task back.
+  const left = () => js(`document.querySelectorAll("main [data-task]").length`);
+  let gone = 0;
+  for (; (await left()) > 0; gone++) {
+    await js(`document.querySelector("main [data-task]").focus()`);
+    await press("Delete");
+    await sleep(400);
+  }
+  assert(await js(`document.activeElement.matches("main form input")`));
+  await press("z", 2);
+  await sleep(400);
+  assert.equal(await left(), 1, "Ctrl+Z in the emptied line");
+  await js(`document.querySelector("main form input").focus()`);
+  await type("x");
+  await press("z", 2);
+  await sleep(400);
+  assert.equal(await left(), 1, "typed text is the field's own to undo");
+  await press("Escape");
+  await js(`document.querySelector('[data-region="page"]').focus()`);
+  for (let i = 1; i < gone; i++) {
+    await press("z", 2);
+    await sleep(200);
+  }
+  assert.deepEqual(await titles(), before, "all are back");
   console.log("ok editing");
 });
 
-await withApp(at("in-lesson", "university"), async (app) => {
+withApp(at("in-lesson", "university"), async (app) => {
   const { js, click, shot, press, sleep } = app;
   await wholeTiles(app, "university");
   await click(nav("/absences"));
@@ -579,7 +611,7 @@ await withApp(at("in-lesson", "university"), async (app) => {
 });
 
 // Synthetic cases no fixture holds: the app's own answers, rewritten on the way in.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sleep, press }) => {
+withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sleep, press }) => {
   const fake = () =>
     js(`
       const real = window.fetch.bind(window);
@@ -682,13 +714,13 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sl
   console.log("ok synthetic");
 });
 
-await withApp(at("in-lesson", "elementary"), async (app) => {
+withApp(at("in-lesson", "elementary"), async (app) => {
   await wholeTiles(app, "elementary");
   console.log("ok elementary");
 });
 
 // Every page opened directly: while the day is not known yet, and when it cannot be read at all.
-await withApp(at("in-lesson"), async (app) => {
+withApp(at("in-lesson"), async (app) => {
   const { js, send, shot, sleep } = app;
   await wholeTiles(app, "secondary");
   const subject = await js(`document.querySelector('nav a[href^="/subject/"]').getAttribute("href")`);
@@ -729,7 +761,7 @@ await withApp(at("in-lesson"), async (app) => {
 
 // Counting all subjects together: one total, no limits anywhere. It is the setting of these two schools.
 for (const fixture of ["secondary", "elementary"]) {
-  await withApp(at("in-lesson", fixture), async ({ js, size, shot, sleep }) => {
+  withApp(at("in-lesson", fixture), async ({ js, size, shot, sleep }) => {
     await size(1440, 900);
     await js(`location.replace("/absences")`);
     await sleep(1200);
@@ -771,8 +803,77 @@ for (const fixture of ["secondary", "elementary"]) {
   });
 }
 
+// Updates, against the fake status of the back-end: from the first word at the foot to the restart that comes back.
+withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, size, click, shot, start, sleep, press }) => {
+  await size(1440, 900);
+  const foot = () => js(`document.querySelector("nav button.line")?.getAttribute("aria-label") ?? ""`);
+  const popover = () => js(`document.querySelector(".calm:popover-open")?.innerText ?? ""`);
+  const until = async (test, what) => { for (let i = 0; !(await test()); i++) { assert(i < 100, what); await sleep(100); } };
+  const use = async (text, within = ".calm") => {
+    await js(`(() => { const b = [...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}"); b.focus(); b.click(); })()`);
+    await sleep(300);
+  };
+  assert.equal(await foot(), "Update available, Tabula 1.4.0");
+  await js(`document.querySelector("nav button.line").focus()`);
+  await press("Enter");
+  await sleep(300);
+  assert(await js(`document.activeElement.matches(".calm")`), "the focus starts on the popover, not on a button");
+  await shot("update-available");
+  await press("Escape");
+  assert(await js(`document.activeElement.matches("nav button.line")`), "Escape gives the focus back");
+  await press("Enter");
+  await use("Download");
+  assert.match(await foot(), /^Downloading/);
+  await until(async () => /^Update ready/.test(await foot()), "ready after the download");
+  assert.match(await popover(), /Your notes are saved first/);
+  assert(await js(`document.activeElement !== document.body`), "the focus stays in the popover");
+  await use("Later");
+  assert.match(await foot(), /^Installs later/);
+  await click(nav("/tasks"));
+  await js(`(() => { const i = document.querySelector("main form input"); i.value = "Návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
+  await sleep(400);
+  assert.match(await js(`document.querySelector("dialog[open]").innerText`), /Save what you were writing/, "an open form is asked about");
+  await shot("update-unsaved");
+  await use("Don’t save", "dialog[open]");
+  await until(() => js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => s.error?.code === "busy")`), "the fake installation comes back");
+  // "Don't save" counted for that request only: what is typed since is asked about again, and after nine seconds it is "unsaved".
+  await js(`(() => { const i = document.querySelector("main form input"); i.value = "Druhý návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
+  await sleep(9500);
+  const later = await js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => [s.error?.code, !!document.querySelector("dialog[open]"), document.querySelector("[data-spoken=updates]").textContent])`);
+  assert.deepEqual(later.slice(0, 2), ["unsaved", true], "asked again");
+  assert(!/finishing something/.test(later[2]), "and not called “busy” while the question is open");
+  await use("Keep editing", "dialog[open]");
+  for (const locale of ["en", "sk"]) {
+    await start(locale);
+    for (const what of ["", "/updates", "/changes"]) {
+      await js(`location.replace("/settings${what}")`);
+      await sleep(900);
+      for (const [width, height] of [[1024, 640], [560, 640], [360, 400]]) {
+        await size(width, height);
+        await shot(`settings${what.replace("/", "-")}-${locale}-${width}`);
+      }
+      await size(1440, 900);
+    }
+    await js(`location.replace("/settings/updates")`);
+    await sleep(900);
+    const switches = () => js(`[...document.querySelectorAll("[role=switch]")].map((b) => b.ariaChecked + (b.ariaDisabled ? " blocked" : "")).join()`);
+    await js(`document.querySelectorAll("[role=switch]")[1].click()`);
+    await sleep(300);
+    const chosen = await switches();
+    await js(`document.querySelectorAll("[role=switch]")[0].click()`);
+    await sleep(300);
+    assert.equal(await switches(), "false,false blocked", "installing by itself needs the daily look");
+    await js(`document.querySelectorAll("[role=switch]")[0].click()`);
+    await sleep(300);
+    assert.equal(await switches(), chosen, "the earlier choice comes back");
+  }
+  console.log("ok updates");
+});
+
 // The focus never falls out of the window: after every action that takes away its own button.
-await withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
+withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
   await size(1440, 900);
   const held = () => js(`(() => { const e = document.activeElement; return e === document.body ? "" : (e.getAttribute("aria-label") ?? e.textContent).trim().slice(0, 40) || e.dataset.region; })()`);
   const said = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
@@ -809,7 +910,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
   console.log("ok focus");
 });
 
-await withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
+withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   await shot("empty-today");
   for (const path of ["/timetable", "/tasks", "/exams"]) {
     await click(nav(path));
@@ -817,3 +918,5 @@ await withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   }
   console.log("ok empty");
 });
+
+for (const [key, runs] of checks) await startApp(JSON.parse(key), runs);

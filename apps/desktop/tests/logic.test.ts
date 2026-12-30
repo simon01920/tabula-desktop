@@ -239,6 +239,14 @@ test("every key the views use exists", () => {
     "tasks.priority": "high urgent",
     "timetable.view": "grid timeBlocks day list",
     "subject.colour": "red orange yellow green teal cyan blue indigo purple pink brown gray",
+    "updates.channel": "stable beta",
+    "updates.link": "all fixed means",
+    "updates.foot": "available downloading ready scheduled preparing offline failed verification diskSpace manual needed",
+    "updates.text": "metered notWritable repeatedFailure keys",
+    "updates.text.offline": "daily hand",
+    "updates.do": "tryNow tryAgain retry downloadAgain",
+    "updates.daily": "on off",
+    "updates.automatic": "on off blocked",
     "edit.refused": "invalid notFound deleted inUse lastTimetable archived rejected",
     // Looked up with `has`: a code without a text falls back.
     "edit.problem": "titleMissing nameMissing subjectMissing nothingChanged endNotAfterStart notStarted invalid",
@@ -249,7 +257,7 @@ test("every key the views use exists", () => {
   const spaces = new Set([...Object.keys(texts).map((key) => key.split(".")[0]), "nav", "error"]);
   // "palette.classic.color" is a name that the data keeps, not a text.
   const notKeys = ["lesson.status", "schedule.change", "tasks.kind", "tasks.priority", "exams.kind", "timetable.turned", "timetable.view", "tasks.view", "subject.view"];
-  for (const folder of ["lib/views/", "lib/shell/", "lib/ui/", "routes/"]) {
+  for (const folder of ["lib/views/", "lib/shell/", "lib/ui/", "lib/updates/", "routes/"]) {
     for (const file of readdirSync(new URL(folder, source), { recursive: true, encoding: "utf8" }).filter((name) => /\.(svelte|ts)$/.test(name))) {
       const code = readFileSync(new URL(folder + file.replaceAll("\\", "/"), source), "utf8");
       for (const [, key] of code.matchAll(/["'`]([a-zA-Z]\w*(?:\.\w+)+)["'`]/g)) {

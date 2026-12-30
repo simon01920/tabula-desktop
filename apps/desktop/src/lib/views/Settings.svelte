@@ -1,0 +1,48 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { absences, appInfo } from "../commands";
+  import { languages, type Locale } from "../i18n/core";
+  import { getLocale, langOf, setLocale, t } from "../i18n/index.svelte";
+  import { getMaterial, getTheme, setMaterial, setTheme, type Material, type Theme } from "../shell/theme.svelte";
+  import Card from "../ui/Card.svelte";
+  import Icon from "../ui/Icon.svelte";
+  import Segmented from "../ui/Segmented.svelte";
+  import Switch from "../ui/Switch.svelte";
+  import { load } from "./load.svelte";
+  import { trackAbsences } from "./planner.svelte";
+
+  const absent = load(absences, 60_000);
+  const info = load(appInfo, 3_600_000);
+  const tracks = $derived(absent.data?.summary?.trackingEnabled);
+  const named = <T extends string>(items: [T, string][]) => items.map(([value, key]) => ({ value, text: t(key), lang: langOf(key) }));
+  const themes = $derived(named<Theme>([["system", "settings.theme.system"], ["light", "settings.theme.light"], ["dark", "settings.theme.dark"]]));
+  const materials = $derived(named<Material>([["system", "settings.theme.system"], ["glass", "settings.transparency.glass"], ["solid", "settings.transparency.solid"]]));
+</script>
+
+<svelte:head><title>{t("settings.title")} – Tabula</title></svelte:head>
+
+<div class="pad">
+  <div class="settings">
+    <h1 lang={langOf("settings.title")}>{t("settings.title")}</h1>
+    <Card>
+      <div class="setting"><b class="grow" lang={langOf("settings.theme")}>{t("settings.theme")}</b><Segmented label={t("settings.theme")} options={themes} value={getTheme()} onpick={setTheme} /></div>
+      <div class="setting"><b class="grow" lang={langOf("settings.transparency")}>{t("settings.transparency")}</b><Segmented label={t("settings.transparency")} options={materials} value={getMaterial()} onpick={setMaterial} /></div>
+      <label class="setting">
+        <b class="grow">{t("settings.language.title")}</b>
+        <select value={getLocale()} onchange={(event) => setLocale(event.currentTarget.value as Locale)}>
+          {#each Object.entries(languages) as [code, [name]] (code)}<option value={code} lang={code}>{name}</option>{/each}
+        </select>
+      </label>
+      {#if tracks !== undefined}
+        <div class="setting"><b class="grow" id="track" lang={langOf("absences.track")}>{t("absences.track")}</b><Switch isOn={tracks} labelledby="track" onclick={() => trackAbsences(!tracks)} /></div>
+      {/if}
+      <a class="setting" href={resolve("/settings/[[what]]", { what: "updates" })}>
+        <span class="grow"><b lang={langOf("settings.updates")}>{t("settings.updates")}</b>{#if info.data}<span class="q num">Tabula {info.data.version}{info.data.profile === "debug" ? " debug" : ""}</span>{/if}</span><Icon name="forward" />
+      </a>
+    </Card>
+  </div>
+</div>
+
+<style>
+  select { height: 32px; max-width: 100%; padding: 0 10px; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); }
+</style>

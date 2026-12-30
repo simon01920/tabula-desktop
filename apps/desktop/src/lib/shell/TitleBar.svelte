@@ -7,17 +7,21 @@
   import type { Countdown } from "./countdown";
   import LessonCountdown from "./LessonCountdown.svelte";
   import Reminders from "./Reminders.svelte";
+  import Dot from "../ui/Dot.svelte";
+  import { updates } from "../updates/updates.svelte";
   import { shell } from "./shell.svelte";
   import WindowControls from "./WindowControls.svelte";
 
   /** `mac`: the system draws its own three buttons at the left, so ours are left out and the bar keeps their place free. */
   let { mac, countdown }: { mac: boolean; countdown?: Countdown } = $props();
+  /** While the sidebar is closed, its button says that an update asks for something. */
+  const asking = $derived(!shell.sidebarOpen && updates.foot?.isAsking ? t(updates.foot.key) : "");
 </script>
 
 <!-- "deep": every spot of the bar that is not a control moves the window. -->
 <header class={{ mac }} data-tauri-drag-region="deep">
   <div>
-    <Button kind="icon" icon="sidebar" label={t("nav.sidebar")} lang={langOf("nav.sidebar")} data-toggle="sidebar" aria-keyshortcuts={mac ? "Control+Meta+S" : "Alt+Shift+S"} onclick={() => shell.toggleSidebar()} />
+    <Button kind="icon" icon="sidebar" label={asking ? `${t("nav.sidebar")}, ${asking}` : t("nav.sidebar")} lang={langOf("nav.sidebar")} data-toggle="sidebar" aria-keyshortcuts={mac ? "Control+Meta+S" : "Alt+Shift+S"} onclick={() => shell.toggleSidebar()}>{#if asking}<Dot corner />{/if}</Button>
     {#if countdown && !shell.sidebarOpen}<span class="countdown"><LessonCountdown now={countdown} compact /></span>{/if}
     <Button kind="icon" icon="back" label={t("nav.back")} lang={langOf("nav.back")} data-bar="history" disabled={!shell.canGoBack} aria-keyshortcuts={mac ? "Meta+[" : "Alt+ArrowLeft"} onclick={() => history.back()} />
     <Button kind="icon" icon="forward" label={t("nav.forward")} lang={langOf("nav.forward")} data-bar="history" disabled={!shell.canGoForward} aria-keyshortcuts={mac ? "Meta+]" : "Alt+ArrowRight"} onclick={() => history.forward()} />
@@ -34,7 +38,7 @@
 
 <style>
   /* After the page in the document, so that Tab reaches the content first. */
-  header { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 440px) minmax(0, 1fr); align-items: center; gap: 12px; padding-left: 12px; position: relative; z-index: 30; user-select: none; }
+  header { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 440px) minmax(0, 1fr); align-items: center; gap: 12px; padding-left: 12px; position: relative; z-index: 30; height: 50px; user-select: none; }
   .mac { padding-left: 78px; padding-right: 12px; }
   div { display: flex; align-items: center; gap: 2px; min-width: 0; height: 100%; }
   div:last-child { justify-content: flex-end; }

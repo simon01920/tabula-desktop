@@ -2,7 +2,7 @@
   import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { tick, type Snippet } from "svelte";
-  import { region as place, t } from "../i18n/index.svelte";
+  import { getLocale, region as place, t } from "../i18n/index.svelte";
   import Panel from "../ui/Panel.svelte";
   import Toast from "../ui/Toast.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
@@ -12,8 +12,12 @@
   import { load } from "../views/load.svelte";
   import { keepFocus } from "../views/nav";
   import { planner } from "../views/planner.svelte";
+  import SecurityBanner from "../updates/SecurityBanner.svelte";
+  import Unsaved from "../updates/Unsaved.svelte";
+  import { updates } from "../updates/updates.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
+  import { OwnUndo } from "./ownUndo";
   import ResizeHandle from "./ResizeHandle.svelte";
   import { shell, SIDEBAR } from "./shell.svelte";
   import Sidebar from "./Sidebar.svelte";
@@ -39,6 +43,9 @@
   const spoken = $derived(
     now ? `${now.isBreak ? t("countdown.break") : now.lesson.subject.name}, ${t("today.hero.until", formatTime(place(), now.isBreak ? now.lesson.startTime : now.lesson.endTime))}` : "",
   );
+
+  $effect(() => updates.ask(getLocale()));
+  let banner = $state(0);
 
   beforeNavigate(() => shell.leaving(scroller?.scrollTop ?? 0));
   afterNavigate(async (navigation) => {
@@ -69,15 +76,10 @@
     if (had && !region(name)) document.querySelector<HTMLElement>(`[data-toggle="${name}"]`)?.focus();
   }
   function otherRegion(step: number) {
-    const names = ["sidebar", "page", "inspector", "toast"].filter(region);
+    const names = ["banner", "sidebar", "page", "inspector", "toast"].filter(region);
     const at = names.findIndex(inside);
     enter(names[(at < 0 ? (step > 0 ? 0 : names.length - 1) : at + step + names.length) % names.length]);
   }
-  async function openSettings() {
-    if (!shell.sidebarOpen) await toggle("sidebar");
-    document.getElementById("settings")?.click();
-  }
-
   /** docs/specs/SHORTCUTS.md §2, as far as the commands exist. */
   function command(event: KeyboardEvent): (() => unknown) | undefined {
     const { code, key, altKey: alt, shiftKey: shift } = event;
@@ -93,7 +95,7 @@
     if (mac ? main && (key === "[" || (other && key === "ArrowLeft")) : alt && !main && !shift && key === "ArrowLeft") return () => shell.canGoBack && history.back();
     if (mac ? main && (key === "]" || (other && key === "ArrowRight")) : alt && !main && !shift && key === "ArrowRight") return () => shell.canGoForward && history.forward();
     // By the letter: Z and Y change places on Slovak, Czech and German keyboards. Text fields keep their own undo.
-    if (main && !other && !alt && !document.activeElement?.matches("input:not([type=checkbox]), textarea, [contenteditable]")) {
+    if (main && !other && !alt && !(document.activeElement?.matches("input:not([type=checkbox]), textarea, [contenteditable]") && ownUndo.has(document.activeElement as HTMLInputElement))) {
       const letter = key.toLowerCase();
       if (letter === "z") return () => (shift ? planner.redo() : planner.undo());
       if (letter === "y" && !shift && !mac) return () => planner.redo();
@@ -106,8 +108,9 @@
     if (code === "Digit4") return () => goto(resolve("/exams"));
     if (key === "k") return () => goto(resolve("/soon/[what]", { what: "search" }));
     if (key === "n") return () => goto(resolve("/soon/[what]", { what: "new" }));
-    if (key === ",") return openSettings;
+    if (key === ",") return () => goto(resolve("/settings/[[what]]", {}));
   }
+  const ownUndo = new OwnUndo();
   function onkeydown(event: KeyboardEvent) {
     const run = event.defaultPrevented || document.querySelector("dialog[open]") ? undefined : command(event);
     if (!run) return;
@@ -127,10 +130,10 @@
   }
 </script>
 
-<svelte:window bind:innerWidth={shell.width} {onkeydown} {onpointerdown} ondragover={refuseFiles} ondrop={refuseFiles} />
+<svelte:window bind:innerWidth={shell.width} {onkeydown} {onpointerdown} oninput={(event) => ownUndo.typed(event.target as HTMLInputElement)} ondragover={refuseFiles} ondrop={refuseFiles} />
 
 <Backdrop />
-<div class="app" style:--side-w="{shell.sidebarWidth}px" style:--left={shell.sidebarOpen && !shell.sidebarFloats ? "var(--side-w)" : "0px"} style:--right={shell.inspectorOpen && !shell.inspectorFloats ? "306px" : "0px"}>
+<div class="app" style:--top="{banner ? 60 + banner : 50}px" style:--side-w="{shell.sidebarWidth}px" style:--left={shell.sidebarOpen && !shell.sidebarFloats ? "var(--side-w)" : "0px"} style:--right={shell.inspectorOpen && !shell.inspectorFloats ? "306px" : "0px"}>
   {#if shell.sidebarOpen}
     <Sidebar today={day.data} countdown={now} />
     {#if !shell.sidebarFloats}<ResizeHandle label={t("nav.resize")} width={shell.sidebarWidth} {...SIDEBAR} onresize={(width) => shell.resizeSidebar(width)} />{/if}
@@ -144,13 +147,16 @@
     </aside>
   {/if}
   <TitleBar {mac} countdown={now} />
+  {#if updates.status?.security}<SecurityBanner status={updates.status} security={updates.status.security} bind:height={banner} />{/if}
   <p class="hidden" role="status">{spoken}</p>
+  <p class="hidden" role="status" data-spoken="updates">{updates.spoken}</p>
+  <Unsaved />
   <Toast />
 </div>
 <Tooltip />
 
 <style>
-  .app { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); grid-template-rows: 50px minmax(0, 1fr); position: relative; height: 100vh; overflow: hidden; background: var(--pane); backdrop-filter: var(--blur); }
+  .app { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); grid-template-rows: var(--top) minmax(0, 1fr); position: relative; height: 100vh; overflow: hidden; background: var(--pane); backdrop-filter: var(--blur); }
   main { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
   main:focus-visible { outline-offset: -2px; border-radius: 12px; }
   .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; }
@@ -165,7 +171,7 @@
   aside:focus-visible > :global(div) { outline: 2px solid var(--ink); outline-offset: -2px; }
   .body { padding: 16px 17px 60px; }
   /* In a grid even a fixed box is placed inside its grid area, so it gives that up. */
-  .floats { grid-area: auto; position: fixed; right: 0; top: 50px; bottom: 0; width: 306px; z-index: 20; }
+  .floats { grid-area: auto; position: fixed; right: 0; top: var(--top); bottom: 0; width: 306px; z-index: 20; }
   @media (max-width: 599px) { .floats { width: 100%; padding-left: 12px; } }
   @media (prefers-reduced-motion: no-preference) {
     .floats { animation: enter 0.2s var(--drawer); }

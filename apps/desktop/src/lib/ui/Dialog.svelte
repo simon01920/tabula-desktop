@@ -25,6 +25,11 @@
   const id = $props.id();
   let node: HTMLDialogElement;
   let busy = $state(false);
+  /** Something was typed or chosen: an update asks before it closes the app (updates/drafts.ts). */
+  let isDraft = $state(false);
+  const touch = (event: Event) => {
+    if (event.type !== "click" || (event.target as Element).closest("button")) isDraft = true;
+  };
 
   const open = (dialog: HTMLDialogElement) => {
     node = dialog;
@@ -45,9 +50,10 @@
 
 <dialog aria-labelledby={id} {onclose} {@attach open}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Ctrl+Enter sends the form from any of its fields) -->
-  <form novalidate onsubmit={submit} onkeydown={(event) => event.key === "Enter" && (event.ctrlKey || event.metaKey) && submit(event)}>
+  <form novalidate data-draft={isDraft ? "" : undefined} onsubmit={submit} onkeydown={(event) => event.key === "Enter" && (event.ctrlKey || event.metaKey) && submit(event)}>
     <h2 {id}>{title}</h2>
-    <div class="body">
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (only notes that a control was used) -->
+    <div class="body" oninput={touch} onchange={touch} onclick={touch}>
     {#if note}<p class="note" role="status" lang={langOf(note)}><Icon name="change" /><span>{t(note)}</span></p>{/if}
     <div class="fields">{@render children()}</div>
     </div>

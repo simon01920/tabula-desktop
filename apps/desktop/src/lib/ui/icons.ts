@@ -80,5 +80,10 @@ export const icons = {
   over: '<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3zM9 9l6 6M15 9l-6 6"/>',
   fine: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.7"/>',
   warning: '<path d="M12 3.5 2.5 20h19zM12 10v4M12 17h.01"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  offline: '<path d="M9 5.5A6 6 0 0 1 16.5 10H17a4.5 4.5 0 0 1 3.3 7.5M17 19H8a5.5 5.5 0 0 1-2-10.6M3 3l18 18"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6z"/><path d="M12 8.5v4M12 15.5h.01"/>',
+  unverified: '<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>',
+  disk: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13l2-7.5A2 2 0 0 1 9 4h6a2 2 0 0 1 2 1.5L19 13M16.5 16.5h.01"/>',
 } as const;
 export type IconName = keyof typeof icons;

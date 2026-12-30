@@ -1,21 +1,21 @@
 # Desktop-only interface texts
 
-317 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+409 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk, cs | proposed, awaiting the owner's review |
-| de | **untranslated**: all 314 show the English text |
-| fr | **untranslated**: all 314 show the English text |
-| hu | **untranslated**: all 314 show the English text |
-| ja | **untranslated**: all 314 show the English text |
-| pl | **untranslated**: all 314 show the English text |
-| ro | **untranslated**: all 314 show the English text |
-| sr | **untranslated**: all 314 show the English text |
-| sr-Latn | **untranslated**: all 314 show the English text |
-| uk | **untranslated**: all 314 show the English text |
-| zh-Hans | **untranslated**: all 314 show the English text |
+| de | **untranslated**: all 406 show the English text |
+| fr | **untranslated**: all 406 show the English text |
+| hu | **untranslated**: all 406 show the English text |
+| ja | **untranslated**: all 406 show the English text |
+| pl | **untranslated**: all 406 show the English text |
+| ro | **untranslated**: all 406 show the English text |
+| sr | **untranslated**: all 406 show the English text |
+| sr-Latn | **untranslated**: all 406 show the English text |
+| uk | **untranslated**: all 406 show the English text |
+| zh-Hans | **untranslated**: all 406 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -357,6 +357,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored | Hodina obnovená |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed | Mimoriadna hodina odstránená |
 | `edit.done.exam.graded` | Grade added, exam marked done | Známka pridaná, skúška označená ako hotová |
+| `settings.updates` | Updates | Aktualizácie |
+| `updates.foot.available` | Update available | Nová verzia |
+| `updates.foot.downloading` | Downloading | Sťahuje sa |
+| `updates.foot.ready` | Update ready | Nová verzia čaká |
+| `updates.foot.scheduled` | Installs later | Inštalácia neskôr |
+| `updates.foot.preparing` | Preparing the update | Pripravuje sa |
+| `updates.foot.offline` | Waiting for internet | Čaká na internet |
+| `updates.foot.failed` | Update failed | Neaktualizované |
+| `updates.foot.verification` | Not installed | Nenainštalované |
+| `updates.foot.diskSpace` | Low disk space | Málo miesta |
+| `updates.foot.manual` | Update by hand | Ručná inštalácia |
+| `updates.foot.needed` | Update needed | Aktualizujte |
+| `updates.head.available` | Tabula %@ is available | Tabula %@ je dostupná |
+| `updates.head.downloading` | Downloading Tabula %@ | Sťahuje sa Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready | Tabula %@ je pripravená |
+| `updates.head.offline` | No connection | Bez pripojenia |
+| `updates.head.download` | The download stopped | Sťahovanie sa zastavilo |
+| `updates.head.check` | Tabula could not check for updates | Aktualizácie sa nepodarilo vyhľadať |
+| `updates.head.clock` | Check the date of this computer | Skontrolujte dátum v tomto počítači |
+| `updates.head.verification` | The update could not be verified | Aktualizáciu sa nepodarilo overiť |
+| `updates.head.diskSpace` | Not enough disk space | Na disku nie je dosť miesta |
+| `updates.head.installer` | The update didn’t work | Aktualizácia sa nepodarila |
+| `updates.head.blocked` | Your security software stopped the update | Aktualizáciu zastavil bezpečnostný program |
+| `updates.head.needed` | Tabula %@ closes a security problem | Tabula %@ opravuje bezpečnostný problém |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. | Nainštaluje sa, keď Tabulu ukončíte, alebo neskôr, keď je jej okno zavreté. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. | Aktualizácia čaká. Tabula to skúsi znova sama, keď budete online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. | Aktualizácia čaká. Skontrolujte ju znova, kedy chcete. |
+| `updates.text.kept` | You still have version %@ and can keep working. | Stále máte verziu %@ a môžete pracovať ďalej. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. | Tabula nemohla potvrdiť, že súbor je pravý, preto ho nenainštalovala. Nič sa nezmenilo. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. | Aktualizácia potrebuje %1$@. Na tomto disku je voľných %2$@. |
+| `updates.text.lost` | Nothing was lost. | Nič sa nestratilo. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. | Tabula ešte niečo dokončuje. Skúste to o chvíľu znova. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. | %@. Vaše poznámky zostanú otvorené a najprv sa uložia. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. | Tabula nemôže zapisovať do priečinka, v ktorom je nainštalovaná. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. | Aktualizácia zlyhala dvakrát, preto to Tabula už neskúša. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. | Táto verzia už nevie potvrdiť, že aktualizácia je pravá. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. | Každá aktualizácia má podpis, ktorý vieme vytvoriť iba my. Podpis tohto súboru nesedel: cestou sa poškodil alebo ho niekto zmenil. Súbor bol odstránený. |
+| `updates.size.of` | %1$@ of %2$@ | %1$@ z %2$@ |
+| `updates.saved` | Your notes are saved first. | Vaše poznámky sa najprv uložia. |
+| `updates.working` | You can keep working | Môžete pracovať ďalej |
+| `updates.link.all` | All changes | Všetky zmeny |
+| `updates.link.means` | What this means | Čo to znamená |
+| `updates.link.fixed` | What was fixed | Čo sa opravilo |
+| `updates.do.close` | Close | Zavrieť |
+| `updates.do.later` | Later | Neskôr |
+| `updates.do.download` | Download | Stiahnuť |
+| `updates.do.restart` | Restart to update | Reštartovať a aktualizovať |
+| `updates.do.restartNow` | Restart now | Reštartovať teraz |
+| `updates.do.tryNow` | Try now | Skúsiť teraz |
+| `updates.do.retry` | Retry | Skúsiť znova |
+| `updates.do.tryAgain` | Try again | Skúsiť znova |
+| `updates.do.downloadAgain` | Download again | Stiahnuť znova |
+| `updates.do.page` | Download page | Stránka na stiahnutie |
+| `updates.do.now` | Update now | Aktualizovať teraz |
+| `updates.do.check` | Check for updates | Vyhľadať aktualizácie |
+| `updates.banner` | Security update needed. | Treba bezpečnostnú aktualizáciu. |
+| `updates.banner.name` | Security update | Bezpečnostná aktualizácia |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. | Verzia %@ opravuje bezpečnostný problém. Čítať a písať môžete ako zvyčajne, ale online funkcie sú vypnuté, kým neaktualizujete. |
+| `updates.banner.offline` | The update needs the internet once. | Aktualizácia potrebuje raz internet. |
+| `updates.done` | Updated to %@ | Aktualizované na %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed | Aktualizované na %@, kým bolo okno zavreté |
+| `updates.news` | What’s new | Čo je nové |
+| `updates.news.text` | Changes in %@ and earlier versions | Zmeny vo verzii %@ a starších |
+| `updates.news.none` | No changes are listed yet. | Zatiaľ tu nie sú žiadne zmeny. |
+| `updates.line.checking` | Checking for updates | Vyhľadávajú sa aktualizácie |
+| `updates.line.current` | You are up to date, checked a minute ago | Máte najnovšiu verziu, kontrola pred minútou |
+| `updates.line.current.at` | You are up to date, checked %@ | Máte najnovšiu verziu, kontrola %@ |
+| `updates.line.last` | Last checked %@ | Posledná kontrola %@ |
+| `updates.line.never` | Not checked yet | Zatiaľ bez kontroly |
+| `updates.line.noNews` | No news since %@ | Žiadne správy od %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ | Verzia %1$@ je dostupná, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ | Sťahuje sa, %1$@ z %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. | Táto kópia Tabuly sa neaktualizuje sama. |
+| `updates.moment` | %1$@ at %2$@ | %1$@ o %2$@ |
+| `updates.daily` | Look for updates once a day | Raz za deň hľadať aktualizácie |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. | GitHub vidí vašu internetovú adresu. Žiadne meno, žiadny účet, nič o vašich poznámkach. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. | Bez toho vás Tabula nemôže upozorniť na bezpečnostné problémy. Stále môžete kontrolovať ručne. |
+| `updates.automatic` | Install updates automatically | Inštalovať aktualizácie automaticky |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. | Sťahuje sa na pozadí. Nainštaluje sa pri ukončení alebo neskôr, keď je okno zavreté. Tabula sa nikdy nereštartuje, kým ju používate. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. | Tabula vám povie o aktualizácii a počká, kým ju stiahnete. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. | Ak to chcete použiť, zapnite „Raz za deň hľadať aktualizácie“. |
+| `updates.channel` | Channel | Kanál |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. | Beta dostáva novinky prvá a môže mať chyby. Ak sa vrátite na Stabilný, táto verzia vám zostane, kým ju Stabilný nedobehne. |
+| `updates.channel.stable` | Stable | Stabilný |
+| `updates.channel.beta` | Beta | Beta verzia |
+| `updates.unsaved` | Save what you were writing? | Uložiť, čo ste písali? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. | Tabula sa musí na chvíľu zavrieť, aby sa aktualizovala. |
+| `updates.unsaved.discard` | Don’t save | Neuložiť |
+| `updates.unsaved.keep` | Keep editing | Upravovať ďalej |
+| `updates.head.preparing` | Preparing the update | Pripravuje sa aktualizácia |
+| `updates.head.manual` | Update by hand | Aktualizujte ručne |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. | Toto pripojenie môže byť spoplatnené, preto Tabula čaká na vás. |
 
 ## cs (awaiting review)
 
@@ -676,6 +768,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored | Hodina obnovena |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed | Mimořádná hodina odstraněna |
 | `edit.done.exam.graded` | Grade added, exam marked done | Známka přidána, zkouška označena jako hotová |
+| `settings.updates` | Updates | Aktualizace |
+| `updates.foot.available` | Update available | Nová verze |
+| `updates.foot.downloading` | Downloading | Stahuje se |
+| `updates.foot.ready` | Update ready | Nová verze čeká |
+| `updates.foot.scheduled` | Installs later | Instalace později |
+| `updates.foot.preparing` | Preparing the update | Připravuje se |
+| `updates.foot.offline` | Waiting for internet | Čeká na internet |
+| `updates.foot.failed` | Update failed | Neaktualizováno |
+| `updates.foot.verification` | Not installed | Nenainstalováno |
+| `updates.foot.diskSpace` | Low disk space | Málo místa |
+| `updates.foot.manual` | Update by hand | Ruční instalace |
+| `updates.foot.needed` | Update needed | Aktualizujte |
+| `updates.head.available` | Tabula %@ is available | Tabula %@ je dostupná |
+| `updates.head.downloading` | Downloading Tabula %@ | Stahuje se Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready | Tabula %@ je připravena |
+| `updates.head.offline` | No connection | Bez připojení |
+| `updates.head.download` | The download stopped | Stahování se zastavilo |
+| `updates.head.check` | Tabula could not check for updates | Aktualizace se nepodařilo vyhledat |
+| `updates.head.clock` | Check the date of this computer | Zkontrolujte datum v tomto počítači |
+| `updates.head.verification` | The update could not be verified | Aktualizaci se nepodařilo ověřit |
+| `updates.head.diskSpace` | Not enough disk space | Na disku není dost místa |
+| `updates.head.installer` | The update didn’t work | Aktualizace se nezdařila |
+| `updates.head.blocked` | Your security software stopped the update | Aktualizaci zastavil bezpečnostní program |
+| `updates.head.needed` | Tabula %@ closes a security problem | Tabula %@ opravuje bezpečnostní problém |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. | Nainstaluje se, až Tabulu ukončíte, nebo později, když je její okno zavřené. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. | Aktualizace čeká. Tabula to zkusí znovu sama, až budete online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. | Aktualizace čeká. Zkontrolujte ji znovu, kdy chcete. |
+| `updates.text.kept` | You still have version %@ and can keep working. | Stále máte verzi %@ a můžete pracovat dál. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. | Tabula nemohla potvrdit, že soubor je pravý, proto ho nenainstalovala. Nic se nezměnilo. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. | Aktualizace potřebuje %1$@. Na tomto disku je volných %2$@. |
+| `updates.text.lost` | Nothing was lost. | Nic se neztratilo. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. | Tabula ještě něco dokončuje. Zkuste to za chvíli znovu. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. | %@. Vaše poznámky zůstanou otevřené a nejdřív se uloží. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. | Tabula nemůže zapisovat do složky, ve které je nainstalovaná. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. | Aktualizace selhala dvakrát, proto to Tabula už nezkouší. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. | Tato verze už neumí potvrdit, že je aktualizace pravá. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. | Každá aktualizace má podpis, který umíme vytvořit jen my. Podpis tohoto souboru neseděl: cestou se poškodil, nebo ho někdo změnil. Soubor byl odstraněn. |
+| `updates.size.of` | %1$@ of %2$@ | %1$@ z %2$@ |
+| `updates.saved` | Your notes are saved first. | Vaše poznámky se nejdřív uloží. |
+| `updates.working` | You can keep working | Můžete pracovat dál |
+| `updates.link.all` | All changes | Všechny změny |
+| `updates.link.means` | What this means | Co to znamená |
+| `updates.link.fixed` | What was fixed | Co se opravilo |
+| `updates.do.close` | Close | Zavřít |
+| `updates.do.later` | Later | Později |
+| `updates.do.download` | Download | Stáhnout |
+| `updates.do.restart` | Restart to update | Restartovat a aktualizovat |
+| `updates.do.restartNow` | Restart now | Restartovat teď |
+| `updates.do.tryNow` | Try now | Zkusit teď |
+| `updates.do.retry` | Retry | Zkusit znovu |
+| `updates.do.tryAgain` | Try again | Zkusit znovu |
+| `updates.do.downloadAgain` | Download again | Stáhnout znovu |
+| `updates.do.page` | Download page | Stránka ke stažení |
+| `updates.do.now` | Update now | Aktualizovat teď |
+| `updates.do.check` | Check for updates | Vyhledat aktualizace |
+| `updates.banner` | Security update needed. | Je třeba bezpečnostní aktualizace. |
+| `updates.banner.name` | Security update | Bezpečnostní aktualizace |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. | Verze %@ opravuje bezpečnostní problém. Číst a psát můžete jako obvykle, ale online funkce jsou vypnuté, dokud neaktualizujete. |
+| `updates.banner.offline` | The update needs the internet once. | Aktualizace potřebuje jednou internet. |
+| `updates.done` | Updated to %@ | Aktualizováno na %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed | Aktualizováno na %@, když bylo okno zavřené |
+| `updates.news` | What’s new | Co je nového |
+| `updates.news.text` | Changes in %@ and earlier versions | Změny ve verzi %@ a starších |
+| `updates.news.none` | No changes are listed yet. | Zatím tu nejsou žádné změny. |
+| `updates.line.checking` | Checking for updates | Vyhledávají se aktualizace |
+| `updates.line.current` | You are up to date, checked a minute ago | Máte nejnovější verzi, kontrola před minutou |
+| `updates.line.current.at` | You are up to date, checked %@ | Máte nejnovější verzi, kontrola %@ |
+| `updates.line.last` | Last checked %@ | Poslední kontrola %@ |
+| `updates.line.never` | Not checked yet | Zatím bez kontroly |
+| `updates.line.noNews` | No news since %@ | Žádné zprávy od %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ | Verze %1$@ je dostupná, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ | Stahuje se, %1$@ z %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. | Tato kopie Tabuly se neaktualizuje sama. |
+| `updates.moment` | %1$@ at %2$@ | %1$@ v %2$@ |
+| `updates.daily` | Look for updates once a day | Jednou denně hledat aktualizace |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. | GitHub vidí vaši internetovou adresu. Žádné jméno, žádný účet, nic o vašich poznámkách. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. | Bez toho vás Tabula nemůže upozornit na bezpečnostní problémy. Stále můžete kontrolovat ručně. |
+| `updates.automatic` | Install updates automatically | Instalovat aktualizace automaticky |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. | Stahuje se na pozadí. Nainstaluje se při ukončení, nebo později, když je okno zavřené. Tabula se nikdy nerestartuje, když ji používáte. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. | Tabula vám o aktualizaci řekne a počká, až ji stáhnete. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. | Chcete-li to použít, zapněte „Jednou denně hledat aktualizace“. |
+| `updates.channel` | Channel | Kanál |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. | Beta dostává novinky první a může mít chyby. Pokud se vrátíte na Stabilní, tato verze vám zůstane, dokud ji Stabilní nedožene. |
+| `updates.channel.stable` | Stable | Stabilní |
+| `updates.channel.beta` | Beta | Beta verze |
+| `updates.unsaved` | Save what you were writing? | Uložit, co jste psali? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. | Tabula se musí na chvíli zavřít, aby se aktualizovala. |
+| `updates.unsaved.discard` | Don’t save | Neukládat |
+| `updates.unsaved.keep` | Keep editing | Upravovat dál |
+| `updates.head.preparing` | Preparing the update | Připravuje se aktualizace |
+| `updates.head.manual` | Update by hand | Aktualizujte ručně |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. | Toto připojení může být zpoplatněné, proto Tabula čeká na vás. |
 
 ## de (untranslated)
 
@@ -995,6 +1179,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## fr (untranslated)
 
@@ -1314,6 +1590,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## hu (untranslated)
 
@@ -1633,6 +2001,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## ja (untranslated)
 
@@ -1952,6 +2412,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## pl (untranslated)
 
@@ -2271,6 +2823,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## ro (untranslated)
 
@@ -2590,6 +3234,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## sr (untranslated)
 
@@ -2909,6 +3645,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## sr-Latn (untranslated)
 
@@ -3228,6 +4056,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## uk (untranslated)
 
@@ -3547,6 +4467,98 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
 ## zh-Hans (untranslated)
 
@@ -3866,3 +4878,95 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.lesson.restored` | Lesson restored |
 | `edit.done.lesson.extraRemoved` | Extra lesson removed |
 | `edit.done.exam.graded` | Grade added, exam marked done |
+| `settings.updates` | Updates |
+| `updates.foot.available` | Update available |
+| `updates.foot.downloading` | Downloading |
+| `updates.foot.ready` | Update ready |
+| `updates.foot.scheduled` | Installs later |
+| `updates.foot.preparing` | Preparing the update |
+| `updates.foot.offline` | Waiting for internet |
+| `updates.foot.failed` | Update failed |
+| `updates.foot.verification` | Not installed |
+| `updates.foot.diskSpace` | Low disk space |
+| `updates.foot.manual` | Update by hand |
+| `updates.foot.needed` | Update needed |
+| `updates.head.available` | Tabula %@ is available |
+| `updates.head.downloading` | Downloading Tabula %@ |
+| `updates.head.ready` | Tabula %@ is ready |
+| `updates.head.offline` | No connection |
+| `updates.head.download` | The download stopped |
+| `updates.head.check` | Tabula could not check for updates |
+| `updates.head.clock` | Check the date of this computer |
+| `updates.head.verification` | The update could not be verified |
+| `updates.head.diskSpace` | Not enough disk space |
+| `updates.head.installer` | The update didn’t work |
+| `updates.head.blocked` | Your security software stopped the update |
+| `updates.head.needed` | Tabula %@ closes a security problem |
+| `updates.text.scheduled` | Installs when you quit Tabula, or later while its window is closed. |
+| `updates.text.offline.daily` | The update waits. Tabula tries again by itself when you are online. |
+| `updates.text.offline.hand` | The update waits. Check again when you want. |
+| `updates.text.kept` | You still have version %@ and can keep working. |
+| `updates.text.verification` | Tabula could not confirm that the file is genuine, so it was not installed. Nothing changed. |
+| `updates.text.diskSpace` | The update needs %1$@. %2$@ are free on this disk. |
+| `updates.text.lost` | Nothing was lost. |
+| `updates.text.busy` | Tabula is still finishing something. Try again in a moment. |
+| `updates.text.needed` | %@. Your notes stay open and are saved first. |
+| `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. |
+| `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. |
+| `updates.text.keys` | This version can no longer confirm that an update is genuine. |
+| `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. |
+| `updates.size.of` | %1$@ of %2$@ |
+| `updates.saved` | Your notes are saved first. |
+| `updates.working` | You can keep working |
+| `updates.link.all` | All changes |
+| `updates.link.means` | What this means |
+| `updates.link.fixed` | What was fixed |
+| `updates.do.close` | Close |
+| `updates.do.later` | Later |
+| `updates.do.download` | Download |
+| `updates.do.restart` | Restart to update |
+| `updates.do.restartNow` | Restart now |
+| `updates.do.tryNow` | Try now |
+| `updates.do.retry` | Retry |
+| `updates.do.tryAgain` | Try again |
+| `updates.do.downloadAgain` | Download again |
+| `updates.do.page` | Download page |
+| `updates.do.now` | Update now |
+| `updates.do.check` | Check for updates |
+| `updates.banner` | Security update needed. |
+| `updates.banner.name` | Security update |
+| `updates.banner.text` | Version %@ closes a security problem. You can read and write as usual, but online features are off until you update. |
+| `updates.banner.offline` | The update needs the internet once. |
+| `updates.done` | Updated to %@ |
+| `updates.done.closed` | Updated to %@ while the window was closed |
+| `updates.news` | What’s new |
+| `updates.news.text` | Changes in %@ and earlier versions |
+| `updates.news.none` | No changes are listed yet. |
+| `updates.line.checking` | Checking for updates |
+| `updates.line.current` | You are up to date, checked a minute ago |
+| `updates.line.current.at` | You are up to date, checked %@ |
+| `updates.line.last` | Last checked %@ |
+| `updates.line.never` | Not checked yet |
+| `updates.line.noNews` | No news since %@ |
+| `updates.line.available` | Version %1$@ is available, %2$@ |
+| `updates.line.downloading` | Downloading, %1$@ of %2$@ |
+| `updates.line.disabled` | This copy of Tabula does not update itself. |
+| `updates.moment` | %1$@ at %2$@ |
+| `updates.daily` | Look for updates once a day |
+| `updates.daily.on` | GitHub sees your internet address. No name, no account, nothing about your notes. |
+| `updates.daily.off` | Without this Tabula cannot tell you about security problems. You can still check by hand. |
+| `updates.automatic` | Install updates automatically |
+| `updates.automatic.on` | Downloads in the background. Installs when you quit, or later while the window is closed. Tabula never restarts while you are using it. |
+| `updates.automatic.off` | Tabula tells you about an update and waits for you to download it. |
+| `updates.automatic.blocked` | Turn on “Look for updates once a day” to use this. |
+| `updates.channel` | Channel |
+| `updates.channel.text` | Beta gets new things first and can have faults. If you go back to Stable, you keep this version until Stable catches up. |
+| `updates.channel.stable` | Stable |
+| `updates.channel.beta` | Beta |
+| `updates.unsaved` | Save what you were writing? |
+| `updates.unsaved.text` | Tabula has to close for a moment to update. |
+| `updates.unsaved.discard` | Don’t save |
+| `updates.unsaved.keep` | Keep editing |
+| `updates.head.preparing` | Preparing the update |
+| `updates.head.manual` | Update by hand |
+| `updates.text.metered` | This connection may cost money, so Tabula waits for you. |

@@ -14,7 +14,7 @@
 
 {#snippet minutes()}<span class={["minutes num", { last: now.isLast }]}>{formatDuration(region(), now.minutes * 60_000)}</span>{/snippet}
 
-<div class={compact ? "compact" : "foot"} role="timer" aria-label={label} lang={langOf(key)}>
+<div class={compact ? "compact" : "foot"} role="timer" data-foot={compact ? undefined : ""} aria-label={label} lang={langOf(key)}>
   <!-- Hidden: the name of the whole says it in one sentence. -->
   <div aria-hidden="true">
     {#if compact}

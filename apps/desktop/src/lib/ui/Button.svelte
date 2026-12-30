@@ -45,7 +45,7 @@
   .primary:hover { background: color-mix(in srgb, var(--btn) 88%, #000); }
   .quiet { background: none; border-color: transparent; color: var(--pencil); padding: 0 10px; }
   .quiet:hover { background: var(--hover); color: var(--text); }
-  .icon { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--pencil); }
+  .icon { position: relative; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--pencil); }
   .icon:hover { background: var(--hover); color: var(--text); }
   .icon[aria-pressed="true"], .icon[aria-expanded="true"] { color: var(--ink); background: var(--ink-soft); }
   .button:disabled, .button[aria-disabled="true"] { color: var(--pencil); background: var(--nested); border-color: transparent; box-shadow: none; }
