@@ -1,0 +1,10 @@
+/* SvelteKit styles its screen-reader announcer inline, which the CSP blocks.
+   Not a styling system: the production interface waits for visual approval. */
+#svelte-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,17 @@
+{
+  "name": "tabula-desktop-workspace",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": { "type": "git", "url": "https://github.com/simon01920/tabula-desktop.git" },
+  "homepage": "https://github.com/simon01920/tabula-desktop",
+  "packageManager": "pnpm@12.31.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --dir apps/desktop tauri dev",
+    "build": "pnpm --dir apps/desktop build",
+    "lint": "pnpm --dir apps/desktop lint",
+    "check": "pnpm --dir apps/desktop check",
+    "tauri": "pnpm --dir apps/desktop tauri",
+    "gates": "bash scripts/gates.sh"
+  }
+}

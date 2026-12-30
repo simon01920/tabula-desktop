@@ -1,0 +1,183 @@
+# ADR-0003: Editor persistence and data authority
+
+Status: **Accepted** by the owner 2026-12-30 (P1 approval). Written 2026-12-29. Nothing is implemented.
+Depends on [ADR-0001](0001-crdt-engine.md): engine names below assume its Option 1. The authority rules hold for either option.
+Fields: [DATA_MODEL](../specs/DATA_MODEL.md). Wire format: [SYNC_CONTRACT](../specs/SYNC_CONTRACT.md). Backups and retention: [RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md).
+Labels: **MEASURED** (headless test, 2026-12-29), **OBSERVED** (source), **ASSUMED** (unchecked).
+
+## Context
+
+A note exists in several shapes at once: the text on screen, the CRDT document, bytes in SQLite, the search index, exports. If two of them can be written independently, they drift apart and one day the wrong one wins. We need one truth, a precise meaning of "Saved", and one owner of undo.
+
+## Decision
+
+**The CRDT document is the note.** On disk that is the operation log plus snapshots in SQLite. Everything else is either a separate entity or derived.
+
+| Data | Status | Who writes it |
+|---|---|---|
+| `note_ops`: the operation log | **authoritative** | Rust appends bytes made by the editor or received by sync |
+| `note_snapshots`: a base plus which operations it covers | **authoritative together with the log**; rebuildable while the log is complete | Rust |
+| Page metadata: title, subject, parent, archived | **authoritative** row, last write wins | planner commands |
+| Tasks, exams, cards, reviews and other rows | **authoritative** rows | planner commands |
+| FTS5 index, link and backlink tables, previews, word counts, exports | **derived** | Rust; may be dropped at any time |
+| Live document in the WebView | working copy of the log | the editor |
+
+**Roles**
+
+- **WebView:** holds the live document, is the only place where note content is edited, owns undo and redo.
+- **Rust:** stores, validates, merges, snapshots, indexes, exports. It **never edits note content**. Imports, templates and schema migrations that create content therefore run in the editor code and arrive as ordinary operations.
+- **Undo:** the CRDT undo manager. ProseMirror history is off (Tiptap warns if both are loaded, OBSERVED). Undo reverts only this window's own edits (MEASURED). Undo history ends when the note closes; note history covers the rest.
+- **One live editor per note.** Opening a note that is already open focuses that window. Two live copies in one app would add a merge path for no user benefit.
+
+## From key press to durable
+
+```mermaid
+sequenceDiagram
+  participant E as Editor (WebView)
+  participant R as Rust
+  participant D as SQLite
+  participant X as Index worker
+  E->>E: key press, transaction, paint
+  E->>E: CRDT update bytes join the current batch
+  Note over E: flush after ~100 ms, or at once on blur, note switch, close, structural edit
+  E->>R: append_ops(op_id, note, bytes)
+  R->>D: BEGIN, next seq, insert op (unsent), COMMIT
+  D-->>R: durable
+  R-->>E: ack(op_id)
+  E->>E: all batches acknowledged: show "Saved"
+  R->>X: note changed
+  X->>D: refresh text, links, search (separate transaction)
+```
+
+1. Painting never waits for storage.
+2. A batch keeps its `op_id` when retried. Rust answers a repeated `op_id` with the same bytes with success and no second insert; different bytes under the same `op_id` are an error.
+3. `seq` counts up per device and note and is assigned by Rust. A gap means something is missing.
+4. SQLite runs in WAL mode with `synchronous=FULL`. On macOS also set `fullfsync=ON`: it is off by default ([SQLite](https://www.sqlite.org/pragma.html#pragma_fullfsync), OBSERVED), and without it a power cut may lose a commit the drive only cached (ASSUMED). Its cost is a probe in M0.
+5. **"Saved" means the commit was acknowledged.** It says nothing about sync, which has its own indicator.
+6. Indexing runs after the commit. If it fails, the note is safe and search is briefly stale.
+
+## Crashes and interrupted saves
+
+| Event | Result |
+|---|---|
+| App or WebView process dies before a commit | the last unacknowledged batch is lost: normally about 100 ms of typing plus the commit time |
+| Dies during a commit | SQLite keeps the whole transaction or none of it |
+| Dies after the commit, before the acknowledgement | nothing lost; the retry is recognised by `op_id` |
+| Disk full, database locked, I/O error | status changes to "Not saved", typing stays possible, batches wait in memory and retry; the user can copy or export the text |
+| Window closed or app quit | close is held until all batches are acknowledged; if that fails, the user decides instead of losing text silently |
+| Operating system shuts down | flush is attempted; the time available is not guaranteed |
+| Index worker or `yrs` fails | stored operations untouched; note marked "index stale" and retried |
+
+## Loading, snapshots, compaction
+
+**Load:** newest snapshot whose hash is valid, plus the operations it does not cover. If it is damaged, use the previous one. If both are, replay all operations. If operations are missing too: restore from backup or fetch from the server.
+
+**What a snapshot covers** is recorded by content: a map `device_id → highest device_seq`, every number up to it included. This works offline and without an account. A server change number is only a download hint within one server `epoch`: after a server restore the same numbers are given to other operations, and trusting them would skip text nobody has seen. After an epoch or account change, forget all server numbers, keep the map, and offer every held operation again. A CRDT state vector alone is not enough, because in the Yjs format it does not record deletions (ASSUMED; confirm in T3).
+
+**Create a snapshot** when a note closes with many new operations, or after a threshold set by measurement. Only if:
+1. no received operation waits for a missing predecessor;
+2. no device's `seq` has a gap;
+3. the snapshot, reopened in a fresh document, gives the same content as the source.
+
+Keep the last two. **Never merge a non-contiguous range of operations**: that loses data silently ([y-crdt #632](https://github.com/y-crdt/y-crdt/issues/632)).
+
+**Pruning is off at first.** v1 keeps the complete local log. Reasons: a wrong snapshot then stays repairable, note history needs the log, and it is small (13 bytes per key press before batching and row overhead, MEASURED). Pruning may start only after a retention rule is approved in [RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md). Server operations are not pruned until a server policy exists.
+
+**Privacy consequence:** deleted text stays in the log. "Delete permanently" and account erasure must remove the note's operations, snapshots, derived text and server copies, not just hide the page.
+
+**Restoring a backup** must give the installation a **new device id**. Otherwise it would reuse `seq` numbers the server already holds with other content.
+
+## Note history
+
+- A version is the log replayed up to a point into an empty document. This worked even with garbage collection on in Yjs (MEASURED).
+- The list groups operations into sessions by time and device. Order is this device's arrival order, so two devices may list the same edits differently.
+- Restore writes a **new forward edit** that recreates the old content. It never rewinds the log, so it syncs like any edit and can be undone.
+- Tiptap's own version history is a paid product (OBSERVED); this is our code.
+
+## Remote changes
+
+1. Rust checks size, hash and version, then applies the operation to a **scratch document**.
+2. Valid: append it, merge, refresh derived tables, pass the bytes to the open editor marked as remote.
+3. Invalid: move it to quarantine, show a problem on that note, keep the bytes, retry after an app update. Never drop it silently. Other notes continue. Later operations of the same note that depend on it must wait too, so that note opens read-only with the last valid state until resolved, stays incomplete and must not be snapshotted.
+4. Waiting for a predecessor: store and wait; it is not an error.
+
+### Lost-text recovery
+
+Concurrent moves, joins and cell merges can drop text on either engine (MEASURED, [ADR-0001](0001-crdt-engine.md)). After a merge, compare: text present on one side before the merge, not deleted by anyone on purpose, and absent afterwards. Such text goes to a "Recovered text" list on the note, with insert and dismiss.
+
+Telling "deleted on purpose" from "swallowed by a move" is the hard part. The method is **unproven**; M0 prototypes it. **M1 builds it**, in the note-storage workstream (Opus), with T6 and T7 as acceptance; M1 does not close without them. When unsure, show the text: a false alarm costs less than lost homework.
+
+## Versions, and older apps
+
+| Field | On | Meaning |
+|---|---|---|
+| `engine` | operation, snapshot | which CRDT format, so a future change is detectable |
+| `format_v` | operation, snapshot | encoding of the bytes |
+| `schema_v` | operation, snapshot | block schema of the writer |
+
+Column names in [DATA_MODEL](../specs/DATA_MODEL.md) are `engine_format` for `format_v`, `block_schema` for `schema_v` and `device_seq` for `seq`; the meaning is the same.
+
+**Minimum reader schema of a note** is derived, never stored as a synced field: it is the highest `schema_v` recorded on its operations and snapshot (a snapshot carries the highest of what it covers). Rust computes it before the editor mounts. It may be cached locally on the page row; the cache is never synced or written independently.
+
+**The gate runs before the editor mounts.** MEASURED on both engines: merely opening a note with an unknown block type deletes that block and syncs the deletion; unknown attributes vanish when their block is edited.
+
+- Raise the schema version for every new node, mark **and attribute**.
+- The note is **read-only** if its minimum reader schema (above) is newer than the app.
+- Read-only uses a separate renderer that shows unknown blocks as "needs a newer Tabula". It never creates a ProseMirror document and writes nothing.
+- **If a newer operation arrives while the note is open:** flush local edits, unmount the editor, show the read-only view. Never apply that operation to the mounted editor.
+- Schema migrations are normal edits made after a backup. Two devices may run the same one, so each must be harmless when run twice.
+- **Never insert default content on open.** An empty note stays empty until the user types; otherwise two devices each add a "first paragraph".
+
+**Side effect, for the update text:** a newer app raises the block schema of every page it edits, even without new block types. Older devices can then only read those pages until they are updated. This is safe. The student sees: "Update Tabula on your other computer to edit this page."
+
+The database's own schema version is a separate gate ([RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md)).
+
+## Blocks that point to rows
+
+Homework, flashcard and exam blocks store **only a block id and a row id**. No title, date or status. The block reads the row live, so a task cannot disagree with itself.
+
+**Ids:** rows and operations use uppercase UUID strings, matching the mobile apps (random v4, plus their fixed derived ids). We do not use UUIDv7: time-ordered ids bring little here, and a second convention would complicate merging and import. Databases that print UUIDs in lowercase must be normalised at the boundary.
+
+**Creating a task with `/homework`:** the editor makes the block and its CRDT bytes; one Rust command inserts the task row and the operation **in one transaction**. Earlier batches are flushed first. If the command is refused for a permanent reason, the editor undoes that one step.
+
+| Case | Behaviour |
+|---|---|
+| Block deleted, or its creation undone | the task stays, with a short message offering "Delete task too" |
+| Undo of the deletion | the reference returns |
+| Task deleted, or its row has not synced yet | placeholder; "Restore" if deleted, "Waiting for sync" if missing. The block is never removed automatically |
+| Copy and paste | new block id, same task: a second view of one task |
+| Block split or pasted with a duplicate block id | the later one gets a new id |
+| Flashcards | the row owns front and back; it records the source note and block |
+| Export and search | look up the row when they run |
+
+## Consequences
+
+**Good:** one truth per fact; a search bug cannot damage a note; history without a second store; a clear promise behind "Saved".
+
+**Bad:**
+- Content cannot be edited without a WebView. The quick-add window cannot simply append a line to a note; [ARCHITECTURE §5](../ARCHITECTURE.md#5-processes-windows-and-ipc) gives the route.
+- A full sync per batch costs disk writes; to be measured on a slow drive.
+- Previews and search lag typing slightly.
+- The log grows until pruning is approved.
+
+**Rejected:** ProseMirror JSON as the truth with the CRDT only for sync (two writable copies); saving whole documents on a timer (large writes, no history, more loss in a crash); editing content in Rust (a second editor to keep correct).
+
+## Validation plan
+
+**Proof obligation: rebuilding the search index does not change note content.** T16: hash every operation and snapshot row, drop all derived tables, rebuild, hash again. The hashes must be equal and a fixed set of queries must return the same results. By design the indexer uses a database connection that cannot write to the note tables; the test also checks that. It stays in CI.
+
+| Claim | Test ([ADR-0001](0001-crdt-engine.md) for T1–T16) | When |
+|---|---|---|
+| "Saved" is true; crash loses only unacknowledged work | T1, T2 | M0 |
+| Damaged snapshots are survivable; coverage survives a server epoch change | T3 | M0, against a real server M3 |
+| Blocks hold references only | T4 | M0 |
+| Remote edits are never undone locally | T9 | M0 |
+| Older app cannot damage a newer note | T13, plus a newer operation arriving while the note is open | M0 |
+| No edits lost before the binding is ready | T14 | M0 |
+| Task and block are created together or not at all | kill at each step of the command | M0 for storage, M2 for the feature |
+| Retry is harmless | same `op_id` sent twice; same id with other bytes refused | M0 |
+| Disk full and refused writes | fault injection: status shown, text retained | M1 |
+| History restore is a forward edit | restore, sync to a second replica, undo | M1 |
+| Permanent delete removes the text | search database files and server rows for a marker string | M1 local, M3 server |
+
+No test above has been run.

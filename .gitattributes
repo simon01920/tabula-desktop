@@ -1,0 +1,8 @@
+# One line-ending rule for the whole repository: LF in the repository and in the working copy.
+* text=auto eol=lf
+# Fixtures are compared byte for byte (some carry checksums): never convert them.
+tests/fixtures/** -text
+*.xlsx binary
+*.png binary
+*.ico binary
+*.icns binary

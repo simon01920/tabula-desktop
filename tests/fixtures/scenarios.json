@@ -1,0 +1,137 @@
+{
+ "cases": {
+  "twoPeriodLesson": {
+   "secondary-en": "as secondary", 
+   "secondary": "lesson 7AB0DE30-0000-4000-8000-00000000002D, Wednesday, periodID ...06, span 2"
+  }, 
+  "overdueTask": {
+   "elementary": "task ...0030 (due 2026-10-14, open) is overdue from 2026-10-15; nothing is overdue at the reference instant", 
+   "secondary-en": "as secondary", 
+   "university": "task 7AB00E10-...001A (due 2026-10-20 23:59) is overdue from then; nothing is overdue at the reference instant", 
+   "secondary": "at the reference instant 2026-10-13 10:20: task 7AB0DE30-0000-4000-8000-000000000048 (due 2026-10-12, open); ...0049 (due today, date only) is not yet overdue"
+  }, 
+  "addedLesson": {
+   "secondary-en": "as secondary", 
+   "secondary": "override 7AB0DE30-0000-4000-8000-000000000041 adds a period-7 lesson on 2026-10-15"
+  }, 
+  "grades": {
+   "university-uk": "as university", 
+   "secondary-en": "as secondary", 
+   "university": "6 grades, ...0023..0028 (percent scale)", 
+   "secondary": "11 grades, 7AB0DE30-0000-4000-8000-000000000056..7AB0DE30-0000-4000-8000-000000000060"
+  }, 
+  "rotationWeeks": {
+   "university-uk": "same IDs as university", 
+   "secondary-en": "same IDs and dates as secondary", 
+   "university": "weekCycle of 2; lessons 7AB00E10-0000-4000-8000-000000000012 [1], ...013 [2], ...018 [1]", 
+   "secondary": "timetable 7AB0DE30-0000-4000-8000-000000000001: weekCycle A/B (isoWeekParity); Tue period 7 lessons 7AB0DE30-0000-4000-8000-000000000028 (A) / 7AB0DE30-0000-4000-8000-000000000029 (B); 2026-10-13 is week B, 2026-10-19 week A"
+  }, 
+  "changedLesson": {
+   "elementary": "room: override ...002E on lesson ...001F, 2026-10-13", 
+   "secondary-en": "as secondary", 
+   "secondary": "room and teacher: override 7AB0DE30-0000-4000-8000-000000000040 on 7AB0DE30-0000-4000-8000-000000000030, 2026-10-15; time: override 7AB0DE30-0000-4000-8000-00000000003E uses bell schedule 7AB0DE30-0000-4000-8000-00000000003D (shortened) on 2026-10-15"
+  }, 
+  "cancelledLesson": {
+   "elementary": "override ...002F cancels lesson ...0020 on 2026-10-13", 
+   "university-uk": "as university", 
+   "secondary-en": "as secondary", 
+   "university": "override 7AB00E10-...0019 cancels ...000D on 2026-10-19", 
+   "secondary": "override 7AB0DE30-0000-4000-8000-00000000003F cancels 7AB0DE30-0000-4000-8000-000000000032 on 2026-10-15"
+  }, 
+  "taskDueNextLesson": {
+   "secondary-en": "as secondary", 
+   "preview": "task 7AB09E11-...003C, due 2026-11-11 08:00, linkedLesson ...002B", 
+   "secondary": "task 7AB0DE30-0000-4000-8000-00000000004F, due 2026-10-21, linkedLesson 7AB0DE30-0000-4000-8000-00000000002D"
+  }, 
+  "absence": {
+   "university-uk": "as university", 
+   "university": "7 records, e.g. 361AB526-8C45-8E8B-A831-5803CC38A599 (lesson ...000D, 2026-10-12)"
+  }, 
+  "dayCycle": {
+   "desktop": "desktop/day-cycle.database.json: two 6-day cycles; A (DC000000-...-000000000001) pauses on breaks, B (...1001) does not; weekend anchors 2026-10-17 and 2026-10-18; expected results in desktop/*.results.json"
+  }, 
+  "revisionSessions": {
+   "university-uk": "as university", 
+   "secondary-en": "as secondary", 
+   "university": "study tasks ...001F..0022 of exam ...001B", 
+   "secondary": "study tasks 7AB0DE30-0000-4000-8000-000000000052..7AB0DE30-0000-4000-8000-000000000055 of exam ...0046, 2026-10-12..21 (...0052 done)"
+  }, 
+  "holidayOrBreak": {
+   "university-uk": "as university", 
+   "secondary-en": "as secondary", 
+   "university": "break 7AB00E10-...001C, 2027-01-04..2027-02-12, examPeriod", 
+   "secondary": "break 7AB0DE30-0000-4000-8000-00000000003C, 2026-10-29..2026-10-30, holiday"
+  }, 
+  "examWithTopics": {
+   "university-uk": "as university", 
+   "secondary-en": "as secondary", 
+   "preview": "exam ...0041 (2026-11-13), ...0042 (2026-11-19)", 
+   "university": "exam ...001B (2026-10-28), ...001D (2027-01-12)", 
+   "secondary": "exam 7AB0DE30-0000-4000-8000-000000000046 (2026-10-22), 7AB0DE30-0000-4000-8000-000000000051 (2026-10-12)"
+  }
+ }, 
+ "today": {
+  "timeZone": "Europe/Bratislava", 
+  "instants": [
+   {
+    "expected": {
+     "current": null, 
+     "state": "beforeFirstLesson", 
+     "next": "lesson:7AB0DE30-0000-4000-8000-000000000022:2026-10-13"
+    }, 
+    "rule": "ScheduleResolver.swift nowAndNext: no lesson running and instant < start of the first non-cancelled lesson of the day", 
+    "local": "2026-10-13T07:15:00+02:00", 
+    "name": "before-school", 
+    "epochMillis": 1791868500000
+   }, 
+   {
+    "expected": {
+     "current": "lesson:7AB0DE30-0000-4000-8000-000000000024:2026-10-13", 
+     "state": "inLesson", 
+     "next": "lesson:7AB0DE30-0000-4000-8000-000000000025:2026-10-13"
+    }, 
+    "rule": "ScheduleResolver.swift nowAndNext: start <= instant < end; same instant and values as secondary.results.json nowNext (remaining 1500 s, next in 2100 s)", 
+    "local": "2026-10-13T10:20:00+02:00", 
+    "name": "in-lesson", 
+    "epochMillis": 1791879600000
+   }, 
+   {
+    "expected": {
+     "current": null, 
+     "state": "betweenLessons", 
+     "next": "lesson:7AB0DE30-0000-4000-8000-000000000025:2026-10-13"
+    }, 
+    "rule": "ScheduleResolver.swift nowAndNext: between lessons; mobile does not distinguish a break from a free period", 
+    "local": "2026-10-13T10:50:00+02:00", 
+    "name": "break", 
+    "epochMillis": 1791881400000
+   }, 
+   {
+    "expected": {
+     "current": null, 
+     "state": "afterLastLesson", 
+     "next": "lesson:7AB0DE30-0000-4000-8000-00000000002A:2026-10-14"
+    }, 
+    "rule": "ScheduleResolver.swift nowAndNext: instant >= latest end; next searches up to 31 days ahead", 
+    "local": "2026-10-13T15:00:00+02:00", 
+    "name": "after-school", 
+    "epochMillis": 1791896400000
+   }, 
+   {
+    "expected": {
+     "current": null, 
+     "breakID": "7AB0DE30-0000-4000-8000-00000000003C", 
+     "state": "inBreak", 
+     "next": "lesson:7AB0DE30-0000-4000-8000-00000000001C:2026-11-02"
+    }, 
+    "rule": "ScheduleResolver.swift nowAndNext: no lessons and the day is inside a break; next skips the break and the weekend, after the DST change", 
+    "local": "2026-10-29T09:00:00+01:00", 
+    "name": "holiday", 
+    "epochMillis": 1793260800000
+   }
+  ], 
+  "firstWeekday": "monday", 
+  "timetableID": "7AB0DE30-0000-4000-8000-000000000001", 
+  "database": "mobile-golden/secondary.database.json"
+ }
+}

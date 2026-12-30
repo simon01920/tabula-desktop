@@ -1,0 +1,189 @@
+# Release test matrix
+
+Status: P1 proposal. **Nothing is built or measured.** Related: [SECURITY.md](SECURITY.md), [../TESTING.md](../TESTING.md), [../DEVELOPMENT.md](../DEVELOPMENT.md), [../PLAN.md](../PLAN.md). Platform facts and prices are from web sources read 2026-12-29; check prices again before buying.
+
+## 1. Result labels
+
+| Label | Meaning |
+|---|---|
+| PHYSICAL | measured or checked on real reference hardware; the only kind that passes a performance target |
+| VIRTUAL | VM, cloud Mac or x64-on-ARM emulation; function evidence, not performance |
+| CI | hosted runner; regression trend and smoke only |
+| UNMEASURED | not done; never counted as a pass |
+
+A result is **pass**, **miss** or **not measured**, with app commit, OS build, WebView version, hardware, date and raw numbers.
+
+## 2. Reference hardware and versions (PROPOSED)
+
+| Platform | Reference | Availability |
+|---|---|---|
+| Windows x64 (low end) | Intel N100 or i3-1115G4, 8 GB, SSD, 1080p, Windows 11 Home | UNKNOWN; the development PC is not a low-end reference |
+| Windows ARM64 | entry Snapdragon X laptop, 16 GB | UNKNOWN (question 1) |
+| macOS ARM64 | MacBook Air M1, 8 GB | **not available** |
+
+| Version | Proposal |
+|---|---|
+| Windows | Windows 11; oldest tested 24H2 (build 26100); verify Microsoft servicing dates at M4 |
+| WebView2 | Evergreen (part of Windows 11); record the version per run; keep the default download bootstrapper |
+| macOS minimum | 14.0, set in `bundle.macOS.minimumSystemVersion`. Caution: with macOS 27 current, 14 may no longer receive Apple security updates (not verified); 15 is the alternative (question 3) |
+| WKWebView | tied to the macOS version; test the minimum and the current release |
+
+**Release build for measurements:** `tauri build` production bundle installed normally, Rust release profile (optimised, LTO, symbols stripped), Vite production build, no devtools, no WebDriver plugin, signed state noted. Antivirus default on, power plugged in, balanced power mode.
+
+**Representative data (synthetic, generated from a fixed seed, PROPOSED):**
+
+| Set | Content |
+|---|---|
+| Typical | 3 school years, 14 subjects, 35 lessons a week with A/B weeks, 600 tasks, 60 exams, 2,000 pages, 3,000 flashcards, 500 MB attachments, Slovak and English text |
+| Stress document | one page of 10,000 blocks: headings, lists, to-dos, 20 tables (one 200×8), 100 images, math, code |
+| Search corpus | 10,000 pages, about 2 million words, with diacritics |
+
+## 3. Performance targets (locked by the brief)
+
+| Target | Measured from → to | Runs | Deciding statistic |
+|---|---|---|---|
+| Cold start < 2 s | process start (timestamp in Rust) → first real data rendered and input accepted. Typical set | 10, each the first launch after reboot | p95, which with 10 runs is the worst run; median also reported |
+| Idle RAM < 250 MB | 60 s after launch on Today, typical set, one window. Windows: private working set of the app **plus all its `msedgewebview2.exe` processes**. macOS: `footprint` of app plus its WebContent, GPU and Networking processes | 5 | worst; also report after 30 min of use |
+| Keystroke-to-paint < 16 ms | `keydown` event time → frame containing the change is painted (Event Timing / double animation-frame marks plus WebView trace); screen scan-out excluded; spot-check with a high-frame-rate camera | ≥1,000 keystrokes per scenario: plain paragraph, inside large table, Slovak input composition | p95; report median and worst |
+| 10,000-block document usable | stress document: open < 2 s; keystroke target above; scroll without frames over 50 ms; select-all, undo, search-in-page < 200 ms; save survives forced close (thresholds PROPOSED) | 5 | worst for open and commands, p95 for typing and frames |
+| Search < 50 ms | query issued → ranked results rendered; also report the database time alone. Search corpus, warm cache | 200 mixed queries (short prefix, accented, no accent, no hit) | p95; report worst and first-query-after-start |
+
+Read-aloud: idle RAM is measured with no voice loaded. In a test process the peak was about 400–610 MB ([READ_ALOUD.md](READ_ALOUD.md) §3.3), to be re-measured in the app; the engine loads only while reading and is released afterwards, so also report memory while reading and after release.
+
+Risk: background research expects the RAM (WebView2 is multi-process), 16 ms (one 60 Hz frame is 16.7 ms) and search targets to be hard. That is an expectation, not a measurement. The targets stay; a miss is reported and the owner decides. CI runners only compare commits with each other.
+
+## 4. Platform matrix
+
+P = manual on physical machine, A = automated in CI, **G = verification gap**. Where no physical machine exists, A is partial evidence and the G stays open.
+
+| Check | Windows x64 | Windows ARM64 | macOS ARM64 |
+|---|---|---|---|
+| Install | P clean user or VM; A silent install | A silent install on `windows-11-arm`; **G** | A mount DMG, copy; **G** Gatekeeper |
+| First launch | P; A smoke | A smoke; **G** | A smoke; **G** |
+| Tray / menu bar icon (M0 native menu and tooltip; popover M2, optional; on by default) | P menu, tooltip, next lesson, Settings switch off and on | **G** | **G** |
+| Native menus, shortcuts | P | **G** | **G** (copy/paste depend on the menu) |
+| Sleep / wake, date change | P sleep over midnight and a reminder | **G** | **G** |
+| Close vs quit | P close hides, quit exits; A process check | A; **G** tray behaviour | A process check; **G** |
+| Denied permissions | P turn notifications off; keychain failure injected in tests | **G** | **G** notification and keychain prompts |
+| Reminders with app closed | P quit, sleep, powered-off cases | **G** | **G** |
+| Upgrade from previous version | P signed test update; A schema migration tests | A install over old; **G** | A migration tests; **G** |
+| Locked AI-page frame (§6.1) | P + A | **G** unless a device; A | **G**; A partial |
+| Read-aloud (§6.1) | P | **G** (speech runtime build in CI) | **G** (speech runtime build in CI) |
+| Ultra-only features: page, audio, infographic (§6.1) | P in staging | **G** | **G** |
+| Performance targets | P on reference PC (UNMEASURED until obtained) | **UNMEASURED** | **UNMEASURED** |
+
+Reminder expectation: OS-scheduled notifications should fire with the app quit (to be proven in a spike); Windows drops them if the PC stays off more than 5 minutes past due. The UI must not promise delivery while the machine is off and shows missed reminders on next launch.
+
+**Closing the gaps:** borrow or buy a used M1 Mac, rent a cloud Mac (no real sleep or tray feel guaranteed), obtain an ARM device, or recruit named beta testers with a written checklist. A platform with open G cells may ship only labelled "beta, not verified on real hardware", with owner approval.
+
+## 5. End-to-end testing per platform
+
+| Layer | Windows x64 | Windows ARM64 | macOS |
+|---|---|---|---|
+| Renderer flows: Playwright (Chromium and WebKit) against Vite with mocked commands, plus axe | yes | same code | yes; Playwright WebKit is not WKWebView |
+| Real-app smoke: WebdriverIO embedded driver (launch, create note, restart, persisted, search) in a **test build only** | A | A (support unconfirmed) | A (plain `tauri-driver` has no macOS support) |
+| Built installer launch | A | A | A |
+| Manual checklist | P | gap | gap |
+
+## 6. Accessibility and language (benchmark WCAG 2.2 AA)
+
+| Area | Check |
+|---|---|
+| Keyboard only | full walkthrough: Today → lesson → note → `/homework` → Tasks → back; slash menu, table edit, dialogs, no trap in the editor (Esc leaves Tab-indent); every drag has a keyboard or click alternative |
+| Visual | visible focus, not hidden behind sticky bars; targets ≥24×24 px; contrast in light, dark and user subject colours; colour never the only cue; reduced motion; Windows high contrast; app zoom 200% |
+| Screen readers | NVDA and Narrator each release (x64); VoiceOver **gap** (needs a Mac). axe covers only part |
+| Windows scaling | 100, 125, 150, 200%, and each layout width down to the 480 × 360 minimum (breakpoints: [design proposal §3](../DESIGN_PROPOSAL.md)); moving between monitors with different scaling |
+| Long labels | pseudo-localisation (+40% length) and the longest real translations; no clipped controls |
+| Plurals | Slovak and other Slavic forms (1, 2–4, 5+, decimals), per app language |
+| Dates and time | locale formats, week start, 12/24 h, A/B weeks, DST, time zone change, school year rollover |
+| Slovak text | ľ š č ť ž ý á í é ô ä in input, sorting, file names, exports, PDF |
+| Search | "stastie" finds "šťastie" and reverse; highlight covers the right original characters |
+| Character key shortcuts (WCAG 2.1.4, level A) | single-character shortcuts can be turned off, remapped, or work only while their component has focus |
+| Shortcut collisions | every entry of the single table in [SHORTCUTS.md](SHORTCUTS.md) against OS, WebView, screen reader, editor and global shortcuts; Slovak, Czech and German layouts; AltGr on Windows; VoiceOver modifier (Control+Option) on macOS (**G**); global hotkey opt-in with conflict message |
+| RTL readiness | no RTL language ships in v1 (all 12 mobile languages are left-to-right). Lint for logical CSS properties (`inline-start`, not `left`); run a mirrored pseudo-locale (`dir=rtl`); Arabic or Hebrew mixed with Latin text and numbers inside notes: caret, selection, lists, tables |
+| Spellcheck | checks in the next table; off (`spellcheck="false"`) in code blocks, inline code and formulas, verified per WebView |
+
+### Spellcheck per WebView
+
+| | Windows (WebView2) | macOS (WKWebView) |
+|---|---|---|
+| Checker | the engine's built-in one | macOS system spell checker (UNVERIFIED) |
+| Language choice | one language, from the WebView2 environment `Language`, by default the Windows display language; the page `lang` attribute is ignored. Open reports on Microsoft's tracker: [#5294](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5294) (Microsoft reproduced it), [#5817](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5817) (read 2026-12-29) | system keyboard settings; effect of `lang` UNVERIFIED. One [forum report](https://discuss.prosemirror.net/t/local-spell-check-in-macos-webview/8256) of no underlines in a macOS webview although Safari works |
+| Slovak | PROPOSED: start the WebView with the app language; needs the Slovak dictionary installed in Windows. UNVERIFIED, test at M1 | availability of a Slovak dictionary UNVERIFIED |
+| Mixed Slovak and English note | only one language checked; accept and state it | UNVERIFIED |
+
+A wrong-language checker underlines every word, so Settings gets an off switch. Test on Slovak and English system languages.
+
+### 6.1 AI features and read-aloud
+
+| Area | Check | Milestone |
+|---|---|---|
+| Locked frame | all of [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §5.5 on the built app, Windows x64 and ARM64 and macOS; a platform with an open channel or an unrun test does not get AI pages. Also: opens in the note's page area, light and dark, narrow window, keyboard can leave the frame | M3 |
+| Age gate | sign up with and without the 18+ box (email, Google, Apple); locked message; confirm later; direct server call without confirmation refused; provider switched off uses the named fallback or "unavailable", not charged; on-device features unaffected. Non-Google behaviour follows the open choice 7 | M3 |
+| Read-aloud voices | per language with a shipped voice: download, cancel, resume, hash check, remove, uninstall; no button for a language without one (Serbian; Japanese and Chinese until tested); never a system voice; listening test ([READ_ALOUD.md](READ_ALOUD.md) §7) | M2 |
+| Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code; does not talk over a screen reader by default | M2 |
+| Ultra-only | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Ultra: preview, generate, charge or release, offline replay; limits reached refused with reset date | M3 |
+
+## 7. Environments
+
+| | Development | Staging | Production |
+|---|---|---|---|
+| Supabase | local or dev project | separate project | separate project, EU region |
+| Storage | dev buckets | staging buckets | private production buckets |
+| Stripe | test mode | test mode, separate webhook secret | live mode |
+| Store verification | sandbox | sandbox | production |
+| AI (each provider: own key and switch) | stub by default; test keys with spend cap | real providers, low caps | production keys, caps and alerts |
+| Email | captured locally or built-in (team only) | custom SMTP, team recipients | custom SMTP |
+| App identity | separate bundle ID and data folder | separate | release ID |
+| Data | synthetic only | synthetic only | real |
+
+Secrets per environment: [../SECRETS_MAP.md](../SECRETS_MAP.md). Note: Supabase's free plan allows two active projects and pauses idle ones; a third environment may need the paid plan or a local dev stack.
+
+## 8. Distribution
+
+| Item | Now | Verified release artefact needs |
+|---|---|---|
+| Windows installer (NSIS primary; native ARM64 app, installer stub runs emulated) | unsigned placeholder | Authenticode certificate, `signtool verify`, install test |
+| macOS DMG | ad-hoc placeholder, users must allow it manually; not fit for release | Apple Developer ID, notarisation and stapling, `spctl` check |
+| Updater signature (Tauri) | own key, free; not OS signing | key generated, backed up offline |
+| Channels | `latest-stable.json`, `latest-beta.json`, chosen in the app | both hosted and tested |
+| Source correspondence | tag per build, About links the repository | tag and commit shown in About |
+
+SmartScreen warns about new signed files too until reputation builds.
+
+### Signing options for an individual
+
+| Option | Price | Note |
+|---|---|---|
+| Apple Developer Program | US$99/year | required for notarisation and Sign in with Apple |
+| SignPath Foundation | free | open-source projects; application and approval needed |
+| Certum open-source cloud | about €49 (third-party figure, weak) | fallback |
+| OV certificate | US$150–300/year | key on hardware or cloud HSM |
+| EV certificate | US$400+/year | no SmartScreen advantage; not worth it |
+| Azure Artifact Signing | about US$9.99/month | **not for individuals in the EU** |
+| Microsoft Store (MSIX) | free signing | Tauri does not build MSIX natively |
+
+Recommendation: apply to SignPath; fall back to Certum.
+
+### Update tests (M4)
+
+| Test | Pass |
+|---|---|
+| Signed test update stable and beta, all targets possible | installs, data intact |
+| Wrong key, modified file, modified manifest | rejected, app unchanged |
+| Interrupted download / install (kill, power off, disk full) | old or new version starts; database intact |
+| Update with schema change | pre-migration backup made; failed migration restores; older app on newer data is read-only |
+
+### Production credentials and items still needed (all owner)
+
+GitHub repository; updater signing key; Windows signing identity; Apple Developer membership, Developer ID, notarisation API key; Sign in with Apple key (rotate every 6 months); Google OAuth client; domain; SMTP account and DNS records; Supabase production project and keys; Stripe live account, keys and webhook secret; AI provider keys (Mistral, Anthropic, OpenAI; speech and image providers once chosen); page-signing key; App Store Server API key; Google Play service account; hosting for update manifests and success pages.
+
+## Open questions for the owner
+
+| # | Question | Recommended default | Alternative | If deferred | Decide by |
+|---|---|---|---|---|---|
+| 1 | Do you have, or can you borrow, a Windows ARM64 device? | get one or a named tester | ship ARM64 labelled unverified | ARM64 stays compile-and-CI only | before M4 |
+| 2 | How will macOS be verified? | used M1 Mac | rented cloud Mac or beta tester | no verified macOS release | before M1 ends |
+| 3 | macOS minimum 14 or 15? | 14, unless the support check says otherwise | 15 | build config stays provisional | M0 |
+| 4 | Which low-end Windows PC is the reference? | N100 mini PC or laptop, 8 GB | an existing older PC, documented | performance targets stay unmeasured | before M1 ends |
+| 5 | Signing purchases | SignPath and Apple program before public beta | unsigned preview for testers | no trustworthy installers | before M4 |

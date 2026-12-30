@@ -1,0 +1,94 @@
+# Keyboard shortcuts (single table)
+
+Status: **PROPOSED.** This is the only place where shortcuts are assigned. [../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md), [EDITOR.md](EDITOR.md), [FLASHCARDS.md](FLASHCARDS.md), [../DESIGN_LANGUAGE.md](../DESIGN_LANGUAGE.md) and [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) link here and assign nothing themselves.
+
+Not yet verified on a real keyboard: nothing is built. The choices rest on documented system behaviour; the checks in §5 run at M1 (editor) and M2 (global hotkey) and may change rows.
+
+## 1. Rules used to choose them
+
+1. **No Ctrl+Alt combinations on Windows.** Ctrl+Alt is AltGr, which Slovak, Czech and German layouts need for ordinary characters.
+2. **No Control+Option combinations on macOS.** That pair is the VoiceOver modifier.
+3. **No keys that need AltGr or Option on Central-European layouts** (`\`, `[`, `]`) as the only way to reach a command.
+4. **No macOS system shortcuts**: Cmd+Period (cancel), Cmd+Comma (settings, used for exactly that), Control+Cmd+F (full screen), Cmd+Shift+3, 4, 5 (screenshots).
+5. **F11 stays full screen** on Windows.
+6. **Zoom keeps its usual keys**, because zoom is an accessibility need (WCAG 1.4.4): Ctrl/Cmd with `=`, with `+`, with `−`, with `0`, and the number pad.
+7. **Digit shortcuts bind to the physical key**, so they work on layouts where digits need Shift.
+8. **Single-key shortcuts work only while their list or grid has focus**, never while typing, and can be switched off in Settings (WCAG 2.1.4).
+9. One command, one shortcut. The same keys never mean two things in the shell and in the editor.
+10. **Every command is also in the command palette**, so no command depends on a shortcut that a layout or a system setting might take away.
+
+## 2. Application
+
+| Command | Windows | macOS |
+|---|---|---|
+| Command palette | Ctrl+K | Cmd+K |
+| New page | Ctrl+N | Cmd+N |
+| Make homework (from the selection, or add one when nothing is selected) | Ctrl+Shift+M | Cmd+Shift+M |
+| Global quick add, system-wide. **Off until enabled in Settings**, configurable, reports a conflict instead of failing silently | Ctrl+Shift+Space | Cmd+Shift+Space |
+| Go to Today, Timetable, Tasks, Exams, Review | Ctrl+1 … Ctrl+5 | Cmd+1 … Cmd+5 |
+| Move focus between sidebar, page and inspector | F6, Shift+F6 | F6, Shift+F6 |
+| Show or hide the sidebar | Alt+Shift+S | Control+Cmd+S |
+| Show or hide the inspector | Alt+Shift+I | Option+Cmd+I |
+| Back, forward | Alt+←, Alt+→ | Cmd+[ , Cmd+] and Control+Cmd+←, Control+Cmd+→ |
+| Find in page | Ctrl+F | Cmd+F |
+| Replace in page | Ctrl+H | Option+Cmd+F |
+| Focus mode | Ctrl+Shift+F | Cmd+Shift+F |
+| Read aloud: start or pause (the note or the selection); Esc stops | Ctrl+Shift+U | Cmd+Shift+U |
+| Print or export the page | Ctrl+P | Cmd+P |
+| Settings | Ctrl+, | Cmd+, |
+| Zoom in, out, reset | Ctrl+= or Ctrl++, Ctrl+−, Ctrl+0 | Cmd+= or Cmd++, Cmd+−, Cmd+0 |
+| Confirm a dialog or an editing form | Ctrl+Enter | Cmd+Enter |
+| Close an overlay, cancel chips or a form, leave focus mode | Esc | Esc |
+| **Context menu** for whatever has focus. In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
+
+## 3. Lists and grids (only while the list or grid has focus)
+
+| Where | Keys |
+|---|---|
+| Any list | ↑ ↓ move; Enter open; Delete or Backspace delete, with Undo |
+| Tasks | N new task; Space complete or reopen |
+| Timetable | arrows move between cells; Enter on a lesson opens its notes; Enter on a free cell starts quick add; Space shows the lesson in the inspector |
+| Flashcard preview | ↑ ↓ move; A accept; E edit; R reject |
+| Review | Space or Enter reveal; 1 2 3 4 grade (Again, Hard, Good, Easy); E edit; S suspend; O open source; Ctrl/Cmd+Z undo the last grade; Esc leave |
+
+## 4. Editor
+
+| Command | Windows | macOS | Note |
+|---|---|---|---|
+| Bold, italic, underline | Ctrl+B, Ctrl+I, Ctrl+U | Cmd+B, Cmd+I, Cmd+U | required by the brief |
+| Strikethrough | Ctrl+Shift+S | Cmd+Shift+S | Tiptap default |
+| Inline code | Ctrl+E | Cmd+E | Tiptap default |
+| Highlight | Ctrl+Shift+H | Cmd+Shift+H | Tiptap default |
+| Link | Ctrl+Shift+K | Cmd+Shift+K | Ctrl/Cmd+K is the palette |
+| Heading 1, 2, 3 | Ctrl+Shift+1, 2, 3 | Option+Cmd+1, 2, 3 | replaces Tiptap's Ctrl+Alt on Windows (rule 1); avoids the screenshot keys on macOS (rule 4) |
+| Normal text (turn the block into a plain paragraph) | Ctrl+Shift+N | Option+Cmd+0 | Windows: as "Normal" in Word |
+| Numbered list, bullet list, to-do list | Ctrl+Shift+7, 8, 9 | Cmd+Shift+7, 8, 9 | Tiptap default |
+| Quote | Ctrl+Shift+B | Cmd+Shift+B | Tiptap default |
+| Move the block up, down | Alt+Shift+↑, Alt+Shift+↓ | Control+Cmd+↑, Control+Cmd+↓ | also "Move block up/down" in the palette and the context menu; the keyboard alternative to dragging (WCAG 2.5.7) |
+| Indent, outdent a list item | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
+| Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
+| Slash menu | / at the start of a line or after a space | same | |
+| Clear formatting (character formatting only; never changes the block type) | no shortcut: toolbar or palette | same | |
+| Code block, formula, table, callout, toggle | no shortcut: slash menu, Markdown shortcut or toolbar | same | Tiptap's Ctrl+Alt+C is dropped (rule 1) |
+| Superscript, subscript | no shortcut: toolbar or palette | same | Tiptap's Ctrl/Cmd+Period and Comma are dropped (rule 4); Ctrl/Cmd+= stays zoom (rule 6) |
+| Text alignment | only if alignment is approved: Ctrl/Cmd+Shift+L, E, R, J | same | Tiptap default |
+
+Markdown shortcuts and slash commands are listed in [EDITOR.md](EDITOR.md).
+
+## 5. Checks before these are final
+
+| Check | When |
+|---|---|
+| Every row typed on Slovak, Czech and German layouts on Windows and macOS | M1 |
+| No row is swallowed by WebView2 or WKWebView, by Windows, or by macOS | M1 |
+| Narrator, NVDA and VoiceOver still receive their own commands | M1 |
+| Global quick add: registers, detects a taken combination, can be changed, stays off until enabled | M2 |
+| Editor, application and global shortcuts never overlap (automated test over this table) | M1, repeated at M4 |
+
+Known weak spots to test first:
+
+- **Alt+Shift and Ctrl+Shift on Windows.** With several input languages installed, Windows can use Alt+Shift or Ctrl+Shift (alone, and Ctrl+Shift with a digit if the user assigned one) to switch language. The rows that use them (sidebar, inspector, move block, headings) are the first to replace if the M1 check shows interference; rule 10 keeps the commands reachable meanwhile.
+- **Ctrl+= on a German layout** is typed as Ctrl+Shift+0. Nothing else uses that combination, so zoom keeps it.
+- **Ctrl/Cmd+Shift+Space** is a non-breaking space in Word and a common password-manager key. That is why the global quick add is off until the student enables it and can be changed.

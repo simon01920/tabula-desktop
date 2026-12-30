@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# Blocks commits that contain secrets. No silent pass: a missing scanner fails the commit.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is not installed; install it (winget install Gitleaks.Gitleaks) — commit blocked." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner

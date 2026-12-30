@@ -1,0 +1,29 @@
+# Known issues
+
+No application code exists, so there are no product defects yet. This file tracks (1) open issues in the specifications found by review and (2) verification gaps that limit what can be claimed.
+
+## Open specification issues
+
+Found in the re-review of the technical specifications ([reviews/2026-12-29-p1-technical.md](reviews/2026-12-29-p1-technical.md)). None loses local data. None changes what the owner is asked to approve.
+
+| # | Issue | Where | Proposed fix | Must be settled |
+|---|---|---|---|---|
+| KI-1 | Copied data folder: a sync round pulls before it pushes, so the other computer's operation with the same device number hits the local uniqueness rule, the pull fails, and the push that would detect the duplicate device is never reached | [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §6.1, [specs/DATA_MODEL.md](specs/DATA_MODEL.md) §6.1 | Treat a pulled operation with the own device ID, an already used number and a different operation ID as the duplicate-device signal: renumber the local unsent operations under a new device ID in the same transaction, then store the pulled one. Add the pull-first order to the fixtures | before the M1 storage schema is frozen |
+| KI-2 | A file added again within 30 days of its release (or an upload that finished before the server confirmed it) leaves an object without a ready record; storage refuses the existing path and that file never syncs again. The local copy is safe | [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §11 | When a file is declared, check the stored object itself: if it exists with the declared size, mark it ready; if the size is wrong, delete it and ask for the upload | before M3 |
+| KI-3 | The storage policy checks that space is reserved, not how much: a modified client can declare 1 byte for many files and upload 50 MB each, exceeding the allowance until the daily clean-up | [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §11, [PLAN.md](PLAN.md) §7 | Limit open reservations per user and add a per-user upload rate, or check sizes from a trigger or a frequent job | before M3 |
+| KI-4 | If a damaged note operation's content exists nowhere and later operations depend on it, the page stays incomplete on other devices | [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §6.1 | State the way out: the student saves the last readable state as a new page | before M3 |
+| KI-5 | A server restored from a backup older than an erasure or an account deletion brings the erased data back | [specs/RECOVERY_AND_MIGRATION.md](specs/RECOVERY_AND_MIGRATION.md) | Keep a separate list of erasures to apply again after any restore; describe it in the owner's M3 runbook | before M3 |
+| KI-6 | Shortcut choices rest on documented system behaviour, not on a keyboard test | [specs/SHORTCUTS.md](specs/SHORTCUTS.md) §5 | Run the layout and screen-reader checks | M1 |
+
+## Verification gaps
+
+| Gap | Affects | Needs |
+|---|---|---|
+| No Mac on hand | macOS behaviour, VoiceOver, performance on macOS | owner decision ([P1_OWNER_SUMMARY.md](P1_OWNER_SUMMARY.md) §4 T) |
+| Windows-on-ARM device unknown | hands-on checks of the ARM build | same |
+| No Rust code has been built or run | every Rust-side statement | toolchain install after approval, then M0 |
+| Spellcheck for Slovak in the Windows and macOS web views | editing quality | check on a real build in M1 |
+
+Details: [specs/RELEASE_TEST_MATRIX.md](specs/RELEASE_TEST_MATRIX.md).
+
+Status, 2026-12-30: KI-1 and KI-2 have proposed fixes written into [specs/SYNC_CONTRACT.md](specs/SYNC_CONTRACT.md) §6.1 and §11; KI-3 is bounded there (a limit on open reservations and an hourly clean-up), not closed. All three stay open until their tests pass in M3. KI-4 and KI-5 are unchanged.

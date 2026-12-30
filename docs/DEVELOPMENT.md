@@ -1,0 +1,77 @@
+# Development setup
+
+Status: M0 scaffold (plan approved 2026-12-30). Commands marked **PLANNED** do not work yet. See [TESTING.md](TESTING.md), [PLAN.md](PLAN.md), [SECRETS_MAP.md](SECRETS_MAP.md).
+
+## Toolchain (checked 2026-12-30 on the Windows 11 x64 development PC)
+
+| Tool | State |
+|---|---|
+| Git 2.55, GitHub CLI | installed |
+| Node 24.4 | installed |
+| pnpm 12.31.0 | installed; pinned by `packageManager` in `package.json` |
+| Rust 1.101.0 via rustup, targets `x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc` | installed; pinned by `rust-toolchain.toml` |
+| cargo-deny 0.22.3 | installed (`cargo install --locked cargo-deny`) |
+| gitleaks 8.30.1 | installed |
+| Visual Studio 2022 (17.14) with MSVC C++ build tools | installed; an x64 debug build works, ARM64 build not tried |
+| WebView2 runtime 159 | installed |
+| Swift 6.4 inside WSL Ubuntu | installed; used only by `tools/merge-vectors` |
+| Mac | none |
+
+Tauri's Windows needs are MSVC C++ build tools and WebView2 ([prerequisites](https://v2.tauri.app/start/prerequisites/)). Build Windows targets **natively in Windows, not in WSL**. macOS builds happen only on CI macOS runners.
+
+## First-time repository setup (works today)
+
+```sh
+git config core.hooksPath .githooks     # enables the secret-scan hook in a fresh clone
+```
+
+## Repository layout
+
+See [ARCHITECTURE.md](ARCHITECTURE.md). Present after the M0 scaffold: `apps/desktop` (Svelte interface in `src/`, Tauri shell in `src-tauri/`), `crates/`, `scripts/`, `tools/`, `spikes/`, `tests/fixtures/`, `docs/`. Ignored, never committed: `.env*`, `reference/`, `design-refs/`, `.work/`.
+
+## Everyday commands
+
+Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"` if `cargo` is not found).
+
+| Purpose | Command |
+|---|---|
+| Install frontend packages | `pnpm install --frozen-lockfile` |
+| Run the app with live reload | `pnpm dev` |
+| Debug build without installer | `pnpm tauri build --debug --no-bundle` |
+| Build the interface only | `pnpm build` |
+| Release build with installer, x64 | `pnpm tauri build` (**PLANNED**: not tried) |
+| Release build, ARM64 | `pnpm tauri build --target aarch64-pc-windows-msvc` (**PLANNED**: not tried) |
+| Regenerate TypeScript types from Rust | `UPDATE_BINDINGS=1 cargo test -p tabula-desktop` |
+| All merge gates | `bash scripts/gates.sh` (see [TESTING.md](TESTING.md)) |
+| Local Supabase | **PLANNED** (needs Docker; decide at M3) |
+
+**Adding a command:** the Rust function (`src-tauri/src/commands.rs`), its name in `src-tauri/build.rs` and in the handler list in `lib.rs`, `allow-<name>` in `src-tauri/capabilities/`, and a wrapper in `src/lib/commands.ts`.
+
+**App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it before M4: it fixes the data folder and the updater identity.
+
+## Secret scanning (works today)
+
+```sh
+gitleaks git --pre-commit --staged --redact --no-banner   # what the hook runs
+gitleaks git --redact --no-banner                         # whole history, after commits exist
+```
+
+The hook blocks the commit if gitleaks is missing. CI runs `.github/workflows/secrets.yml` on push and pull request once a remote exists. A scanner does not find personal data: review staged files yourself. If a secret is ever committed, **rotate it first**, then clean history.
+
+## Environment files
+
+Copy `.env.example` to `.env` (ignored). Only the Supabase URL and anon key belong there; they are public and protected by row-level security. All other secrets live in Supabase Edge Function secrets or the CI secret store, never in the app or repository. Use separate values per environment ([specs/RELEASE_TEST_MATRIX.md](specs/RELEASE_TEST_MATRIX.md)).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "commit blocked: gitleaks is not installed" | `winget install Gitleaks.Gitleaks`, open a new terminal |
+| `cargo` or `pnpm` not found after install | open a new terminal; check PATH |
+| Linker `link.exe` not found | Visual Studio Installer → "Desktop development with C++" |
+| ARM64 build fails to link | add the "C++ ARM64 build tools" component; `rustup target add` |
+| Errors from paths with spaces | quote every path |
+| Very slow or odd builds in cloud-synced folders | keep the clone and `target/` outside synced folders |
+| Feature works in `tauri dev` but not in the built app | check CSP and capabilities ([specs/SECURITY.md](specs/SECURITY.md)) |
+| "Tabula Desktop could not start its web view", or a panic with `0x800700AA` / `0x8007139F` | believed, **not proven**: a `msedgewebview2.exe` left by an earlier instance still holds the app's data folder. Wait a moment or end that process (its command line names `sk.simondev.tabula.desktop`). Do not mix starts with and without a WebView debug port. One silent exit seen in review is unexplained |
+| Deep link does nothing | Windows dev needs runtime registration; macOS needs the bundled app in `/Applications` |

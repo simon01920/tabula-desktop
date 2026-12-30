@@ -1,0 +1,25 @@
+[package]
+name = "tabula-desktop"
+version = "0.1.0"
+description = "Tabula Desktop application shell"
+license = "AGPL-3.0-only"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "tabula_desktop_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+ts-rs = "12"
+
+[lints]
+workspace = true

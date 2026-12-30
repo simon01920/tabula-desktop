@@ -1,0 +1,34 @@
+# secrets — never commit real environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.keystore
+service-account*.json
+
+# third-party and private material (see docs/PROVENANCE.md)
+reference/
+design-refs/
+.work/
+*.zip
+
+# build output
+node_modules/
+target/
+dist/
+build/
+.svelte-kit/
+src-tauri/gen/
+*.log
+.DS_Store
+Thumbs.db
+
+# local agent state
+.claude/settings.local.json
+.claude/worktrees/
+
+# the owner's working brief stays local unless the owner decides to publish it
+Tabula-Desktop-Build-Brief-v*.md
+*.env

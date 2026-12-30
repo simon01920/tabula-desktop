@@ -1,0 +1,21 @@
+Tabula Desktop
+Copyright (c) 2026 the Tabula Desktop authors.
+
+This product is licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+The crate crates/tabula-core (when present) is licensed MIT OR Apache-2.0.
+
+"Tabula" and the Tabula logo are trademarks of their owner and are NOT licensed under the
+terms above. Modified versions must not use them.
+
+Third-party software
+--------------------
+Agent skill text under .claude/skills/ (development aid, not part of the product):
+  - tiptap: Copyright (c) 2025, Tiptap GmbH. MIT License (.claude/skills/tiptap/LICENSE.md).
+    https://github.com/ueberdosis/tiptap, commit f988c605362293abf96961a290852a95de79ad61
+  - svelte-core-bestpractices: Copyright (c) 2026 Svelte Contributors. MIT License
+    (.claude/skills/svelte-core-bestpractices/LICENSE).
+    https://github.com/sveltejs/ai-tools, commit 0b1b4fca5d3000b15ca0c05ae6528b419f3f108b
+
+Each further dependency and borrowed file will be
+listed here with its licence and copyright notice when it is added; per-file provenance is kept
+in docs/PROVENANCE.md.

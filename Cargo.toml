@@ -1,0 +1,19 @@
+# Workspace root. Owned by the scaffold workstream (W0): other workstreams change
+# only the Cargo.toml of their own crate.
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/desktop/src-tauri"]
+exclude = ["spikes"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.101"
+repository = "https://github.com/simon01920/tabula-desktop"
+
+# Crates opt in with `[lints] workspace = true`. One that needs `unsafe` declares
+# its own lints instead and says why. CI turns every warning into an error.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
