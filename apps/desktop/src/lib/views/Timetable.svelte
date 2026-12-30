@@ -3,6 +3,7 @@
   import type { LessonView } from "../bindings/LessonView";
   import { library, timetableWeek, today } from "../commands";
   import { langOf, region, t } from "../i18n/index.svelte";
+  import Segmented from "../ui/Segmented.svelte";
   import Failure from "./Failure.svelte";
   import { addDays, formatDate, formatTime, stepDate } from "./format";
   import LessonButton from "./LessonButton.svelte";
@@ -140,11 +141,12 @@
         {#each all.data!.timetables as item (item.id)}<option value={item.id}>{item.name}</option>{/each}
       </select>
     {/if}
-    <div class="segment" role="group" aria-label={t("timetable.options.view")}>
-      {#each views as name (name)}
-        <button lang={langOf(`timetable.view.${name}`)} aria-pressed={chosen === name} onclick={() => choose(name)}>{t(`timetable.view.${name}`)}</button>
-      {/each}
-    </div>
+    <Segmented
+      label={t("timetable.options.view")}
+      options={views.map((value) => ({ value, text: t(`timetable.view.${value}`), lang: langOf(`timetable.view.${value}`) }))}
+      value={chosen}
+      onpick={choose}
+    />
     {#if view === "grid"}<button aria-pressed={turned} onclick={turn}>⇅ {t("settings.gridLayout.periodsAsRows")}</button>{/if}
   </div>
 

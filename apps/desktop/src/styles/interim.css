@@ -1,0 +1,67 @@
+/* The timetable, tasks, exams and absences in their first form, on the new tokens. Each redesign deletes its part.
+   :where() keeps the element rules weaker than the styles of the shared components used inside. */
+.interim {
+  & :where(h1) { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 6px 0 14px; }
+  & :where(h2) { font-size: 15px; margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  & :where(h1 small, h2 small, th small) { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--pencil); margin-left: 4px; }
+  & :where(p, h3) { margin: 6px 0; }
+  & :where(button, select) { background: var(--card); border: 1px solid var(--line2); border-radius: 16px; min-height: 32px; padding: 2px 14px; font-weight: 500; }
+  & :where(select) { border-radius: 10px; border-color: var(--edge); padding: 2px 8px; min-width: 0; max-width: 100%; }
+  & :where(button:hover) { background: var(--nested); }
+  & :where(button[aria-pressed="true"]) { background: var(--ink-soft); border-color: transparent; color: var(--ink); font-weight: 600; }
+  .big { font-size: 20px; font-weight: 600; }
+  .bad { color: var(--red); }
+  .changed { color: var(--changed); }
+  .done { text-decoration: line-through; color: var(--pencil); }
+  .today { color: var(--ink); font-weight: 700; }
+  .empty { color: var(--pencil); padding: 24px 0; }
+  .card { background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--line), var(--lift); padding: 8px 14px 12px; margin: 0 0 14px; min-width: 0; }
+  .card h2, .row { overflow-wrap: anywhere; }
+  .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 38px; padding: 4px 10px; border: 0; border-radius: 12px; background: none; font-weight: 400; text-align: left; }
+  button.row:hover { background: var(--hover); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .bar label { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+
+  .timetable { overflow-x: auto; background: var(--paper); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--lift); padding: 8px 12px 12px; margin: 1px; }
+  table.grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+  .grid.days { min-width: 640px; }
+  .grid thead td, .grid thead th:first-child { width: 92px; }
+  .grid th { font-weight: 600; text-align: left; vertical-align: top; }
+  .grid th small { display: block; margin-left: 0; }
+  .grid tbody td { height: 56px; padding: 0; vertical-align: top; background: var(--hover); border-radius: 11px; }
+  .stack { display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: 56px; container-type: inline-size; }
+  .free { width: 100%; min-height: 56px; border-radius: 11px; }
+  .lesson { position: relative; display: flex; flex-direction: column; align-items: flex-start; flex: 1; width: 100%; height: 100%; min-height: 44px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 11px; text-align: left; line-height: 1.25; overflow: hidden; font-weight: 400; }
+  .lesson span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lesson .extra { font-size: 12px; }
+  .lesson.current { box-shadow: 0 0 0 2px #000, inset 0 0 0 3px var(--hl); }
+  /* Full contrast: struck through and a symbol, never faded. */
+  .lesson.cancelled .name, .lesson.cancelled .extra, .lesson.cancelled .num { text-decoration: line-through 2px; }
+  .badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; display: grid; place-items: center; border-radius: 8px; background: var(--card); color: var(--text); font-size: 11px; font-weight: 700; }
+  .badge[data-badge="cancelled"], .badge[data-badge="absent"] { color: var(--red); }
+  .week { display: flex; gap: 4px; min-width: 600px; }
+  .week section { flex: 1; min-width: 0; }
+  .week h2 { font-size: 13px; min-height: 3em; align-content: start; }
+  .track { position: relative; background: var(--hover); border-radius: 11px; }
+  .block { position: absolute; padding: 1px; }
+  .block .lesson { min-height: 0; }
+  /* A tick at the edge: a line across the block would read as struck through. */
+  .nowline { position: absolute; left: -4px; width: 12px; height: 3px; background: var(--red); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .legend { margin-top: 10px; font-size: 12px; color: var(--pencil); }
+  .legend ul { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+
+  .panel { width: min(320px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; border: 0; background: var(--float); backdrop-filter: var(--blur); box-shadow: var(--pop); color: var(--text); padding: 16px 17px; overflow-wrap: anywhere; }
+  .panel::backdrop { background: rgb(0 0 0 / 25%); }
+  .panel ul { list-style: none; }
+  dt { color: var(--pencil); font-size: 12px; }
+  dd { margin: 0 0 8px; }
+}
+/* Narrow columns: the code always stays; the emoji and the teacher go, and the badge gets its own line. */
+@container (max-width: 90px) {
+  .interim .lesson { padding: 3px 2px; }
+  .interim .lesson:has(.badge) { padding-top: 18px; }
+  .interim .lesson .symbol, .interim .lesson .teacher { display: none; }
+}
+@media (max-width: 599px) { .interim .panel { width: 100%; } }

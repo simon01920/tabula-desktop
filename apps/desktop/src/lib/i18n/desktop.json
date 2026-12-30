@@ -530,5 +530,1990 @@
    "uk",
    "zh-Hans"
   ]
+ },
+ "nav.workspace": {
+  "en": "Workspace",
+  "sk": "Pracovný priestor",
+  "cs": "Pracovní prostor",
+  "de": "Workspace",
+  "fr": "Workspace",
+  "hu": "Workspace",
+  "ja": "Workspace",
+  "pl": "Workspace",
+  "ro": "Workspace",
+  "sr": "Workspace",
+  "sr-Latn": "Workspace",
+  "uk": "Workspace",
+  "zh-Hans": "Workspace",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.sidebar": {
+  "en": "Show or hide the sidebar",
+  "sk": "Zobraziť alebo skryť bočný panel",
+  "cs": "Zobrazit nebo skrýt postranní panel",
+  "de": "Show or hide the sidebar",
+  "fr": "Show or hide the sidebar",
+  "hu": "Show or hide the sidebar",
+  "ja": "Show or hide the sidebar",
+  "pl": "Show or hide the sidebar",
+  "ro": "Show or hide the sidebar",
+  "sr": "Show or hide the sidebar",
+  "sr-Latn": "Show or hide the sidebar",
+  "uk": "Show or hide the sidebar",
+  "zh-Hans": "Show or hide the sidebar",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.details": {
+  "en": "Show or hide the details",
+  "sk": "Zobraziť alebo skryť podrobnosti",
+  "cs": "Zobrazit nebo skrýt podrobnosti",
+  "de": "Show or hide the details",
+  "fr": "Show or hide the details",
+  "hu": "Show or hide the details",
+  "ja": "Show or hide the details",
+  "pl": "Show or hide the details",
+  "ro": "Show or hide the details",
+  "sr": "Show or hide the details",
+  "sr-Latn": "Show or hide the details",
+  "uk": "Show or hide the details",
+  "zh-Hans": "Show or hide the details",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.detailsPanel": {
+  "en": "Details",
+  "sk": "Podrobnosti",
+  "cs": "Podrobnosti",
+  "de": "Details",
+  "fr": "Details",
+  "hu": "Details",
+  "ja": "Details",
+  "pl": "Details",
+  "ro": "Details",
+  "sr": "Details",
+  "sr-Latn": "Details",
+  "uk": "Details",
+  "zh-Hans": "Details",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.back": {
+  "en": "Back",
+  "sk": "Späť",
+  "cs": "Zpět",
+  "de": "Back",
+  "fr": "Back",
+  "hu": "Back",
+  "ja": "Back",
+  "pl": "Back",
+  "ro": "Back",
+  "sr": "Back",
+  "sr-Latn": "Back",
+  "uk": "Back",
+  "zh-Hans": "Back",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.forward": {
+  "en": "Forward",
+  "sk": "Dopredu",
+  "cs": "Vpřed",
+  "de": "Forward",
+  "fr": "Forward",
+  "hu": "Forward",
+  "ja": "Forward",
+  "pl": "Forward",
+  "ro": "Forward",
+  "sr": "Forward",
+  "sr-Latn": "Forward",
+  "uk": "Forward",
+  "zh-Hans": "Forward",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.search": {
+  "en": "Search or jump to",
+  "sk": "Hľadať alebo prejsť na",
+  "cs": "Hledat nebo přejít na",
+  "de": "Search or jump to",
+  "fr": "Search or jump to",
+  "hu": "Search or jump to",
+  "ja": "Search or jump to",
+  "pl": "Search or jump to",
+  "ro": "Search or jump to",
+  "sr": "Search or jump to",
+  "sr-Latn": "Search or jump to",
+  "uk": "Search or jump to",
+  "zh-Hans": "Search or jump to",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.resize": {
+  "en": "Sidebar width",
+  "sk": "Šírka bočného panela",
+  "cs": "Šířka postranního panelu",
+  "de": "Sidebar width",
+  "fr": "Sidebar width",
+  "hu": "Sidebar width",
+  "ja": "Sidebar width",
+  "pl": "Sidebar width",
+  "ro": "Sidebar width",
+  "sr": "Sidebar width",
+  "sr-Latn": "Sidebar width",
+  "uk": "Sidebar width",
+  "zh-Hans": "Sidebar width",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.newPage": {
+  "en": "New page",
+  "sk": "Nová stránka",
+  "cs": "Nová stránka",
+  "de": "New page",
+  "fr": "New page",
+  "hu": "New page",
+  "ja": "New page",
+  "pl": "New page",
+  "ro": "New page",
+  "sr": "New page",
+  "sr-Latn": "New page",
+  "uk": "New page",
+  "zh-Hans": "New page",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.allNotes": {
+  "en": "All notes",
+  "sk": "Všetky poznámky",
+  "cs": "Všechny poznámky",
+  "de": "All notes",
+  "fr": "All notes",
+  "hu": "All notes",
+  "ja": "All notes",
+  "pl": "All notes",
+  "ro": "All notes",
+  "sr": "All notes",
+  "sr-Latn": "All notes",
+  "uk": "All notes",
+  "zh-Hans": "All notes",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.subjects": {
+  "en": "Subjects",
+  "sk": "Predmety",
+  "cs": "Předměty",
+  "de": "Subjects",
+  "fr": "Subjects",
+  "hu": "Subjects",
+  "ja": "Subjects",
+  "pl": "Subjects",
+  "ro": "Subjects",
+  "sr": "Subjects",
+  "sr-Latn": "Subjects",
+  "uk": "Subjects",
+  "zh-Hans": "Subjects",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.starred": {
+  "en": "Starred",
+  "sk": "S hviezdičkou",
+  "cs": "S hvězdičkou",
+  "de": "Starred",
+  "fr": "Starred",
+  "hu": "Starred",
+  "ja": "Starred",
+  "pl": "Starred",
+  "ro": "Starred",
+  "sr": "Starred",
+  "sr-Latn": "Starred",
+  "uk": "Starred",
+  "zh-Hans": "Starred",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.starred.none": {
+  "en": "Nothing starred yet",
+  "sk": "Zatiaľ nič s hviezdičkou",
+  "cs": "Zatím nic s hvězdičkou",
+  "de": "Nothing starred yet",
+  "fr": "Nothing starred yet",
+  "hu": "Nothing starred yet",
+  "ja": "Nothing starred yet",
+  "pl": "Nothing starred yet",
+  "ro": "Nothing starred yet",
+  "sr": "Nothing starred yet",
+  "sr-Latn": "Nothing starred yet",
+  "uk": "Nothing starred yet",
+  "zh-Hans": "Nothing starred yet",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.years": {
+  "en": "Years",
+  "sk": "Školské roky",
+  "cs": "Školní roky",
+  "de": "Years",
+  "fr": "Years",
+  "hu": "Years",
+  "ja": "Years",
+  "pl": "Years",
+  "ro": "Years",
+  "sr": "Years",
+  "sr-Latn": "Years",
+  "uk": "Years",
+  "zh-Hans": "Years",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.years.none": {
+  "en": "Earlier school years",
+  "sk": "Predošlé školské roky",
+  "cs": "Předchozí školní roky",
+  "de": "Earlier school years",
+  "fr": "Earlier school years",
+  "hu": "Earlier school years",
+  "ja": "Earlier school years",
+  "pl": "Earlier school years",
+  "ro": "Earlier school years",
+  "sr": "Earlier school years",
+  "sr-Latn": "Earlier school years",
+  "uk": "Earlier school years",
+  "zh-Hans": "Earlier school years",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.trash": {
+  "en": "Recently deleted",
+  "sk": "Nedávno odstránené",
+  "cs": "Nedávno smazané",
+  "de": "Recently deleted",
+  "fr": "Recently deleted",
+  "hu": "Recently deleted",
+  "ja": "Recently deleted",
+  "pl": "Recently deleted",
+  "ro": "Recently deleted",
+  "sr": "Recently deleted",
+  "sr-Latn": "Recently deleted",
+  "uk": "Recently deleted",
+  "zh-Hans": "Recently deleted",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.saved": {
+  "en": "Saved locally",
+  "sk": "Uložené v počítači",
+  "cs": "Uloženo v počítači",
+  "de": "Saved locally",
+  "fr": "Saved locally",
+  "hu": "Saved locally",
+  "ja": "Saved locally",
+  "pl": "Saved locally",
+  "ro": "Saved locally",
+  "sr": "Saved locally",
+  "sr-Latn": "Saved locally",
+  "uk": "Saved locally",
+  "zh-Hans": "Saved locally",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.window.minimize": {
+  "en": "Minimize",
+  "sk": "Minimalizovať",
+  "cs": "Minimalizovat",
+  "de": "Minimize",
+  "fr": "Minimize",
+  "hu": "Minimize",
+  "ja": "Minimize",
+  "pl": "Minimize",
+  "ro": "Minimize",
+  "sr": "Minimize",
+  "sr-Latn": "Minimize",
+  "uk": "Minimize",
+  "zh-Hans": "Minimize",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.window.maximize": {
+  "en": "Maximize",
+  "sk": "Maximalizovať",
+  "cs": "Maximalizovat",
+  "de": "Maximize",
+  "fr": "Maximize",
+  "hu": "Maximize",
+  "ja": "Maximize",
+  "pl": "Maximize",
+  "ro": "Maximize",
+  "sr": "Maximize",
+  "sr-Latn": "Maximize",
+  "uk": "Maximize",
+  "zh-Hans": "Maximize",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.window.restore": {
+  "en": "Restore",
+  "sk": "Obnoviť",
+  "cs": "Obnovit",
+  "de": "Restore",
+  "fr": "Restore",
+  "hu": "Restore",
+  "ja": "Restore",
+  "pl": "Restore",
+  "ro": "Restore",
+  "sr": "Restore",
+  "sr-Latn": "Restore",
+  "uk": "Restore",
+  "zh-Hans": "Restore",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.title": {
+  "en": "Settings",
+  "sk": "Nastavenia",
+  "cs": "Nastavení",
+  "de": "Settings",
+  "fr": "Settings",
+  "hu": "Settings",
+  "ja": "Settings",
+  "pl": "Settings",
+  "ro": "Settings",
+  "sr": "Settings",
+  "sr-Latn": "Settings",
+  "uk": "Settings",
+  "zh-Hans": "Settings",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.theme": {
+  "en": "Appearance",
+  "sk": "Vzhľad",
+  "cs": "Vzhled",
+  "de": "Appearance",
+  "fr": "Appearance",
+  "hu": "Appearance",
+  "ja": "Appearance",
+  "pl": "Appearance",
+  "ro": "Appearance",
+  "sr": "Appearance",
+  "sr-Latn": "Appearance",
+  "uk": "Appearance",
+  "zh-Hans": "Appearance",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.theme.system": {
+  "en": "System",
+  "sk": "Podľa systému",
+  "cs": "Podle systému",
+  "de": "System",
+  "fr": "System",
+  "hu": "System",
+  "ja": "System",
+  "pl": "System",
+  "ro": "System",
+  "sr": "System",
+  "sr-Latn": "System",
+  "uk": "System",
+  "zh-Hans": "System",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.theme.light": {
+  "en": "Light",
+  "sk": "Svetlý",
+  "cs": "Světlý",
+  "de": "Light",
+  "fr": "Light",
+  "hu": "Light",
+  "ja": "Light",
+  "pl": "Light",
+  "ro": "Light",
+  "sr": "Light",
+  "sr-Latn": "Light",
+  "uk": "Light",
+  "zh-Hans": "Light",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.theme.dark": {
+  "en": "Dark",
+  "sk": "Tmavý",
+  "cs": "Tmavý",
+  "de": "Dark",
+  "fr": "Dark",
+  "hu": "Dark",
+  "ja": "Dark",
+  "pl": "Dark",
+  "ro": "Dark",
+  "sr": "Dark",
+  "sr-Latn": "Dark",
+  "uk": "Dark",
+  "zh-Hans": "Dark",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "reminders.title": {
+  "en": "Reminders",
+  "sk": "Pripomienky",
+  "cs": "Připomínky",
+  "de": "Reminders",
+  "fr": "Reminders",
+  "hu": "Reminders",
+  "ja": "Reminders",
+  "pl": "Reminders",
+  "ro": "Reminders",
+  "sr": "Reminders",
+  "sr-Latn": "Reminders",
+  "uk": "Reminders",
+  "zh-Hans": "Reminders",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "reminders.none": {
+  "en": "No reminders are planned.",
+  "sk": "Nie sú naplánované žiadne pripomienky.",
+  "cs": "Nejsou naplánované žádné připomínky.",
+  "de": "No reminders are planned.",
+  "fr": "No reminders are planned.",
+  "hu": "No reminders are planned.",
+  "ja": "No reminders are planned.",
+  "pl": "No reminders are planned.",
+  "ro": "No reminders are planned.",
+  "sr": "No reminders are planned.",
+  "sr-Latn": "No reminders are planned.",
+  "uk": "No reminders are planned.",
+  "zh-Hans": "No reminders are planned.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "reminders.off": {
+  "en": "Reminders are off.",
+  "sk": "Pripomienky sú vypnuté.",
+  "cs": "Připomínky jsou vypnuté.",
+  "de": "Reminders are off.",
+  "fr": "Reminders are off.",
+  "hu": "Reminders are off.",
+  "ja": "Reminders are off.",
+  "pl": "Reminders are off.",
+  "ro": "Reminders are off.",
+  "sr": "Reminders are off.",
+  "sr-Latn": "Reminders are off.",
+  "uk": "Reminders are off.",
+  "zh-Hans": "Reminders are off.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "reminders.problem": {
+  "en": "Reminders cannot be shown now.",
+  "sk": "Pripomienky sa teraz nedajú zobraziť.",
+  "cs": "Připomínky teď nelze zobrazit.",
+  "de": "Reminders cannot be shown now.",
+  "fr": "Reminders cannot be shown now.",
+  "hu": "Reminders cannot be shown now.",
+  "ja": "Reminders cannot be shown now.",
+  "pl": "Reminders cannot be shown now.",
+  "ro": "Reminders cannot be shown now.",
+  "sr": "Reminders cannot be shown now.",
+  "sr-Latn": "Reminders cannot be shown now.",
+  "uk": "Reminders cannot be shown now.",
+  "zh-Hans": "Reminders cannot be shown now.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.notes": {
+  "en": "Notes are the next step. All your pages will be here.",
+  "sk": "Poznámky sú ďalší krok. Budú tu všetky vaše stránky.",
+  "cs": "Poznámky jsou další krok. Budou tu všechny vaše stránky.",
+  "de": "Notes are the next step. All your pages will be here.",
+  "fr": "Notes are the next step. All your pages will be here.",
+  "hu": "Notes are the next step. All your pages will be here.",
+  "ja": "Notes are the next step. All your pages will be here.",
+  "pl": "Notes are the next step. All your pages will be here.",
+  "ro": "Notes are the next step. All your pages will be here.",
+  "sr": "Notes are the next step. All your pages will be here.",
+  "sr-Latn": "Notes are the next step. All your pages will be here.",
+  "uk": "Notes are the next step. All your pages will be here.",
+  "zh-Hans": "Notes are the next step. All your pages will be here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.editing": {
+  "en": "This comes when you can edit your planner here.",
+  "sk": "Toto príde, keď tu budete môcť upravovať svoj plán.",
+  "cs": "Toto přijde, až tu budete moci upravovat svůj plán.",
+  "de": "This comes when you can edit your planner here.",
+  "fr": "This comes when you can edit your planner here.",
+  "hu": "This comes when you can edit your planner here.",
+  "ja": "This comes when you can edit your planner here.",
+  "pl": "This comes when you can edit your planner here.",
+  "ro": "This comes when you can edit your planner here.",
+  "sr": "This comes when you can edit your planner here.",
+  "sr-Latn": "This comes when you can edit your planner here.",
+  "uk": "This comes when you can edit your planner here.",
+  "zh-Hans": "This comes when you can edit your planner here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.back": {
+  "en": "Back to Today",
+  "sk": "Späť na Dnes",
+  "cs": "Zpět na Dnes",
+  "de": "Back to Today",
+  "fr": "Back to Today",
+  "hu": "Back to Today",
+  "ja": "Back to Today",
+  "pl": "Back to Today",
+  "ro": "Back to Today",
+  "sr": "Back to Today",
+  "sr-Latn": "Back to Today",
+  "uk": "Back to Today",
+  "zh-Hans": "Back to Today",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.lessons": {
+  "en": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "sk": {
+   "one": "%1$lld hodina do %2$@",
+   "few": "%1$lld hodiny do %2$@",
+   "many": "%1$lld hodiny do %2$@",
+   "other": "%1$lld hodín do %2$@"
+  },
+  "cs": {
+   "one": "%1$lld hodina do %2$@",
+   "few": "%1$lld hodiny do %2$@",
+   "many": "%1$lld hodiny do %2$@",
+   "other": "%1$lld hodin do %2$@"
+  },
+  "de": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "fr": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "hu": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "ja": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "pl": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "ro": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "sr": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "sr-Latn": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "uk": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "zh-Hans": {
+   "one": "%1$lld lesson until %2$@",
+   "other": "%1$lld lessons until %2$@"
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.timeRange": {
+  "en": "%1$@ to %2$@",
+  "sk": "%1$@ – %2$@",
+  "cs": "%1$@ – %2$@",
+  "de": "%1$@ – %2$@",
+  "fr": "%1$@ – %2$@",
+  "hu": "%1$@ – %2$@",
+  "ja": "%1$@ – %2$@",
+  "pl": "%1$@ – %2$@",
+  "ro": "%1$@ – %2$@",
+  "sr": "%1$@ – %2$@",
+  "sr-Latn": "%1$@ – %2$@",
+  "uk": "%1$@ – %2$@",
+  "zh-Hans": "%1$@ – %2$@"
+ },
+ "today.openNotes": {
+  "en": "Open notes",
+  "sk": "Otvoriť poznámky",
+  "cs": "Otevřít poznámky",
+  "de": "Open notes",
+  "fr": "Open notes",
+  "hu": "Open notes",
+  "ja": "Open notes",
+  "pl": "Open notes",
+  "ro": "Open notes",
+  "sr": "Open notes",
+  "sr-Latn": "Open notes",
+  "uk": "Open notes",
+  "zh-Hans": "Open notes",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.addHomework": {
+  "en": "Add homework",
+  "sk": "Pridať úlohu",
+  "cs": "Přidat úkol",
+  "de": "Add homework",
+  "fr": "Add homework",
+  "hu": "Add homework",
+  "ja": "Add homework",
+  "pl": "Add homework",
+  "ro": "Add homework",
+  "sr": "Add homework",
+  "sr-Latn": "Add homework",
+  "uk": "Add homework",
+  "zh-Hans": "Add homework",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.page.none": {
+  "en": "No page yet",
+  "sk": "Zatiaľ žiadna stránka",
+  "cs": "Zatím žádná stránka",
+  "de": "No page yet",
+  "fr": "No page yet",
+  "hu": "No page yet",
+  "ja": "No page yet",
+  "pl": "No page yet",
+  "ro": "No page yet",
+  "sr": "No page yet",
+  "sr-Latn": "No page yet",
+  "uk": "No page yet",
+  "zh-Hans": "No page yet",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.recent": {
+  "en": "Recent pages",
+  "sk": "Nedávne stránky",
+  "cs": "Nedávné stránky",
+  "de": "Recent pages",
+  "fr": "Recent pages",
+  "hu": "Recent pages",
+  "ja": "Recent pages",
+  "pl": "Recent pages",
+  "ro": "Recent pages",
+  "sr": "Recent pages",
+  "sr-Latn": "Recent pages",
+  "uk": "Recent pages",
+  "zh-Hans": "Recent pages",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.recent.none": {
+  "en": "Pages you write will wait here.",
+  "sk": "Stránky, ktoré napíšete, budú čakať tu.",
+  "cs": "Stránky, které napíšete, budou čekat tady.",
+  "de": "Pages you write will wait here.",
+  "fr": "Pages you write will wait here.",
+  "hu": "Pages you write will wait here.",
+  "ja": "Pages you write will wait here.",
+  "pl": "Pages you write will wait here.",
+  "ro": "Pages you write will wait here.",
+  "sr": "Pages you write will wait here.",
+  "sr-Latn": "Pages you write will wait here.",
+  "uk": "Pages you write will wait here.",
+  "zh-Hans": "Pages you write will wait here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.allTasks": {
+  "en": "All tasks",
+  "sk": "Všetky úlohy",
+  "cs": "Všechny úkoly",
+  "de": "All tasks",
+  "fr": "All tasks",
+  "hu": "All tasks",
+  "ja": "All tasks",
+  "pl": "All tasks",
+  "ro": "All tasks",
+  "sr": "All tasks",
+  "sr-Latn": "All tasks",
+  "uk": "All tasks",
+  "zh-Hans": "All tasks",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.steps": {
+  "en": "%1$lld of %2$lld done",
+  "sk": "%1$lld z %2$lld hotové",
+  "cs": "%1$lld z %2$lld hotovo",
+  "de": "%1$lld of %2$lld done",
+  "fr": "%1$lld of %2$lld done",
+  "hu": "%1$lld of %2$lld done",
+  "ja": "%1$lld of %2$lld done",
+  "pl": "%1$lld of %2$lld done",
+  "ro": "%1$lld of %2$lld done",
+  "sr": "%1$lld of %2$lld done",
+  "sr-Latn": "%1$lld of %2$lld done",
+  "uk": "%1$lld of %2$lld done",
+  "zh-Hans": "%1$lld of %2$lld done",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "today.noSubject": {
+  "en": "No subject",
+  "sk": "Bez predmetu",
+  "cs": "Bez předmětu",
+  "de": "No subject",
+  "fr": "No subject",
+  "hu": "No subject",
+  "ja": "No subject",
+  "pl": "No subject",
+  "ro": "No subject",
+  "sr": "No subject",
+  "sr-Latn": "No subject",
+  "uk": "No subject",
+  "zh-Hans": "No subject",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "lesson.page": {
+  "en": "Page for this lesson",
+  "sk": "Stránka k tejto hodine",
+  "cs": "Stránka k této hodině",
+  "de": "Page for this lesson",
+  "fr": "Page for this lesson",
+  "hu": "Page for this lesson",
+  "ja": "Page for this lesson",
+  "pl": "Page for this lesson",
+  "ro": "Page for this lesson",
+  "sr": "Page for this lesson",
+  "sr-Latn": "Page for this lesson",
+  "uk": "Page for this lesson",
+  "zh-Hans": "Page for this lesson",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "lesson.only": {
+  "en": "This lesson only",
+  "sk": "Len táto hodina",
+  "cs": "Jen tato hodina",
+  "de": "This lesson only",
+  "fr": "This lesson only",
+  "hu": "This lesson only",
+  "ja": "This lesson only",
+  "pl": "This lesson only",
+  "ro": "This lesson only",
+  "sr": "This lesson only",
+  "sr-Latn": "This lesson only",
+  "uk": "This lesson only",
+  "zh-Hans": "This lesson only",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "lesson.change": {
+  "en": "Change time or room",
+  "sk": "Zmeniť čas alebo učebňu",
+  "cs": "Změnit čas nebo učebnu",
+  "de": "Change time or room",
+  "fr": "Change time or room",
+  "hu": "Change time or room",
+  "ja": "Change time or room",
+  "pl": "Change time or room",
+  "ro": "Change time or room",
+  "sr": "Change time or room",
+  "sr-Latn": "Change time or room",
+  "uk": "Change time or room",
+  "zh-Hans": "Change time or room",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "lesson.absent": {
+  "en": "Mark me absent",
+  "sk": "Označiť moju absenciu",
+  "cs": "Označit mou absenci",
+  "de": "Mark me absent",
+  "fr": "Mark me absent",
+  "hu": "Mark me absent",
+  "ja": "Mark me absent",
+  "pl": "Mark me absent",
+  "ro": "Mark me absent",
+  "sr": "Mark me absent",
+  "sr-Latn": "Mark me absent",
+  "uk": "Mark me absent",
+  "zh-Hans": "Mark me absent",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.transparency": {
+  "en": "Transparency",
+  "sk": "Priehľadnosť",
+  "cs": "Průhlednost",
+  "de": "Transparency",
+  "fr": "Transparency",
+  "hu": "Transparency",
+  "ja": "Transparency",
+  "pl": "Transparency",
+  "ro": "Transparency",
+  "sr": "Transparency",
+  "sr-Latn": "Transparency",
+  "uk": "Transparency",
+  "zh-Hans": "Transparency",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.transparency.glass": {
+  "en": "Glass",
+  "sk": "Sklo",
+  "cs": "Sklo",
+  "de": "Glass",
+  "fr": "Glass",
+  "hu": "Glass",
+  "ja": "Glass",
+  "pl": "Glass",
+  "ro": "Glass",
+  "sr": "Glass",
+  "sr-Latn": "Glass",
+  "uk": "Glass",
+  "zh-Hans": "Glass",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "settings.transparency.solid": {
+  "en": "Solid",
+  "sk": "Bez priehľadnosti",
+  "cs": "Bez průhlednosti",
+  "de": "Solid",
+  "fr": "Solid",
+  "hu": "Solid",
+  "ja": "Solid",
+  "pl": "Solid",
+  "ro": "Solid",
+  "sr": "Solid",
+  "sr-Latn": "Solid",
+  "uk": "Solid",
+  "zh-Hans": "Solid",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "nav.more": {
+  "en": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "sk": {
+   "one": "Ešte %lld",
+   "few": "Ešte %lld",
+   "many": "Ešte %lld",
+   "other": "Ešte %lld"
+  },
+  "cs": {
+   "one": "Ještě %lld",
+   "few": "Ještě %lld",
+   "many": "Ještě %lld",
+   "other": "Ještě %lld"
+  },
+  "de": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "fr": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "hu": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "ja": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "pl": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "ro": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "sr": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "sr-Latn": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "uk": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "zh-Hans": {
+   "one": "%lld more",
+   "other": "%lld more"
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "countdown.break": {
+  "en": "Break",
+  "sk": "Prestávka",
+  "cs": "Přestávka",
+  "de": "Break",
+  "fr": "Break",
+  "hu": "Break",
+  "ja": "Break",
+  "pl": "Break",
+  "ro": "Break",
+  "sr": "Break",
+  "sr-Latn": "Break",
+  "uk": "Break",
+  "zh-Hans": "Break",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "countdown.lesson": {
+  "en": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "sk": {
+   "one": "%2$@, zostáva %1$lld minúta, koniec %3$@",
+   "few": "%2$@, zostávajú %1$lld minúty, koniec %3$@",
+   "many": "%2$@, zostáva %1$lld minúty, koniec %3$@",
+   "other": "%2$@, zostáva %1$lld minút, koniec %3$@"
+  },
+  "cs": {
+   "one": "%2$@, zbývá %1$lld minuta, konec %3$@",
+   "few": "%2$@, zbývají %1$lld minuty, konec %3$@",
+   "many": "%2$@, zbývá %1$lld minuty, konec %3$@",
+   "other": "%2$@, zbývá %1$lld minut, konec %3$@"
+  },
+  "de": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "fr": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "hu": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "ja": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "pl": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "ro": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "sr": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "sr-Latn": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "uk": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "zh-Hans": {
+   "one": "%2$@, %1$lld minute left, ends %3$@",
+   "other": "%2$@, %1$lld minutes left, ends %3$@"
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "countdown.untilNext": {
+  "en": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "sk": {
+   "one": "Prestávka, %1$lld minúta, potom %2$@",
+   "few": "Prestávka, %1$lld minúty, potom %2$@",
+   "many": "Prestávka, %1$lld minúty, potom %2$@",
+   "other": "Prestávka, %1$lld minút, potom %2$@"
+  },
+  "cs": {
+   "one": "Přestávka, %1$lld minuta, potom %2$@",
+   "few": "Přestávka, %1$lld minuty, potom %2$@",
+   "many": "Přestávka, %1$lld minuty, potom %2$@",
+   "other": "Přestávka, %1$lld minut, potom %2$@"
+  },
+  "de": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "fr": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "hu": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "ja": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "pl": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "ro": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "sr": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "sr-Latn": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "uk": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "zh-Hans": {
+   "one": "Break, %1$lld minute until %2$@",
+   "other": "Break, %1$lld minutes until %2$@"
+  },
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.new": {
+  "en": "Notes are the next step. Then you can start a page here.",
+  "sk": "Poznámky sú ďalší krok. Potom tu začnete novú stránku.",
+  "cs": "Poznámky jsou další krok. Pak tu začnete novou stránku.",
+  "de": "Notes are the next step. Then you can start a page here.",
+  "fr": "Notes are the next step. Then you can start a page here.",
+  "hu": "Notes are the next step. Then you can start a page here.",
+  "ja": "Notes are the next step. Then you can start a page here.",
+  "pl": "Notes are the next step. Then you can start a page here.",
+  "ro": "Notes are the next step. Then you can start a page here.",
+  "sr": "Notes are the next step. Then you can start a page here.",
+  "sr-Latn": "Notes are the next step. Then you can start a page here.",
+  "uk": "Notes are the next step. Then you can start a page here.",
+  "zh-Hans": "Notes are the next step. Then you can start a page here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.starred": {
+  "en": "Notes are the next step. The pages you star will be here.",
+  "sk": "Poznámky sú ďalší krok. Budú tu stránky, ktoré označíte hviezdičkou.",
+  "cs": "Poznámky jsou další krok. Budou tu stránky, které označíte hvězdičkou.",
+  "de": "Notes are the next step. The pages you star will be here.",
+  "fr": "Notes are the next step. The pages you star will be here.",
+  "hu": "Notes are the next step. The pages you star will be here.",
+  "ja": "Notes are the next step. The pages you star will be here.",
+  "pl": "Notes are the next step. The pages you star will be here.",
+  "ro": "Notes are the next step. The pages you star will be here.",
+  "sr": "Notes are the next step. The pages you star will be here.",
+  "sr-Latn": "Notes are the next step. The pages you star will be here.",
+  "uk": "Notes are the next step. The pages you star will be here.",
+  "zh-Hans": "Notes are the next step. The pages you star will be here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.years": {
+  "en": "Timetables you archive, with their pages, will be here later.",
+  "sk": "Neskôr tu budú archivované rozvrhy aj s ich stránkami.",
+  "cs": "Později tu budou archivované rozvrhy i s jejich stránkami.",
+  "de": "Timetables you archive, with their pages, will be here later.",
+  "fr": "Timetables you archive, with their pages, will be here later.",
+  "hu": "Timetables you archive, with their pages, will be here later.",
+  "ja": "Timetables you archive, with their pages, will be here later.",
+  "pl": "Timetables you archive, with their pages, will be here later.",
+  "ro": "Timetables you archive, with their pages, will be here later.",
+  "sr": "Timetables you archive, with their pages, will be here later.",
+  "sr-Latn": "Timetables you archive, with their pages, will be here later.",
+  "uk": "Timetables you archive, with their pages, will be here later.",
+  "zh-Hans": "Timetables you archive, with their pages, will be here later.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.search": {
+  "en": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "sk": "Hľadanie príde s poznámkami. Nájde stránky, predmety, úlohy aj skúšky.",
+  "cs": "Hledání přijde s poznámkami. Najde stránky, předměty, úkoly i zkoušky.",
+  "de": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "fr": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "hu": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "ja": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "pl": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "ro": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "sr": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "sr-Latn": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "uk": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "zh-Hans": "Search comes with notes. It will find pages, subjects, tasks and exams.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.trash": {
+  "en": "Notes are the next step. Pages you delete will wait here.",
+  "sk": "Poznámky sú ďalší krok. Budú tu čakať odstránené stránky.",
+  "cs": "Poznámky jsou další krok. Budou tu čekat smazané stránky.",
+  "de": "Notes are the next step. Pages you delete will wait here.",
+  "fr": "Notes are the next step. Pages you delete will wait here.",
+  "hu": "Notes are the next step. Pages you delete will wait here.",
+  "ja": "Notes are the next step. Pages you delete will wait here.",
+  "pl": "Notes are the next step. Pages you delete will wait here.",
+  "ro": "Notes are the next step. Pages you delete will wait here.",
+  "sr": "Notes are the next step. Pages you delete will wait here.",
+  "sr-Latn": "Notes are the next step. Pages you delete will wait here.",
+  "uk": "Notes are the next step. Pages you delete will wait here.",
+  "zh-Hans": "Notes are the next step. Pages you delete will wait here.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
+ },
+ "soon.subject": {
+  "en": "Notes are the next step. Here you will find all pages of %@.",
+  "sk": "Poznámky sú ďalší krok. Nájdete tu všetky stránky predmetu %@.",
+  "cs": "Poznámky jsou další krok. Najdete tu všechny stránky předmětu %@.",
+  "de": "Notes are the next step. Here you will find all pages of %@.",
+  "fr": "Notes are the next step. Here you will find all pages of %@.",
+  "hu": "Notes are the next step. Here you will find all pages of %@.",
+  "ja": "Notes are the next step. Here you will find all pages of %@.",
+  "pl": "Notes are the next step. Here you will find all pages of %@.",
+  "ro": "Notes are the next step. Here you will find all pages of %@.",
+  "sr": "Notes are the next step. Here you will find all pages of %@.",
+  "sr-Latn": "Notes are the next step. Here you will find all pages of %@.",
+  "uk": "Notes are the next step. Here you will find all pages of %@.",
+  "zh-Hans": "Notes are the next step. Here you will find all pages of %@.",
+  "review": [
+   "sk",
+   "cs"
+  ],
+  "untranslated": [
+   "de",
+   "fr",
+   "hu",
+   "ja",
+   "pl",
+   "ro",
+   "sr",
+   "sr-Latn",
+   "uk",
+   "zh-Hans"
+  ]
  }
 }

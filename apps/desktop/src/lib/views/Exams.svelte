@@ -2,6 +2,7 @@
   import type { ExamView } from "../bindings/ExamView";
   import { exams } from "../commands";
   import { kindName, region, t } from "../i18n/index.svelte";
+  import Segmented from "../ui/Segmented.svelte";
   import Failure from "./Failure.svelte";
   import { formatDate, formatHundredths, formatTime, inDays } from "./format";
   import { load } from "./load.svelte";
@@ -43,11 +44,13 @@
 <h1>{t("exams.title")}</h1>
 {#if answer.error}<Failure error={answer.error} />{/if}
 
-<div class="segment" role="group" aria-label={t("exams.title")}>
-  {#each ["upcoming", "history", "grades"] as const as name (name)}
-    <button aria-pressed={tab === name} onclick={() => (tab = name)}>{t(name === "grades" ? "grades.title" : `exams.segment.${name}`)}</button>
-  {/each}
-</div>
+<Segmented
+  tabs
+  label={t("exams.title")}
+  options={(["upcoming", "history", "grades"] as const).map((value) => ({ value, text: t(value === "grades" ? "grades.title" : `exams.segment.${value}`) }))}
+  value={tab}
+  onpick={(value) => (tab = value)}
+/>
 
 {#if data && tab === "upcoming"}
   <div {@attach arrows}>

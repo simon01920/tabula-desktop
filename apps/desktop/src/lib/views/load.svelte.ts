@@ -7,6 +7,7 @@ import type { CommandError } from "../bindings/CommandError";
 export function load<T>(ask: () => Promise<T>, every = 10_000) {
   let data = $state.raw<T>();
   let error = $state.raw<CommandError>();
+  let again = () => {};
   $effect(() => {
     let live = true;
     let asked = 0;
@@ -21,6 +22,7 @@ export function load<T>(ask: () => Promise<T>, every = 10_000) {
         },
       );
     };
+    again = run;
     run(); // synchronous, so the state `ask` reads becomes a dependency of this effect
     const timer = setInterval(run, every);
     addEventListener("focus", run);
@@ -33,6 +35,8 @@ export function load<T>(ask: () => Promise<T>, every = 10_000) {
     };
   });
   return {
+    /** Asks at once, besides the regular times. */
+    refresh: () => again(),
     get data() {
       return data;
     },

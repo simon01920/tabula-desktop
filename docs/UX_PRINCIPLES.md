@@ -63,7 +63,7 @@ Sizes, colours and component states are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md);
 | Observed | Mobile gives NOW its own colour and shape, a ringed current lesson and a red now-line (`UI/Components/NowMarker.swift`, `App/Sources/Timetable/`); Today leads with the current or next lesson (`App/Sources/Today/`) |
 | Student problem | "What is now, where do I go next, how long is left?" |
 | Flow | Open the app or glance at the window |
-| Proposed UI | Today is the default screen: NOW, room, time left, next lesson, then what is due. A small countdown carries the time left to every other screen (placement open). Before school, in a break, after school and on holiday each get their own honest sentence. Yellow is used for nothing else |
+| Proposed UI | Today is the default screen: NOW, room, time left, next lesson, then what is due. A small countdown carries the time left to every other screen: one quiet row at the foot of the sidebar. Before school, in a break, after school and on holiday each get their own honest sentence. Yellow is used for nothing else |
 | Check | Room of the next lesson answered from the launch screen with zero clicks. State updates within a minute of the boundary, including after sleep, midnight and time-zone change |
 
 ## 7. Writing is calm; the timetable is dense

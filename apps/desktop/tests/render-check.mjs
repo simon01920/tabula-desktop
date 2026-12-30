@@ -1,21 +1,25 @@
 // Drives the real debug app (embedded frontend, release CSP) through the WebView2 debug protocol: renders every view
-// at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/w6-shots.
+// at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/shell-shots/check.
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "../../..");
-const shots = join(root, ".work/w6-shots");
+const shots = join(root, ".work/shell-shots/check");
 const port = 9333;
 const { instants } = JSON.parse(readFileSync(join(root, "tests/fixtures/scenarios.json"), "utf8")).today;
 const states = { "before-school": "beforeSchool", "in-lesson": "inLesson", break: "break", "after-school": "afterSchool", holiday: "holiday" };
+/** How far the window or the page scrolls sideways. */
+const sideways = `Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("main > div, aside > div")].map((e) => e.scrollWidth - e.clientWidth))`;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(shots, { recursive: true });
 
 async function withApp(env, run) {
+  // The app is single-instance: a second one would hand over to the first and close.
+  assert(!/tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"').toString()), "Tabula is already running");
   const app = spawn(join(root, "target/debug/tabula-desktop.exe"), [], {
     env: { ...process.env, ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
     stdio: "ignore",
@@ -25,7 +29,7 @@ async function withApp(env, run) {
     let target;
     for (let i = 0; !target && i < 60; i++) {
       await sleep(250);
-      target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page"), () => undefined);
+      target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page" && t.url !== "about:blank"), () => undefined);
     }
     assert(target, "no debug target: is another instance running?");
     socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -51,14 +55,28 @@ async function withApp(env, run) {
     };
     await send("Runtime.enable");
     await send("Log.enable");
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
     for (let i = 0; !(await js(`!!document.querySelector("nav a")`)) && i < 40; i++) await sleep(250);
     const size = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await sleep(250);
     };
     const click = async (selector) => {
+      // Below 860 px the sidebar is an overlay that is closed at first.
+      if (selector.startsWith("nav a") && !(await js(`!!document.querySelector("nav")`))) {
+        await js(`document.querySelector('[data-toggle="sidebar"]').click()`);
+        await sleep(100);
+      }
       await js(`document.querySelector(${JSON.stringify(selector)}).click()`);
       await sleep(350);
+    };
+    // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
+    const press = async (key, modifiers = 0, code = key) => {
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const text = key === "Enter" ? "\r" : undefined;
+      await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
+      await sleep(200);
     };
     const button = async (text) => {
       await js(`[...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
@@ -68,7 +86,7 @@ async function withApp(env, run) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       writeFileSync(join(shots, `${name}.png`), Buffer.from(data, "base64"));
       assert.equal(await js(`document.querySelector("main [role=alert]")?.textContent ?? ""`), "", `${name} shows an error`);
-      const overflow = await js(`document.documentElement.scrollWidth - innerWidth`);
+      const overflow = await js(sideways);
       if (overflow > 0) problems.push(`${name}: the page scrolls sideways by ${overflow}px`);
     };
     const start = async (locale) => {
@@ -77,7 +95,7 @@ async function withApp(env, run) {
     };
     await start("en");
     await size(1024, 640);
-    await run({ js, size, click, button, shot, start, send, sleep });
+    await run({ js, size, click, button, shot, start, send, sleep, press });
     // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
     // that job) and its "new version?" request when the window regains focus.
     const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
@@ -103,10 +121,11 @@ const nav = (path) => `nav a[href$="${path}"]`;
 await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
   const clipped = () =>
     js(`[
-      ...[...document.querySelectorAll("nav a, main h1, main h2, main th, main th > *, main button:not(.lesson), main label")]
-        .filter((e) => e.clientWidth > 0 && !e.closest(".hidden") && e.scrollWidth > e.clientWidth + 1),
-      ...[...document.querySelectorAll(".lesson, .lesson > span")].filter((e) => e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 1),
+      ...[...document.querySelectorAll("nav h2, header button, main h1, main h2, main th, main th > *, main button:not(.lesson), main a, main label, aside h2, aside button")]
+        .filter((e) => e.clientWidth > 0 && !e.closest(".hidden, .cover") && e.scrollWidth > e.clientWidth + 1),
+      ...[...document.querySelectorAll(".interim .lesson, .interim .lesson > span")].filter((e) => e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 1),
     ].map((e) => e.textContent.trim())`);
+  await click("#settings");
   const locales = await js(`[...document.querySelectorAll("nav option")].map((o) => o.value)`);
   assert.equal(locales.length, 13);
   const shown = ["de", "ja", "uk", "zh-Hans"];
@@ -140,7 +159,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
         const wanted = width === 1024 ? shown.includes(locale) && (view === "today" || view === "grid") : name === "grid-hu-560";
         if (wanted) await shot(name);
         const cut = await clipped();
-        const overflow = await js(`document.documentElement.scrollWidth - innerWidth`);
+        const overflow = await js(sideways);
         if (cut.length || overflow > 0) failures.push(`${name}: overflow ${overflow}, clipped ${[...new Set(cut)].join(" | ")}`);
       }
     }
@@ -149,11 +168,40 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
   console.log("ok languages");
 });
 
-// Every view at every instant.
+// What Today says at every instant, against tests/fixtures/scenarios.json; then every other view.
 for (const { name } of instants) {
-  await withApp(at(name), async ({ js, click, shot, button }) => {
-    assert.equal(await js(`document.querySelector(".hero").dataset.state`), states[name], name);
+  await withApp(at(name), async ({ js, size, click, shot, button }) => {
+    assert.equal(await js(`document.querySelector("[data-state]").dataset.state`), states[name], name);
+    const { expected } = instants.find((instant) => instant.name === name);
+    const said = await js(`(async () => {
+      const today = await window.__TAURI_INTERNALS__.invoke("today");
+      const text = (selector) => document.querySelector(selector)?.textContent.trim() ?? "";
+      return {
+        ids: [today.current?.id ?? null, today.next?.id ?? null],
+        names: [today.current?.subject.name, today.next?.subject.name],
+        hero: text("[data-state] h2"), now: text("[data-state] .now"), bar: document.querySelectorAll("[data-state] [role=progressbar]").length,
+        first: text("main .lesson strong"), rows: document.querySelectorAll(".rest > ul .lesson").length, rest: today.restOfToday.length, inspector: text("aside h2"),
+      };
+    })()`);
+    assert.deepEqual(said.ids, [expected.current, expected.next], `${name}: lessons`);
+    assert.equal(said.hero, said.names[0] ?? said.names[1], `${name}: hero`);
+    assert.deepEqual([said.now, said.bar], name === "in-lesson" ? ["Now", 1] : ["", 0], `${name}: NOW and the bar belong to a running lesson only`);
+    assert.equal(said.rows, said.rest, `${name}: rest of today`);
     await shot(`today-${name}`);
+    await size(1440, 900);
+    assert.equal(await js(`document.querySelector("aside h2").textContent`), said.names[1], `${name}: the inspector shows the next lesson`);
+    // The lesson countdown: in a lesson and in a break, and at no other time.
+    const foot = `document.querySelector("nav [role=timer]")`;
+    const row = await js(`${foot} && [${foot}.getAttribute("aria-label"), ${foot}.innerText.trim().split(/\\s*\\n\\s*/).join(" | "), !!${foot}.querySelector("button, a, [tabindex], [data-tip]")]`);
+    const rows = {
+      "in-lesson": ["Slovenský jazyk a literatúra, 25 minutes left, ends 10:45", "📖 | Slovenský jazyk a literatúra | 25 min", false],
+      break: ["Break, 5 minutes until Biológia", "Break | 5 min", false],
+    };
+    assert.deepEqual(row, rows[name] ?? null, `${name}: countdown row`);
+    const heard = { "in-lesson": "Slovenský jazyk a literatúra, until 10:45", break: "Break, until 10:55" }[name] ?? "";
+    assert.equal(await js(`document.querySelector("[role=status]").textContent`), heard, `${name}: spoken once`);
+    await shot(`today-${name}-1440`);
+    await size(1024, 640);
     await click(nav("/timetable"));
     assert((await js(`document.querySelectorAll("table.grid .lesson").length`)) > 0 || name === "holiday", "grid");
     assert.equal(await js(`document.querySelectorAll(".lesson.current").length`), name === "in-lesson" ? 1 : 0);
@@ -169,8 +217,175 @@ for (const { name } of instants) {
   });
 }
 
+// The frame: panels, shortcuts, history, menus, and every control with the keyboard alone.
+await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) => {
+  const there = (selector) => js(`!!document.querySelector(${JSON.stringify(selector)})`);
+  const focused = () => js(`(() => { const e = document.activeElement; return e.dataset.toggle ?? e.id ?? "" })()`);
+  const path = () => js(`location.pathname`);
+  assert(!(await there('nav a[href="/absences"]')), "no Absences while they are not tracked");
+  await size(1440, 900);
+  assert(await there("aside"), "the inspector is docked at 1440");
+  assert(await js(`(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(["x"], "x.txt"));
+    return ["dragover", "drop"].every((type) => !document.querySelector("main").dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })));
+  })()`), "a dropped file is refused");
+  await press("I", 9, "KeyI");
+  assert(!(await there("aside")), "Alt+Shift+I hides the inspector");
+  await press("I", 9, "KeyI");
+  await press("S", 9, "KeyS");
+  assert(!(await there("nav")), "Alt+Shift+S hides the sidebar");
+  assert.equal(await js(`document.querySelector("header [role=timer]")?.innerText.trim()`), "25 min", "the countdown moves to the title bar");
+  await shot("frame-no-sidebar");
+  await press("S", 9, "KeyS");
+  const regions = [];
+  for (let i = 0; i < 4; i++) {
+    await press("F6");
+    regions.push(await js(`document.activeElement.closest("[data-region]")?.dataset.region`));
+  }
+  assert.deepEqual(regions, ["sidebar", "page", "inspector", "sidebar"], "F6 walks the regions");
+
+  // Every control: reached by Tab, named, and with a focus ring.
+  await js(`document.querySelector("nav button").focus(); document.querySelector("nav button").dataset.reached = "yes"`);
+  const seen = [];
+  for (let i = 0; i < 90; i++) {
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    // 2 px snaps to 1.6 on a display at 125 %.
+    const stop = await js(`(() => {
+      const e = document.activeElement;
+      if (e === document.body) return null;
+      const ring = [e, ...e.querySelectorAll("*")].some((n) => getComputedStyle(n).outlineStyle !== "none" && parseFloat(getComputedStyle(n).outlineWidth) >= 1.5);
+      e.dataset.reached = "yes";
+      return { name: (e.getAttribute("aria-label") ?? e.textContent).trim(), ring };
+    })()`);
+    if (!stop) { if (seen.length) break; else continue; }
+    assert(stop.name && stop.ring, `no name or no focus ring: ${JSON.stringify(stop)}`);
+    seen.push(stop.name);
+  }
+  const missed = await js(`[...document.querySelectorAll("a[href], button, input, summary, [role=separator]")]
+    .filter((e) => e.checkVisibility() && !e.disabled && !e.dataset.reached && e.dataset.cell === undefined).map((e) => e.outerHTML.slice(0, 120))`);
+  assert.deepEqual(missed, [], "controls that Tab does not reach");
+  console.log(`   ${seen.length} tab stops`);
+
+  // History.
+  await press("2", 2, "Digit2");
+  assert.equal(await path(), "/timetable", "Ctrl+2");
+  await press("k", 2, "KeyK");
+  assert.equal(await path(), "/soon/search", "Ctrl+K");
+  await press("ArrowLeft", 1);
+  assert.equal(await path(), "/timetable", "Alt+Left goes back one step");
+  await press("ArrowRight", 1);
+  assert.equal(await path(), "/soon/search", "Alt+Right");
+  assert(await js(`document.querySelector('[aria-label="Forward"]').disabled && !document.querySelector('[aria-label="Back"]').disabled`), "the ends of the history");
+  await click('[aria-label="Back"]');
+  assert.equal(await path(), "/timetable", "Back");
+
+  // No dead control: every link of the sidebar leads to a page with a title.
+  for (const href of await js(`[...document.querySelectorAll("nav a")].map((a) => a.getAttribute("href"))`)) {
+    await click(`nav a[href="${href}"]`);
+    assert.equal(await path(), href);
+    assert(await js(`document.querySelector("main h1").textContent.trim().length > 0 && document.title.endsWith("Tabula")`), href);
+  }
+  await click(nav("/soon/notes"));
+  await shot("soon-notes");
+  await click('nav a[href^="/subject/"]');
+  await shot("soon-subject");
+
+  // Menus: arrows, Escape, focus back.
+  await click(nav("/"));
+  await js(`document.querySelector("nav button").focus()`);
+  await press("Enter");
+  assert(await there("[role=menu]:popover-open"), "the workspace menu");
+  const first = await js(`document.activeElement.textContent.trim()`);
+  await shot("menu-workspace");
+  await press("ArrowDown");
+  assert.notEqual(await js(`document.activeElement.textContent.trim()`), first, "arrows move in the menu");
+  await press("Escape");
+  assert(!(await there(":popover-open:not([aria-hidden])")), "Escape closes the menu");
+  assert(await js(`document.activeElement === document.querySelector("nav button")`), "and returns the focus");
+  await press(",", 2, "Comma");
+  assert(await there("[role=dialog]:popover-open"), "Ctrl+, opens the settings");
+  await sleep(200);
+  await shot("settings");
+  await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Dark").click()`);
+  await sleep(200);
+  assert.equal(await js(`document.documentElement.dataset.theme`), "dark");
+  await shot("settings-dark");
+  await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Solid").click()`);
+  assert(await js(`document.documentElement.classList.contains("solid")`), "the solid variant");
+  await js(`document.querySelectorAll("[role=radio]")[0].click(); document.querySelectorAll("[role=radio]")[3].click()`);
+  await press("Escape");
+  assert(await js(`document.activeElement === document.querySelector("nav button")`), "focus back to where the shortcut was pressed");
+  await click('[aria-label="Reminders"]');
+  await sleep(200);
+  await shot("reminders");
+  await press("Escape");
+
+  // The sidebar's width with the keyboard, remembered; double-click for the default.
+  const width = () => js(`Math.round(document.querySelector("nav").getBoundingClientRect().width)`);
+  await js(`document.querySelector("[role=separator]").focus()`);
+  await press("ArrowRight");
+  assert.equal(await width(), 268);
+  await press("End");
+  assert.equal(await width(), 360);
+  await js(`document.querySelector("[role=separator]").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))`);
+  await sleep(100);
+  assert.equal(await width(), 252);
+
+  // The countdown reserves its place: at a low window the subjects fold, and "N more" unfolds them.
+  await click(nav("/"));
+  await js(`document.activeElement.blur()`);
+  await size(1024, 640);
+  await shot("countdown-folded");
+  assert.deepEqual(await js(`[document.querySelectorAll('nav a[href^="/subject/"]').length, [...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent))?.textContent.trim()]`), [3, "9 more"]);
+  assert(await js(`document.querySelector("nav .scroll").getBoundingClientRect().bottom <= document.querySelector("nav [role=timer]").getBoundingClientRect().top + 0.5`), "nothing is covered");
+  assert.equal(await js(`(() => { const e = document.querySelector("nav .scroll"); return e.scrollHeight - e.clientHeight; })()`), 0, "Starred and Years stay in view at 1024 x 640");
+  await size(1024, 540);
+  await shot("countdown-low-window");
+  assert.notEqual(await js(`getComputedStyle(document.querySelector("nav .scroll")).maskImage`), "none", "a list that overflows fades out");
+  await js(`document.querySelector("nav .scroll").scrollTo(0, 999)`);
+  assert(await js(`[...document.querySelectorAll("nav .scroll a")].at(-1).getBoundingClientRect().bottom <= document.querySelector("nav .scroll").getBoundingClientRect().bottom - 27`), "the last row scrolls clear of the fade");
+  await size(1024, 640);
+  await js(`[...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent)).click()`);
+  await sleep(200);
+  assert.equal(await js(`document.querySelectorAll('nav a[href^="/subject/"]').length`), 12, "unfolded");
+  assert.equal(await js(`document.activeElement.textContent.trim().slice(-7)`), "Dejepis", "the focus goes on where the list was cut");
+
+  // Narrow: both panels are overlays; Escape closes them and returns the focus.
+  await size(800, 600);
+  assert(!(await there("nav")) && !(await there("aside")), "closed at first");
+  for (const [name, selector] of [["sidebar", "nav"], ["inspector", "aside"]]) {
+    await click(`[data-toggle="${name}"]`);
+    assert(await js(`document.querySelector("${selector}").contains(document.activeElement)`), `${name}: focus moves in`);
+    await sleep(250);
+    await shot(`overlay-${name}`);
+    await press("Escape");
+    assert(!(await there(selector)), `${name}: Escape closes`);
+    assert.equal(await focused(), name, `${name}: focus back`);
+  }
+  await js(`document.querySelectorAll("main .lesson")[1].click()`);
+  await sleep(350);
+  assert.equal(await js(`document.querySelector("aside h2").textContent`), "Nemecký jazyk", "a picked lesson opens the overlay");
+  await press("Escape");
+
+  // The smallest window: every control of the title bar is inside.
+  await size(480, 360);
+  assert.deepEqual(await js(`[...document.querySelectorAll("header button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.width < 24; }).map((b) => b.getAttribute("aria-label") ?? b.textContent)`), [], "title bar at 480");
+  await shot("frame-480x360");
+
+  // The system's wishes.
+  await size(1440, 900);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+  await sleep(200);
+  assert.equal(await js(`getComputedStyle(document.querySelector("aside > div")).backdropFilter`), "none", "no blur when the system asks for less transparency");
+  assert.equal(await js(`[...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).transitionDuration.split(", ").some((d) => parseFloat(d) > 0)).length`), 0, "no movement when the system asks for less");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  console.log("ok frame");
+});
+
 // Orientations, the other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep }) => {
+await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep, press }) => {
   const scheme = (value) => send("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-color-scheme", value }] : [] });
   await scheme("light");
   await shot("light-today");
@@ -183,14 +398,12 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   const label = () => js(`document.activeElement.getAttribute("aria-label")`);
   const before = await label();
   for (const key of ["ArrowRight", "ArrowDown", "ArrowUp", "ArrowLeft"]) {
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
+    await press(key);
     if (key === "ArrowRight") assert.notEqual(await label(), before, "arrow right moves");
   }
   assert.equal(await label(), before, "arrows return");
   assert.equal(await js(`document.querySelectorAll('.timetable [data-cell][tabindex="0"]').length`), 1, "one tab stop");
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await press("Enter");
   await sleep(400);
   assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, "Enter shows the detail");
   await shot("lesson-detail");
@@ -260,7 +473,7 @@ await withApp(at("in-lesson", "university"), async ({ click, shot }) => {
 });
 
 // Synthetic cases no fixture holds: the app's own answers, rewritten on the way in.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep }) => {
+await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sleep, press }) => {
   const fake = () =>
     js(`
       const real = window.fetch.bind(window);
@@ -276,10 +489,6 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
         return new Response(JSON.stringify(value), { headers });
       };
     `);
-  const press = async (key) => {
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
-  };
   await fake();
   // Three more lessons on Monday in the slot of the first one.
   await js(`window.__fake.timetable_week = (answer) => {
@@ -342,9 +551,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   await fake();
   await js(`window.__fake.tasks = () => [{ code: "storageDamaged", message: "The data file is damaged." }, "error"]`);
   await click(nav("/tasks"));
-  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "⚠ Údaje sa nedajú otvoriť");
-  const { data } = await send("Page.captureScreenshot", { format: "png" });
-  writeFileSync(join(shots, "sk-error.png"), Buffer.from(data, "base64"));
+  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "Údaje sa nedajú otvoriť");
   console.log("ok synthetic");
 });
 

@@ -126,3 +126,8 @@ export function textOn(fill: string): "#000000" | "#FFFFFF" {
 }
 export const shortCode = (subject: SubjectView) => subject.shortName ?? subject.name.slice(0, 3);
 export const symbolOf = (subject: SubjectView) => subject.emoji ?? "";
+/** Up to four characters for a timetable's tile: the class in its name ("2.B"), else its emoji, else two letters. */
+export function workspaceMark({ name, emoji }: { name: string; emoji: string | null }): string {
+  const code = name.split(/\s+/).find((word) => word.length >= 2 && word.length <= 4 && /\d.*\p{L}|\p{L}.*\d/u.test(word));
+  return code ?? emoji ?? name.slice(0, 2);
+}

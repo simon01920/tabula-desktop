@@ -20,7 +20,7 @@ Status: **authoritative for the look of the application.** The owner approved th
 
 In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in `rem` (base 16 px) so that zoom and text scaling work (P).
 
-**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. Exams, absences and the lesson countdown are drawn in the same style but no approval names them: their values are V as *drawn*, not as *approved*. For the countdown the owner has decided what it shows but not where it stands (§8.20).
+**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and absences are drawn in the same style but no approval names them: their values are V as *drawn*, not as *approved*.
 
 ## 1. Principles
 
@@ -343,14 +343,14 @@ Keyboard: ↑ ↓ move, Enter opens, Esc closes and restores the focus; `combobo
 
 | Part | Specification | Mark |
 |---|---|---|
-| Order | workspace switcher, New page, main views, Subjects, Starred, Years, footer ([DESIGN_PROPOSAL §2](DESIGN_PROPOSAL.md#2-navigation-map)) | V |
+| Order | workspace switcher, New page, main views, Subjects, Starred, Years, the lesson countdown while it runs (§8.20), footer ([DESIGN_PROPOSAL §2](DESIGN_PROPOSAL.md#2-navigation-map)) | V |
 | Row | 28 high, radius 10, padding 0 9, gap 10, icon 17 in `pencil` or an 18 px emblem, name, optional count (12 px, tabular) | V |
 | Row states | hover; current: `sel`, weight 600, icon in `text`, `aria-current="page"`; not coloured | V |
 | Page row under a subject | no icon, text starts at 37, `pencil`; hover or current: `text` | V |
 | Caret | 16 px at the right of a subject, on hover, on focus and while open; turned 90° when open. Clickable area 24 × 28 (P) | V |
 | Section label | 13 px, weight 650, padding 13 9 5; not a button | V |
 | Year mark | 18 × 18, radius 5, `sel`, the class number | V |
-| Scrolling | the list scrolls between switcher and footer without a visible bar and fades out over its last 28 px; a thin bar appears while scrolling with a mouse (P) | V |
+| Scrolling | the list scrolls between switcher and footer without a visible bar and fades out over its last 28 px (while the countdown row is shown it ends at that row's hairline instead, without the fade); a thin bar appears while scrolling with a mouse (P) | V |
 | Footer | hairline, settings, recently deleted, and the storage line ("Saved locally"; signed in: "Synced 10:42", "Offline, saved locally", "Not synced" with an icon) at 12 px. A failed sync or save is never shown only here: the title bar shows it too | first V, rest P |
 | Comfortable density | rows 32 high, chosen in Settings | P |
 | Empty subject list | one quiet row: "Add your subjects" | P |
@@ -623,27 +623,40 @@ States: no timetable: §7 empty with "Set up my timetable"; holiday: the day's r
 
 States: empty: "Nothing to do" with quick add in focus; all done: "All done for today"; filtered to nothing: "No tasks match" and **Clear filter** (P). Keyboard: ↑ ↓, Space completes, Enter opens in the inspector, N new, Delete with undo.
 
-### 8.20 Lesson countdown (placement open)
+### 8.20 Lesson countdown
 
-Decided by the owner on 2026-12-30 ([DECISIONS.md](DECISIONS.md)): the countdown shows **only the time left** of the running lesson, at rest. **Nothing opens on hover.** The first round's hover card and floating pill are rejected and must not be built. The place is not decided; **the four variants below are candidates, none is chosen.** Do not build one before the owner's pick.
+**Decided by the owner on 2026-12-30** ([DECISIONS.md](DECISIONS.md)): a row at the foot of the sidebar, above "Saved locally". It shows the subject, a thin progress line and the minutes left. It only informs: **no hover card, no menu, no click action.**
 
-| What it shows | Look, in every variant | Mark |
+| Part | Specification | Mark |
 |---|---|---|
-| Lesson | a ring or dot in the subject's colour and the minutes: "25 min" | V as drawn |
-| Last five minutes | the minutes in black on the yellow highlighter shape | V as drawn |
-| Break | "Break 10 min", the ring or bar in grey (`edge`), or a cup icon in the sidebar rows | V as drawn |
-| No lesson and no break | nothing; the space is not reserved | P |
+| Place | between the sidebar's list and its footer, fixed, never scrolling with the list; 12 from the sidebar's edges | V |
+| Frame | a `line` hairline above; the footer's own hairline below; padding 9 9 11; 48 high in total; no fill, no radius, no shadow | V |
+| Emblem | 18 px, at the left, 10 before the text | V |
+| Name | subject name, 13 px, weight 500, `text`, one line with an ellipsis | V |
+| Minutes | at the right on the same baseline, 13 px, weight 500, `pencil`, tabular: "25 min" | V |
+| Progress line | under name and minutes, 5 below them, as wide as both; 3 high, radius 2, track `sel`, fill `btn`; shows the part of the lesson that has passed | V |
 
-| Candidate | As drawn (V) | What it costs |
+| State | Look | Mark |
 |---|---|---|
-| **Top island** | dark capsule in the exact top centre in both themes: 28 high, at least 108 wide, radius 14, `#0B0B0E`, ring 19 px in `#8EA2FF`, white minutes at weight 600 (19.65:1). The page name or the search field moves left, beside back and forward | the centre of the title bar; a shorter search field below 1180 |
-| **Top glass pill** | right of the search field or page name: 32 high, radius 16, `pill`, 1 px `line`, ring 23 px, subject code and minutes at 13 px; below 1180 without the code | room in the title bar |
-| **Sidebar row under "New page"** | an ordinary 28 px row: 10 px dot, subject name, minutes at 12 px where other rows have their count, a 2 px bar at the bottom edge | one row; the subject list folds to seven and "5 more" |
-| **Sidebar foot row** | above the footer, under a hairline: emblem 18, subject name, minutes, 3 px bar | one taller row; the subject list folds the same way |
+| **Lesson** | as above | V |
+| **Last five minutes** | the minutes in black, weight 650, on the yellow highlighter shape (padding 1 6, reaching 5 past the edge so that the digits stay in place); nothing else changes | V |
+| **Break** | cup icon in `pencil` in an 18 px box instead of the emblem, "Break", minutes until the next lesson, progress fill in `edge` | V |
+| **Outside lesson time** (before school, after the last lesson, free day, no timetable) | the row is absent and its height goes back to the list | P |
 
-**Sidebar collapsed or an overlay:** a sidebar variant becomes a 16 px ring and the minutes beside the sidebar button (V as drawn). The top variants do not change. Whether a subject's code or name stands beside the time is part of the choice.
+**Making room.** The row has its own height and never covers anything. While it is shown the subject list folds: the first subjects, then a row "⋯ 5 more" with the number that is hidden (V: seven and "5 more" at 900 px height). P: the list folds only as far as needed to keep Starred and Years in view, never below three subjects; the open or current subject is always among those shown; "N more" is an ordinary focusable row that unfolds the list, which then scrolls; it stays unfolded until the app is closed. The fold changes only when the row appears or disappears, and waits while the pointer or the focus is in the sidebar.
 
-**Behaviour (P).** No click action: **none is specified**. It is not a control, takes no focus and has no tooltip. It is text with `role="timer"` and a name such as "25 minutes left in Slovenský jazyk"; it does not announce each minute. It never blinks, is hidden in focus mode and full screen, and can be switched off in Settings (switch V as drawn).
+**Sidebar collapsed, or an overlay that is closed (below 860):** a 16 px ring (`btn` on `sel`; in a break `edge`) and the minutes at 13 px stand beside the sidebar button, without the name; in a break "Break 10 min"; in the last five minutes the same yellow shape (V). When the overlay opens, the row takes over again (V).
+
+| Behaviour | Rule | Mark |
+|---|---|---|
+| Update | once a minute, on the full minute of the clock, and at once after sleep or a changed timetable. Minutes are rounded up, so the last one reads "1 min" | P |
+| Motion | none: the line and the ring step. Nothing blinks or fades, so reduced motion needs no variant | P |
+| Interaction | not focusable, no pointer cursor, no hover look, no tooltip | P |
+| Accessible name | one text: "Slovenský jazyk a literatúra, 25 minutes left", in a break "Break, 10 minutes until Biológia"; emblem, line and ring are hidden. `role="timer"`, which stays silent | role V, rest P |
+| Announcement | one polite `status` message when a lesson or break begins ("Biológia, until 11:40"); never for minutes or for the last five | P |
+| Hidden | in focus mode, in full screen, and when "Show lesson countdown" is off in Settings (on by default) | P |
+
+Considered and not chosen: a dark island or a glass pill in the title bar, a plain ring there, a row under "New page", minutes inside the Today row, a floating pill under the page.
 
 ### 8.21 Study tools and read-aloud (not drawn)
 

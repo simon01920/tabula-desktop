@@ -6,8 +6,8 @@ Each screen carries one label:
 
 | Label | Meaning |
 |---|---|
-| APPROVED | drawn as a concept and named in the owner's approval: sign-in, Today, timetable, subject, all notes, note, tasks |
-| DRAWN | drawn in the same style, not yet named in an approval: exams, absences, lesson countdown |
+| APPROVED | drawn as a concept and named in the owner's approval: sign-in, Today, timetable, subject, all notes, note, tasks; and the lesson countdown, chosen separately the same day |
+| DRAWN | drawn in the same style, not yet named in an approval: exams, absences |
 | PROPOSED | described here, not drawn |
 
 Text sketches below show content and order, not proportions. All school content is invented.
@@ -54,6 +54,7 @@ Years                 (hidden without earlier years)                   │      
 - **Subjects.** In the order the student set on mobile. Each opens to its pages; the caret appears on hover and focus.
 - **Starred.** Any page or subject. It replaces the working name "Favourites".
 - **Years.** Earlier school years (the archive), one row each. They were planned inside the switcher; the approved screens show them in the sidebar, which makes an old notebook two clicks away.
+- **Lesson countdown.** During a lesson or break, one fixed row above the footer (§4.14). The subject list folds to "N more" to make room.
 - **Footer.** Settings, Recently deleted, and the storage line. It says where the data is ("Saved locally"), and with an account the last successful sync.
 
 **Not drawn, placed here (PROPOSED):**
@@ -263,16 +264,11 @@ PROPOSED: not drawn. Behaviour: [specs/READ_ALOUD.md](specs/READ_ALOUD.md) §5.4
 - **First use:** the bar asks for the language pack: "Slovak voice, … MB, works offline afterwards. **Download**". Progress shows in the bar; writing goes on.
 - **Voices** are managed in Settings, Read aloud.
 
-### 4.14 Lesson countdown (DRAWN, placement open)
+### 4.14 Lesson countdown (APPROVED)
 
-A small sign on every screen during a lesson or break, following the owner's idea of a live activity. **Decided (owner, 2026-12-30):** it shows only the time left, at rest; nothing opens on hover; the floating pill and the hover card are dropped. **Not decided:** the place. Four drawn candidates:
+The owner chose the **sidebar foot row** (2026-12-30): above "Saved locally", on every screen, during a lesson or a break. It shows the subject, a thin progress line and the minutes left; in the last five minutes the minutes stand on the yellow highlighter; in a break it counts to the next lesson; outside lesson time it is absent. The subject list folds to "N more" so that nothing is covered. No hover card, no menu, no click action.
 
-- **top island:** a dark capsule in the top centre; the page name moves left;
-- **top glass pill:** beside the search field or page name;
-- **sidebar row under "New page"**;
-- **sidebar foot row**, above the footer.
-
-When the sidebar is collapsed, a sidebar variant becomes a ring and the minutes beside the sidebar button. No click action is specified (PROPOSED: none). Looks and states: [DESIGN_SYSTEM §8.20](DESIGN_SYSTEM.md#820-lesson-countdown-placement-open). On Today the large card already says the same; the countdown stays there too, so that it is always in the same place (PROPOSED).
+With the sidebar collapsed, a ring and the minutes stand beside the sidebar button. On Today the large card says the same; the row stays there too, so that it is always in the same place (PROPOSED). Specification: [DESIGN_SYSTEM §8.20](DESIGN_SYSTEM.md#820-lesson-countdown).
 
 ## 5. Finding things
 
@@ -331,18 +327,17 @@ General-purpose databases, chat, comments and collaboration, promotional panels,
 
 | # | Choice | Recommended | Why |
 |---|---|---|---|
-| 1 | Lesson countdown: top island, top glass pill, sidebar row under "New page", or sidebar foot row | none given; the owner is choosing from the drawings | the top variants stay in view with the sidebar closed; the sidebar ones leave the title bar free and shrink to a ring beside its button |
-| 2 | Exams and Absences as drawn: approve? | yes | same components as the approved screens |
-| 3 | First layout of a subject's pages: grid, preview cards or dated list | dated list for a subject, preview cards for All notes; then the student's own choice | the concept showed cards in light and a list in dark; a layout must not depend on the theme |
-| 4 | Cover picture on a subject's page | off at first, can be switched on per subject | it takes 168 px; pictures other than our own drawings raise licence questions |
-| 5 | Timetable colours: Soft or Full as default | Soft, with Full in Settings › Appearance | the current lesson stands out; Full is closer to the phone |
-| 6 | Two "create" buttons on one page (the "+" tile and **New ▾**) | keep both where New has kinds or templates; elsewhere only the tile | Tasks, Exams and Absences show both today |
-| 7 | Review in the sidebar | shown once the first card exists | keeps the approved list short |
-| 8 | Paper of a page: plain, or tinted by subject, for new pages | plain | the frame already carries the colour |
-| 9 | Formatting bar: the short set as drawn, the rest behind "⋯" | as drawn | [EDITOR §3](specs/EDITOR.md#3-toolbar) lists more groups in the row; it must then be revised |
-| 10 | Absences opens with three large numbers (missed, excused, waiting for a note): keep, or replace with one sentence | one sentence: "23 missed, 20 excused, 3 waiting for a note" | big numbers over small labels are the pattern [DESIGN_SYSTEM §10](DESIGN_SYSTEM.md#10-what-is-not-allowed) avoids elsewhere, and the bars below already carry the message |
-| 11 | Tray popover "Now and Next" | leave out | the countdown and the tray tooltip cover it |
+| 1 | Exams and Absences as drawn: approve? | yes | same components as the approved screens |
+| 2 | First layout of a subject's pages: grid, preview cards or dated list | dated list for a subject, preview cards for All notes; then the student's own choice | the concept showed cards in light and a list in dark; a layout must not depend on the theme |
+| 3 | Cover picture on a subject's page | off at first, can be switched on per subject | it takes 168 px; pictures other than our own drawings raise licence questions |
+| 4 | Timetable colours: Soft or Full as default | Soft, with Full in Settings › Appearance | the current lesson stands out; Full is closer to the phone |
+| 5 | Two "create" buttons on one page (the "+" tile and **New ▾**) | keep both where New has kinds or templates; elsewhere only the tile | Tasks, Exams and Absences show both today |
+| 6 | Review in the sidebar | shown once the first card exists | keeps the approved list short |
+| 7 | Paper of a page: plain, or tinted by subject, for new pages | plain | the frame already carries the colour |
+| 8 | Formatting bar: the short set as drawn, the rest behind "⋯" | as drawn | [EDITOR §3](specs/EDITOR.md#3-toolbar) lists more groups in the row; it must then be revised |
+| 9 | Absences opens with three large numbers (missed, excused, waiting for a note): keep, or replace with one sentence | one sentence: "23 missed, 20 excused, 3 waiting for a note" | big numbers over small labels are the pattern [DESIGN_SYSTEM §10](DESIGN_SYSTEM.md#10-what-is-not-allowed) avoids elsewhere, and the bars below already carry the message |
+| 10 | Tray popover "Now and Next" | leave out | the countdown and the tray tooltip cover it |
 
 What still lacks a specification (drag and drop, several editor blocks, forms, find in page, reminders, Settings) is listed in [DESIGN_SYSTEM §12](DESIGN_SYSTEM.md#12-not-yet-specified).
 
-Closed by the approval: inspector docked on wide windows; one title bar over the sidebar; subject notes as list *and* cards; room and teacher in the grid at full width.
+Closed since: the place of the lesson countdown (sidebar foot row). Closed by the approval: inspector docked on wide windows; one title bar over the sidebar; subject notes as list *and* cards; room and teacher in the grid at full width.

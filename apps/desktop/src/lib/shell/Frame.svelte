@@ -1,0 +1,162 @@
+<script lang="ts">
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { tick, type Snippet } from "svelte";
+  import { region as place, t } from "../i18n/index.svelte";
+  import Panel from "../ui/Panel.svelte";
+  import Tooltip from "../ui/Tooltip.svelte";
+  import type { LessonView } from "../bindings/LessonView";
+  import { timetableWeek, today } from "../commands";
+  import { formatTime } from "../views/format";
+  import { load } from "../views/load.svelte";
+  import Backdrop from "./Backdrop.svelte";
+  import { countdown } from "./countdown";
+  import ResizeHandle from "./ResizeHandle.svelte";
+  import { shell, SIDEBAR } from "./shell.svelte";
+  import Sidebar from "./Sidebar.svelte";
+  import TitleBar from "./TitleBar.svelte";
+
+  let { children }: { children: Snippet } = $props();
+  const mac = /Mac/.test(navigator.userAgent);
+  let scroller = $state<HTMLElement>();
+
+  const day = load(today, 5_000);
+  shell.day = day;
+  const week = load(() => timetableWeek(), 60_000);
+  const lessons = $derived<LessonView[]>(week.data?.week?.days.find((item) => item.date === day.data?.date)?.lessons ?? []);
+  const now = $derived(countdown(day.data, lessons));
+  // The minutes change with the clock, not at the next regular question.
+  $effect(() => {
+    const left = day.data?.remainingMs ?? day.data?.untilNextMs;
+    if (left == null) return;
+    const timer = setTimeout(day.refresh, Math.max(1_000, (left % 60_000) + 20));
+    return () => clearTimeout(timer);
+  });
+  // Spoken once when a lesson or a break begins, never for the minutes.
+  const spoken = $derived(
+    now ? `${now.isBreak ? t("countdown.break") : now.lesson.subject.name}, ${t("today.hero.until", formatTime(place(), now.isBreak ? now.lesson.startTime : now.lesson.endTime))}` : "",
+  );
+
+  beforeNavigate(() => shell.leaving(scroller?.scrollTop ?? 0));
+  afterNavigate(async (navigation) => {
+    const top = shell.arrived(navigation.type === "enter" ? 0 : navigation.type === "popstate" ? navigation.delta : undefined);
+    shell.closeOverlay();
+    await tick();
+    scroller?.scrollTo({ top });
+  });
+
+  const region = (name: string) => document.querySelector<HTMLElement>(`[data-region="${name}"]`);
+  const inside = (name: string) => region(name)?.contains(document.activeElement);
+  const enter = (name: string) => {
+    const node = region(name);
+    (name === "sidebar" ? node?.querySelector<HTMLElement>('[aria-current="page"], button') : node)?.focus();
+  };
+  // Focus follows an overlay in, wherever it was opened from, and goes back to the button that opens it.
+  let shown: typeof shell.overlay;
+  $effect(() => {
+    const now = shell.overlay;
+    if (now && now !== shown) enter(now);
+    shown = now;
+  });
+  async function toggle(name: "sidebar" | "inspector") {
+    const had = inside(name);
+    if (name === "sidebar") shell.toggleSidebar();
+    else shell.toggleInspector();
+    await tick();
+    if (had && !region(name)) document.querySelector<HTMLElement>(`[data-toggle="${name}"]`)?.focus();
+  }
+  function otherRegion(step: number) {
+    const names = ["sidebar", "page", "inspector"].filter(region);
+    const at = names.findIndex(inside);
+    enter(names[(at < 0 ? (step > 0 ? 0 : names.length - 1) : at + step + names.length) % names.length]);
+  }
+  async function openSettings() {
+    if (!shell.sidebarOpen) await toggle("sidebar");
+    document.getElementById("settings")?.click();
+  }
+
+  /** docs/specs/SHORTCUTS.md §2, as far as the commands exist. */
+  function command(event: KeyboardEvent): (() => unknown) | undefined {
+    const { code, key, altKey: alt, shiftKey: shift } = event;
+    const main = mac ? event.metaKey : event.ctrlKey;
+    const other = mac ? event.ctrlKey : event.metaKey;
+    if (key === "Escape") {
+      const open = shell.overlay;
+      return open && !document.querySelector("[popover=auto]:popover-open") ? () => toggle(open) : undefined;
+    }
+    if (key === "F6") return () => otherRegion(shift ? -1 : 1);
+    if (mac ? main && other && code === "KeyS" : alt && shift && !main && code === "KeyS") return () => toggle("sidebar");
+    if (mac ? main && alt && code === "KeyI" : alt && shift && !main && code === "KeyI") return () => toggle("inspector");
+    if (mac ? main && (key === "[" || (other && key === "ArrowLeft")) : alt && !main && !shift && key === "ArrowLeft") return () => shell.canGoBack && history.back();
+    if (mac ? main && (key === "]" || (other && key === "ArrowRight")) : alt && !main && !shift && key === "ArrowRight") return () => shell.canGoForward && history.forward();
+    if (!main || other || alt || shift) return;
+    // Digits by their place on the keyboard: Slovak and Czech layouts need Shift for them.
+    if (code === "Digit1") return () => goto(resolve("/"));
+    if (code === "Digit2") return () => goto(resolve("/timetable"));
+    if (code === "Digit3") return () => goto(resolve("/tasks"));
+    if (code === "Digit4") return () => goto(resolve("/exams"));
+    if (key === "k") return () => goto(resolve("/soon/[what]", { what: "search" }));
+    if (key === "n") return () => goto(resolve("/soon/[what]", { what: "new" }));
+    if (key === ",") return openSettings;
+  }
+  function onkeydown(event: KeyboardEvent) {
+    const run = event.defaultPrevented || document.querySelector("dialog[open]") ? undefined : command(event);
+    if (!run) return;
+    event.preventDefault();
+    run();
+  }
+  /** Until notes take files, a dropped one is refused: the web view would open it in place of the app. */
+  function refuseFiles(event: DragEvent) {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "none";
+  }
+  /** A click beside an overlay closes it; its own button already does. */
+  function onpointerdown(event: PointerEvent) {
+    const target = event.target as Element;
+    if (shell.overlay && !target.closest('[data-region="sidebar"], [data-region="inspector"], [data-toggle], [popover]')) shell.closeOverlay();
+  }
+</script>
+
+<svelte:window bind:innerWidth={shell.width} {onkeydown} {onpointerdown} ondragover={refuseFiles} ondrop={refuseFiles} />
+
+<Backdrop />
+<div class="app" style:--side-w="{shell.sidebarWidth}px" style:--left={shell.sidebarOpen && !shell.sidebarFloats ? "var(--side-w)" : "0px"} style:--right={shell.inspectorOpen && !shell.inspectorFloats ? "306px" : "0px"}>
+  {#if shell.sidebarOpen}
+    <Sidebar today={day.data} countdown={now} />
+    {#if !shell.sidebarFloats}<ResizeHandle label={t("nav.resize")} width={shell.sidebarWidth} {...SIDEBAR} onresize={(width) => shell.resizeSidebar(width)} />{/if}
+  {/if}
+  <main tabindex="-1" data-region="page">
+    <div class="scroll" bind:this={scroller}>{@render children()}</div>
+  </main>
+  {#if shell.inspectorOpen}
+    <aside class={{ floats: shell.inspectorFloats }} aria-label={t("nav.detailsPanel")} tabindex="-1" data-region="inspector">
+      <Panel float={shell.inspectorFloats}><div class="body">{@render shell.details?.()}</div></Panel>
+    </aside>
+  {/if}
+  <TitleBar {mac} countdown={now} />
+  <p class="hidden" role="status">{spoken}</p>
+</div>
+<Tooltip />
+
+<style>
+  .app { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); grid-template-rows: 50px minmax(0, 1fr); position: relative; height: 100vh; overflow: hidden; background: var(--pane); backdrop-filter: var(--blur); }
+  main { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
+  main:focus-visible { outline-offset: -2px; border-radius: 12px; }
+  .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; }
+  /* 8 px in every web view; .pad takes them off its right padding, so nothing shifts. */
+  .scroll::-webkit-scrollbar { width: 8px; }
+  .scroll::-webkit-scrollbar-thumb { border-radius: 4px; background: transparent; }
+  .scroll:hover::-webkit-scrollbar-thumb { background: var(--line2); }
+  aside { grid-area: 2 / 3; min-height: 0; min-width: 0; padding: 0 12px 12px 0; }
+  aside:focus-visible { outline: 0; }
+  aside:focus-visible > :global(div) { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .body { padding: 16px 17px 60px; }
+  /* In a grid even a fixed box is placed inside its grid area, so it gives that up. */
+  .floats { grid-area: auto; position: fixed; right: 0; top: 50px; bottom: 0; width: 306px; z-index: 20; }
+  @media (max-width: 599px) { .floats { width: 100%; padding-left: 12px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .floats { animation: enter 0.2s var(--drawer); }
+    @keyframes enter { from { transform: translateX(100%); } }
+  }
+</style>

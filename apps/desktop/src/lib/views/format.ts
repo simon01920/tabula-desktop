@@ -17,10 +17,16 @@ export const inDays = (locale: string, days: number) => new Intl.RelativeTimeFor
 export function formatDuration(locale: string, ms: number) {
   const minutes = Math.max(0, Math.ceil(ms / 60000));
   const unit = (value: number, name: string) =>
-    new Intl.NumberFormat(locale, { style: "unit", unit: name, unitDisplay: "short" }).format(value);
+    // British English writes "25 mins"; the design says "25 min".
+    new Intl.NumberFormat(locale.startsWith("en") ? "en-US" : locale, { style: "unit", unit: name, unitDisplay: "short" }).format(value);
   if (minutes >= 48 * 60) return unit(Math.floor(minutes / 1440), "day");
   if (minutes < 60) return unit(minutes, "minute");
   return `${unit(Math.floor(minutes / 60), "hour")}${minutes % 60 ? ` ${unit(minutes % 60, "minute")}` : ""}`;
 }
 export const formatHundredths = (locale: string, value: number) =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value / 100);
+/** "9 days"; today and tomorrow by their names. */
+export const formatDays = (locale: string, days: number) =>
+  days < 2 ? inDays(locale, days) : new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
+/** For the start of a line: "Utorok 13. októbra". */
+export const upperFirst = (locale: string, text: string) => text.replace(/^./u, (first) => first.toLocaleUpperCase(locale));

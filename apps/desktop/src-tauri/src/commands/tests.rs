@@ -399,7 +399,7 @@ fn typescript_bindings_are_current() {
     }
     assert_eq!(build.matches("            \"").count(), total);
 
-    // The window gets these commands and nothing else, from one capability file.
+    // The window gets these commands, what its own title bar needs, and nothing else, from one capability file.
     let capability: serde_json::Value =
         serde_json::from_str(include_str!("../../capabilities/main.json")).expect("JSON");
     let granted: BTreeSet<_> = capability["permissions"]
@@ -408,9 +408,18 @@ fn typescript_bindings_are_current() {
         .iter()
         .map(|item| item.as_str().expect("a plain permission").to_owned())
         .collect();
+    let title_bar = [
+        "start-dragging",
+        "internal-toggle-maximize",
+        "minimize",
+        "toggle-maximize",
+        "is-maximized",
+        "close",
+    ];
     let expected: BTreeSet<_> = commands
         .iter()
         .map(|(name, ..)| format!("allow-{}", name.replace('_', "-")))
+        .chain(title_bar.map(|name| format!("core:window:allow-{name}")))
         .collect();
     assert_eq!(granted, expected);
     assert_eq!(capability["windows"], serde_json::json!(["main"]));

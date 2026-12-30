@@ -1,13 +1,12 @@
 <script lang="ts">
   import type { SubjectView } from "../bindings/SubjectView";
-  import { shortCode, symbolOf, textOn } from "./logic";
+  import SubjectTile from "../ui/SubjectTile.svelte";
 
-  let { subject, name = true }: { subject: SubjectView; name?: boolean } = $props();
+  let { subject }: { subject: SubjectView } = $props();
 </script>
 
-<span class="subject">
-  <span class="swatch" style:background={subject.color} style:color={textOn(subject.color)} aria-hidden="true">
-    {symbolOf(subject) || shortCode(subject)}
-  </span>
-  {#if name}<span>{subject.name}</span>{/if}
-</span>
+<span class="subject"><SubjectTile {subject} /><span>{subject.name}</span></span>
+
+<style>
+  .subject { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+</style>

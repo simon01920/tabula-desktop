@@ -1,37 +1,46 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { LessonView } from "../bindings/LessonView";
-  import type { RotationView } from "../bindings/RotationView";
-  import { lessonDetail, timetableWeek, today } from "../commands";
+  import { lessonDetail, timetableWeek } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
+  import Details from "../shell/Details.svelte";
+  import { shell } from "../shell/shell.svelte";
+  import Button from "../ui/Button.svelte";
+  import Card from "../ui/Card.svelte";
+  import Checkbox from "../ui/Checkbox.svelte";
+  import Cover from "../ui/Cover.svelte";
+  import Icon from "../ui/Icon.svelte";
+  import ListRow from "../ui/ListRow.svelte";
+  import ProgressBar from "../ui/ProgressBar.svelte";
+  import SectionLabel from "../ui/SectionLabel.svelte";
+  import SubjectTile from "../ui/SubjectTile.svelte";
   import Failure from "./Failure.svelte";
-  import { formatDate, formatDuration, formatTime, inDays } from "./format";
-  import LessonPanel from "./LessonPanel.svelte";
+  import { formatDate, formatDays, formatDuration, formatTime, upperFirst } from "./format";
+  import LessonDetails from "./LessonDetails.svelte";
   import { load } from "./load.svelte";
   import { arrows } from "./nav";
-  import Subject from "./Subject.svelte";
+  import { roomText, rotationName } from "./texts";
 
-  const view = load(today, 5_000);
+  const view = $derived(shell.day);
   const week = load(() => timetableWeek(), 30_000);
   const data = $derived(view.data);
   // Before and after school the hero says what to bring to the next lesson.
   const nextId = $derived(data?.state === "beforeSchool" || data?.state === "afterSchool" ? data.next?.id : undefined);
   const nextDate = $derived(nextId ? data!.next!.date : undefined);
   const bring = load(async () => (nextId && nextDate ? (await lessonDetail(nextId, nextDate)).bringList : []), 60_000);
-  const earlier = $derived(
-    week.data?.week?.days.find((day) => day.date === data?.date)?.lessons.filter((lesson) => data && lesson.end <= data.now) ?? [],
-  );
+  const lessons = $derived(week.data?.week?.days.find((day) => day.date === data?.date)?.lessons ?? []);
+  const earlier = $derived(lessons.filter((lesson) => data && lesson.end <= data.now));
+  const held = $derived(lessons.filter((lesson) => lesson.status !== "cancelled"));
   let allDue = $state(false);
-  let picked = $state.raw<LessonView>();
+  let picked = $state<string>();
   const hero = $derived(data?.current ?? data?.next ?? null);
+  const selected = $derived(
+    data ? ([data.current, data.next, ...data.restOfToday, ...earlier].find((lesson) => lesson?.id === picked) ?? data.next ?? data.current) : null,
+  );
+  const soon = (what: string) => resolve("/soon/[what]", { what });
   const time = (value: string) => formatTime(region(), value);
-  const place = (lesson: LessonView) => [lesson.room, lesson.teacher].filter(Boolean).join(" · ");
-  const rotationName = ({ kind, index, label }: RotationView) =>
-    kind === "day"
-      ? (label ?? t("timetable.cycle.numberedDay", index))
-      : label
-        ? t("timetable.cycle.namedWeek", label)
-        : t("timetable.cycle.numberedWeek", index);
+  const longDate = (date: string) => upperFirst(region(), formatDate(region(), date, { weekday: "long", day: "numeric", month: "long" }));
+  const lasting = (ms: number) => formatDuration(region(), ms);
   const headers = {
     noTimetable: "today.empty.noTimetable.title",
     beforeSchool: "today.header.first",
@@ -41,22 +50,40 @@
     dayOff: "today.header.free",
     holiday: "today.header.holiday",
   };
+  const meta = $derived(
+    [data?.rotation && rotationName(data.rotation), held.length && t("today.lessons", held.length, time(held.reduce((a, b) => (a.end > b.end ? a : b)).endTime))]
+      .filter(Boolean)
+      .join(", "),
+  );
+  /** When a lesson is, in words: now, next, over, or its day. */
+  function when(lesson: LessonView) {
+    if (lesson.id === data!.current?.id) return [t("today.header.now"), t("widget.countdown.leftPhrase", lasting(data!.remainingMs ?? 0))].join(", ");
+    if (lesson.date !== data!.date) return longDate(lesson.date);
+    if (lesson.id === data!.next?.id && data!.untilNextMs !== null) return [t("today.header.next"), t("widget.countdown.inPhrase", lasting(data!.untilNextMs))].join(", ");
+    return longDate(lesson.date);
+  }
+  function note(lesson: LessonView) {
+    if (lesson.status !== "scheduled") return kindName("lesson.status", lesson.status);
+    if (lesson.id === data!.next?.id && data!.untilNextMs !== null) return when(lesson);
+    if (lesson.openTasks) return t("lesson.badge.tasks", lesson.openTasks);
+    return lesson.periodNumber !== null ? t("timetable.detail.period", lesson.periodNumber) : (lesson.periodLabel ?? "");
+  }
+  function pick(lesson: LessonView) {
+    picked = lesson.id;
+    if (!shell.inspectorOpen) shell.toggleInspector();
+  }
 </script>
 
-{#snippet rows(lessons: LessonView[])}
-  <ul class="rows" {@attach arrows}>
-    {#each lessons as lesson, index (lesson.id)}
+{#snippet rows(list: LessonView[])}
+  <ul {@attach arrows}>
+    {#each list as lesson, index (lesson.id)}
+      {const on = $derived(lesson.id === selected?.id)}
       <li>
-        <button class="row" data-cell="{index},0,1,1" onclick={() => (picked = lesson)}>
-          <span class="num">{time(lesson.startTime)}</span>
-          <Subject subject={lesson.subject} />
-          <span>{lesson.room ?? ""}</span>
-          {#if lesson.status !== "scheduled"}
-            <span class={lesson.status === "cancelled" ? "bad" : "changed"}>
-              {lesson.status === "cancelled" ? "✕" : "⇄"}
-              {kindName("lesson.status", lesson.status)}
-            </span>
-          {/if}
+        <button type="button" class={["lesson", { on, cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" aria-current={on ? "true" : undefined} onclick={() => pick(lesson)}>
+          <span class="time num">{time(lesson.startTime)}<small>{time(lesson.endTime)}</small></span>
+          <SubjectTile subject={lesson.subject} size={32} />
+          <span class="grow"><strong class="cut">{lesson.subject.name}</strong><small class={["cut", lesson.status]}>{note(lesson)}</small></span>
+          <span class="room">{lesson.room ?? ""}</span>
         </button>
       </li>
     {/each}
@@ -65,96 +92,204 @@
 
 <svelte:head><title>{t("shell.tab.today")} – Tabula</title></svelte:head>
 
-<h1>
-  {t("shell.tab.today")}
-  {#if data}
-    <small>
-      {formatDate(region(), data.date, { weekday: "long", day: "numeric", month: "long" })}
-      {#if data.rotation}· {rotationName(data.rotation)}{/if}
-    </small>
-  {/if}
-</h1>
-
-{#if view.error}<Failure error={view.error} />{/if}
-
-<!-- Speaks only when the state or the lesson changes; the minutes in the card stay silent. -->
-<p class="hidden" role="status" lang={data && langOf(headers[data.state as keyof typeof headers])}>{data && data.state !== "noTimetable" ? `${t(headers[data.state])}: ${hero?.subject.name ?? ""}` : ""}</p>
-
-{#if data?.state === "noTimetable"}
-  <p class="empty">{t("today.empty.noTimetable.message")}</p>
-{:else if data}
-  <div class="columns">
-    <section class="card hero" data-state={data.state}>
-      <p class="kicker">
-        {#if data.state === "inLesson"}<span class="now">{t("now.marker")}</span>{:else}<span lang={langOf(headers[data.state])}>{t(headers[data.state])}</span>{/if}
-        {#if data.state === "inLesson" && data.current}{t("today.hero.until", time(data.current.endTime))}{/if}
-      </p>
-      {#if data.holidayName}<p><b>{data.holidayName}</b></p>{/if}
-      {#if hero}
-        {#if data.state === "afterSchool" || data.state === "dayOff" || data.state === "holiday"}
-          <p>{t("today.header.nextLesson")}: {formatDate(region(), hero.date, { weekday: "long", day: "numeric", month: "long" })}</p>
-        {/if}
-        <button class="heroLesson" onclick={() => (picked = hero)}>
-          <Subject subject={hero.subject} />
-          {#if data.state !== "inLesson"}<span class="num">{time(hero.startTime)}</span>{/if}
-        </button>
-        {#if place(hero)}<p>{place(hero)}</p>{/if}
-      {:else}
-        <p>{t("today.header.nothingAhead")}</p>
-      {/if}
-      {#if data.state === "inLesson" && data.remainingMs !== null}
-        <progress max="1" value={data.progress ?? 0} aria-label={t("today.header.timeLeft")}></progress>
-        <p class="num big">{t("widget.countdown.leftPhrase", formatDuration(region(), data.remainingMs))}</p>
-        {#if data.next}
-          <p>{t("today.header.next")}: {time(data.next.startTime)} · {data.next.subject.name} · {data.next.room ?? ""}</p>
-        {/if}
-      {:else if (data.state === "beforeSchool" || data.state === "break") && data.untilNextMs !== null}
-        <p class="num big">{t("widget.countdown.inPhrase", formatDuration(region(), data.untilNextMs))}</p>
-      {/if}
-      {#if bring.data?.length}<p>{t("today.hero.bring", bring.data.join(", "))}</p>{/if}
-    </section>
-
-    <section class="card">
-      <h2>{t("today.section.dueToday")}</h2>
-      {#if data.overdueCount}
-        <p>
-          <a class="bad" href="{resolve('/tasks')}?group=overdue">⚠ {t("today.tasks.overdueRow", data.overdueCount)} ›</a>
-        </p>
-      {/if}
-      <ul class="rows">
-        {#each data.tasksDueToday.slice(0, allDue ? undefined : 5) as task (task.id)}
-          <li class="row">
-            <span>○ {task.title}</span>
-            {#if task.subject}<Subject subject={task.subject} />{/if}
-            {#if task.dueTime}
-              <span class="num">{task.studyStart ? `${time(task.studyStart)}–` : ""}{time(task.dueTime)}</span>
-            {/if}
-          </li>
-        {:else}
-          <li lang={langOf("today.due.none")}>{t("today.due.none")}</li>
-        {/each}
-      </ul>
-      {#if data.tasksDueToday.length > 5 && !allDue}
-        <button lang={langOf("today.due.all")} onclick={() => (allDue = true)}>{t("today.due.all", data.tasksDueToday.length)}</button>
-      {/if}
-      {#if data.nextExam && data.nextExam.daysUntil <= 14}
-        <h2>{t("today.section.nextExam")}</h2>
-        <p>
-          <a href={resolve("/exams")}>★ {data.nextExam.title}</a> · {data.nextExam.subject?.name ?? ""} ·
-          {inDays(region(), data.nextExam.daysUntil)}
-        </p>
-      {/if}
-    </section>
-
-    <section class="card">
-      <h2>{t("today.section.restOfToday")}</h2>
-      {#if data.restOfToday.length}{@render rows(data.restOfToday)}{:else}<p>{t(data.state === "dayOff" || data.state === "holiday" ? "today.header.free" : "today.header.dayOver")}</p>{/if}
-      {#if earlier.length}
-        <h2>{t("today.section.earlier")}</h2>
-        {@render rows(earlier)}
-      {/if}
-    </section>
+<div class="pad">
+  <div class="head">
+    <a class="plus" href={resolve("/soon/[what]", { what: "new" })} aria-label={t("nav.newPage")} lang={langOf("nav.newPage")} data-tip={t("nav.newPage")}><span><Icon name="plus" size={14} stroke={2.6} /></span></a>
+    <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
+    {#if meta}<p class="meta num" lang={langOf("today.lessons")}>{meta}</p>{/if}
   </div>
+  {#if view.error}<Failure error={view.error} />{/if}
+
+  {#if data?.state === "noTimetable"}
+    <Card><div class="blank"><span class="q"><Icon name="timetable" size={24} /></span><h2>{t("today.empty.noTimetable.title")}</h2><p class="q">{t("today.empty.noTimetable.message")}</p></div></Card>
+  {:else if data}
+    <Card data-state={data.state} aria-label={t(headers[data.state])}>
+      <div class={["hero", { plain: !hero }]}>
+        <div class="left">
+          <p class="until num">
+            {#if data.state === "inLesson" && data.current}
+              <span class="now">{t("now.marker")}</span><span>{t("today.hero.until", time(data.current.endTime))}</span>
+            {:else}
+              <span lang={langOf(headers[data.state])}>{data.holidayName ?? t(headers[data.state])}</span>
+            {/if}
+          </p>
+          {#if hero}
+            <div class="title">
+              <SubjectTile subject={hero.subject} size={46} />
+              <div class="grow">
+                <h2><button type="button" onclick={() => pick(hero)}>{hero.subject.name}</button></h2>
+                <p class="where">
+                  {#if hero.room}<span>{roomText(hero.room)}</span>{/if}
+                  {#if hero.teacher}<span class="cut">{hero.teacher}</span>{/if}
+                  {#if hero.periodNumber !== null}<span class="period">{t("timetable.detail.period", hero.periodNumber)}</span>{/if}
+                </p>
+              </div>
+            </div>
+            {#if bring.data?.length}<p class="bring q">{t("today.hero.bring", bring.data.join(", "))}</p>{/if}
+            <div class="clock num">
+              <p>
+                <strong>
+                  {#if data.state === "inLesson"}{upperFirst(region(), t("widget.countdown.leftPhrase", lasting(data.remainingMs ?? 0)))}
+                  {:else if hero.date === data.date && data.untilNextMs !== null}{upperFirst(region(), t("widget.countdown.inPhrase", lasting(data.untilNextMs)))}
+                  {:else}{longDate(hero.date)}{/if}
+                </strong>
+                <span class="q" lang={langOf("today.timeRange")}>{t("today.timeRange", time(hero.startTime), time(hero.endTime))}</span>
+              </p>
+              {#if data.state === "inLesson"}<ProgressBar value={data.progress ?? 0} label={t("today.header.timeLeft")} />{/if}
+            </div>
+            <div class="actions">
+              <Button kind="primary" lang={langOf("today.openNotes")} href={soon("notes")}>{t("today.openNotes")}</Button>
+              <Button icon="tasks" lang={langOf("today.addHomework")} href={soon("homework")}>{t("today.addHomework")}</Button>
+            </div>
+          {:else}
+            <p class="q">{t("today.header.nothingAhead")}</p>
+          {/if}
+        </div>
+        {#if hero}<div class="cover"><Cover subject={hero.subject} flush href={soon("new")} /></div>{/if}
+      </div>
+    </Card>
+
+    <div class="columns">
+      <section class="rest">
+        <SectionLabel>{t("today.section.restOfToday")}{#snippet action()}<a class="link" href={resolve("/timetable")}>{t("shell.tab.timetable")}</a>{/snippet}</SectionLabel>
+        {#if data.restOfToday.length}{@render rows(data.restOfToday)}
+        {:else}<p class="q">{t(data.state === "dayOff" || data.state === "holiday" ? "today.header.free" : "today.header.dayOver")}</p>{/if}
+        {#if earlier.length}
+          <details><summary><Icon name="forward" />{t("today.section.earlier")}</summary>{@render rows(earlier)}</details>
+        {/if}
+      </section>
+      <section class="due">
+        <SectionLabel>{t("today.section.dueToday")}{#snippet action()}<a class="link" lang={langOf("today.allTasks")} href={resolve("/tasks")}>{t("today.allTasks")}</a>{/snippet}</SectionLabel>
+        <ul>
+          {#each data.tasksDueToday.slice(0, allDue ? undefined : 5) as task (task.id)}
+            <li class="task">
+              <Checkbox label={task.title} reason={t("soon.editing")} />
+              <span class="grow">
+                {task.title}
+                <small class="num">
+                  {[
+                    task.dueTime && (task.studyStart ? t("today.timeRange", time(task.studyStart), time(task.dueTime)) : time(task.dueTime)),
+                    task.subtasksTotal && t("today.steps", task.subtasksDone, task.subtasksTotal),
+                    task.subject?.name ?? t("today.noSubject"),
+                  ].filter(Boolean).join(", ")}
+                </small>
+              </span>
+              {#if task.subject}<SubjectTile subject={task.subject} />{/if}
+            </li>
+          {:else}
+            <li class="q none" lang={langOf("today.due.none")}>{t("today.due.none")}</li>
+          {/each}
+        </ul>
+        {#if data.tasksDueToday.length > 5 && !allDue}
+          <Button kind="quiet" lang={langOf("today.due.all")} onclick={() => (allDue = true)}>{t("today.due.all", data.tasksDueToday.length)}</Button>
+        {/if}
+        {#if data.overdueCount}
+          <div class="overdue"><ListRow href="{resolve('/tasks')}?group=overdue"><span class="sign"><Icon name="warning" /></span><span class="grow">{t("today.tasks.overdueRow", data.overdueCount)}</span><Icon name="forward" /></ListRow></div>
+        {/if}
+        {#if data.nextExam && data.nextExam.daysUntil <= 14}
+          {const exam = $derived(data.nextExam)}
+          <div class="next"><SectionLabel>{t("today.section.nextExam")}</SectionLabel></div>
+          <Card href={resolve("/exams")}>
+            <div class="exam">
+              {#if exam.subject}<SubjectTile subject={exam.subject} size={32} />{:else}<Icon name="exams" size={20} />{/if}
+              <span class="grow"><strong>{exam.title}</strong><small class="num">{[formatDate(region(), exam.date, { weekday: "short", day: "numeric", month: "long" }), exam.startTime && time(exam.startTime)].filter(Boolean).join(", ")}</small></span>
+              <strong class="num">{formatDays(region(), exam.daysUntil)}</strong>
+            </div>
+          </Card>
+        {/if}
+      </section>
+    </div>
+
+    <SectionLabel lang={langOf("today.recent")}>{t("today.recent")}{#snippet action()}<a class="link" lang={langOf("nav.allNotes")} href={resolve("/soon/[what]", { what: "notes" })}>{t("nav.allNotes")}</a>{/snippet}</SectionLabel>
+    <Card>
+      <div class="blank">
+        <span class="q"><Icon name="notes" size={24} /></span>
+        <p class="q" lang={langOf("today.recent.none")}>{t("today.recent.none")}</p>
+        <Button icon="plus" lang={langOf("nav.newPage")} href={soon("new")}>{t("nav.newPage")}</Button>
+      </div>
+    </Card>
+  {/if}
+</div>
+
+{#if data && selected}
+  <Details><LessonDetails lesson={selected} line={when(selected)} /></Details>
 {/if}
 
-{#if picked}<LessonPanel lesson={picked} onclose={() => (picked = undefined)} />{/if}
+<style>
+  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
+  h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+  .meta { color: var(--pencil); margin-left: auto; align-self: flex-end; padding-bottom: 4px; text-align: right; }
+  .plus { width: 44px; height: 44px; border-radius: 14px; background: var(--pill); box-shadow: 0 0 0 1px var(--line), var(--lift); display: grid; place-items: center; flex: none; }
+  .plus:hover { box-shadow: 0 0 0 1px var(--line2), var(--lift); }
+  .plus > span { width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--card); display: grid; place-items: center; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); overflow: hidden; height: 262px; border-radius: 22px; }
+  .plain { grid-template-columns: 1fr; height: auto; }
+  .pad > :global([data-state]) { border-radius: 22px; }
+  .left { padding: 22px 24px; display: flex; flex-direction: column; min-width: 0; }
+  .cover { min-width: 0; overflow: hidden; }
+  .until { display: flex; align-items: center; gap: 10px; font-weight: 500; min-height: 22px; }
+  .title { display: flex; gap: 14px; align-items: center; margin-top: 16px; }
+  .title h2 { font-size: 21px; letter-spacing: -0.025em; }
+  .title button { font: inherit; letter-spacing: inherit; border-radius: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .title button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .where { display: flex; gap: 16px; color: var(--pencil); margin-top: 2px; white-space: nowrap; }
+  .bring { margin-top: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+  .clock { margin-top: auto; }
+  .clock p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; }
+  .clock strong { font-size: 17px; font-weight: 600; }
+  .clock p > span { white-space: nowrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  .columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 0 28px; }
+  .columns > section { min-width: 0; }
+  .lesson { display: flex; align-items: center; gap: 12px; padding: 7px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 14px; }
+  .lesson:hover { background: var(--hover); }
+  .lesson:active { background: var(--pressed); }
+  .lesson.on { background: var(--sel); }
+  small { display: block; font-size: 12px; color: var(--pencil); font-weight: 400; }
+  .lesson strong { font-weight: 600; display: block; }
+  .time { width: 44px; font-weight: 500; white-space: nowrap; }
+  .room { color: var(--pencil); }
+  .modified, .added { color: var(--changed); }
+  small.cancelled { color: var(--red); }
+  .lesson.on small, .lesson.on .room { color: var(--text); }
+  .lesson.cancelled strong, .lesson.cancelled .time, .lesson.cancelled .room { text-decoration: line-through; }
+  details { margin-top: 4px; }
+  summary { display: inline-flex; align-items: center; gap: 6px; color: var(--pencil); font-size: 13px; height: 26px; list-style: none; border-radius: 8px; }
+  summary:hover { color: var(--text); }
+  details[open] > summary > :global(svg) { transform: rotate(90deg); }
+
+  .task { display: flex; align-items: center; gap: 10px; padding: 6px 0; min-height: 36px; overflow-wrap: anywhere; }
+  .none { padding: 6px 0; }
+  .overdue { color: var(--red); }
+  .sign { width: 18px; display: grid; place-items: center; }
+  .next > :global(div) { margin-top: 12px; }
+  .exam { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+  .exam strong { font-weight: 600; }
+  .exam > strong { white-space: nowrap; }
+  .blank { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 154px; padding: 16px; }
+  .blank h2 { font-size: 17px; }
+
+  @media (max-width: 1179px) {
+    h1 { font-size: 27px; }
+    .hero { height: 236px; }
+    .title h2 { font-size: 18px; }
+    .period { display: none; }
+    .left { padding: 18px 20px; }
+    .actions { margin-top: 14px; }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; height: auto; }
+    .cover { height: 170px; }
+    .clock { margin-top: 22px; }
+    .columns { grid-template-columns: 1fr; }
+    /* One column in the order of the phone: now, due, rest of the day. */
+    .due { order: -1; }
+  }
+  @media (max-width: 599px) {
+    .head { flex-wrap: wrap; gap: 8px 12px; }
+    h1 { font-size: 22px; flex: 1; }
+    .meta { width: 100%; text-align: left; padding: 0; }
+  }
+</style>
