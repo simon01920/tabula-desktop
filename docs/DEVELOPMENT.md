@@ -47,6 +47,8 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 
 **Adding a command:** add it to the `commands!` list in `src-tauri/src/commands/mod.rs`, to `src-tauri/build.rs`, as `allow-<name>` in `src-tauri/capabilities/main.json`, and as a wrapper in `src/lib/commands.ts`. One test fails if any of the four is missing or out of date.
 
+**A command that changes the planner** runs a function of `tabula_core::mutations` through `AppState::change` (see `commands/edits.rs`); there is no other way to the store. Its form gets a type in `commands/forms.rs`, with a limit for every text and list.
+
 **Running with sample data (debug builds only; the switches do not exist in release builds).** Close any running instance first: the app is single-instance.
 
 | Variable | Effect |

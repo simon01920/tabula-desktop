@@ -87,25 +87,6 @@ by_type!(
     Grade
 );
 
-/// The records that `undo` leaves alone because they have been deleted since.
-pub(crate) fn skipped(undo: &Undo, database: &Database) -> Vec<(EntityType, Uuid)> {
-    // The undo tells what is in it only through its JSON form.
-    let json = undo.to_json();
-    let Some(Json::Array(steps)) = json.get("steps") else {
-        return Vec::new();
-    };
-    let skipped = |step: &Json| {
-        let entity = EntityType::from_name(step.get("type")?.as_str()?)?;
-        let Some(Json::Object(after)) = step.get("after") else {
-            return None;
-        };
-        let id: Uuid = after.get("id")?.as_str()?.parse().ok()?;
-        let is_deleted_since = !is_deleted(after) && is_deleted(&find(database, entity, id)?);
-        is_deleted_since.then_some((entity, id))
-    };
-    steps.iter().filter_map(skipped).collect()
-}
-
 fn child_of<'a>(children: Option<&'a Json>, id: Option<&Json>) -> Option<&'a Object> {
     let Some(Json::Array(children)) = children else {
         return None;

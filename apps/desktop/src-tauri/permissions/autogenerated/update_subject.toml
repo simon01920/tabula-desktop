@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-subject"
+description = "Enables the update_subject command without any pre-configured scope."
+commands.allow = ["update_subject"]
+
+[[permission]]
+identifier = "deny-update-subject"
+description = "Denies the update_subject command without any pre-configured scope."
+commands.deny = ["update_subject"]

@@ -15,7 +15,7 @@ use tabula_core::mutations::tasks::{
     DueChoice, SubtaskForm, TaskForm, complete_task, delete_task, save_task,
 };
 use tabula_core::mutations::timetables::archive_timetable;
-use tabula_core::mutations::{EditError, Editing};
+use tabula_core::mutations::{EditError, Editing, SkipReason, Skipped};
 use tabula_core::sync::merge_databases;
 use tabula_core::{
     Database, EntityType, Id, Json, LocalDate, Record, RepeatRule, SourceNote, Subject, TaskItem,
@@ -491,7 +491,14 @@ fn an_undo_names_what_it_skipped_and_passes_warnings_on() {
     let undone = store.undo(&session, NOW + 3).unwrap().unwrap();
     let first: Id<TaskItem> = id(1);
     assert_eq!(undone.outcome, Outcome::Done);
-    assert_eq!(undone.skipped, [(EntityType::Task, first.uuid())]);
+    let left = Skipped {
+        entity: EntityType::Task,
+        id: first.uuid(),
+        reason: SkipReason::DeletedSince,
+    };
+    assert_eq!(undone.skipped, [left]);
+    let second: Id<TaskItem> = id(2);
+    assert_eq!(undone.changed, [(EntityType::Task, second.uuid())]);
     assert!(undone.warnings.is_empty());
     assert_eq!(stored(&store, id(1)), tombstone);
     assert_eq!(stored(&store, id(2)).title, "Názov");

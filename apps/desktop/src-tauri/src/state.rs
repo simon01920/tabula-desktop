@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! What every command reads: the store of the profile, its records, the clock and the time zone.
+//! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
+//! them, [`AppState::change`].
 
 use std::io::Write;
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use jiff::{Timestamp, tz::TimeZone};
 use tabula_core::calendar::Calendar;
-use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
-use tabula_store::{Device, Retention, Store, StoreError};
+use tabula_core::mutations::validation::Issue;
+use tabula_core::mutations::{EditError, Editing, Skipped};
+use tabula_core::{Database, EntityType, TimeZoneMode, Uuid, Weekday};
+use tabula_store::{Device, Outcome, Retention, SearchResults, Session, Store, StoreError};
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
@@ -60,11 +64,63 @@ impl Dev {
     }
 }
 
+/// The records at one moment. A later change makes new ones and leaves these as they are.
+#[derive(Clone)]
+pub struct Records(Arc<Session>);
+
+impl Deref for Records {
+    type Target = Database;
+    fn deref(&self) -> &Database {
+        self.0.database()
+    }
+}
+
+/// What [`AppState::change`] does.
+pub enum Step<'a> {
+    /// Functions of `tabula_core::mutations`, as one edit. The label is a code for "Undo …", never text of the user.
+    Edit(
+        &'static str,
+        &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
+    ),
+    Undo,
+    Redo,
+}
+
+/// What a change did, for the interface.
+#[derive(Clone, Debug)]
+pub struct Changed {
+    /// Of the edit that was made, undone or repeated. `None`: there was nothing to undo or repeat.
+    pub label: Option<String>,
+    pub outcome: Outcome,
+    /// The records that differ now. Empty: nothing was written.
+    pub changed: Vec<(EntityType, Uuid)>,
+    pub skipped: Vec<Skipped>,
+    pub warnings: Vec<Issue>,
+}
+
+#[derive(Debug)]
+pub enum ChangeError {
+    /// By the rules of the planner.
+    Refused(EditError),
+    /// The store or the app is not able to.
+    Failed(CommandError),
+}
+
+impl From<StoreError> for ChangeError {
+    fn from(error: StoreError) -> Self {
+        match error {
+            StoreError::Edit(error) => ChangeError::Refused(error),
+            error => ChangeError::Failed(save_error(error)),
+        }
+    }
+}
+
 pub struct AppState {
-    /// `None` when it could not be opened, and after exit.
+    /// `None` when it could not be opened, and after exit. Never handed out: whoever could write past
+    /// [`AppState::change`] would leave old records in memory and old reminders in the system.
     store: Mutex<Option<Store>>,
-    // shortcut: loaded once, M0 writes nothing; reload after each write when writes exist.
-    data: Result<Database, CommandError>,
+    /// As the store has them. Taken after `store` where both are.
+    records: Mutex<Result<Records, CommandError>>,
     fixed_now: Option<i64>,
     now_runs: bool,
     started: Instant,
@@ -101,18 +157,18 @@ impl AppState {
             profile.to_path_buf()
         };
         let opened = open_store(dir, dev.fixture.as_deref()).and_then(|store| {
-            let data = store.load().map_err(store_error)?;
-            Ok((store, data))
+            let session = store.session().map_err(store_error)?;
+            Ok((store, Records(Arc::new(session))))
         });
-        let (store, data) = match opened {
-            Ok((store, data)) => (Some(store), Ok(data)),
+        let (store, records) = match opened {
+            Ok((store, records)) => (Some(store), Ok(records)),
             Err(error) => (None, Err(error)),
         };
         let reminders = Scheduler::open(&dev);
         AppState {
             reminders,
             store: Mutex::new(store),
-            data,
+            records: Mutex::new(records),
             fixed_now: dev.now,
             now_runs: dev.now_runs,
             started: Instant::now(),
@@ -145,13 +201,81 @@ impl AppState {
         &self.reminders
     }
 
-    // Whoever makes this change must call `reminders().data_changed()` after each write.
-    pub fn data(&self) -> Result<&Database, CommandError> {
-        self.data.as_ref().map_err(Clone::clone)
+    pub fn data(&self) -> Result<Records, CommandError> {
+        lock(&self.records).clone()
     }
 
-    pub fn store(&self) -> MutexGuard<'_, Option<Store>> {
-        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    fn store(&self) -> MutexGuard<'_, Option<Store>> {
+        lock(&self.store)
+    }
+
+    /// The only way to change the records. Runs one step on the newest ones, stores it, and then makes the result what
+    /// [`AppState::data`] gives and tells the reminders. After an error this step has changed nothing.
+    pub fn change(&self, step: Step<'_>) -> Result<Changed, ChangeError> {
+        let mut store = self.store();
+        let before = self.data().map_err(ChangeError::Failed)?;
+        let closed = CommandError::new(ErrorCode::StorageUnavailable, "The data is closed.");
+        let store = store.as_mut().ok_or(ChangeError::Failed(closed))?;
+        if self.fixed_now.is_some() && self.temporary.is_empty() {
+            // Its clock would stay in the student's records and win against later edits.
+            let message = "Nothing is saved while TABULA_NOW is set without a fixture.";
+            let error = CommandError::new(ErrorCode::StorageUnavailable, message);
+            return Err(ChangeError::Failed(error));
+        }
+        let done = write(store, &before.0, &self.calendar(), self.now(), step);
+        let (session, changed) = match done {
+            Ok(done) => done,
+            Err(error) => {
+                // Does not happen while this is the only writer. Without new records every later change would fail too.
+                if matches!(error, StoreError::Changed)
+                    && let Ok(session) = store.session()
+                {
+                    self.replace(session);
+                }
+                return Err(error.into());
+            }
+        };
+        if !changed.changed.is_empty() {
+            self.replace(session);
+        }
+        Ok(changed)
+    }
+
+    /// Newer records for everybody who reads them, and the only place that tells the reminders.
+    fn replace(&self, session: Session) {
+        *lock(&self.records) = Ok(Records(Arc::new(session)));
+        self.reminders.data_changed();
+    }
+
+    /// The labels of the edits that an undo and a redo would take next.
+    pub fn undo_labels(&self) -> Result<(Option<String>, Option<String>), CommandError> {
+        self.data()?;
+        let labels = self.store().as_ref().map(Store::undo_labels);
+        labels.unwrap_or(Ok((None, None))).map_err(store_error)
+    }
+
+    pub fn search(&self, query: &str, limit: usize) -> Result<SearchResults, CommandError> {
+        self.data()?;
+        let unavailable =
+            || CommandError::new(ErrorCode::SearchUnavailable, "Search is not available.");
+        let store = self.store();
+        let store = store.as_ref().ok_or_else(unavailable)?;
+        store.search(query, limit).map_err(|error| {
+            store_error(error);
+            unavailable()
+        })
+    }
+
+    /// As they are in the file.
+    #[cfg(test)]
+    pub fn stored(&self) -> Database {
+        let store = self.store();
+        store.as_ref().expect("open").load().expect("records")
+    }
+
+    #[cfg(test)]
+    pub fn clock(&self) -> tabula_core::sync::HybridLogicalClock {
+        self.data().expect("records").0.clock().clone()
     }
 
     /// Milliseconds since 1970.
@@ -168,7 +292,8 @@ impl AppState {
 
     /// Made anew for every question, so that a change of the system's zone counts.
     pub fn calendar(&self) -> Calendar {
-        let settings = self.data.as_ref().ok().map(|data| &data.settings);
+        let data = self.data().ok();
+        let settings = data.as_ref().map(|data| &data.settings);
         let fixed = settings.and_then(|settings| match &settings.time_zone_mode {
             TimeZoneMode::Fixed { identifier } => Some(identifier.as_str()),
             _ => None,
@@ -182,10 +307,7 @@ impl AppState {
 
     /// `jiff` keeps the system's zone for five minutes; here a change counts after [`ZONE_AGE`].
     fn forget_system_zone(&self) {
-        let mut read = self
-            .zone_read
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let mut read = lock(&self.zone_read);
         if read.elapsed() >= ZONE_AGE {
             jiff::tz::reset_system_time_zone_cache();
             *read = Instant::now();
@@ -264,6 +386,53 @@ impl AppState {
             }
         }
     }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// One step, stored. The session is `before` when nothing was written.
+fn write(
+    store: &mut Store,
+    before: &Session,
+    calendar: &Calendar,
+    now: i64,
+    step: Step<'_>,
+) -> Result<(Session, Changed), StoreError> {
+    let undone = match step {
+        Step::Edit(label, change) => {
+            let edit = before.edit(calendar, now, change)?;
+            let changed = Changed {
+                label: Some(label.to_owned()),
+                outcome: Outcome::Done,
+                changed: edit.changed(),
+                skipped: Vec::new(),
+                warnings: edit.warnings.clone(),
+            };
+            return Ok((store.save_edit(edit, label, now)?, changed));
+        }
+        Step::Undo => store.undo(before, now)?,
+        Step::Redo => store.redo(before, now)?,
+    };
+    let Some(undone) = undone else {
+        let nothing = Changed {
+            label: None,
+            outcome: Outcome::NothingLeft,
+            changed: Vec::new(),
+            skipped: Vec::new(),
+            warnings: Vec::new(),
+        };
+        return Ok((before.clone(), nothing));
+    };
+    let changed = Changed {
+        label: Some(undone.label),
+        outcome: undone.outcome,
+        changed: undone.changed,
+        skipped: undone.skipped,
+        warnings: undone.warnings,
+    };
+    Ok((undone.session, changed))
 }
 
 pub fn zone(name: Option<&str>) -> TimeZone {
@@ -389,6 +558,18 @@ pub fn store_error(error: StoreError) -> CommandError {
     CommandError::new(code, message)
 }
 
+/// Like [`store_error`], for a change that was not stored.
+fn save_error(error: StoreError) -> CommandError {
+    let is_full = matches!(error, StoreError::DiskFull);
+    let error = store_error(error);
+    let message = match error.code {
+        ErrorCode::StorageUnavailable if is_full => "The disk is full. The change was not saved.",
+        ErrorCode::StorageUnavailable => "The change was not saved.",
+        _ => error.message,
+    };
+    CommandError::new(error.code, message)
+}
+
 /// Debug builds only: the text can hold a path.
 fn log(error: &StoreError) {
     if cfg!(debug_assertions) {
@@ -399,6 +580,37 @@ fn log(error: &StoreError) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn records_that_were_read_again_are_told_too() {
+        let dir = std::env::temp_dir().join(format!("tabula-reload-{}", std::process::id()));
+        let state = AppState::open(&dir, Dev::default());
+        let told = || state.reminders.told.load(Ordering::Relaxed);
+        let week_start = |day| {
+            move |edit: &mut Editing| edit.settings(|all| all.week_start_override = Some(day))
+        };
+        // A write that the state does not know of.
+        let old = state.data().expect("records");
+        let edit = old
+            .0
+            .edit(&state.calendar(), 1, week_start(Weekday::Sunday));
+        let edit = edit.expect("allowed");
+        let saved = state
+            .store()
+            .as_mut()
+            .map(|store| store.save_edit(edit, "test", 1));
+        assert!(saved.is_some_and(|saved| saved.is_ok()));
+
+        let next = week_start(Weekday::Saturday);
+        let error = state.change(Step::Edit("test", &next));
+        assert!(matches!(error, Err(ChangeError::Failed(_))));
+        let start = || state.data().expect("records").settings.week_start_override;
+        assert_eq!((start(), told()), (Some(Weekday::Sunday), 1));
+        state.change(Step::Edit("test", &next)).expect("saved");
+        assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
+        state.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
 
     #[test]
     fn only_old_fixture_stores_that_nobody_holds_are_removed() {

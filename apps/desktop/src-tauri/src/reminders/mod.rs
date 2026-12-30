@@ -322,6 +322,9 @@ pub struct Scheduler {
     changed: Mutex<bool>,
     wake: Condvar,
     announce: AtomicBool,
+    /// How often [`Scheduler::data_changed`] was called.
+    #[cfg(test)]
+    pub told: std::sync::atomic::AtomicUsize,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -350,12 +353,16 @@ impl Scheduler {
             changed: Mutex::new(false),
             wake: Condvar::new(),
             announce: AtomicBool::new(false),
+            #[cfg(test)]
+            told: Default::default(),
         }
     }
 
     /// Call it after every change of the data, settings included, also by a sync or a restored backup. Returns at once.
-    #[cfg_attr(not(test), expect(dead_code, reason = "nothing changes the data yet"))]
+    /// [`AppState::change`] does it for every edit.
     pub fn data_changed(&self) {
+        #[cfg(test)]
+        self.told.fetch_add(1, Ordering::Relaxed);
         *lock(&self.changed) = true;
         self.wake.notify_all();
     }
@@ -597,7 +604,7 @@ impl Scheduler {
         if std::mem::take(&mut *lock(&self.changed))
             && let Ok(data) = state.data()
         {
-            self.run(data, &state.calendar(), &|| state.now());
+            self.run(&data, &state.calendar(), &|| state.now());
         }
     }
 
@@ -683,13 +690,13 @@ pub fn keep(state: &AppState) {
             let has_changed =
                 watch.has_changed(day_starts(&calendar, now), wall, started.elapsed());
             if has_changed || scheduler.is_due(now) {
-                scheduler.run(data, &calendar, &|| state.now());
+                scheduler.run(&data, &calendar, &|| state.now());
             }
         }
         if scheduler.wait()
             && let Ok(data) = state.data()
         {
-            scheduler.run(data, &state.calendar(), &|| state.now());
+            scheduler.run(&data, &state.calendar(), &|| state.now());
         }
     }
 }

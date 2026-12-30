@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-create-lesson"
+description = "Enables the create_lesson command without any pre-configured scope."
+commands.allow = ["create_lesson"]
+
+[[permission]]
+identifier = "deny-create-lesson"
+description = "Denies the create_lesson command without any pre-configured scope."
+commands.deny = ["create_lesson"]
