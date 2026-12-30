@@ -36,6 +36,7 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 | Timetable, Tasks, Subject; undo and redo in the interface | `apps/desktop/src/lib/{views,ui}`, `src/routes` | in progress on `feature/shell` |
 | Exams and Absences, as drawn | the same | next, after the row above |
 | Second batch of editing commands | `apps/desktop/src-tauri/src/commands`, in its own worktree (`feature/edit-commands-2`) | in progress |
+| Automatic updates (pulled forward from M4) | `docs/specs/UPDATES.md`; then `src-tauri/src/updater.rs`, `tools/update-server`, `src/lib/updates`, release workflows | **specified, reviewed (pass with conditions) and corrected; drawn, owner's approval pending; not built.** Order: UPDATES §10 |
 | Logo and animated start-up | mark, icons and launch code, in its own worktree (`feature/launch`) | in progress |
 | **Not started** | — | notes (M1); onboarding and sign-in; sync with the owner's Supabase project (the project exists; nothing is connected); flashcards (P6); import and export (P8) |
 
@@ -71,6 +72,7 @@ Rule while several agents share the working tree: one writer per path, no worksp
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
 | Open issues in KNOWN_ISSUES (up to KI-33) | see deadlines; KI-24 and KI-27 before reminders reach students; KI-32 before sync writes records; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | M0 criteria 4 and 5 | the formal end of M0 | one real sleep and wake; a run of the editor spike's tests on a macOS runner |
+| Updater keys (made by the owner), product name and app identifier, choices UP-1 to UP-7 | the first release; UP-4 and UP-7 the update interface | owner, [UPDATES §9](specs/UPDATES.md#9-for-the-owner) |
 | Licence notices in the installed app | the first installer | [RELEASE_TEST_MATRIX §8](specs/RELEASE_TEST_MATRIX.md#8-distribution) |
 | Long notes (decision D) | the M1 editor | the owner chooses between pages and a block limit; the 10,000-block typing target is missed |
 

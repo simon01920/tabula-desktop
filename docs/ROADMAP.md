@@ -11,7 +11,7 @@ Approved scope and progress. Detail and acceptance criteria: [PLAN.md](PLAN.md).
 | M1 | Notes MVP in the approved shell | The shell is built and reviewed on `feature/shell`. Notes are not started |
 | M2 | School workflows, flashcards, on-device quiz and mind map, read-aloud with natural voices, full planner editing, hotkey, notifications | In progress: 30 editing commands, reminder delivery on Windows, text expansion and the speech spike are done and reviewed; the planner screens are being built |
 | M3 | Accounts, sync, entitlements, AI proxy with Normal and Smarter models, AI study tools (quiz, summary, mind map; pages, audio and infographics for Ultra), Stripe, importers, guides | Not started. The owner's Supabase project exists |
-| M4 | Release for three architectures, final evidence | Not started |
+| M4 | Release for three architectures, final evidence | **Automatic updates and the release pipeline are pulled forward** (owner, 2026-12-30): specified in [specs/UPDATES.md](specs/UPDATES.md), not built. The rest is not started |
 
 ## Deferred or outside this release
 

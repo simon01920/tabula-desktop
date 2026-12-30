@@ -41,7 +41,7 @@ Related: architecture [ARCHITECTURE.md](ARCHITECTURE.md) · decisions [DECISIONS
 | **M1** | Notes MVP in the approved shell: subject pages, block editing, Word-familiar formatting and tables, local persistence, recovery | Editor test plan passes; crash and rebuild tests pass; design system recorded |
 | **M2** | School blocks, linked homework, flashcards and review, on-device quiz and mind map, read-aloud with natural voices, templates, daily notes, global hotkey, notifications; **all** planner editing flows | The acceptance walkthrough passes at 1024 × 640 by keyboard; every REQUIRED parity row up to M2 passes; the on-device study tools and read-aloud pass offline |
 | **M3** | Accounts, sync, entitlements, AI proxy and the AI study tools, Stripe, mobile purchase verification, both owner guides, importers, simulated mobile contract tests, sign-in card | Two desktop installs converge through Supabase; contract and RLS suites pass; billing and quota suites pass in test mode; the AI tools and every locked-frame test pass on each platform that ships pages |
-| **M4** | Release CI for three architectures, installers, updater, signing placeholders, About and notices, final parity and performance evidence | Release checklist complete; every budget reported as met, missed or unmeasured |
+| **M4** | Release CI for three architectures, installers, updater (**pulled forward**, §8), signing placeholders, About and notices, final parity and performance evidence | Release checklist complete; every budget reported as met, missed or unmeasured |
 
 Track S runs beside M0. **M1 UI work does not start before the visual approval.**
 
@@ -163,11 +163,14 @@ Needs from the owner before start: Supabase projects (staging, production), Stri
 
 ## 8. M4 — release
 
+**R1 and R3 are pulled forward** (owner, 2026-12-30) and start now, beside M1 and M2, in the order of [specs/UPDATES.md](specs/UPDATES.md) §10. They no longer wait for M3. **No installer is given to anyone** before the licence notices are in the bundle, the owner has confirmed product name and app identifier, and he has made the updater keys. The full matrix, installers on real devices and final evidence stay in M4.
+
 | # | Workstream | Tier | Must finish first | Owned paths (provisional) | Can run alongside |
 |---|---|---|---|---|---|
-| R1 | Release CI matrix: macOS ARM64, Windows x64, Windows ARM64; pinned actions | Sonnet | M3 | `.github/workflows/release.yml` | R4 |
+| R1 | Release pipeline: macOS ARM64, Windows x64, Windows ARM64; pinned actions; signing in a separate approved job; beta, promotion, stages, withdrawal (UPDATES §7) | Sonnet, reviewed by Opus | R3 step 1; the owner's keys for the first real run | `.github/workflows/{release,promote}.yml` | R3, R4, M1, M2 |
 | R2 | Installers and first-launch checks per platform | Sonnet | R1 | `apps/desktop/src-tauri/tauri.conf.json`, `installer/` | R3, R4 |
-| R3 | Updater: signed test update, rejected invalid update, interrupted update, schema-safe recovery; stable and beta channel decision | Opus | R1 | `apps/desktop/src-tauri/src/updater.rs`, `tools/update-server` | R2, R4 |
+| R3 | Updater (UPDATES §3–§6, §8): check, download, verification, installation on restart, on quit, from the tray and at the next start, recovery before the web view, local test server with throw-away keys; tests 1–17. **First:** the types and transitions of UPDATES §5.6 with a fake status, for R3a | Opus | nothing for the logic; `feature/shell` merged for quit and restart | `apps/desktop/src-tauri/src/updater.rs`, `tools/update-server` | M1, M2, R1 |
+| R3a | Interface of the updates: sidebar foot line, Settings and About states, texts in 13 languages (UPDATES §6) | Sonnet | the types of R3; the owner's approval of the drawings (UP-7) and of automatic installation (UP-4) | `apps/desktop/src/lib/updates` | R3 |
 | R4 | About window completed with the source link and the commit of the build, full licence notices, NOTICE and PROVENANCE completeness (a basic About page already ships in M2 with Settings, P3) | Sonnet | — | `apps/desktop/src/routes/about`, `NOTICE`, `docs/PROVENANCE.md` | R1–R3 |
 | R5 | Signing and notarisation: placeholders, or real credentials if the owner has bought them | Sonnet | owner's signing decision | CI secrets, `docs/SECRETS_MAP.md` | R2 |
 | R6 | Final evidence run: full parity matrix, performance on the reference hardware, accessibility, scaling, languages, screen readers | Fable + QA | R1–R5 | `docs/reviews/`, `docs/release/` | — |
@@ -213,7 +216,8 @@ Needs from the owner before start: Supabase projects (staging, production), Stri
 | Supabase projects, AI provider account, SMTP domain, Google OAuth client | M3 | about US$25 a month for Supabase from the first real user (the free plan has no backups); the paid evaluations as approved |
 | Stripe account (the trade-licence and VAT questions need an accountant) | M3 | no fixed fee |
 | Apple Developer Program (Sign in with Apple, notarisation; also needed for mobile purchases) | M3 for Apple sign-in, M4 for notarisation | US$99 a year |
-| Windows code-signing certificate | M4 | roughly US$150–300 a year, cheaper options listed in the release matrix |
+| Windows code-signing certificate | before a public beta | decided after the first unsigned test release: free through SignPath if it accepts the project (open points in UPDATES §4.3), otherwise up to about US$300 a year |
+| Updater keys (main, manifest and spare), made by the owner; confirmation of product name and app identifier; the choices of [UPDATES](specs/UPDATES.md) §9 | before the first installer | free, about 20 minutes |
 
 ## 12. Development usage: estimates and budgets
 

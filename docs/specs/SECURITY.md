@@ -29,7 +29,7 @@ All app commands are callable from every window unless listed in `AppManifest::c
 
 | Window | Allowed app commands | Plugins / core permissions |
 |---|---|---|
-| `main` (planner, notes, settings, sign-in) | planner, notes, search, attachment-by-ID, import/export (Rust shows the file dialog), auth, sync, billing open, AI request, read-aloud and voice download/remove, support report | window-state, opener (https, mailto only), deep-link events, updater via app commands |
+| `main` (planner, notes, settings, sign-in) | planner, notes, search, attachment-by-ID, import/export (Rust shows the file dialog), auth, sync, billing open, AI request, read-aloud and voice download/remove, support report | window-state, opener (https, mailto only), deep-link events; updates only through app commands ([UPDATES.md](UPDATES.md) §5.6) |
 | `note-*` (extra note windows, if adopted) | read/write the opened page, its attachments, search; create a linked task (`/homework`: one Rust command inserts the task row and the note operation in one transaction) | window controls, opener (same limits) |
 | `quick-add` (hotkey) | list subjects and next lessons; create tasks only (v1) | hide/close own window |
 | `tray` (next lesson popover; optional, M2) | read today's lessons, "open in main" | none |
@@ -169,7 +169,7 @@ Recommendation: A for database, attachments and automatic backups; tell users to
 
 ## 11. Updates
 
-Tauri updater signatures are mandatory and checked against a public key in the app. The private key stays offline with a backup and in the protected release environment; **losing it strands installed users, leaking it lets an attacker ship updates.** Separate stable and beta manifests; no downgrade; flush and back up the database before installing; an app meeting a newer schema opens read-only. OS code signing is separate ([RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md)).
+Tauri updater signatures are mandatory and checked against a public key in the app. The private key stays offline with a backup and in the protected release environment; **losing it strands installed users, leaking it lets an attacker ship updates.** Full specification: [UPDATES.md](UPDATES.md). In addition (PROPOSED there): a **spare key** that never goes online, its public half already in the app; signatures bound to the version (`requireSignedVersion`); a **signed manifest** with its own key, channel and rising sequence, because every build ever signed stays validly signed; signing in a separate, approved job that runs no build code; no updater or process permission for any window, only the app commands of UPDATES §5.6, none of which takes an address, path, version or key; recovery before the web view when a version cannot start; local data is never locked. What stays unprotected (withheld news, the owner's GitHub account, a hostile build dependency) is listed in UPDATES §4.2. Separate stable and beta manifests; no downgrade; flush and back up the database before installing; an app meeting a newer schema opens read-only. OS code signing is separate ([RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md)).
 
 ### 11.1 Speech runtime and voice downloads
 
@@ -199,7 +199,7 @@ RLS on every table with owner checks on read and write; private Storage buckets 
 | Hostile AI page escapes the frame or reaches the network | [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §5.5 tests 1–6 and 9–10, with a page that skips the parser, on the built app per platform | M3 |
 | Parser bypass, unsigned or altered page, re-check abuse, key rotation | §5.5 tests 7–8; after a rotation old pages still show; withdrawn-key pages do not | M3 |
 | Age gate or provider switch bypassed | unconfirmed account calls the server directly; edited local flag; switched-off provider: refused, nothing sent or charged | M3 |
-| Tampered or interrupted update, lost/rotated key | invalid signature rejected; old version still starts | M4 |
+| Tampered or interrupted update; old, withdrawn or beta build offered; lost/rotated key; version that crashes at start | [UPDATES.md](UPDATES.md) §8, tests 1–13: rejected; old or new version starts, or the recovery dialog installs a repaired one; data intact | with the updater (pulled forward from M4) |
 | Dependency vulnerabilities and licences | `cargo audit`/`cargo deny`, `pnpm audit` in CI (PLANNED) | M0 onward |
 
 ## Sources (accessed 2026-12-29)

@@ -11,7 +11,7 @@ Labels: **VERIFIED** (source and date given), **PROPOSED** (our design choice), 
 3. Nothing goes to AI unless the student starts it and has seen exactly what will be sent.
 4. Accounts and sync are optional; turning them off never removes local features.
 
-Network traffic without an account: the automatic update check (the release host sees IP address and app version; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and a one-time download of a voice pack for read-aloud (per language). All are in the tables below; state all in the privacy notice.
+Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and a one-time download of a voice pack for read-aloud (per language). All are in the tables below; state all in the privacy notice.
 
 ## 2. Data map (PROPOSED)
 
@@ -31,6 +31,7 @@ Network traffic without an account: the automatic update check (the release host
 | Read-aloud ([READ_ALOUD.md](READ_ALOUD.md)): the text read | always: spoken by a voice on the device | no | no |
 | Read-aloud voice pack download (once per language; from GitHub, fallback Hugging Face) | the host sees the IP address and which language pack is downloaded; nothing about the notes | no | no |
 | AI results (quiz, summary, mind map, page, audio, infographic) | until sign-in | yes, as blocks or attachments | only if later selected for a new request |
+| Update check and download ([UPDATES.md](UPDATES.md)), no account needed. **Check:** reads one public file; the request carries no app version, platform, account or device identifier. **Download:** the address of the file shows the new version and the platform. The host sees the IP address both times. The number for staged roll-outs stays on the device. Settings, Updates: switching off "Look for updates once a day" stops automatic checks; then the app cannot tell about security problems either | the host (GitHub; reserve: the project's own domain) sees the above | no | no |
 | Share code (optional, no account needed): one timetable, including teacher, room and building; optionally open tasks and exams. No absences, grades or attachments | uploaded to the share service only after the student agrees | no | no |
 | Holiday lookup: country, language, date range (years). The region is chosen on the device | sent to the holiday sources only on request | no | no |
 | Calendar-link import: the link (may contain a private token) is requested from its host; never stored or logged | only on request | no | no |
@@ -51,6 +52,8 @@ Exports, printouts and backup files are under the student's control once saved a
 | Google sign-in | same at Google; we may receive email, name, picture link | Google's own policy | PROPOSED: request the minimum, do not display or fetch the picture |
 | Apple / Google purchase verification (Pro) | purchase tokens and transaction IDs from the mobile apps | entitlement records kept while needed for accounting | see [ENTITLEMENTS.md](ENTITLEMENTS.md) |
 | Share-code service (mobile parity, [assessment](../ASSESSMENT.md) P-153, P-157): Cloudflare Worker and KV run by the Tabula developer | the compressed timetable and the sender's or reader's IP (used for rate limiting, not stored by the service code) | 30 days, then expires | reported **not deployed**; region UNKNOWN (not pinned in its configuration); Cloudflare's own log retention UNKNOWN |
+| Update host: GitHub Releases, which hands file requests on to `release-assets.githubusercontent.com` (also GitHub) | IP address and technical request data; on a download also the new version and the platform in the address | GitHub's own policy; we receive no list of who checked | PROPOSED, not built |
+| Reserve update address on the project's own domain, asked only if GitHub gives no valid answer | the same | **run by the project**: access logs off or deleted within 30 days (PROPOSED); nothing exists there today | PROPOSED, not built |
 | Holiday sources: `openholidaysapi.org`, and `date.nager.at` for countries it does not cover | country, language, years, IP | UNKNOWN | operators, hosting region and terms UNKNOWN |
 | Calendar-link host (chosen by the student, e.g. a school) | IP and the requested link | that host's policy | UNKNOWN |
 
