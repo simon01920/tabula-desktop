@@ -1,0 +1,48 @@
+# Runs one integration test binary many times to catch a failure that shows only sometimes,
+# on the platforms that no developer machine covers. Started by hand:
+#   gh workflow run stress -f package=tabula-store -f test=store -f runs=200
+name: stress
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Cargo package
+        default: tabula-store
+      test:
+        description: Integration test binary of that package
+        default: store
+      runs:
+        description: How many times
+        default: "200"
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    env:
+      # Inputs reach the shell as variables, never as script text.
+      PACKAGE: ${{ inputs.package }}
+      TEST: ${{ inputs.test }}
+      RUNS: ${{ inputs.runs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test -p "$PACKAGE" --test "$TEST" --no-run
+      - run: |
+          failed=0
+          for run in $(seq 1 "$RUNS"); do
+            if ! cargo test -p "$PACKAGE" --test "$TEST" > out.txt 2>&1; then
+              failed=$((failed + 1))
+              echo "--- run $run failed:"
+              grep -A 8 "panicked at" out.txt | head -40
+            fi
+          done
+          echo "failures: $failed of $RUNS"
+          test "$failed" -eq 0
