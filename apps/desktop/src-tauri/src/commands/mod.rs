@@ -15,6 +15,9 @@ use ts_rs::TS;
 
 use crate::reminders::ReminderStatus;
 use crate::state::{AppState, Step};
+use crate::updates::{
+    Channel, NotesEntry, PreparedResult, UpdateOptions, UpdatePage, UpdateStatus,
+};
 use edits::{
     AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
     SubjectAllowances, UndoAnswer, UndoHistory,
@@ -75,10 +78,19 @@ macro_rules! commands {
         /// its arguments).
         #[cfg(test)]
         fn export(config: &ts_rs::Config) -> Vec<(&'static str, String, &'static [&'static str])> {
-            $(<$out as TS>::export_all(config).expect(stringify!($out));)*
+            $(match <$out as TS>::export_all(config) {
+                // Nothing, or a list: they have no file of their own.
+                Ok(()) | Err(ts_rs::ExportError::CannotBeExported(_)) => {}
+                Err(error) => panic!("{}: {error}", stringify!($out)),
+            })*
             CommandError::export_all(config).expect("CommandError");
             // No command answers with this one.
             NewTimetableInput::export_all(config).expect("NewTimetableInput");
+            // Arguments and an event of the updates.
+            NotesEntry::export_all(config).expect("NotesEntry");
+            PreparedResult::export_all(config).expect("PreparedResult");
+            UpdatePage::export_all(config).expect("UpdatePage");
+            crate::updates::UpdatePrepare::export_all(config).expect("UpdatePrepare");
             vec![$((stringify!($name), <$out as TS>::name(config), &[$(stringify!($arg)),*])),*]
         }
     };
@@ -91,6 +103,7 @@ commands! {
     today(state) -> Today {
         let today = views::today_view(&*state.data()?, &state.calendar(), state.now());
         state.mark_first_answer();
+        state.updates().start();
         Ok(today)
     }
     timetable_week(state, date: Option<String>, timetable_id: Option<String>) -> WeekAnswer {
@@ -267,6 +280,42 @@ commands! {
     }
     can_undo_redo(state) -> UndoHistory {
         edits::history(state)
+    }
+
+    // Updates never fail as a command: what went wrong is in the status, and a command that does not fit the present
+    // state changes nothing.
+    // `language`: of the interface, as in its list of languages. The notes of the update then follow it, also in the event.
+    update_status(state, language: String) -> UpdateStatus {
+        Ok(state.updates().status_in(&language))
+    }
+    update_check(state) -> UpdateStatus {
+        Ok(state.updates().check())
+    }
+    update_download(state) -> UpdateStatus {
+        Ok(state.updates().download())
+    }
+    update_later(state) -> UpdateStatus {
+        Ok(state.updates().later())
+    }
+    update_restart(state) -> UpdateStatus {
+        Ok(state.updates().restart())
+    }
+    update_prepared(state, token: i64, result: PreparedResult) -> () {
+        state.updates().prepared(token, result);
+        Ok(())
+    }
+    update_set_options(state, automatic: bool, daily_check: bool, channel: Channel) -> UpdateStatus {
+        Ok(state.updates().set_options(&UpdateOptions { automatic, daily_check, channel }))
+    }
+    update_notes(state, language: String) -> Vec<NotesEntry> {
+        Ok(state.updates().notes(&language))
+    }
+    update_open_page(state, page: UpdatePage) -> () {
+        state.updates().open_page(page);
+        Ok(())
+    }
+    update_seen(state) -> UpdateStatus {
+        Ok(state.updates().seen())
     }
 }
 

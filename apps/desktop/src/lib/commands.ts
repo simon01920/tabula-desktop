@@ -137,3 +137,35 @@ export const setTimetableArchived = (id: string, isArchived: boolean) =>
   invoke<EditAnswer>("set_timetable_archived", { id, isArchived });
 // On all devices of the student.
 export const setActiveTimetable = (id: string) => invoke<EditAnswer>("set_active_timetable", { id });
+
+// Updates (docs/specs/UPDATES.md §5.6). These never reject for a reason of the update: that is in `error` of the status. A command
+// that does not fit the present state changes nothing.
+import { listen } from "@tauri-apps/api/event";
+import type { NotesEntry } from "./bindings/NotesEntry";
+import type { PreparedResult } from "./bindings/PreparedResult";
+import type { UpdateOptions } from "./bindings/UpdateOptions";
+import type { UpdatePage } from "./bindings/UpdatePage";
+import type { UpdatePrepare } from "./bindings/UpdatePrepare";
+import type { UpdateStatus } from "./bindings/UpdateStatus";
+
+// With the language of the interface: the notes then follow it, also in later events. Call it again after a change.
+export const updateStatus = (language: string) => invoke<UpdateStatus>("update_status", { language });
+export const updateCheck = () => invoke<UpdateStatus>("update_check");
+export const updateDownload = () => invoke<UpdateStatus>("update_download");
+export const updateLater = () => invoke<UpdateStatus>("update_later");
+export const updateRestart = () => invoke<UpdateStatus>("update_restart");
+// The answer to `onUpdatePrepare`, with its token.
+export const updatePrepared = (token: number, result: PreparedResult) =>
+  invoke<null>("update_prepared", { token, result });
+// While `dailyCheck` is off or being switched, `automatic` keeps what the student chose before.
+export const updateSetOptions = ({ automatic, dailyCheck, channel }: UpdateOptions) =>
+  invoke<UpdateStatus>("update_set_options", { automatic, dailyCheck, channel });
+export const updateNotes = (language: string) => invoke<Array<NotesEntry>>("update_notes", { language });
+export const updateOpenPage = (page: UpdatePage) => invoke<null>("update_open_page", { page });
+// After the toast "Updated to …".
+export const updateSeen = () => invoke<UpdateStatus>("update_seen");
+// Drop a status whose `revision` is not higher than the last one. Both give a function that stops listening.
+export const onUpdateChanged = (hear: (status: UpdateStatus) => void) =>
+  listen<UpdateStatus>("update-changed", ({ payload }) => hear(payload));
+export const onUpdatePrepare = (hear: (question: UpdatePrepare) => void) =>
+  listen<UpdatePrepare>("update-prepare", ({ payload }) => hear(payload));

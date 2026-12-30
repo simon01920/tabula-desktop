@@ -19,6 +19,7 @@ use tabula_store::{Device, Outcome, Retention, SearchResults, Session, Store, St
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
+use crate::updates::Updates;
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -47,6 +48,8 @@ pub struct Dev {
     pub perf: bool,
     /// `TABULA_WINDOW_AT`: see [`WindowAt`]. Any value also keeps the window from taking the focus.
     pub window_at: Option<String>,
+    /// `TABULA_UPDATE_FAKE`: a state of the updater to show, see `updates/fake.rs`.
+    pub update_fake: Option<String>,
 }
 
 /// Where a test window opens.
@@ -86,6 +89,7 @@ impl Dev {
             webview: var("TABULA_WEBVIEW_DIR").map(PathBuf::from),
             perf: var("TABULA_PERF").is_some(),
             window_at: var("TABULA_WINDOW_AT"),
+            update_fake: var("TABULA_UPDATE_FAKE"),
         }
     }
 }
@@ -159,6 +163,7 @@ pub struct AppState {
     webview: Option<PathBuf>,
     perf: AtomicBool,
     reminders: Scheduler,
+    updates: Updates,
 }
 
 impl AppState {
@@ -193,6 +198,7 @@ impl AppState {
         let reminders = Scheduler::open(&dev);
         AppState {
             reminders,
+            updates: Updates::off(),
             store: Mutex::new(store),
             records: Mutex::new(records),
             fixed_now: dev.now,
@@ -205,6 +211,15 @@ impl AppState {
             temporary: temporary.into_iter().chain(own_webview).collect(),
             notes,
         }
+    }
+
+    /// Without this, updates are off.
+    pub fn with_updates(self, updates: Updates) -> Self {
+        AppState { updates, ..self }
+    }
+
+    pub fn updates(&self) -> &Updates {
+        &self.updates
     }
 
     /// The web view's data folder, when it is not the normal one.

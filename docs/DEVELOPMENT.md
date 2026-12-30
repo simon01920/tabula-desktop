@@ -57,6 +57,7 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 | `TABULA_NOW` | Milliseconds since 1970. The clock stands at that instant; with `TABULA_NOW_RUNS=1` it advances from there |
 | `TABULA_TZ` | A time-zone name such as `Europe/Bratislava` |
 | `TABULA_WINDOW_AT` | `second` (the first monitor that is not the primary one) or `x,y` in logical pixels, such as `100,-1100`: the window opens there and does not take the focus (checked on Windows only). If there is no such place (no second monitor, coordinates on no monitor, another value), the app says so on stderr and exits with 1 |
+| `TABULA_UPDATE_FAKE` | A state of the updater to show, such as `ready`, `offline` or `security`; an unknown one prints the list. The update commands work and lead on, but nothing is fetched, written or installed. Without it a development build says `disabled` |
 
 Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-check.mjs` and `perf.mjs` default to `second`); no test window may open on the primary screen. Set `TABULA_FIXTURE` with it, or the real profile and real notifications are used. While a test app runs, a normal start of Tabula is handed to it and shows nothing; a test start while a normal app is open brings that one forward.
 

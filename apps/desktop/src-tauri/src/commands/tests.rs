@@ -399,7 +399,8 @@ fn typescript_bindings_are_current() {
     }
     assert_eq!(build.matches("            \"").count(), total);
 
-    // The window gets these commands, what its own title bar needs, and nothing else, from one capability file.
+    // The window gets these commands, may hear events (the updates send them) but send none, what its own title bar
+    // needs, and nothing else, from one capability file.
     let capability: serde_json::Value =
         serde_json::from_str(include_str!("../../capabilities/main.json")).expect("JSON");
     let granted: BTreeSet<_> = capability["permissions"]
@@ -420,6 +421,7 @@ fn typescript_bindings_are_current() {
         .iter()
         .map(|(name, ..)| format!("allow-{}", name.replace('_', "-")))
         .chain(title_bar.map(|name| format!("core:window:allow-{name}")))
+        .chain(["listen", "unlisten"].map(|name| format!("core:event:allow-{name}")))
         .collect();
     assert_eq!(granted, expected);
     assert_eq!(capability["windows"], serde_json::json!(["main"]));
