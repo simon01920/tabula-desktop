@@ -2,7 +2,7 @@
 
 **A local-first school planner and notebook for macOS and Windows.** Timetable, homework, exams, absences, grades and block-based notes that link to real lessons, in one calm workspace. It is the desktop sibling of the [Tabula mobile apps](#the-tabula-family).
 
-> **Status: in development, nothing to install yet.** The plan is approved and the first milestone (M0: foundation) is built and reviewed on Windows; checks on macOS and in CI are still owed. There are no releases. Progress: [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: in development, nothing to install yet.** The first milestone (M0: foundation) is built and reviewed; CI runs on Windows x64, Windows ARM64 and macOS. Work on the school features (M2) has started behind the scenes. There are no releases. Progress: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it will do
 

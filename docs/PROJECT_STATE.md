@@ -7,10 +7,10 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Stage | **M0 built and reviewed on Windows x64; not closed.** Report: [reports/M0.md](reports/M0.md). Criteria 4, 5 and 6 need the first push (macOS runner, CI) and one real sleep and wake. Track S (setup and design) waits for the owner |
+| Stage | **M0 built, reviewed and published; M2 back-end work started on the owner's instruction (2026-12-30).** M0 report: [reports/M0.md](reports/M0.md). M1 (notes) is not started. Interface work of M1 and M2 waits for the visual approval |
 | Revision | see `git log -1`. Commits use a GitHub no-reply address so that no personal email enters a public history |
-| Remote | `github.com/simon01920/tabula-desktop`, public (named by the owner 2026-12-30). Check `git remote -v` to see whether it has been created and pushed yet |
-| Next safe action | Wait for the owner's decisions listed in [reports/M0.md](reports/M0.md). Without them: prepare M1 briefs for work that does not depend on the visual direction (helper process for outside note edits, KI-7 to KI-10, KI-19 to KI-23). Do not push, rewrite history, start captures or build M1 interface before the owner answers |
+| Remote | `github.com/simon01920/tabula-desktop`, public, pushed 2026-12-30 after one rewrite of the local history (old hashes: [reviews/README.md](reviews/README.md)). Only the lead commits and pushes |
+| Next safe action | Finish and review the running M2 workstreams (P11 text expansion, P10 speech-engine spike, P4 reminder delivery spike), then the planner editing logic in the core (P1, P2), flashcard logic (P6) and local import and export (P8). No interface work before the visual approval. Every change: implementer → independent QA → lead → commit → push → CI |
 
 ## Approvals
 
@@ -27,7 +27,12 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 
 ## Work in flight (update at every handoff)
 
-Nothing is in flight. The working tree is clean; every M0 workstream (W0 to W9) is committed after review.
+| Workstream | Owner paths | State |
+|---|---|---|
+| P11 text expansion for read-aloud | `crates/tabula-core/src/spoken`, `tests/fixtures/spoken` | in progress |
+| P10 speech-engine spike on three targets | `spikes/speech`, `.github/workflows/speech-spike.yml` | in progress |
+| P4 reminder delivery spike | `spikes/reminders` | in progress |
+| Next | P1 and P2 planner editing logic (`crates/tabula-core/src/mutations`), P6 flashcard logic, P8 import and export | wait for P11 to leave the core crate |
 
 Rule while several agents share the working tree: one writer per path, no workspace-wide formatting, nobody but the lead commits.
 
@@ -57,7 +62,7 @@ Rule while several agents share the working tree: one writer per path, no worksp
 | No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners after the first push |
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
 | Open issues KI-1 to KI-23 | see deadlines; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
-| No remote yet | M0 criteria 5 and 6 (macOS runner, CI) | the owner's answer on rewriting the local history, then the first push |
+| CI on macOS | M0 criteria 5 and 6 | CI is green on Linux, Windows x64 and Windows ARM64. On macOS the store's tests failed intermittently (35 of 200 runs, a lock reported in use); fixed and reviewed ([reviews/2026-12-30-store-lock-macos.md](reviews/2026-12-30-store-lock-macos.md)); the 200-run proof on macOS is recorded here when it has finished. The editor spike's tests have not run on macOS yet |
 | Long notes (decision D) | the M1 editor | the owner chooses between pages and a block limit; the 10,000-block typing target is missed |
 
 ## Agent readiness (tested)
