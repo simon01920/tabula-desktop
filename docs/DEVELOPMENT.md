@@ -49,13 +49,16 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 
 **A command that changes the planner** runs a function of `tabula_core::mutations` through `AppState::change` (see `commands/edits.rs`); there is no other way to the store. Its form gets a type in `commands/forms.rs`, with a limit for every text and list.
 
-**Running with sample data (debug builds only; the switches do not exist in release builds).** Close any running instance first: the app is single-instance.
+**Running with sample data.** Debug builds deliberately carry all of these switches; a release build has them only with the `dev-switches` feature, which nothing but `scripts/perf.mjs` turns on. Close any running instance first: the app is single-instance.
 
 | Variable | Effect |
 |---|---|
 | `TABULA_FIXTURE` | `secondary`, `university`, another name in `tests/fixtures/mobile-golden`, or `empty`: loads that data into a temporary store. The real profile is never opened |
 | `TABULA_NOW` | Milliseconds since 1970. The clock stands at that instant; with `TABULA_NOW_RUNS=1` it advances from there |
 | `TABULA_TZ` | A time-zone name such as `Europe/Bratislava` |
+| `TABULA_WINDOW_AT` | `second` (the first monitor that is not the primary one) or `x,y` in logical pixels, such as `100,-1100`: the window opens there and does not take the focus (checked on Windows only). If there is no such place (no second monitor, coordinates on no monitor, another value), the app says so on stderr and exits with 1 |
+
+Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-check.mjs` and `perf.mjs` default to `second`); no test window may open on the primary screen. Set `TABULA_FIXTURE` with it, or the real profile and real notifications are used. While a test app runs, a normal start of Tabula is handed to it and shows nothing; a test start while a normal app is open brings that one forward.
 
 The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
 
@@ -63,7 +66,7 @@ The five scripted instants of the school day are in `tests/fixtures/scenarios.js
 
 **Before changing schedule, task, exam or reminder logic in `crates/tabula-core`:** run `tools/core-compare` (see its README). It compares the Rust core with the mobile core on random school data and never runs automatically.
 
-**App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it before M4: it fixes the data folder and the updater identity.
+**App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it, **and the product name**, before the first installer: the identifier fixes the data folder, the name the installation folder and the uninstall entry ([specs/UPDATES.md](specs/UPDATES.md) §9).
 
 ## Secret scanning (works today)
 

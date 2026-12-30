@@ -45,6 +45,31 @@ pub struct Dev {
     pub webview: Option<PathBuf>,
     /// `TABULA_PERF`: says on stderr when `today` was first answered.
     pub perf: bool,
+    /// `TABULA_WINDOW_AT`: see [`WindowAt`]. Any value also keeps the window from taking the focus.
+    pub window_at: Option<String>,
+}
+
+/// Where a test window opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowAt {
+    /// `second`: on the first monitor that is not the primary one.
+    Second,
+    /// `x,y`, in logical pixels.
+    Position(i32, i32),
+}
+
+impl WindowAt {
+    pub fn parse(value: &str) -> Option<Self> {
+        let value = value.trim();
+        if value == "second" {
+            return Some(WindowAt::Second);
+        }
+        let (x, y) = value.split_once(',')?;
+        Some(WindowAt::Position(
+            x.trim().parse().ok()?,
+            y.trim().parse().ok()?,
+        ))
+    }
 }
 
 impl Dev {
@@ -60,6 +85,7 @@ impl Dev {
             zone: var("TABULA_TZ"),
             webview: var("TABULA_WEBVIEW_DIR").map(PathBuf::from),
             perf: var("TABULA_PERF").is_some(),
+            window_at: var("TABULA_WINDOW_AT"),
         }
     }
 }
@@ -651,6 +677,33 @@ mod tests {
         assert!(others.iter().all(|directory| directory.exists()));
         drop(lock);
         std::fs::remove_dir_all(&root).expect("clear");
+    }
+
+    #[test]
+    fn a_window_position_is_second_or_two_whole_numbers() {
+        for value in ["second", "second ", " second\t"] {
+            assert_eq!(WindowAt::parse(value), Some(WindowAt::Second));
+        }
+        for (value, x, y) in [
+            ("60,40", 60, 40),
+            ("100,-1100", 100, -1100),
+            (" -5, 7 ", -5, 7),
+        ] {
+            assert_eq!(WindowAt::parse(value), Some(WindowAt::Position(x, y)));
+        }
+        for value in [
+            "",
+            " ",
+            "nonsense",
+            "100",
+            "1,2,3",
+            "1.5,2",
+            "x,y",
+            ",",
+            "99999999999,0",
+        ] {
+            assert_eq!(WindowAt::parse(value), None, "{value}");
+        }
     }
 
     #[test]
