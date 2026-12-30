@@ -53,12 +53,12 @@ The app also contacts the update host, the download host for read-aloud voices (
 
 | Path | Responsibility | Must not | Licence |
 |---|---|---|---|
-| `crates/tabula-core` | model, canonical JSON, hybrid logical clock and field merge, schedule resolver, reminder planner, study planner, grades, absences, share codec, ICS, spaced repetition | read the clock, files, network or locale by itself (all passed in); contain AGPL or borrowed code | **MIT OR Apache-2.0** |
+| `crates/tabula-core` | model, canonical JSON, hybrid logical clock and field merge, schedule resolver, reminder planner, study planner, grades, absences, share codec, ICS, spaced repetition, text expansion for read-aloud (M2: numbers and abbreviations into words, with a map back to the note) | read the clock, files, network or locale by itself (all passed in); contain AGPL or borrowed code | **MIT OR Apache-2.0** |
 | `crates/tabula-store` | SQLite (`rusqlite`, bundled, FTS5), migrations, backups, operation log, search queries | know about CRDT content or the network | AGPL-3.0 |
 | `crates/tabula-notes` | CRDT engine `yrs` ([ADR-0001](adr/0001-crdt-engine.md)): apply, validate, snapshot, extract text and links | edit note content; write to the database | AGPL-3.0 |
 | `crates/tabula-sync` | Supabase client, push and pull, attachment transfer | decide merge rules (those are in core) | AGPL-3.0 |
 | `crates/tabula-page` (M3) | AI-written pages: allow-list parser, rebuild, signature check, limits; the fixed page runtime and its hash | read files or the network; be loosened by a setting; contain AGPL or borrowed code; depend on a non-permissive crate | **MIT OR Apache-2.0**, original work |
-| `crates/tabula-speech` (M2) | read-aloud: local neural voices; the speech runtime and the step that turns text into sounds are chosen in the read-aloud spike ([PLAN](PLAN.md) P10) after the owner's listening test; voice-file hash check, sentence by sentence audio ([READ_ALOUD](specs/READ_ALOUD.md)) | send text anywhere; load before first use; use a system voice | AGPL-3.0-only. Any GPL-licensed part may live only here, so the core, `tabula-page` and any crate for iOS never depend on it |
+| `crates/tabula-speech` (M2) | read-aloud: local neural voices from two engines, Piper (`libpiper`, GPL-3.0-or-later) and Supertonic (`sherpa-onnx`, Apache-2.0), behind one interface and each switchable per target; voice-file hash check, sentence by sentence audio ([READ_ALOUD](specs/READ_ALOUD.md)) | send text anywhere; load before first use; use a system voice; receive text that did not pass the core's expansion | AGPL-3.0-only. Any GPL-licensed part may live only here, so the core, `tabula-page` and any crate for iOS never depend on it |
 | `apps/desktop/src-tauri` | commands, windows, tray, hotkey, notifications, keychain, updater, voice download, **page-frame protocol handler** (M3); wires the crates together | contain school rules | AGPL-3.0 |
 | `apps/desktop/src` | Svelte UI, Tiptap editor, translations | touch SQLite, files or the network | AGPL-3.0 |
 | `supabase/` | migrations, RLS policies, sync and account-deletion functions | contain secrets, billing or AI functions (private repository, §3) | AGPL-3.0, see §3 |
@@ -76,10 +76,11 @@ flowchart TD
   SY --> ST
   SY --> C
   ST --> C
+  SP --> C
 ```
 
 - Arrows only point down. `tabula-core` depends on no other workspace crate; CI checks this and its licences.
-- `tabula-notes` is a leaf: bytes in, bytes and text out. A bug there cannot reach stored notes, and the engine can be replaced behind it. `tabula-page` and `tabula-speech` are leaves too.
+- `tabula-notes` is a leaf: bytes in, bytes and text out. A bug there cannot reach stored notes, and the engine can be replaced behind it. `tabula-page` is a leaf too; `tabula-speech` uses only the core's type for expanded text.
 - The core is a **third implementation** of the mobile rules (after Swift and Kotlin). It is written from the specifications and checked against the mobile golden files; no mobile source is copied.
 - UI state is never the truth. After a change Rust sends "these ids changed"; the view asks again.
 
@@ -210,8 +211,8 @@ Exact lists, headers and tests: [AI_STUDY_TOOLS §5](specs/AI_STUDY_TOOLS.md).
 
 **H. Read-aloud** (free on every plan, M2)
 
-1. First use in a language: the app asks, downloads the voice file, checks it against a SHA-256 pinned in the app and stores it in the local `voices` folder.
-2. The interface splits the note into sentences; Rust makes the audio one sentence ahead; the interface plays it and marks the sentence.
+1. First use in a language: the app shows the size, downloads the language pack, checks every file against a SHA-256 pinned in the app and stores it in the local `voices` folder. The installer contains the engines, no voice.
+2. The core splits the text into sentences and writes numbers, dates, units and abbreviations as words, with a map back to the original characters; Rust makes the audio one sentence ahead; the interface plays it and marks the original sentence. The note is not changed.
 3. Note text never leaves the computer. A language without a good voice has no read-aloud button; there is no system-voice fallback.
 
 ## 5. Processes, windows and IPC
@@ -401,8 +402,8 @@ Typing latency on a normal note is T15 in [ADR-0001](adr/0001-crdt-engine.md).
 | 8 | The Rust core differs from the mobile rules | golden files from mobile, property tests | read-only M0, edits M2 |
 | 9 | Own Supabase client in Rust: token refresh, Realtime, uploads | small scope, polling first, contract tests | M3 |
 | 10 | `prosemirror-tables` bugs with merged cells | every command × undo × reload test; disable what fails | M0 basics, M1 |
-| 11 | **Read-aloud voices are not natural enough in some languages.** Nobody has listened to the Slovak and Czech ones; Serbian has none we may ship | owner's blind listening test; hide a language that fails; another voice family | M2 |
-| 12 | The speech engine is native code inside the app: ARM64 and macOS builds, memory, crashes | spike before building; saved work survives a crash; a separate helper process if it proves unstable | M2 |
+| 11 | **Read-aloud says numbers in a wrong form.** The Slovak, Czech and English voices were accepted by the owner; the rules that turn numbers into words cannot decline every word correctly | stated subset, safe fallback forms, fixtures approved by native speakers ([READ_ALOUD §9](specs/READ_ALOUD.md)); other languages stay hidden | M2 |
+| 12 | Two speech engines are native code inside the app: ARM64 (unverified for `libpiper`) and macOS builds, memory, crashes | spike before building; a target without one engine offers the other's voices; saved work survives a crash; a separate helper process if it proves unstable | M2 |
 | 13 | Several AI providers: different limits, errors, prices and age conditions; one may disappear | one interface, contract tests per adapter, switches, tested fallbacks | M3 |
 | 14 | Built app behaves differently from development mode (content policy, deep links) | smoke tests run the built app | M0, then every milestone |
 | 15 | A dependency the design rests on slows down (the CRDT binding, single-maintainer packages) | pinned versions, small surface, quarterly check | watched, never fully retired |

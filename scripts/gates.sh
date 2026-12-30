@@ -53,7 +53,7 @@ licences() {
   need git node pnpm cargo cargo-deny
   step node scripts/check-deps.mjs
   step cargo deny check
-  step cargo deny --manifest-path crates/tabula-core/Cargo.toml --config deny-core.toml check licenses
+  step cargo deny --manifest-path crates/tabula-core/Cargo.toml --config deny-core.toml check licenses bans
   step pnpm audit --audit-level moderate # fails too when the registry cannot be reached
 }
 

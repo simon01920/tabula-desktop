@@ -16,3 +16,29 @@ allow = [
     "Unicode-3.0",
 ]
 unused-allowed-license = "allow"
+
+# Read-aloud engines and their wrappers may link GPL code; they belong in
+# crates/tabula-speech only (ADR-0004). Never complete: review every new dependency. Checked by `scripts/gates.sh licences`.
+[bans]
+deny = [
+    { crate = "tabula-speech" },
+    { crate = "sherpa-onnx" },
+    { crate = "sherpa-onnx-sys" },
+    { crate = "sherpa-rs" },
+    { crate = "sherpa-rs-sys" },
+    { crate = "libpiper" },
+    { crate = "libpiper-sys" },
+    { crate = "piper-rs" },
+    { crate = "piper-tts" },
+    { crate = "espeak-ng" },
+    { crate = "espeak-ng-sys" },
+    { crate = "espeak-rs" },
+    { crate = "espeak-rs-sys" },
+    { crate = "piper1-rs" },
+    { crate = "piper-tts-rs" },
+    { crate = "piper-tts-rs-sys" },
+    { crate = "piper-phonemize" },
+    { crate = "piper-phonemize-sys" },
+    { crate = "espeak-ng-oxide" },
+    { crate = "espeakng-sys" },
+]

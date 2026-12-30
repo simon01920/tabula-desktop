@@ -19,7 +19,7 @@ Related: architecture [ARCHITECTURE.md](ARCHITECTURE.md) · decisions [DECISIONS
 | Keyboard shortcuts (single table) | [specs/SHORTCUTS.md](specs/SHORTCUTS.md) |
 | Flashcards and quiz | [specs/FLASHCARDS.md](specs/FLASHCARDS.md) |
 | AI study tools (quiz, summary, mind map, AI-written pages, audio, infographics), model tiers, allowance | [specs/AI_STUDY_TOOLS.md](specs/AI_STUDY_TOOLS.md), [specs/prompts/INTERACTIVE_PAGE_PROMPT.md](specs/prompts/INTERACTIVE_PAGE_PROMPT.md) |
-| Read-aloud with local natural voices | [specs/READ_ALOUD.md](specs/READ_ALOUD.md) |
+| Read-aloud with local natural voices, numbers spoken as words | [specs/READ_ALOUD.md](specs/READ_ALOUD.md) |
 | Education proposals (12, ranked) | [specs/EDUCATION_PROPOSALS.md](specs/EDUCATION_PROPOSALS.md) |
 | Entitlement transitions and quota rules | [specs/ENTITLEMENTS.md](specs/ENTITLEMENTS.md) |
 | AI provider, billable generation, operating costs, storage, SMTP | [specs/AI_AND_COSTS.md](specs/AI_AND_COSTS.md) |
@@ -56,7 +56,7 @@ Paths named for M1–M4 are **provisional**: they follow the layout in [ARCHITEC
 | S3 | Captures in the approved order, web screens only; log each in `design-refs/CAPTURES.md` | Fable + Haiku | balances from the owner; capture caps |
 | S4 | Banani concepts (owner runs the prompts; results read through the integration); ledger in `design-refs/BANANI.md` | Owner + Fable | 12-credit allowance |
 | S5 | Visual checkpoint: concepts, recommendation, keep/change, budgets left | Fable | S3, S4 |
-| S7 | Read-aloud listening test: sample sentences per voice and language for the owner to choose by ear; decides P10 | Sonnet | owner's go-ahead for the voice downloads (given 2026-12-30) |
+| S7 | Read-aloud listening test: **done 2026-12-30**, two rounds; Piper and Supertonic voices accepted for Slovak, Czech and English, with numbers written out as words | Sonnet | — |
 | S6 | Refresh DESIGN_LANGUAGE, UX_PRINCIPLES; write DESIGN_SYSTEM from the approved direction | Sonnet, QA | owner's visual decision |
 
 **Evidence that closes Track S:** the capture and Banani ledgers with actual charges, the owner's written visual decision recorded in DECISIONS, DESIGN_SYSTEM filled in and reviewed.
@@ -127,13 +127,14 @@ Precondition: visual approval (S5) and DESIGN_SYSTEM (S6); spike resolved.
 | P7 | Global quick-add hotkey and window (tasks only); note in a second window; tray "Add homework…" | Sonnet | N2 | `apps/desktop/src-tauri/src/{hotkey,windows}.rs` | P5, P6 |
 | P8 | Local import and export: phone backup file, calendar file or link, share code, link or QR image; workspace export and restore; validation of untrusted imports with its tests; the overwritten-values journal used by merge imports | Sonnet (Opus for restore and merge) | P1, P2 | `crates/tabula-store/src/{import,export}`, `apps/desktop/src/routes/import` | P6, P7 |
 | P9 | Approved education features (other than 4) | Sonnet | owner's selection; P5, P6 | per feature | P7, P8 |
-| P10 | Read-aloud with local natural voices. First step: the spike of READ_ALOUD §5, including the decision how text is turned into sounds for each voice (the current speech runtime no longer does it for the Piper voices). Then: speech crate, download and playback commands, a PROVENANCE entry per voice, one-time voice download verified by hash, sentence highlight, loads only while reading; hidden for a language without a good voice | Sonnet (Opus review of the native runtime) | owner's choice of voices after the listening test; M1 editor | `crates/tabula-speech`, `apps/desktop/src/lib/readaloud` | P1–P9 |
+| P10 | Read-aloud with local natural voices, two engines (Piper through `libpiper`, Supertonic through `sherpa-onnx`). First step: the spike of READ_ALOUD §5.2 on all three targets, with its fallback rule. Before an engine is added: the gate also checks that the core depends on no workspace crate (the ban on engine crates by name is already active). Then: speech crate, language packs (size shown, resumable, verified by hash, removable), playback commands, a PROVENANCE entry per engine and voice, marking of the current sentence, loads only while reading; hidden for a language that is not ready | Opus (spike), Sonnet (rest; Opus review of the native runtimes) | P11 interface; owner's choice of pack hosting; M1 editor | `crates/tabula-speech`, `apps/desktop/src/lib/readaloud` | P1–P9, P11 |
+| P11 | Text expansion for read-aloud (READ_ALOUD §9, §10): numbers, dates, units, abbreviations and signs into words in Slovak, Czech and English, sentence splitting, the map back to the note's characters, fixtures and property tests. Pure logic, original code | Opus | the interface (types) first; native-speaker review of the fixtures before it closes | `crates/tabula-core/src/spoken`, `tests/fixtures/spoken` | P1–P10 |
 
 **Acceptance:** the acceptance walkthrough of the brief passes by keyboard at 1024 × 640 with the synthetic secondary week (steps in [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) §9); one task shows in Tasks, under its subject and on the lesson, with no duplicate after edit, completion, undo and deletion on either side; every parity row marked REQUIRED for M0–M2 passes its acceptance test; reminder tests pass for sleep/wake, date and week change, overlapping reminders, quiet-hour boundaries, denied permission and shortcut conflicts; restore on a clean installation brings back notes, attachments, links, archived years, tasks and review data; malformed backup, calendar and share inputs are rejected without a crash.
 
-**Also required for M2 (on-device study tools and read-aloud):** with the network disabled, a quiz is made from four cards, answered, and its attempts survive a restart; a mind map is made from a note's headings and edited as an outline; an outline summary is inserted. For each shipped language, after one verified download, a note is read aloud offline; the current sentence is marked; no text leaves the computer; a wrong hash is refused; a language without an accepted voice shows no button. Memory while reading and after release is reported.
+**Also required for M2 (on-device study tools and read-aloud):** with the network disabled, a quiz is made from four cards, answered, and its attempts survive a restart; a mind map is made from a note's headings and edited as an outline; an outline summary is inserted. Read-aloud ships in Slovak, Czech and English, each with a male and a female voice: every expansion fixture passes and is approved by a native speaker (English: a fluent reader); a note with all listed number forms is read by every voice and no digit reaches an engine; each language pack downloads, continues after an interruption, verifies, then works offline, and is removed without breaking another; the current sentence is marked correctly; no text leaves the computer; a wrong hash or an oversized file is refused; a language that is not ready shows no button; a target without one engine offers the other engine's voices and the gap is named. Memory while reading and after release is reported.
 
-**Evidence that closes M2:** listening-test result per language with the owner's decision; a network capture during reading; the hash-failure log; the speech engine built for all three targets; a recording and the E2E run of the walkthrough, the parity matrix with a result per row, the reminder test log including the closed-app spike result, the clean-install restore log, QA reviews.
+**Evidence that closes M2:** the fixture run and the signed-off fixture lists per language; the log of text received by the engines; a network capture during reading; the interrupted-download and hash-failure logs; both speech engines built for all three targets, or the fallback recorded; a recording and the E2E run of the walkthrough, the parity matrix with a result per row, the reminder test log including the closed-app spike result, the clean-install restore log, QA reviews.
 
 ## 7. M3 — accounts, sync, billing, AI
 
@@ -208,7 +209,7 @@ Needs from the owner before start: Supabase projects (staging, production), Stri
 | Yes or no to copying the mobile test fixtures and string catalogue into this public repository | before M0 W4 and W6 | — |
 | Balances of nicelydone, Pixlpin, Banani | Track S | within approved caps |
 | A Mac, or acceptance of CI-only macOS evidence; a Windows-on-ARM device or the same acceptance | M0 (spike), M4 | hardware, or a stated gap |
-| Go-ahead for the read-aloud listening test (four voice files, about 386 MB) and the choice of voices | before M2 P10 | free |
+| Read-aloud: pack hosting, review of the Slovak fixture list, a native reviewer for the Czech list ([READ_ALOUD](specs/READ_ALOUD.md) §8) | hosting before M2 P10; reviews before P11 closes | free |
 | Accounts with the AI providers in scope (Mistral, Anthropic, OpenAI, Google, and the chosen speech and image providers); the paid evaluations (about US$20 each, proposed) | M3 | evaluations as approved |
 | Supabase projects, AI provider account, SMTP domain, Google OAuth client | M3 | about US$25 a month for Supabase from the first real user (the free plan has no backups); the paid evaluations as approved |
 | Stripe account (the trade-licence and VAT questions need an accountant) | M3 | no fixed fee |
@@ -224,7 +225,7 @@ Units are subagent tokens in millions (M). **These are estimates with about ±50
 | Track S | 0.2 | 1.5 | — | 0.5 | 1 | ~3 |
 | M0 | 0.5 | 12 | 10 | 6 | 3 | ~32 |
 | M1 | 0.5 | 20 | 12 | 9 | 4 | ~46 |
-| M2 | 0.5 | 29 | 11 | 11 | 4 | ~56 |
+| M2 | 0.5 | 32 | 14 | 13 | 4 | ~64 |
 | M3 | 0.5 | 19 | 26 | 13 | 5 | ~64 |
 | M4 | 0.3 | 8 | 3 | 4 | 2 | ~17 |
 
@@ -246,7 +247,7 @@ Proposed budget rule: each milestone may use its estimate plus 30 %. **Warning a
 | OCR, photo timetable import on desktop | Awaiting evidence | Owner | before M2 P8 |
 | Tabs, card gallery | Deferred | Fable | after M1 |
 | AI study tools: quiz, summary, mind map (on-device and AI); AI-written pages, AI audio and AI infographics for Ultra | Required (owner decisions of 2026-12-30) | — | — |
-| Read-aloud with natural voices | Required, or not shipped for a language without a good voice | Owner chooses voices | before M2 P10 |
+| Read-aloud with natural voices | Required for Slovak, Czech and English (voices accepted 2026-12-30); other languages stay hidden until they have an accepted voice and checked expansion rules | Owner: reviewers and hosting | before M2 P10 |
 | Ultra allowance (9M units proposed) and monthly limits; speech and image providers; whether under-18s may use the non-Google AI features | Proposed / open | Owner | before M3 B10 |
 | BYOK | Not approved; documented only | Owner | any time |
 | Mobile-side export, live migration, mobile cutover | Out of scope (future mobile project) | — | — |
@@ -263,5 +264,6 @@ Proposed budget rule: each milestone may use its estimate plus 30 %. **Warning a
 | Selling as an individual in Slovakia | Ultra cannot be sold | Accountant confirmation; managed-payments alternative | before M3 |
 | Whether accounts without the 18+ confirmation may use the non-Google AI features | Decides whether a guardian-consent step is built | Owner decision (open) | before M3 B10 |
 | AI-written pages shown inside the app | A flaw in the locked frame could expose notes | HTML and CSS only, allow-list parser with rebuild, signature, locked frame; every frame test on real builds, macOS included | M3 |
-| Voice quality per language | Read-aloud not good enough to ship for some languages | Listening test; hide the feature per language | M2 |
+| Read-aloud says a number in a wrong grammatical form | Sounds careless, above all in Slovak and Czech | Stated subset, safe fallback forms, fixtures approved by native speakers | M2 |
+| `libpiper` does not build on Windows ARM64 | Lili, Jirka and Cori missing there | Fallback: that target offers the Supertonic voices only | M2 |
 | Review queue grows | Slow merges | Queue limit of four | ongoing |

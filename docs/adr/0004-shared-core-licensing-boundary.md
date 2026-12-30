@@ -18,14 +18,14 @@ Status: accepted by the owner 2026-12-30 (P1 approval). **Engineering decision, 
 | `crates/tabula-notes` | AGPL-3.0 | CRDT use, snapshots, text extraction, Markdown | core |
 | `crates/tabula-store` | AGPL-3.0 | SQLite, migrations, search, backups | core |
 | `crates/tabula-sync` | AGPL-3.0 | HTTP client, queue, attachments | core, store |
-| `crates/tabula-speech` | AGPL-3.0-only | read-aloud ([../specs/READ_ALOUD.md](../specs/READ_ALOUD.md)). Speech runtime and text-to-sound step (phonemizer) are chosen in the read-aloud spike (PLAN P10) | core |
+| `crates/tabula-speech` | AGPL-3.0-only | read-aloud ([../specs/READ_ALOUD.md](../specs/READ_ALOUD.md)). Two engines: `libpiper` with eSpeak NG (GPL-3.0-or-later) and `sherpa-onnx` (Apache-2.0). The rules that turn numbers into words are original code in `tabula-core` | core |
 | `apps/desktop` | AGPL-3.0 | Tauri shell, Svelte UI, editor | all |
 
 Responsibilities in detail: [../ARCHITECTURE.md](../ARCHITECTURE.md). Dependencies point in one direction, towards the core. The core does no input or output and reads no clock, time zone, locale or random source; they are passed in. That matches the mobile core and keeps it usable on iOS.
 
 **`tabula-page` follows every rule for `tabula-core` in this ADR** (originality, provenance, contributions, checks). It is permissive so that the very same check can be compiled into the closed server functions and into the AGPL app.
 
-**`tabula-speech` is a one-way street.** Any GPL-licensed component of read-aloud may live **only** in `tabula-speech`; GPL-3.0 code is compatible with the AGPL app. Neither such a component, the speech runtime nor `tabula-speech` may ever become a dependency of `tabula-core`, `tabula-page` or any iOS-bound crate. Voice model files are data with their own licences, recorded per voice in `docs/PROVENANCE.md` when added.
+**`tabula-speech` is a one-way street.** Any GPL-licensed component of read-aloud may live **only** in `tabula-speech`; GPL-3.0 code is compatible with the AGPL app. Neither such a component, the speech runtime nor `tabula-speech` may ever become a dependency of `tabula-core`, `tabula-page` or any iOS-bound crate. Voice model files are data with their own licences, recorded per voice in `docs/PROVENANCE.md` when added. The use restrictions of the Supertonic model apply **only to that downloaded model**: they stand in a separate text shown with the voice pack, never in the terms of the program, because GPL-3.0 and AGPL-3.0 (section 10) forbid further restrictions on the code (READ_ALOUD §3.4, §8; for the professional review).
 
 Each crate has its own `license` field and licence files. Every source file in `tabula-core` and `tabula-page` starts with `SPDX-License-Identifier: MIT OR Apache-2.0`.
 
@@ -44,7 +44,7 @@ To confirm by the owner: nobody else holds rights in the Swift core. Its history
 
 | Check | Fails when |
 |---|---|
-| `cargo deny` on the manifests of `tabula-core` and `tabula-page`, each alone, with the same strict config, all targets and features | a licence is outside: MIT, Apache-2.0 (also WITH LLVM-exception), BSD-2-Clause, BSD-3-Clause, ISC, Zlib, 0BSD, BSL-1.0, CC0-1.0, Unlicense, Unicode-3.0. MPL, LGPL, GPL, AGPL and unclear licences are not on the list; no exceptions for these two crates. `tabula-speech` and whatever speech runtime and phonemizer the spike chooses are also banned **by name**: a wrapper crate can declare a permissive licence and still link GPL code |
+| `cargo deny` on the manifests of `tabula-core` and `tabula-page`, each alone, with the same strict config, all targets and features | a licence is outside: MIT, Apache-2.0 (also WITH LLVM-exception), BSD-2-Clause, BSD-3-Clause, ISC, Zlib, 0BSD, BSL-1.0, CC0-1.0, Unlicense, Unicode-3.0. MPL, LGPL, GPL, AGPL and unclear licences are not on the list; no exceptions for these two crates. `tabula-speech`, `sherpa-onnx`, `sherpa-onnx-sys`, `libpiper`, eSpeak NG and any wrapper crate for them are also banned **by name** (for the core in `deny-core.toml`, checked by `scripts/gates.sh`; a name list is never complete, so every new dependency of the core is also reviewed): a wrapper crate can declare a permissive licence and still link GPL code |
 | `cargo deny` for the workspace | a licence is not compatible with AGPL-3.0 distribution, a source is not crates.io, or an advisory applies |
 | `cargo metadata` check | `tabula-core` or `tabula-page` depends on a workspace member, a git source or a path outside its folder |
 | Path rule | any manifest, import, build script or symlink points into `reference/`, `design-refs/`, `.work/` or a sibling repository; any of these folders is tracked by git |

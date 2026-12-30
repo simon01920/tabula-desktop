@@ -11,7 +11,7 @@ Labels: **VERIFIED** (source and date given), **PROPOSED** (our design choice), 
 3. Nothing goes to AI unless the student starts it and has seen exactly what will be sent.
 4. Accounts and sync are optional; turning them off never removes local features.
 
-Network traffic without an account: the automatic update check (the release host sees IP address and app version; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and a one-time voice download for read-aloud (per language). All are in the tables below; state all in the privacy notice.
+Network traffic without an account: the automatic update check (the release host sees IP address and app version; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and a one-time download of a voice pack for read-aloud (per language). All are in the tables below; state all in the privacy notice.
 
 ## 2. Data map (PROPOSED)
 
@@ -29,7 +29,7 @@ Network traffic without an account: the automatic update check (the release host
 | Auth tokens | OS keychain | issued by the server | as the request's login proof, never forwarded to the AI provider |
 | On-device flashcards, quiz, mind map, outline summary: input | always | resulting cards and blocks only | no |
 | Read-aloud ([READ_ALOUD.md](READ_ALOUD.md)): the text read | always: spoken by a voice on the device | no | no |
-| Read-aloud voice download (once per language; from GitHub, fallback Hugging Face) | the host sees IP and which voice | no | no |
+| Read-aloud voice pack download (once per language; from GitHub, fallback Hugging Face) | the host sees the IP address and which language pack is downloaded; nothing about the notes | no | no |
 | AI results (quiz, summary, mind map, page, audio, infographic) | until sign-in | yes, as blocks or attachments | only if later selected for a new request |
 | Share code (optional, no account needed): one timetable, including teacher, room and building; optionally open tasks and exams. No absences, grades or attachments | uploaded to the share service only after the student agrees | no | no |
 | Holiday lookup: country, language, date range (years). The region is chosen on the device | sent to the holiday sources only on request | no | no |

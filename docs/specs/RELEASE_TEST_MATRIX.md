@@ -48,7 +48,7 @@ A result is **pass**, **miss** or **not measured**, with app commit, OS build, W
 | 10,000-block document usable | stress document: open < 2 s; keystroke target above; scroll without frames over 50 ms; select-all, undo, search-in-page < 200 ms; save survives forced close (thresholds PROPOSED) | 5 | worst for open and commands, p95 for typing and frames |
 | Search < 50 ms | query issued → ranked results rendered; also report the database time alone. Search corpus, warm cache | 200 mixed queries (short prefix, accented, no accent, no hit) | p95; report worst and first-query-after-start |
 
-Read-aloud: idle RAM is measured with no voice loaded. In a test process the peak was about 400–610 MB ([READ_ALOUD.md](READ_ALOUD.md) §3.3), to be re-measured in the app; the engine loads only while reading and is released afterwards, so also report memory while reading and after release.
+Read-aloud: idle RAM is measured with no voice loaded. In a test process the peak was about 400–610 MB ([READ_ALOUD.md](READ_ALOUD.md) §3.3), to be re-measured in the app for both engines; one engine loads only while reading and is released afterwards, so also report memory while reading and after release.
 
 Risk: background research expects the RAM (WebView2 is multi-process), 16 ms (one 60 Hz frame is 16.7 ms) and search targets to be hard. That is an expectation, not a measurement. The targets stay; a miss is reported and the owner decides. CI runners only compare commits with each other.
 
@@ -68,7 +68,7 @@ P = manual on physical machine, A = automated in CI, **G = verification gap**. W
 | Reminders with app closed | P quit, sleep, powered-off cases | **G** | **G** |
 | Upgrade from previous version | P signed test update; A schema migration tests | A install over old; **G** | A migration tests; **G** |
 | Locked AI-page frame (§6.1) | P + A | **G** unless a device; A | **G**; A partial |
-| Read-aloud (§6.1) | P | **G** (speech runtime build in CI) | **G** (speech runtime build in CI) |
+| Read-aloud (§6.1) | P, both engines | **G** (both engines built in CI; if `libpiper` fails: Supertonic voices only, recorded) | **G** (both engines built in CI) |
 | Ultra-only features: page, audio, infographic (§6.1) | P in staging | **G** | **G** |
 | Performance targets | P on reference PC (UNMEASURED until obtained) | **UNMEASURED** | **UNMEASURED** |
 
@@ -120,8 +120,10 @@ A wrong-language checker underlines every word, so Settings gets an off switch. 
 |---|---|---|
 | Locked frame | all of [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md) §5.5 on the built app, Windows x64 and ARM64 and macOS; a platform with an open channel or an unrun test does not get AI pages. Also: opens in the note's page area, light and dark, narrow window, keyboard can leave the frame | M3 |
 | Age gate | sign up with and without the 18+ box (email, Google, Apple); locked message; confirm later; direct server call without confirmation refused; provider switched off uses the named fallback or "unavailable", not charged; on-device features unaffected. Non-Google behaviour follows the open choice 7 | M3 |
-| Read-aloud voices | per language with a shipped voice: download, cancel, resume, hash check, remove, uninstall; no button for a language without one (Serbian; Japanese and Chinese until tested); never a system voice; listening test ([READ_ALOUD.md](READ_ALOUD.md) §7) | M2 |
-| Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code; does not talk over a screen reader by default | M2 |
+| Read-aloud language packs | Slovak, Czech, English, each: the size shown is what is still missing; download, cancel, resume after an app restart, hash check, wrong hash refused, file larger than stated stopped, redirect to plain HTTP refused, voice model terms shown before the Supertonic files, no connection, disk full; a second pack does not download the shared model again; removing one pack leaves the others working; uninstall removes all. The installer contains no voice. No button for a language that is not ready (Serbian, and the other app languages for now); never a system voice | M2 |
+| Read-aloud voices | every voice of the line-up speaks on each target: Lili, Jirka, Cori, Supertonic female and male; a target without one engine offers the other's voices ([READ_ALOUD.md](READ_ALOUD.md) §5.2); the sentences of listening round 2 by ear per engine version | M2 |
+| Read-aloud text expansion | all fixtures and property tests pass; each shipped language approved by a native speaker (English: a fluent reader); a note with every number form is read and no digit reaches an engine; the right sentence is marked; the note is unchanged ([READ_ALOUD.md](READ_ALOUD.md) §9, §10) | M2 |
+| Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code blocks, says "formula" for a maths block; does not talk over a screen reader by default | M2 |
 | Ultra-only | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Ultra: preview, generate, charge or release, offline replay; limits reached refused with reset date | M3 |
 
 ## 7. Environments

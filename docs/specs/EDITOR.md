@@ -99,14 +99,14 @@ The editor uses the WebView's own spellchecker: no bundled dictionary, no cloud 
 
 ### 2.3 Read aloud
 
-Free, unlimited, on every plan, **natural local voices only**: never the plain system voice, not even as a fallback. Voices, download, licences and engine: [READ_ALOUD.md](READ_ALOUD.md) (proposal, listening test pending). M2.
+Free, unlimited, on every plan, **natural local voices only**: never the plain system voice, not even as a fallback. Voices, download, licences and engine: [READ_ALOUD.md](READ_ALOUD.md) (voices accepted by the owner 2026-12-30). Numbers, dates and abbreviations are spoken as words; the note is not changed. M2.
 
 | Editor requirement | Rule |
 |---|---|
 | Start | "Read note" or "Read selection": button, context menu, palette. Never starts by itself |
-| Availability | hidden for a language without a good voice |
+| Availability | hidden for a language that is not ready (READ_ALOUD §3.4); M2: Slovak, Czech, English |
 | Highlight | current **sentence**, drawn as a decoration: no document change, no CRDT operation, no undo step; follows its text through local and remote edits; a deleted sentence is skipped |
-| Text | title and blocks in reading order; code skipped, a formula or link said as one short word; school, quiz and attachment blocks skipped (P) |
+| Text | title and blocks in reading order; code blocks skipped, inline code read as text; a formula or a bare web address said as one short word, a link with words read as its words; school, quiz and attachment blocks skipped (P) |
 | Controls | pause, stop, previous/next sentence, speed; all keyboard reachable and labelled; Esc stops (P: an open menu or overlay closes first); leaving the note stops |
 | Scrolling | keeps the sentence in view unless the student scrolls; no animation under reduced motion |
 | Screen readers | a listening aid, not a screen reader; does not announce each sentence |
