@@ -3,10 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tabula Desktop (scaffold)</title>
+    <title>Tabula Desktop</title>
+    <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="%sveltekit.assets%/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="%sveltekit.assets%/launch.js"></script>
+    <link rel="stylesheet" href="%sveltekit.assets%/launch.css" />
     %sveltekit.head%
   </head>
   <body>
+    <!-- Seen from the first paint, before any script of the app; lib/shell/launch.ts takes it away. -->
+    <div id="launch" data-tauri-drag-region="deep">
+      <div class="mark" role="progressbar" aria-label="Loading…"><i class="bar"><i class="swipe"></i></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>
+      <p aria-hidden="true">Tabula</p>
+      <div class="help"><p class="line" role="status"></p><div class="told" role="status"><p class="what"></p><p class="why"></p><p class="do"></p></div><div class="ways"></div></div>
+    </div>
     <div>%sveltekit.body%</div>
   </body>
 </html>

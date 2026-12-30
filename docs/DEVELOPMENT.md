@@ -47,13 +47,21 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 
 **Adding a command:** add it to the `commands!` list in `src-tauri/src/commands/mod.rs`, to `src-tauri/build.rs`, as `allow-<name>` in `src-tauri/capabilities/main.json`, and as a wrapper in `src/lib/commands.ts`. One test fails if any of the four is missing or out of date.
 
-**Running with sample data (debug builds only; the switches do not exist in release builds).** Close any running instance first: the app is single-instance.
+**A command that changes the planner** runs a function of `tabula_core::mutations` through `AppState::change` (see `commands/edits.rs`); there is no other way to the store. Its form gets a type in `commands/forms.rs`, with a limit for every text and list.
+
+**Running with sample data.** Debug builds deliberately carry all of these switches; a release build has them only with the `dev-switches` feature, which nothing but `scripts/perf.mjs` turns on. Close any running instance first: the app is single-instance.
 
 | Variable | Effect |
 |---|---|
 | `TABULA_FIXTURE` | `secondary`, `university`, another name in `tests/fixtures/mobile-golden`, or `empty`: loads that data into a temporary store. The real profile is never opened |
 | `TABULA_NOW` | Milliseconds since 1970. The clock stands at that instant; with `TABULA_NOW_RUNS=1` it advances from there |
 | `TABULA_TZ` | A time-zone name such as `Europe/Bratislava` |
+| `TABULA_LAUNCH_SLOW` | Milliseconds the first answer of `today` waits: the launch screen stays that long, with its words from 1.5 s and the way out from 10.5 s (3000 or 12000, say) |
+| `TABULA_LAUNCH_FAIL` | `1`: the first answer of `today` is an error of the store, and the launch screen says so at once. "Try again" then works |
+| `TABULA_WINDOW_AT` | `second` (the first monitor that is not the primary one) or `x,y` in logical pixels, such as `100,-1100`: the window opens there and does not take the focus (checked on Windows only). Closing it always quits, never hides it in the tray, and the tray menu does not open it, so that no hidden copy stays behind. If there is no such place (no second monitor, coordinates on no monitor, another value), the app says so on stderr and exits with 1 |
+| `TABULA_UPDATE_FAKE` | A state of the updater to show, such as `ready`, `offline` or `security`; an unknown one prints the list. The update commands work and lead on, but nothing is fetched, written or installed. Without it a development build says `disabled` |
+
+Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-check.mjs` and `perf.mjs` default to `second`); no test window may open on the primary screen. Set `TABULA_FIXTURE` with it, or the real profile and real notifications are used. While a test app runs, a normal start of Tabula is handed to it and shows nothing; a test start while a normal app is open brings that one forward.
 
 The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
 
@@ -61,7 +69,7 @@ The five scripted instants of the school day are in `tests/fixtures/scenarios.js
 
 **Before changing schedule, task, exam or reminder logic in `crates/tabula-core`:** run `tools/core-compare` (see its README). It compares the Rust core with the mobile core on random school data and never runs automatically.
 
-**App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it before M4: it fixes the data folder and the updater identity.
+**App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it, **and the product name**, before the first installer: the identifier fixes the data folder, the name the installation folder and the uninstall entry ([specs/UPDATES.md](specs/UPDATES.md) §9).
 
 ## Secret scanning (works today)
 

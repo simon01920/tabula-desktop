@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! What every command reads: the store of the profile, its records, the clock and the time zone.
+//! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
+//! them, [`AppState::change`].
 
 use std::io::Write;
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use jiff::{Timestamp, tz::TimeZone};
 use tabula_core::calendar::Calendar;
-use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
-use tabula_store::{Device, Retention, Store, StoreError};
+use tabula_core::mutations::validation::Issue;
+use tabula_core::mutations::{EditError, Editing, Skipped};
+use tabula_core::{Database, EntityType, TimeZoneMode, Uuid, Weekday};
+use tabula_store::{Device, Outcome, Retention, SearchResults, Session, Store, StoreError};
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
+use crate::updates::Updates;
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -26,6 +31,9 @@ const WEBVIEW: &str = "tabula-webview-";
 /// What the watchdog leaves behind: a log, and a mark that the next start has not yet told the user.
 const LOG: &str = "watchdog.log";
 const NOTICE: &str = "watchdog.notice";
+/// Marks beside the data, of this computer only: closing the window quits; the student was told about the tray.
+const QUITS: &str = "close-quits";
+const TOLD: &str = "tray-told";
 
 /// Development switches. Without [`DEV`] the environment is ignored: always the system clock and the real profile.
 #[derive(Default)]
@@ -41,6 +49,37 @@ pub struct Dev {
     pub webview: Option<PathBuf>,
     /// `TABULA_PERF`: says on stderr when `today` was first answered.
     pub perf: bool,
+    /// `TABULA_LAUNCH_SLOW`: milliseconds the first answer of `today` waits, which keeps the launch screen that long.
+    pub launch_slow: u64,
+    /// `TABULA_LAUNCH_FAIL`: the first answer of `today` is an error.
+    pub launch_fail: bool,
+    /// `TABULA_WINDOW_AT`: see [`WindowAt`]. Any value also keeps the window from taking the focus.
+    pub window_at: Option<String>,
+    /// `TABULA_UPDATE_FAKE`: a state of the updater to show, see `updates/fake.rs`.
+    pub update_fake: Option<String>,
+}
+
+/// Where a test window opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowAt {
+    /// `second`: on the first monitor that is not the primary one.
+    Second,
+    /// `x,y`, in logical pixels.
+    Position(i32, i32),
+}
+
+impl WindowAt {
+    pub fn parse(value: &str) -> Option<Self> {
+        let value = value.trim();
+        if value == "second" {
+            return Some(WindowAt::Second);
+        }
+        let (x, y) = value.split_once(',')?;
+        Some(WindowAt::Position(
+            x.trim().parse().ok()?,
+            y.trim().parse().ok()?,
+        ))
+    }
 }
 
 impl Dev {
@@ -56,15 +95,73 @@ impl Dev {
             zone: var("TABULA_TZ"),
             webview: var("TABULA_WEBVIEW_DIR").map(PathBuf::from),
             perf: var("TABULA_PERF").is_some(),
+            launch_slow: var("TABULA_LAUNCH_SLOW")
+                .and_then(|hold| hold.parse().ok())
+                .unwrap_or(0),
+            launch_fail: var("TABULA_LAUNCH_FAIL").is_some(),
+            window_at: var("TABULA_WINDOW_AT"),
+            update_fake: var("TABULA_UPDATE_FAKE"),
+        }
+    }
+}
+
+/// The records at one moment. A later change makes new ones and leaves these as they are.
+#[derive(Clone)]
+pub struct Records(Arc<Session>);
+
+impl Deref for Records {
+    type Target = Database;
+    fn deref(&self) -> &Database {
+        self.0.database()
+    }
+}
+
+/// What [`AppState::change`] does.
+pub enum Step<'a> {
+    /// Functions of `tabula_core::mutations`, as one edit. The label is a code for "Undo …", never text of the user.
+    Edit(
+        &'static str,
+        &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
+    ),
+    Undo,
+    Redo,
+}
+
+/// What a change did, for the interface.
+#[derive(Clone, Debug)]
+pub struct Changed {
+    /// Of the edit that was made, undone or repeated. `None`: there was nothing to undo or repeat.
+    pub label: Option<String>,
+    pub outcome: Outcome,
+    /// The records that differ now. Empty: nothing was written.
+    pub changed: Vec<(EntityType, Uuid)>,
+    pub skipped: Vec<Skipped>,
+    pub warnings: Vec<Issue>,
+}
+
+#[derive(Debug)]
+pub enum ChangeError {
+    /// By the rules of the planner.
+    Refused(EditError),
+    /// The store or the app is not able to.
+    Failed(CommandError),
+}
+
+impl From<StoreError> for ChangeError {
+    fn from(error: StoreError) -> Self {
+        match error {
+            StoreError::Edit(error) => ChangeError::Refused(error),
+            error => ChangeError::Failed(save_error(error)),
         }
     }
 }
 
 pub struct AppState {
-    /// `None` when it could not be opened, and after exit.
+    /// `None` when it could not be opened, and after exit. Never handed out: whoever could write past
+    /// [`AppState::change`] would leave old records in memory and old reminders in the system.
     store: Mutex<Option<Store>>,
-    // shortcut: loaded once, M0 writes nothing; reload after each write when writes exist.
-    data: Result<Database, CommandError>,
+    /// As the store has them. Taken after `store` where both are.
+    records: Mutex<Result<Records, CommandError>>,
     fixed_now: Option<i64>,
     now_runs: bool,
     started: Instant,
@@ -74,9 +171,19 @@ pub struct AppState {
     temporary: Vec<PathBuf>,
     /// Where [`LOG`] and [`NOTICE`] lie: the profile, or the temporary directory for a fixture run.
     notes: PathBuf,
+    /// Of the store, for [`QUITS`] and [`TOLD`] too.
+    folder: PathBuf,
+    fixture: Option<String>,
+    /// The first close could not be told by the system: the window says it when it is opened again.
+    is_untold: AtomicBool,
+    /// Since when the window is hidden in the tray.
+    hidden: Mutex<Option<Instant>>,
     webview: Option<PathBuf>,
     perf: AtomicBool,
+    launch_slow: AtomicU64,
+    launch_fail: AtomicBool,
     reminders: Scheduler,
+    updates: Updates,
 }
 
 impl AppState {
@@ -100,19 +207,21 @@ impl AppState {
         } else {
             profile.to_path_buf()
         };
-        let opened = open_store(dir, dev.fixture.as_deref()).and_then(|store| {
-            let data = store.load().map_err(store_error)?;
-            Ok((store, data))
-        });
-        let (store, data) = match opened {
-            Ok((store, data)) => (Some(store), Ok(data)),
+        let (store, records) = match open_session(dir, dev.fixture.as_deref()) {
+            Ok((store, records)) => (Some(store), Ok(records)),
             Err(error) => (None, Err(error)),
         };
         let reminders = Scheduler::open(&dev);
+        let folder = dir.to_path_buf();
         AppState {
+            folder,
+            fixture: dev.fixture,
+            is_untold: AtomicBool::new(false),
+            hidden: Mutex::new(None),
             reminders,
+            updates: Updates::off(),
             store: Mutex::new(store),
-            data,
+            records: Mutex::new(records),
             fixed_now: dev.now,
             now_runs: dev.now_runs,
             started: Instant::now(),
@@ -120,9 +229,20 @@ impl AppState {
             zone_read: Mutex::new(Instant::now()),
             webview: dev.webview.or_else(|| own_webview.clone()),
             perf: AtomicBool::new(dev.perf),
+            launch_slow: AtomicU64::new(dev.launch_slow),
+            launch_fail: AtomicBool::new(dev.launch_fail),
             temporary: temporary.into_iter().chain(own_webview).collect(),
             notes,
         }
+    }
+
+    /// Without this, updates are off.
+    pub fn with_updates(self, updates: Updates) -> Self {
+        AppState { updates, ..self }
+    }
+
+    pub fn updates(&self) -> &Updates {
+        &self.updates
     }
 
     /// The web view's data folder, when it is not the normal one.
@@ -130,8 +250,13 @@ impl AppState {
         self.webview.as_deref()
     }
 
-    /// The first call of a `TABULA_PERF` run prints the wall clock, for the measuring script.
-    pub fn mark_first_answer(&self) {
+    /// The first call of a `TABULA_PERF` run prints the wall clock, for the measuring script; with `TABULA_LAUNCH_SLOW`
+    /// it waits before, and with `TABULA_LAUNCH_FAIL` it fails.
+    pub fn mark_first_answer(&self) -> Result<(), CommandError> {
+        let hold = self.launch_slow.swap(0, Ordering::Relaxed);
+        if hold > 0 {
+            thread::sleep(Duration::from_millis(hold));
+        }
         if self.perf.swap(false, Ordering::Relaxed) {
             let now = SystemTime::now().duration_since(UNIX_EPOCH);
             eprintln!(
@@ -139,19 +264,113 @@ impl AppState {
                 now.map_or(0, |time| time.as_millis())
             );
         }
+        if self.launch_fail.swap(false, Ordering::Relaxed) {
+            let message = "TABULA_LAUNCH_FAIL is set.";
+            return Err(CommandError::new(ErrorCode::StorageUnavailable, message));
+        }
+        Ok(())
     }
 
     pub fn reminders(&self) -> &Scheduler {
         &self.reminders
     }
 
-    // Whoever makes this change must call `reminders().data_changed()` after each write.
-    pub fn data(&self) -> Result<&Database, CommandError> {
-        self.data.as_ref().map_err(Clone::clone)
+    /// Once more, after the store could not be opened: the student may have put right what was wrong.
+    pub fn reopen(&self) -> Result<(), CommandError> {
+        // Held to the end, so that two attempts cannot open it twice.
+        let mut store = self.store();
+        if self.data().is_ok() {
+            return Ok(());
+        }
+        match open_session(&self.folder, self.fixture.as_deref()) {
+            Ok((opened, records)) => {
+                *store = Some(opened);
+                *lock(&self.records) = Ok(records);
+                self.reminders.data_changed();
+                Ok(())
+            }
+            Err(error) => {
+                *lock(&self.records) = Err(error.clone());
+                Err(error)
+            }
+        }
     }
 
-    pub fn store(&self) -> MutexGuard<'_, Option<Store>> {
-        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    pub fn data(&self) -> Result<Records, CommandError> {
+        lock(&self.records).clone()
+    }
+
+    fn store(&self) -> MutexGuard<'_, Option<Store>> {
+        lock(&self.store)
+    }
+
+    /// The only way to change the records. Runs one step on the newest ones, stores it, and then makes the result what
+    /// [`AppState::data`] gives and tells the reminders. After an error this step has changed nothing.
+    pub fn change(&self, step: Step<'_>) -> Result<Changed, ChangeError> {
+        let mut store = self.store();
+        let before = self.data().map_err(ChangeError::Failed)?;
+        let closed = CommandError::new(ErrorCode::StorageUnavailable, "The data is closed.");
+        let store = store.as_mut().ok_or(ChangeError::Failed(closed))?;
+        if self.fixed_now.is_some() && self.temporary.is_empty() {
+            // Its clock would stay in the student's records and win against later edits.
+            let message = "Nothing is saved while TABULA_NOW is set without a fixture.";
+            let error = CommandError::new(ErrorCode::StorageUnavailable, message);
+            return Err(ChangeError::Failed(error));
+        }
+        let done = write(store, &before.0, &self.calendar(), self.now(), step);
+        let (session, changed) = match done {
+            Ok(done) => done,
+            Err(error) => {
+                // Does not happen while this is the only writer. Without new records every later change would fail too.
+                if matches!(error, StoreError::Changed)
+                    && let Ok(session) = store.session()
+                {
+                    self.replace(session);
+                }
+                return Err(error.into());
+            }
+        };
+        if !changed.changed.is_empty() {
+            self.replace(session);
+        }
+        Ok(changed)
+    }
+
+    /// Newer records for everybody who reads them, and the only place that tells the reminders.
+    fn replace(&self, session: Session) {
+        *lock(&self.records) = Ok(Records(Arc::new(session)));
+        self.reminders.data_changed();
+    }
+
+    /// The labels of the edits that an undo and a redo would take next.
+    pub fn undo_labels(&self) -> Result<(Option<String>, Option<String>), CommandError> {
+        self.data()?;
+        let labels = self.store().as_ref().map(Store::undo_labels);
+        labels.unwrap_or(Ok((None, None))).map_err(store_error)
+    }
+
+    pub fn search(&self, query: &str, limit: usize) -> Result<SearchResults, CommandError> {
+        self.data()?;
+        let unavailable =
+            || CommandError::new(ErrorCode::SearchUnavailable, "Search is not available.");
+        let store = self.store();
+        let store = store.as_ref().ok_or_else(unavailable)?;
+        store.search(query, limit).map_err(|error| {
+            store_error(error);
+            unavailable()
+        })
+    }
+
+    /// As they are in the file.
+    #[cfg(test)]
+    pub fn stored(&self) -> Database {
+        let store = self.store();
+        store.as_ref().expect("open").load().expect("records")
+    }
+
+    #[cfg(test)]
+    pub fn clock(&self) -> tabula_core::sync::HybridLogicalClock {
+        self.data().expect("records").0.clock().clone()
     }
 
     /// Milliseconds since 1970.
@@ -168,7 +387,8 @@ impl AppState {
 
     /// Made anew for every question, so that a change of the system's zone counts.
     pub fn calendar(&self) -> Calendar {
-        let settings = self.data.as_ref().ok().map(|data| &data.settings);
+        let data = self.data().ok();
+        let settings = data.as_ref().map(|data| &data.settings);
         let fixed = settings.and_then(|settings| match &settings.time_zone_mode {
             TimeZoneMode::Fixed { identifier } => Some(identifier.as_str()),
             _ => None,
@@ -182,10 +402,7 @@ impl AppState {
 
     /// `jiff` keeps the system's zone for five minutes; here a change counts after [`ZONE_AGE`].
     fn forget_system_zone(&self) {
-        let mut read = self
-            .zone_read
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let mut read = lock(&self.zone_read);
         if read.elapsed() >= ZONE_AGE {
             jiff::tz::reset_system_time_zone_cache();
             *read = Instant::now();
@@ -195,9 +412,14 @@ impl AppState {
     /// Indexes what waits for the search, then does the idle work of the store README.
     pub fn maintain(&self) {
         loop {
-            let done = match self.store().as_mut() {
-                Some(store) => store.catch_up_search(),
-                None => return,
+            // A statement of its own: the store must not stay locked while this waits.
+            let done = self.store().as_mut().map(Store::catch_up_search);
+            let Some(done) = done else {
+                if self.data().is_ok() {
+                    return; // closed
+                }
+                thread::sleep(ZONE_AGE); // not opened yet, see `reopen`
+                continue;
             };
             match done {
                 Ok(true) => break,
@@ -250,6 +472,65 @@ impl AppState {
         std::fs::remove_file(self.notes.join(NOTICE)).is_ok()
     }
 
+    /// Whether closing the window leaves Tabula in the tray: the choice of the student, at first yes.
+    pub fn keeps_running(&self) -> bool {
+        !self.folder.join(QUITS).exists()
+    }
+
+    pub fn set_keeps_running(&self, keeps_running: bool) -> std::io::Result<()> {
+        match std::fs::remove_file(self.folder.join(QUITS)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+        if keeps_running {
+            return Ok(());
+        }
+        self.mark(QUITS)
+    }
+
+    fn mark(&self, name: &str) -> std::io::Result<()> {
+        std::fs::create_dir_all(&self.folder)?;
+        std::fs::write(self.folder.join(name), "")
+    }
+
+    /// The first close into the tray says so, once. May wait for the system: not for the main thread.
+    pub fn tell_it_stays(&self) {
+        if self.folder.join(TOLD).exists() {
+            return;
+        }
+        if self.reminders.tell_it_stays() {
+            // Best effort: at worst it is said again.
+            let _ = self.mark(TOLD);
+        } else {
+            self.is_untold.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// The same, for the window that is opened again, when the system did not say it. Once.
+    pub fn take_untold(&self) -> Option<String> {
+        if !self.is_untold.swap(false, Ordering::Relaxed) {
+            return None;
+        }
+        let _ = self.mark(TOLD);
+        Some(self.reminders.words_for_staying().join(". "))
+    }
+
+    pub fn set_hidden(&self, is_hidden: bool) {
+        *lock(&self.hidden) = is_hidden.then(Instant::now);
+    }
+
+    /// How long no window has been visible. `None`: one is, or the first is still being made.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "for updates in the tray, docs/specs/UPDATES.md §5.3"
+        )
+    )]
+    pub fn hidden_for(&self) -> Option<Duration> {
+        lock(&self.hidden).map(|since| since.elapsed())
+    }
+
     /// Closes the store, so that the next start does not count as one after a crash.
     pub fn close(&self) {
         drop(self.store().take());
@@ -264,6 +545,53 @@ impl AppState {
             }
         }
     }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// One step, stored. The session is `before` when nothing was written.
+fn write(
+    store: &mut Store,
+    before: &Session,
+    calendar: &Calendar,
+    now: i64,
+    step: Step<'_>,
+) -> Result<(Session, Changed), StoreError> {
+    let undone = match step {
+        Step::Edit(label, change) => {
+            let edit = before.edit(calendar, now, change)?;
+            let changed = Changed {
+                label: Some(label.to_owned()),
+                outcome: Outcome::Done,
+                changed: edit.changed(),
+                skipped: Vec::new(),
+                warnings: edit.warnings.clone(),
+            };
+            return Ok((store.save_edit(edit, label, now)?, changed));
+        }
+        Step::Undo => store.undo(before, now)?,
+        Step::Redo => store.redo(before, now)?,
+    };
+    let Some(undone) = undone else {
+        let nothing = Changed {
+            label: None,
+            outcome: Outcome::NothingLeft,
+            changed: Vec::new(),
+            skipped: Vec::new(),
+            warnings: Vec::new(),
+        };
+        return Ok((before.clone(), nothing));
+    };
+    let changed = Changed {
+        label: Some(undone.label),
+        outcome: undone.outcome,
+        changed: undone.changed,
+        skipped: undone.skipped,
+        warnings: undone.warnings,
+    };
+    Ok((undone.session, changed))
 }
 
 pub fn zone(name: Option<&str>) -> TimeZone {
@@ -340,6 +668,12 @@ fn remove_stale(directory: &Path, age: Duration) {
     }
 }
 
+fn open_session(dir: &Path, fixture: Option<&str>) -> Result<(Store, Records), CommandError> {
+    let store = open_store(dir, fixture)?;
+    let session = store.session().map_err(store_error)?;
+    Ok((store, Records(Arc::new(session))))
+}
+
 fn open_store(dir: &Path, name: Option<&str>) -> Result<Store, CommandError> {
     let unavailable = || {
         CommandError::new(
@@ -389,6 +723,18 @@ pub fn store_error(error: StoreError) -> CommandError {
     CommandError::new(code, message)
 }
 
+/// Like [`store_error`], for a change that was not stored.
+fn save_error(error: StoreError) -> CommandError {
+    let is_full = matches!(error, StoreError::DiskFull);
+    let error = store_error(error);
+    let message = match error.code {
+        ErrorCode::StorageUnavailable if is_full => "The disk is full. The change was not saved.",
+        ErrorCode::StorageUnavailable => "The change was not saved.",
+        _ => error.message,
+    };
+    CommandError::new(error.code, message)
+}
+
 /// Debug builds only: the text can hold a path.
 fn log(error: &StoreError) {
     if cfg!(debug_assertions) {
@@ -399,6 +745,94 @@ fn log(error: &StoreError) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn records_that_were_read_again_are_told_too() {
+        let dir = std::env::temp_dir().join(format!("tabula-reload-{}", std::process::id()));
+        let state = AppState::open(&dir, Dev::default());
+        let told = || state.reminders.told.load(Ordering::Relaxed);
+        let week_start = |day| {
+            move |edit: &mut Editing| edit.settings(|all| all.week_start_override = Some(day))
+        };
+        // A write that the state does not know of.
+        let old = state.data().expect("records");
+        let edit = old
+            .0
+            .edit(&state.calendar(), 1, week_start(Weekday::Sunday));
+        let edit = edit.expect("allowed");
+        let saved = state
+            .store()
+            .as_mut()
+            .map(|store| store.save_edit(edit, "test", 1));
+        assert!(saved.is_some_and(|saved| saved.is_ok()));
+
+        let next = week_start(Weekday::Saturday);
+        let error = state.change(Step::Edit("test", &next));
+        assert!(matches!(error, Err(ChangeError::Failed(_))));
+        let start = || state.data().expect("records").settings.week_start_override;
+        assert_eq!((start(), told()), (Some(Weekday::Sunday), 1));
+        state.change(Step::Edit("test", &next)).expect("saved");
+        assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
+        state.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn a_store_that_could_not_be_opened_is_opened_when_it_can_be() {
+        let dir = std::env::temp_dir().join(format!("tabula-reopen-{}", std::process::id()));
+        // A file where the folder should be.
+        std::fs::write(&dir, "").expect("file");
+        let state = Arc::new(AppState::open(&dir, Dev::default()));
+        assert!(state.data().is_err());
+        // It waits for the store, and must let others at it meanwhile.
+        let waiting = state.clone();
+        thread::spawn(move || waiting.maintain());
+        thread::sleep(Duration::from_millis(100));
+        let begun = Instant::now();
+        assert_eq!(
+            state.reopen().expect_err("still in the way").code,
+            ErrorCode::StorageUnavailable
+        );
+        std::fs::remove_file(&dir).expect("clear");
+        state.reopen().expect("opened");
+        assert!(state.data().is_ok());
+        state.reopen().expect("nothing to do");
+        assert!(begun.elapsed() < ZONE_AGE);
+        // In use by another copy, with that reason.
+        let other = AppState::open(&dir, Dev::default());
+        assert_eq!(
+            other.reopen().expect_err("in use").code,
+            ErrorCode::StorageInUse
+        );
+        state.close();
+        other.reopen().expect("free again");
+        other.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn closing_keeps_running_until_the_student_chooses_and_is_told_once() {
+        let dir = std::env::temp_dir().join(format!("tabula-close-{}", std::process::id()));
+        let state = AppState::open(&dir, Dev::default());
+        assert!(state.keeps_running());
+        for choice in [false, false, true, true] {
+            state.set_keeps_running(choice).expect("saved");
+            assert_eq!(state.keeps_running(), choice);
+        }
+        state.tell_it_stays();
+        assert!(state.folder.join(TOLD).exists() && state.take_untold().is_none());
+        state.is_untold.store(true, Ordering::Relaxed);
+        let words = state.take_untold().expect("said in the window instead");
+        assert!(words.starts_with("Tabula keeps running. ") && state.take_untold().is_none());
+
+        assert!(state.hidden_for().is_none());
+        state.set_hidden(true);
+        assert!(state.hidden_for().is_some());
+        state.set_hidden(false);
+        assert!(state.hidden_for().is_none());
+        state.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
 
     #[test]
     fn only_old_fixture_stores_that_nobody_holds_are_removed() {
@@ -439,6 +873,33 @@ mod tests {
         assert!(others.iter().all(|directory| directory.exists()));
         drop(lock);
         std::fs::remove_dir_all(&root).expect("clear");
+    }
+
+    #[test]
+    fn a_window_position_is_second_or_two_whole_numbers() {
+        for value in ["second", "second ", " second\t"] {
+            assert_eq!(WindowAt::parse(value), Some(WindowAt::Second));
+        }
+        for (value, x, y) in [
+            ("60,40", 60, 40),
+            ("100,-1100", 100, -1100),
+            (" -5, 7 ", -5, 7),
+        ] {
+            assert_eq!(WindowAt::parse(value), Some(WindowAt::Position(x, y)));
+        }
+        for value in [
+            "",
+            " ",
+            "nonsense",
+            "100",
+            "1,2,3",
+            "1.5,2",
+            "x,y",
+            ",",
+            "99999999999,0",
+        ] {
+            assert_eq!(WindowAt::parse(value), None, "{value}");
+        }
     }
 
     #[test]

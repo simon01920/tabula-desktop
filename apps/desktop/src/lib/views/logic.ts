@@ -3,10 +3,11 @@ import type { LessonView } from "../bindings/LessonView";
 import type { PeriodView } from "../bindings/PeriodView";
 import type { SubjectView } from "../bindings/SubjectView";
 import type { WeekView } from "../bindings/WeekView";
+import { addDays } from "./format.ts";
 
 export const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
-export type Column = { number: number | null; label: string | null; startTime: string; endTime: string };
+export type Column = { id?: string; number: number | null; label: string | null; startTime: string; endTime: string };
 /** `lessons` is empty for a free cell. */
 export type Cell = { col: number; span: number; lessons: LessonView[] };
 
@@ -56,15 +57,17 @@ export function dayCells(lessons: LessonView[], cols: Column[]): Cell[] {
   return cells;
 }
 
-/** Side-by-side lanes for overlapping time blocks. */
-export function lanes(lessons: LessonView[]): { lesson: LessonView; lane: number; of: number }[] {
-  const out: { lesson: LessonView; lane: number; of: number }[] = [];
+/** Side-by-side lanes for overlapping time blocks. `group` counts the blocks that hang together. */
+export function lanes(lessons: LessonView[]): { lesson: LessonView; lane: number; of: number; group: number }[] {
+  const out: { lesson: LessonView; lane: number; of: number; group: number }[] = [];
+  let count = 0;
   let group: typeof out = [];
   let ends: number[] = [];
   let groupEnd = 0;
   const close = () => {
     for (const item of group) item.of = ends.length;
     out.push(...group);
+    count++;
     group = [];
     ends = [];
   };
@@ -75,7 +78,7 @@ export function lanes(lessons: LessonView[]): { lesson: LessonView; lane: number
     let lane = ends.findIndex((laneEnd) => laneEnd <= start);
     if (lane < 0) lane = ends.length;
     ends[lane] = end;
-    group.push({ lesson, lane, of: 1 });
+    group.push({ lesson, lane, of: 1, group: count });
     groupEnd = Math.max(groupEnd, end);
   }
   close();
@@ -126,3 +129,67 @@ export function textOn(fill: string): "#000000" | "#FFFFFF" {
 }
 export const shortCode = (subject: SubjectView) => subject.shortName ?? subject.name.slice(0, 3);
 export const symbolOf = (subject: SubjectView) => subject.emoji ?? "";
+/** Up to four characters for a timetable's tile: the class in its name ("2.B"), else its emoji, else two letters. */
+export function workspaceMark({ name, emoji }: { name: string; emoji: string | null }): string {
+  const code = name.split(/\s+/).find((word) => word.length >= 2 && word.length <= 4 && /\d.*\p{L}|\p{L}.*\d/u.test(word));
+  return code ?? emoji ?? name.slice(0, 2);
+}
+
+/** The weekly lesson behind an occurrence; one that was added to a single day has none. */
+export const lessonIdOf = (occurrence: string) => /^lesson:([^:]+):/.exec(occurrence)?.[1];
+
+/** The days of a month in whole weeks from Monday. `start`: its first day. */
+export function monthDays(start: string): string[] {
+  const before = (new Date(`${start}T00:00Z`).getUTCDay() + 6) % 7;
+  const length = Number(addDays(`${addDays(start, 31).slice(0, 8)}01`, -1).slice(8));
+  return Array.from({ length: Math.ceil((before + length) / 7) * 7 }, (_, index) => addDays(start, index - before));
+}
+
+/**
+ * How many weeks to go to the nearest week `wanted` of a cycle, from the week `shown`. Of two that are equally near,
+ * the one nearer to today; `ahead` is how many weeks the shown week is after today's.
+ */
+export function weeksTo(wanted: number, shown: number, length: number, ahead: number): number {
+  const later = (((wanted - shown) % length) + length) % length;
+  const earlier = later - length;
+  if (!later || later < -earlier) return later;
+  if (-earlier < later) return earlier;
+  return Math.abs(ahead + earlier) < Math.abs(ahead + later) ? earlier : later;
+}
+
+export const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** The subject a typed line names: by its short name, or by its name without the ending ("na hodinu biológie"). */
+export function guessSubject<T extends SubjectView>(text: string, subjects: T[]): T | undefined {
+  const words = plain(text).split(/[^\p{L}\p{N}]+/u);
+  return subjects.find((subject) => {
+    const [first] = plain(subject.name).split(/\s+/);
+    const code = plain(subject.shortName ?? "");
+    return words.some((word) => (code.length > 1 && word === code) || word === first || (first.length > 5 && word.startsWith(first.slice(0, -1))));
+  });
+}
+
+type Counted = { level: "noAllowance" | "under" | "reached" | "exceeded"; count: number; difference: number | null };
+/** Nearest to the limit first: over it, at it, below it; those without a limit by how much was missed. */
+export function bySeverity<T extends Counted>(groups: T[]): T[] {
+  const order = ["exceeded", "reached", "under", "noAllowance"];
+  return groups.toSorted((a, b) => {
+    const level = order.indexOf(a.level) - order.indexOf(b.level);
+    if (level) return level;
+    const difference = (a.difference ?? 0) - (b.difference ?? 0);
+    return (a.level === "exceeded" ? -difference : difference) || b.count - a.count;
+  });
+}
+type Course = { subject: SubjectView | null; lessonType: string | null; count: number; allowance: number | null; level: "noAllowance" | "under" | "reached" | "exceeded"; difference: number | null };
+/** Counted overall: a subject's lesson types together, without a limit, the most missed first. */
+export function bySubject(groups: Course[]): Course[] {
+  const found: Course[] = [];
+  for (const { subject, count } of groups) {
+    const same = found.find((item) => item.subject?.id === subject?.id);
+    if (same) same.count += count;
+    else found.push({ subject, lessonType: null, count, allowance: null, level: "noAllowance", difference: null });
+  }
+  return found.sort((a, b) => b.count - a.count);
+}
+
+/** In this computer's zone, also on the days when the clocks change. */
+export const untilMidnight = (now: number) => new Date(now).setHours(24, 0, 0, 0) - now;

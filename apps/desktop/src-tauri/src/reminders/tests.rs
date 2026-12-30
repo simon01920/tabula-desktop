@@ -593,3 +593,13 @@ fn real_windows() {
     assert!(setup.scheduler.cancel_all());
     assert!(toasts.held().expect("held").is_empty());
 }
+
+#[test]
+fn the_first_close_is_told_unless_notifications_are_off() {
+    let setup = Setup::new(IN_LESSON);
+    lock(&setup.fake.state).allowed = Allowed::No;
+    assert!(!setup.scheduler.tell_it_stays());
+    lock(&setup.fake.state).allowed = Allowed::Unknown;
+    assert!(setup.scheduler.tell_it_stays());
+    assert_eq!(lock(&setup.fake.state).introduced, [true], "visible, once");
+}

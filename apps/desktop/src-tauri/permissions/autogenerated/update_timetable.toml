@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-timetable"
+description = "Enables the update_timetable command without any pre-configured scope."
+commands.allow = ["update_timetable"]
+
+[[permission]]
+identifier = "deny-update-timetable"
+description = "Denies the update_timetable command without any pre-configured scope."
+commands.deny = ["update_timetable"]

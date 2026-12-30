@@ -13,7 +13,7 @@ use rusqlite::{
 use sha2::{Digest, Sha256};
 use tabula_core::calendar::Calendar;
 use tabula_core::mutations::validation::Issue;
-use tabula_core::mutations::{Applied, ChangedRecord, EditError, Editing, Undo, undo};
+use tabula_core::mutations::{Applied, ChangedRecord, EditError, Editing, Skipped, Undo, undo};
 use tabula_core::sync::{HybridLogicalClock, MergeError, merge_records};
 use tabula_core::{
     AppSettings, Database, DecodeError, Entity, EntityMeta, EntityType, Hlc, Json, JsonCodec,
@@ -126,6 +126,16 @@ pub struct Edited<'a> {
     applied: Applied,
 }
 
+impl Edited<'_> {
+    /// Type and ID of the records that differ from before.
+    pub fn changed(&self) -> Vec<(EntityType, Uuid)> {
+        let changes = self.applied.changes.iter();
+        changes
+            .map(|record| (record.entity_type(), record.id()))
+            .collect()
+    }
+}
+
 impl std::ops::Deref for Edited<'_> {
     type Target = Applied;
     fn deref(&self) -> &Applied {
@@ -140,8 +150,10 @@ pub struct Undone {
     /// The label of the edit.
     pub label: String,
     pub outcome: Outcome,
-    /// Records of the edit that have been deleted since. They stay deleted and as they are.
-    pub skipped: Vec<(EntityType, Uuid)>,
+    /// What was not taken back, and why. With `Done` the rest was: say that it is only a part.
+    pub skipped: Vec<Skipped>,
+    /// Type and ID of the records that differ now.
+    pub changed: Vec<(EntityType, Uuid)>,
     /// New problems of the result. An error among them came back with a restored record: show it.
     pub warnings: Vec<Issue>,
 }
@@ -391,11 +403,14 @@ impl Store {
         let Some(entry) = journal::next(&self.conn, is_undone)? else {
             return Ok(None);
         };
-        let skipped = journal::skipped(&entry.undo, &session.database);
-        let edit = session.edit(&no_calendar(), now_ms, |edit| undo(edit, &entry.undo));
+        let mut skipped = Vec::new();
+        let edit = session.edit(&no_calendar(), now_ms, |edit| -> Result<(), EditError> {
+            skipped = undo(edit, &entry.undo)?;
+            Ok(())
+        });
         let (outcome, warnings) = match edit {
             Ok(edit) if !edit.changes.is_empty() => {
-                let warnings = edit.warnings.clone();
+                let (warnings, changed) = (edit.warnings.clone(), edit.changed());
                 let session = self.finish_edit(edit, |tx, undo| {
                     journal::turn(tx, entry.number, !is_undone, Some(undo))
                 })?;
@@ -404,6 +419,7 @@ impl Store {
                     label,
                     outcome: Outcome::Done,
                     skipped,
+                    changed,
                     warnings,
                 }));
             }
@@ -416,6 +432,7 @@ impl Store {
             label,
             outcome,
             skipped,
+            changed: Vec::new(),
             warnings,
         }))
     }
@@ -727,6 +744,11 @@ impl Reader {
         Ok(Reader {
             conn: open_read_only(&dir.join(FILE))?,
         })
+    }
+
+    /// Of this file; higher than [`crate::SCHEMA_VERSION`] when a newer version of the app has written it.
+    pub fn schema_version(&self) -> Result<u32> {
+        Ok(u32::try_from(schema::version(&self.conn)?).unwrap_or(u32::MAX))
     }
 
     /// The whole planner in one consistent state, without records of types this version does not know.

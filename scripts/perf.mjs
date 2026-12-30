@@ -18,7 +18,7 @@ const port = 9334;
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",") ?? ["start", "idle", "blank", "views"];
 const { instants } = JSON.parse(readFileSync(join(root, "tests/fixtures/scenarios.json"), "utf8")).today;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-const ps = (command) => execFileSync("powershell.exe", ["-NoProfile", "-Command", command], { encoding: "utf8", maxBuffer: 1 << 26 });
+const ps = (command) => execFileSync("powershell.exe", ["-NoProfile", "-Command", command], { encoding: "utf8", maxBuffer: 1 << 26, windowsHide: true });
 const psJson = (command) => [JSON.parse(ps(`${command} | ConvertTo-Json -Compress`) || "[]")].flat();
 
 if (!process.argv.includes("--skip-build")) {
@@ -27,6 +27,7 @@ if (!process.argv.includes("--skip-build")) {
       cwd: join(root, "apps/desktop"),
       env: { ...process.env, ...env },
       shell: true,
+      windowsHide: true,
       stdio: "inherit",
     });
   build("", {});
@@ -35,7 +36,6 @@ if (!process.argv.includes("--skip-build")) {
 }
 
 const running = () => psJson("@(Get-Process tabula-desktop -ErrorAction SilentlyContinue | Select-Object Id)");
-assert.equal(running().length, 0, "close every Tabula Desktop first: a second start is handed to the first one");
 
 /** The app and every process below it. WebView2's are all children or grandchildren of the app that started them. */
 function tree(pid) {
@@ -91,7 +91,7 @@ function memory(pid) {
 @(${processes.map((p) => p.pid).join(",")}) | ForEach-Object { $p = Get-Process -Id $_
   [pscustomobject]@{ id = $_; privateBytes = $p.PrivateMemorySize64; workingSet = $p.WorkingSet64; privateWorkingSet = [Ws]::Private($_) } } | ConvertTo-Json -Compress`;
   const encoded = Buffer.from(script, "utf16le").toString("base64");
-  const output = execFileSync("powershell.exe", ["-NoProfile", "-EncodedCommand", encoded], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const output = execFileSync("powershell.exe", ["-NoProfile", "-EncodedCommand", encoded], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
   const counters = [JSON.parse(output)].flat();
   assert.equal(counters.length, processes.length, "a process left while it was measured");
   const sum = (key, list = counters) => list.reduce((total, c) => total + c[key] * MB, 0);
@@ -106,6 +106,7 @@ function memory(pid) {
 
 const env = (webview) => ({
   ...process.env,
+  TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second",
   TABULA_FIXTURE: "secondary",
   TABULA_NOW: String(instants.find((i) => i.name === "in-lesson").epochMillis),
   TABULA_NOW_RUNS: "1",
@@ -115,7 +116,9 @@ const env = (webview) => ({
 });
 
 async function withApp(webview, run, extra = {}) {
+  assert.equal(running().length, 0, "close every Tabula Desktop first: a second start is handed to the first one");
   const started = Date.now();
+  // Not `windowsHide`: it would also ask for a hidden app window.
   const app = spawn(measured, [], { env: { ...env(webview), ...extra }, stdio: ["ignore", "ignore", "pipe"] });
   let log = "";
   app.stderr.on("data", (data) => (log += data));

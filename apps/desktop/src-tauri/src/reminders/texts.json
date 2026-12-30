@@ -178,5 +178,65 @@
  "desktop.reminder.last": {
   "en": "Open Tabula to keep reminders coming",
   "sk": "Otvorte Tabulu, aby pripomienky chodili aj ďalej"
+ },
+ "desktop.tray.now": {
+  "en": "%1$@ · until %2$@ · %3$lld min",
+  "sk": "%1$@ · do %2$@ · %3$lld min"
+ },
+ "desktop.tray.break": {
+  "en": "Break · %lld min",
+  "sk": "Prestávka · %lld min"
+ },
+ "desktop.tray.next": {
+  "en": "Next: %1$@ · %2$@",
+  "sk": "Ďalej: %1$@ · %2$@"
+ },
+ "desktop.tray.nextOn": {
+  "en": "Next: %1$@ · %2$@ %3$@",
+  "sk": "Ďalej: %1$@ · %2$@ %3$@"
+ },
+ "desktop.tray.room": {
+  "en": " · room %@",
+  "sk": " · učebňa %@"
+ },
+ "desktop.tray.open": {
+  "en": "Open Tabula",
+  "sk": "Otvoriť Tabulu"
+ },
+ "desktop.tray.today": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "desktop.tray.timetable": {
+  "en": "Timetable",
+  "sk": "Rozvrh"
+ },
+ "desktop.tray.tasks": {
+  "en": "Tasks due today",
+  "sk": "Úlohy na dnes"
+ },
+ "desktop.tray.tasksCount": {
+  "en": "Tasks due today (%lld)",
+  "sk": "Úlohy na dnes (%lld)"
+ },
+ "desktop.tray.homework": {
+  "en": "Add homework…",
+  "sk": "Pridať domácu úlohu…"
+ },
+ "desktop.tray.check": {
+  "en": "Check for updates",
+  "sk": "Vyhľadať aktualizácie"
+ },
+ "desktop.tray.quit": {
+  "en": "Quit Tabula",
+  "sk": "Ukončiť Tabulu"
+ },
+ "desktop.tray.stays": {
+  "en": "Tabula keeps running",
+  "sk": "Tabula beží ďalej"
+ },
+ "desktop.tray.staysHow": {
+  "en": "Its icon is next to the clock, perhaps behind the arrow. To close it completely, choose Quit Tabula there.",
+  "sk": "Jej ikona je vedľa hodín, možno pod šípkou. Ak ju chcete úplne zavrieť, vyberte tam Ukončiť Tabulu."
  }
 }

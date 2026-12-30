@@ -92,7 +92,7 @@ Reminder expectation: OS-scheduled notifications should fire with the app quit (
 | Keyboard only | full walkthrough: Today → lesson → note → `/homework` → Tasks → back; slash menu, table edit, dialogs, no trap in the editor (Esc leaves Tab-indent); every drag has a keyboard or click alternative |
 | Visual | visible focus, not hidden behind sticky bars; targets ≥24×24 px; contrast in light, dark and user subject colours; colour never the only cue; reduced motion; Windows high contrast; app zoom 200% |
 | Screen readers | NVDA and Narrator each release (x64); VoiceOver **gap** (needs a Mac). axe covers only part |
-| Windows scaling | 100, 125, 150, 200%, and each layout width down to the 480 × 360 minimum (breakpoints: [design proposal §3](../DESIGN_PROPOSAL.md)); moving between monitors with different scaling |
+| Windows scaling | 100, 125, 150, 200%, and each layout width down to the 480 × 360 minimum (breakpoints: [DESIGN_SYSTEM §6.2](../DESIGN_SYSTEM.md#62-the-size-table)); moving between monitors with different scaling |
 | Long labels | pseudo-localisation (+40% length) and the longest real translations; no clipped controls |
 | Plurals | Slovak and other Slavic forms (1, 2–4, 5+, decimals), per app language |
 | Dates and time | locale formats, week start, 12/24 h, A/B weeks, DST, time zone change, school year rollover |
@@ -101,18 +101,7 @@ Reminder expectation: OS-scheduled notifications should fire with the app quit (
 | Character key shortcuts (WCAG 2.1.4, level A) | single-character shortcuts can be turned off, remapped, or work only while their component has focus |
 | Shortcut collisions | every entry of the single table in [SHORTCUTS.md](SHORTCUTS.md) against OS, WebView, screen reader, editor and global shortcuts; Slovak, Czech and German layouts; AltGr on Windows; VoiceOver modifier (Control+Option) on macOS (**G**); global hotkey opt-in with conflict message |
 | RTL readiness | no RTL language ships in v1 (all 12 mobile languages are left-to-right). Lint for logical CSS properties (`inline-start`, not `left`); run a mirrored pseudo-locale (`dir=rtl`); Arabic or Hebrew mixed with Latin text and numbers inside notes: caret, selection, lists, tables |
-| Spellcheck | checks in the next table; off (`spellcheck="false"`) in code blocks, inline code and formulas, verified per WebView |
-
-### Spellcheck per WebView
-
-| | Windows (WebView2) | macOS (WKWebView) |
-|---|---|---|
-| Checker | the engine's built-in one | macOS system spell checker (UNVERIFIED) |
-| Language choice | one language, from the WebView2 environment `Language`, by default the Windows display language; the page `lang` attribute is ignored. Open reports on Microsoft's tracker: [#5294](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5294) (Microsoft reproduced it), [#5817](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5817) (read 2026-12-29) | system keyboard settings; effect of `lang` UNVERIFIED. One [forum report](https://discuss.prosemirror.net/t/local-spell-check-in-macos-webview/8256) of no underlines in a macOS webview although Safari works |
-| Slovak | PROPOSED: start the WebView with the app language; needs the Slovak dictionary installed in Windows. UNVERIFIED, test at M1 | availability of a Slovak dictionary UNVERIFIED |
-| Mixed Slovak and English note | only one language checked; accept and state it | UNVERIFIED |
-
-A wrong-language checker underlines every word, so Settings gets an off switch. Test on Slovak and English system languages.
+| Spellcheck | checks in §6.2; the app's own checker ([EDITOR §2.2](EDITOR.md#22-spellcheck-and-text-direction)), never in code blocks, inline code or formulas |
 
 ### 6.1 AI features and read-aloud
 
@@ -125,6 +114,56 @@ A wrong-language checker underlines every word, so Settings gets an off switch. 
 | Read-aloud text expansion | all fixtures and property tests pass; each shipped language approved by a native speaker (English: a fluent reader); a note with every number form is read and no digit reaches an engine; the right sentence is marked; the note is unchanged ([READ_ALOUD.md](READ_ALOUD.md) §9, §10) | M2 |
 | Read-aloud use | works with the network off after download; no network traffic carries note text; current-sentence highlight follows speech, scrolls, respects reduced motion; pause, stop (Esc), previous/next, speed; skips code blocks, says "formula" for a maths block; does not talk over a screen reader by default | M2 |
 | Ultra-only | Free and Pro see page, audio, infographic and the Smarter toggle marked "Ultra", nothing is sent, and a direct server call for any of them is refused; Ultra: preview, generate, charge or release, offline replay; limits reached refused with reset date | M3 |
+
+### 6.2 Spellcheck
+
+Manual, on the built app, M1. The design and why the web view's checker is not used: [EDITOR §2.2](EDITOR.md#22-spellcheck-and-text-direction). Results use the labels of §1; a platform without a machine is **G**.
+
+**Per language** (each row: download the pack; set the note to the language; type its fixture; wrong words marked, listed right words not; the intended word is suggested; add a word, restart, still accepted):
+
+| Language | Windows x64 | Windows ARM64 | macOS ARM64 | Also check |
+|---|---|---|---|---|
+| sk | P | **G** | **G** | ľ š č ť ž ô ä ĺ ŕ; inflected forms; native speaker |
+| cs | P | **G** | **G** | ř ě ů; inflected forms; native speaker |
+| en | P | **G** | **G** | "colour" and "color" both accepted; typographic apostrophe |
+| de | P | **G** | **G** | compounds, ß |
+| fr | P | **G** | **G** | elisions (l’, d’), accents on capitals |
+| hu | P | **G** | **G** | long compounds and suffix chains, load time |
+| pl | P | **G** | **G** | inflected forms |
+| ro | P | **G** | **G** | ș ț with comma, and the cedilla look-alikes |
+| sr | P | **G** | **G** | Cyrillic |
+| sr-Latn | P | **G** | **G** | č ć đ š ž |
+| uk | P | **G** | **G** | until the licence is confirmed: "not available yet", no underlines; then apostrophe inside words |
+| ja, zh-Hans | P | **G** | **G** | "not available" message; no underlines; IME composition undisturbed |
+
+**Per platform** (once each):
+
+| Check | Pass |
+|---|---|
+| Windows in English and in Slovak, with and without the Slovak language pack | identical results: the system makes no difference |
+| macOS with automatic spelling and autocorrection on and off | no second underline, no system autocorrection changing text in the editor (`spellcheck="false"` is only a hint; an `autocorrect` attribute or native setting if needed) |
+| No second checker | no web view underline in the editor or title, also after focus by keyboard or script |
+| Two languages (sk + en) | both accepted; suggestions from both |
+| Excluded text | nothing marked in code block, inline code, formula, address |
+| 10,000-word note | time to first marks recorded |
+| 1,000, 3,000 and 10,000 blocks, checking on and off | keystroke-to-paint p95 differs by at most 1 ms |
+| Hostile text: paste the 96-letter Hungarian word and 100 similar strings | typing continues; app stays open; other words still marked |
+| Kill the worker process | editor unaffected; checking returns |
+| Hang that reaches the worker: a word of at most 40 letters that exceeds the time limit (found in the spike), or the test-only hang and stack-overflow commands | worker killed and restarted; typing unaffected; no error dialog |
+| Dictionary load past its time or memory limit (test limit) | language shown as damaged; app unaffected |
+| Worker start, app running (release and development build) | no window, no console flash, the main window does not come forward |
+| App quit, app killed, and an update while the worker hangs | no worker process remains; the update installs |
+| Source archives | each pack's source archive downloads from the same release |
+| Suggestions | menu opens at once; suggestions follow or "No suggestions" within 3 s; closing the menu stops them |
+| Pack: first note | one quiet offer with the size; nothing fetched before the click; dismissed, it stays away |
+| Pack: download | progress, cancel, resume after restart, no connection, disk full, wrong hash refused, oversized file stopped, redirect to plain HTTP refused |
+| Pack: offline, damaged, removed, renewed | ready pack works offline; no pack gives one quiet line; damaged file offered again; removal frees space; old pack works until the new one verifies |
+| Licences | each pack and its Settings row show licence and source address |
+| Network off, then a capture with it on | works offline with ready packs; no request except a started download |
+| Off switch and "No spell-check" | all marks go; survives restart |
+| Keyboard and screen reader | next misspelling, open menu, replace, add, return to the text; NVDA and Narrator (x64), VoiceOver **G** |
+| Contrast, high contrast, 200 % zoom | underline visible in light and dark |
+| Installer | holds no dictionary |
 
 ## 7. Environments
 
@@ -147,8 +186,9 @@ Secrets per environment: [../SECRETS_MAP.md](../SECRETS_MAP.md). Note: Supabase'
 |---|---|---|
 | Windows installer (NSIS primary; native ARM64 app, installer stub runs emulated) | unsigned placeholder | Authenticode certificate, `signtool verify`, install test |
 | macOS DMG | ad-hoc placeholder, users must allow it manually; not fit for release | Apple Developer ID, notarisation and stapling, `spctl` check |
-| Updater signature (Tauri) | own key, free; not OS signing | key generated, backed up offline |
-| Channels | `latest-stable.json`, `latest-beta.json`, chosen in the app | both hosted and tested |
+| Updater signature (Tauri) | own key, free; not OS signing | main, manifest and spare key generated by the owner, backed up offline ([UPDATES.md](UPDATES.md) §4.1, §9) |
+| Channels | `latest-stable.json`, `latest-beta.json` on GitHub, chosen in the app; a beta is promoted without a new build ([UPDATES.md](UPDATES.md) §3.4) | both hosted and tested |
+| **Licence notices. Blocks the first installer, also an unsigned one** | not done: nothing puts them into the installed app | every installed copy holds `NOTICE` and the licence of the bundled Inter font (`LICENSE.txt`, OFL-1.1), as resources of the bundle or shown in About; checked on an installed build on each platform ([review](../reviews/2026-12-30-inter-font.md), N3) |
 | Source correspondence | tag per build, About links the repository | tag and commit shown in About |
 
 SmartScreen warns about new signed files too until reputation builds.
@@ -158,21 +198,26 @@ SmartScreen warns about new signed files too until reputation builds.
 | Option | Price | Note |
 |---|---|---|
 | Apple Developer Program | US$99/year | required for notarisation and Sign in with Apple |
-| SignPath Foundation | free | open-source projects; application and approval needed |
+| SignPath Foundation | free | open-source projects that are **already released**, without proprietary components or commercial dual licensing; publisher shown is SignPath Foundation; approval of every release. The logo's rights and the paid plans must be cleared with them first |
 | Certum open-source cloud | about €49 (third-party figure, weak) | fallback |
 | OV certificate | US$150–300/year | key on hardware or cloud HSM |
 | EV certificate | US$400+/year | no SmartScreen advantage; not worth it |
 | Azure Artifact Signing | about US$9.99/month | **not for individuals in the EU** |
 | Microsoft Store (MSIX) | free signing | Tauri does not build MSIX natively |
 
-Recommendation: apply to SignPath; fall back to Certum.
+Recommendation: after the first unsigned test release, ask SignPath; fall back to Certum. The owner decides.
 
-### Update tests (M4)
+### Update tests (pulled forward)
+
+The executable test plan is [UPDATES.md](UPDATES.md) §8, run with a local server and a throw-away key. This table is its summary and is filled in for each release.
 
 | Test | Pass |
 |---|---|
 | Signed test update stable and beta, all targets possible | installs, data intact |
-| Wrong key, modified file, modified manifest | rejected, app unchanged |
+| Wrong key, modified file, old build announced as new | rejected, app unchanged |
+| Manifest unsigned, changed, of the other channel, or older than one already seen | refused; so a withdrawn build or a beta cannot be pushed to a student on stable. **Not covered:** withheld news, and an old genuine manifest on a computer that has not seen a newer one ([UPDATES.md](UPDATES.md) §4.2) |
+| Version that crashes at start | after two abnormal ends a dialog without the web view finds and installs the repaired version |
+| Default path on Windows | no administrator prompt |
 | Interrupted download / install (kill, power off, disk full) | old or new version starts; database intact |
 | Update with schema change | pre-migration backup made; failed migration restores; older app on newer data is read-only |
 
@@ -188,4 +233,4 @@ GitHub repository; updater signing key; Windows signing identity; Apple Develope
 | 2 | How will macOS be verified? | used M1 Mac | rented cloud Mac or beta tester | no verified macOS release | before M1 ends |
 | 3 | macOS minimum 14 or 15? | 14, unless the support check says otherwise | 15 | build config stays provisional | M0 |
 | 4 | Which low-end Windows PC is the reference? | N100 mini PC or laptop, 8 GB | an existing older PC, documented | performance targets stay unmeasured | before M1 ends |
-| 5 | Signing purchases | SignPath and Apple program before public beta | unsigned preview for testers | no trustworthy installers | before M4 |
+| 5 | Signing purchases | decide after the first unsigned test release: SignPath if its conditions fit ([UPDATES.md](UPDATES.md) §4.3), else a paid certificate; Apple program before a public Mac beta | unsigned preview for testers | no trustworthy installers; Smart App Control and antivirus programs may stop updates | before a public beta |

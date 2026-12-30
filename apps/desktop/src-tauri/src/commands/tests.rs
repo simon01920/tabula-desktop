@@ -9,7 +9,10 @@ use tabula_core::{Database, DayKey, LessonLink, TaskDue, TaskKind, Weekday};
 
 use super::views::*;
 use super::*;
-use crate::state::{Dev, calendar, fixture, zone};
+use crate::state::{AppState, Dev, calendar, fixture, zone};
+
+mod edits;
+use edits::one_at_a_time;
 
 /// The reference instant of the scenarios: Tuesday 2026-10-13 10:20 in Bratislava, a week B.
 const NOW: i64 = 1_791_879_600_000;
@@ -256,7 +259,8 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
         now: Some(NOW),
         ..Dev::default()
     };
-    let state = crate::state::AppState::open(Path::new("unused"), dev);
+    let _alone = one_at_a_time();
+    let state = AppState::open(Path::new("unused"), dev);
     assert_eq!(state.now(), NOW);
     let webview = state.webview_dir().expect("own web view folder");
     assert!(webview.starts_with(std::env::temp_dir()));
@@ -264,38 +268,34 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
     let data = state.data().expect("data");
     let title = data.tasks[0].title.clone();
     state.maintain();
-    let found: SearchAnswer = state
-        .store()
-        .as_ref()
-        .expect("open")
-        .search(&title, 10)
-        .expect("search")
-        .into();
+    let found: SearchAnswer = state.search(&title, 10).expect("search").into();
     assert!(found.is_complete);
     let marked = found.hits.iter().flat_map(|hit| &hit.title);
     assert!(marked.into_iter().any(|segment| segment.is_match));
     // Sample data never reaches the notifications of the computer, and a change of the last seconds is not lost.
     let reminders = state.reminders();
-    let status = reminders.status(data, &state.calendar(), &|| state.now());
+    let status = reminders.status(&data, &state.calendar(), &|| state.now());
     assert!(status.is_simulated && status.is_on && status.scheduled > 5);
     assert_eq!(status.problem, None);
     assert!(reminders.cancel_all());
     reminders.data_changed();
     reminders.finish(&state);
-    let again = reminders.status(data, &state.calendar(), &|| state.now());
+    let again = reminders.status(&data, &state.calendar(), &|| state.now());
     assert_eq!(again, status);
     state.leave_note("test");
     assert!(state.take_notice() && !state.take_notice(), "told once");
     state.close();
-    assert!(state.store().is_none());
+    let error = state.search(&title, 10).unwrap_err();
+    assert_eq!(error.code, ErrorCode::SearchUnavailable);
 
     let bad = Dev {
         fixture: Some("../x".to_owned()),
         ..Dev::default()
     };
-    let error = crate::state::AppState::open(Path::new("unused"), bad)
+    let error = AppState::open(Path::new("unused"), bad)
         .data()
-        .unwrap_err();
+        .err()
+        .expect("no data");
     assert_eq!(error.code, ErrorCode::InvalidArgument);
 }
 
@@ -376,7 +376,8 @@ fn typescript_bindings_are_current() {
     }
 
     // The same commands everywhere else they are written by hand.
-    let wrappers = include_str!("../../../src/lib/commands.ts");
+    // `ask` is `invoke` with the answer kept.
+    let wrappers = include_str!("../../../src/lib/commands.ts").replace("ask<", "invoke<");
     let build = include_str!("../../build.rs");
     let total = commands.len();
     for (name, answer, arguments) in &commands {
@@ -399,7 +400,8 @@ fn typescript_bindings_are_current() {
     }
     assert_eq!(build.matches("            \"").count(), total);
 
-    // The window gets these commands and nothing else, from one capability file.
+    // The window gets these commands, may hear events (the updates send them) but send none, what its own title bar
+    // needs, and nothing else, from one capability file.
     let capability: serde_json::Value =
         serde_json::from_str(include_str!("../../capabilities/main.json")).expect("JSON");
     let granted: BTreeSet<_> = capability["permissions"]
@@ -408,9 +410,19 @@ fn typescript_bindings_are_current() {
         .iter()
         .map(|item| item.as_str().expect("a plain permission").to_owned())
         .collect();
+    let title_bar = [
+        "start-dragging",
+        "internal-toggle-maximize",
+        "minimize",
+        "toggle-maximize",
+        "is-maximized",
+        "close",
+    ];
     let expected: BTreeSet<_> = commands
         .iter()
         .map(|(name, ..)| format!("allow-{}", name.replace('_', "-")))
+        .chain(title_bar.map(|name| format!("core:window:allow-{name}")))
+        .chain(["listen", "unlisten"].map(|name| format!("core:event:allow-{name}")))
         .collect();
     assert_eq!(granted, expected);
     assert_eq!(capability["windows"], serde_json::json!(["main"]));

@@ -2,74 +2,98 @@
 //! The tray icon: a tooltip that names the next lesson and a native menu. Created from Rust, so the web view needs no
 //! permission for it.
 
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
-use tabula_core::LocalDate;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{TrayIcon, TrayIconBuilder};
+use tabula_core::reminders::TextArg;
+use tauri::menu::{IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Manager, Wry};
 
 use crate::commands::{LessonView, Today, TodayState, today_view};
+use crate::reminders::texts::{self, Style};
 use crate::state::AppState;
+
+const ID: &str = "main";
 
 /// The longest sleep between two looks at the clock. A sleeping computer, a changed clock and a changed time zone are
 /// seen at most this late (see `AppState::calendar` for the zone): the desktop event loop reports no resume, so none is waited for.
 const TICK: Duration = Duration::from_secs(5);
+
+/// Whether it is there: without it, a hidden window would be lost. Should Windows not show an icon that was made, a second
+/// start brings the window back.
+pub fn is_shown(app: &AppHandle) -> bool {
+    app.tray_by_id(ID).is_some()
+}
 
 /// The single place to switch the tray off, when there is a setting for it.
 pub fn is_enabled() -> bool {
     true
 }
 
+/// What changes in the menu. The rest of it are fixed words.
 #[derive(Debug, PartialEq, Eq)]
-pub struct Text {
-    pub tooltip: String,
-    pub now: String,
-    pub next: String,
+struct Labels {
+    tooltip: String,
+    /// Only in a lesson and in a break.
+    now: Option<String>,
+    next: Option<String>,
+    tasks: String,
 }
 
-// shortcut: English only; take these from the text framework once it exists.
-pub fn text(today: &Today) -> Text {
-    let place = |lesson: &LessonView| {
-        let room = lesson.room.as_deref();
-        room.map_or_else(String::new, |room| format!(" · {room}"))
+fn word(style: Style, key: &str, args: Vec<TextArg>) -> String {
+    texts::own(style, &format!("desktop.tray.{key}"), args).concat()
+}
+
+fn labels(style: Style, today: &Today) -> Labels {
+    let name = |lesson: &LessonView| TextArg::String(lesson.subject.name.clone());
+    let time = |time: &str| match time.parse() {
+        Ok(time) => TextArg::Time(time),
+        Err(_) => TextArg::String(time.to_owned()),
     };
+    // As the countdown in the window: the last minute is 1.
+    let minutes =
+        |millis: Option<i64>| TextArg::Integer((millis.unwrap_or(0).max(0) + 59_999) / 60_000);
     let now = match (&today.current, today.state) {
-        (Some(lesson), _) => format!(
-            "Now: {} until {}{}",
-            lesson.subject.name,
-            lesson.end_time,
-            place(lesson)
-        ),
-        (None, TodayState::NoTimetable) => "No timetable".to_owned(),
-        (None, TodayState::BeforeSchool) => "School has not started".to_owned(),
-        (None, TodayState::Break) => "Break or free period".to_owned(),
-        (None, TodayState::AfterSchool) => "School is over for today".to_owned(),
-        (None, TodayState::Holiday) => today
-            .holiday_name
-            .clone()
-            .unwrap_or_else(|| "Holiday".to_owned()),
-        (None, TodayState::DayOff | TodayState::InLesson) => "No lessons today".to_owned(),
-    };
-    let next = match &today.next {
-        Some(lesson) => {
-            let day = if lesson.date == today.date {
-                String::new()
-            } else {
-                format!("{} ", day_name(&lesson.date))
-            };
-            format!(
-                "Next: {}, {day}{}{}",
-                lesson.subject.name,
-                lesson.start_time,
-                place(lesson)
-            )
+        (Some(lesson), _) => {
+            let args = vec![
+                name(lesson),
+                time(&lesson.end_time),
+                minutes(today.remaining_ms),
+            ];
+            Some(word(style, "now", args))
         }
-        None => "No next lesson".to_owned(),
+        (None, TodayState::Break) => Some(word(style, "break", vec![minutes(today.until_next_ms)])),
+        _ => None,
     };
-    let tooltip = tooltip(&next);
-    Text { tooltip, now, next }
+    let next = today.next.as_ref().map(|lesson| {
+        let mut args = vec![name(lesson), time(&lesson.start_time)];
+        let mut key = "next";
+        if lesson.date != today.date
+            && let Ok(date) = lesson.date.parse()
+        {
+            key = "nextOn";
+            args.insert(1, TextArg::Date(date));
+        }
+        let room = lesson.room.as_ref().map_or_else(String::new, |room| {
+            word(style, "room", vec![TextArg::String(room.clone())])
+        });
+        word(style, key, args) + &room
+    });
+    let tasks = match today.tasks_due_today.len() {
+        0 => word(style, "tasks", vec![]),
+        count => {
+            let count = i64::try_from(count).unwrap_or(i64::MAX);
+            word(style, "tasksCount", vec![TextArg::Integer(count)])
+        }
+    };
+    Labels {
+        tooltip: tooltip(next.as_deref().unwrap_or("Tabula Desktop")),
+        now,
+        next,
+        tasks,
+    }
 }
 
 /// Windows holds 127 UTF-16 units and the end mark; a character is never cut in half.
@@ -88,20 +112,6 @@ fn menu_label(text: &str) -> String {
     text.replace('&', "&&")
 }
 
-/// "Mon 2 Nov".
-fn day_name(date: &str) -> String {
-    const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ];
-    let Ok(date) = date.parse::<LocalDate>() else {
-        return date.to_owned();
-    };
-    let day = DAYS[date.weekday().iso() as usize - 1];
-    let month = MONTHS[usize::from(date.month()) - 1];
-    format!("{day} {} {month}", date.day())
-}
-
 /// How long to sleep: to the next lesson boundary, at most [`TICK`].
 fn wait(today: &Today) -> Duration {
     let boundary = [today.remaining_ms, today.until_next_ms]
@@ -118,41 +128,110 @@ struct Items {
     icon: TrayIcon,
     now: MenuItem<Wry>,
     next: MenuItem<Wry>,
+    tasks: MenuItem<Wry>,
+    /// From "Open Tabula" to the end; `None` is the place of `tasks`.
+    fixed: Vec<Option<MenuItemKind<Wry>>>,
 }
 
 impl Items {
-    fn show(&self, text: &Text) -> tauri::Result<()> {
-        self.now.set_text(menu_label(&text.now))?;
-        self.next.set_text(menu_label(&text.next))?;
-        self.icon.set_tooltip(Some(&text.tooltip))?;
+    fn show(&self, labels: &Labels, before: Option<&Labels>) -> tauri::Result<()> {
+        for (item, label) in [(&self.now, &labels.now), (&self.next, &labels.next)] {
+            if let Some(label) = label {
+                item.set_text(menu_label(label))?;
+            }
+        }
+        self.tasks.set_text(menu_label(&labels.tasks))?;
+        self.icon.set_tooltip(Some(&labels.tooltip))?;
+        let lines = |labels: &Labels| (labels.now.is_some(), labels.next.is_some());
+        // A new menu closes an open one, so only when a line comes or goes.
+        if before.map(lines) != Some(lines(labels)) {
+            self.icon.set_menu(Some(self.menu(lines(labels))?))?;
+        }
         if cfg!(debug_assertions) {
-            eprintln!("tray: tooltip={:?} now={:?}", text.tooltip, text.now);
+            eprintln!("tray: {labels:?}");
         }
         Ok(())
     }
+
+    fn menu(&self, (now, next): (bool, bool)) -> tauri::Result<Menu<Wry>> {
+        let menu = Menu::new(self.icon.app_handle())?;
+        if now {
+            menu.append(&self.now)?;
+        }
+        if next {
+            menu.append(&self.next)?;
+        }
+        if now || next {
+            menu.append(&PredefinedMenuItem::separator(self.icon.app_handle())?)?;
+        }
+        for item in &self.fixed {
+            match item {
+                Some(item) => menu.append(item)?,
+                None => menu.append(&self.tasks)?,
+            }
+        }
+        Ok(menu)
+    }
 }
 
-pub fn create(app: &App, open: fn(&AppHandle)) -> tauri::Result<()> {
-    let now = MenuItem::new(app, "…", false, None::<&str>)?;
-    let next = MenuItem::new(app, "…", false, None::<&str>)?;
-    let open_item = MenuItem::with_id(app, "open", "Open Tabula", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(
-        app,
-        &[
-            &now,
-            &next,
-            &PredefinedMenuItem::separator(app)?,
-            &open_item,
-            &quit,
-        ],
-    )?;
-    let mut builder = TrayIconBuilder::with_id("main")
-        .menu(&menu)
+/// `open` shows the window, on a view if one is named (see `Frame.svelte`). Nothing else here takes the focus.
+pub fn create(app: &App, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()> {
+    let style = app.state::<AppState>().reminders().style();
+    let item = |id: &str| -> tauri::Result<Option<MenuItemKind<Wry>>> {
+        let label = word(style, id, vec![]);
+        Ok(Some(
+            MenuItem::with_id(app, id, label, true, None::<&str>)?.kind(),
+        ))
+    };
+    let line = || -> tauri::Result<_> { Ok(Some(PredefinedMenuItem::separator(app)?.kind())) };
+    let fixed = vec![
+        item("open")?,
+        item("today")?,
+        item("timetable")?,
+        None,
+        item("homework")?,
+        line()?,
+        item("check")?,
+        line()?,
+        item("quit")?,
+    ];
+
+    // Looks at the data again when the mouse reaches the icon, before a click opens the menu.
+    let (wake, woken) = mpsc::channel();
+    let mut builder = TrayIconBuilder::with_id(ID)
         .tooltip("Tabula Desktop")
+        .show_menu_on_left_click(true)
         .on_menu_event(move |app, event| match event.id().as_ref() {
-            "open" => open(app),
+            "open" => open(app, None),
+            "check" => {
+                // shortcut: the window has no place for updates yet; open it there once it has.
+                open(app, None);
+                let app = app.clone();
+                thread::spawn(move || app.state::<AppState>().updates().check());
+            }
             "quit" => app.exit(0),
+            view @ ("today" | "timetable" | "tasks" | "homework") => open(app, Some(view)),
+            _ => {}
+        })
+        .on_tray_icon_event(move |icon, event| match event {
+            TrayIconEvent::DoubleClick {
+                button: MouseButton::Left,
+                ..
+            } => {
+                // Its second release would open the menu over the window.
+                let _ = icon.set_show_menu_on_left_click(false);
+                open(icon.app_handle(), None);
+            }
+            TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } => {
+                let _ = icon.set_show_menu_on_left_click(true);
+            }
+            TrayIconEvent::Enter { .. } | TrayIconEvent::Click { .. } => {
+                let _ = wake.send(());
+            }
             _ => {}
         });
     if let Some(icon) = app.default_window_icon() {
@@ -160,39 +239,50 @@ pub fn create(app: &App, open: fn(&AppHandle)) -> tauri::Result<()> {
     }
     let items = Items {
         icon: builder.build(app)?,
-        now,
-        next,
+        now: MenuItem::new(app, "", false, None::<&str>)?,
+        next: MenuItem::new(app, "", false, None::<&str>)?,
+        tasks: MenuItem::with_id(app, "tasks", "", true, None::<&str>)?,
+        fixed,
     };
 
     let handle = app.handle().clone();
     thread::spawn(move || {
-        let mut shown = None;
+        let mut shown: Option<Labels> = None;
         loop {
             let state = handle.state::<AppState>();
             let data = match state.data() {
                 Ok(data) => data,
                 Err(error) => {
-                    // It does not change while the app runs.
-                    let text = Text {
+                    // Until the student has it opened again.
+                    let labels = Labels {
                         tooltip: tooltip(error.message),
-                        now: error.message.to_owned(),
-                        next: "No lesson information".to_owned(),
+                        now: Some(error.message.to_owned()),
+                        next: None,
+                        tasks: word(style, "tasks", vec![]),
                     };
-                    if let Err(error) = items.show(&text) {
-                        eprintln!("tray: {error}");
+                    if shown.as_ref() != Some(&labels) {
+                        match items.show(&labels, shown.as_ref()) {
+                            Ok(()) => shown = Some(labels),
+                            Err(error) => eprintln!("tray: {error}"),
+                        }
                     }
-                    return;
+                    if let Err(RecvTimeoutError::Disconnected) = woken.recv_timeout(TICK) {
+                        return;
+                    }
+                    continue;
                 }
             };
-            let today = today_view(data, &state.calendar(), state.now());
-            let text = text(&today);
-            if shown.as_ref() != Some(&text) {
-                match items.show(&text) {
-                    Ok(()) => shown = Some(text),
+            let today = today_view(&data, &state.calendar(), state.now());
+            let labels = labels(style.with(&data.settings.hour_cycle), &today);
+            if shown.as_ref() != Some(&labels) {
+                match items.show(&labels, shown.as_ref()) {
+                    Ok(()) => shown = Some(labels),
                     Err(error) => eprintln!("tray: {error}"),
                 }
             }
-            thread::sleep(wait(&today));
+            if let Err(RecvTimeoutError::Disconnected) = woken.recv_timeout(wait(&today)) {
+                return;
+            }
         }
     });
     Ok(())
@@ -212,21 +302,60 @@ mod tests {
     }
 
     #[test]
-    fn texts_follow_the_lesson_boundaries() {
+    fn the_menu_follows_the_day() {
         let data = fixture("secondary").expect("fixture");
         let calendar = calendar(zone(Some("Europe/Bratislava")), Weekday::Monday);
         let at = |now| today_view(&data, &calendar, now);
-        let in_lesson = at(1_791_879_600_000);
-        let end = 1_791_879_600_000 + in_lesson.remaining_ms.expect("in a lesson");
-        assert!(text(&in_lesson).now.starts_with("Now: "));
-        assert!(text(&in_lesson).tooltip.starts_with("Next: "));
-        assert_eq!(text(&at(end)).now, "Break or free period");
+        let lines = |today: &Today| {
+            let labels = labels(Style::ENGLISH, today);
+            (labels.now, labels.next.expect("a next lesson"))
+        };
+        // Tuesday 2026-10-13, 10:20.
+        const IN_LESSON: i64 = 1_791_879_600_000;
+        let in_lesson = at(IN_LESSON);
+        let (now, next) = lines(&in_lesson);
+        assert_eq!(
+            now.as_deref(),
+            Some("Slovenský jazyk a literatúra · until 10:45 · 25 min")
+        );
+        assert!(
+            next.starts_with("Next: ") && next.contains(" · room "),
+            "{next}"
+        );
+        let end = IN_LESSON + in_lesson.remaining_ms.expect("in a lesson");
+        assert!(lines(&at(end - 1)).0.expect("now").ends_with(" · 1 min"));
+        let start = end + at(end).until_next_ms.expect("next");
+        let minutes = (start - end) / 60_000;
+        assert_eq!(lines(&at(end)).0, Some(format!("Break · {minutes} min")));
+        assert!(lines(&at(start)).0.expect("now").contains(" · until "));
+        // Before school, after school (the next lesson is on another day) and in the holidays.
+        assert_eq!(lines(&at(1_791_868_500_000)).0, None);
+        let (now, next) = lines(&at(1_791_896_400_000));
+        assert!(now.is_none() && next.contains(" · Wed, 14 Oct "), "{next}");
+        let (now, next) = lines(&at(1_793_260_800_000));
+        assert!(now.is_none() && next.contains(" · Mon, 2 Nov "), "{next}");
+
         assert_eq!(wait(&at(end - 1_000)), Duration::from_secs(1));
         assert_eq!(wait(&in_lesson), TICK);
-        let start = end + at(end).until_next_ms.expect("next");
-        assert_eq!(text(&at(start - 1)).now, "Break or free period");
-        assert!(text(&at(start)).now.starts_with("Now: "));
-        // The holiday instant: the next lesson is on another day.
-        assert!(text(&at(1_793_260_800_000)).next.contains("Mon 2 Nov"));
+    }
+
+    #[test]
+    fn the_menu_counts_tasks_and_does_without_a_timetable() {
+        let data = fixture("secondary").expect("fixture");
+        let calendar = calendar(zone(Some("Europe/Bratislava")), Weekday::Monday);
+        let mut today = today_view(&data, &calendar, 1_791_879_600_000);
+        let count = today.tasks_due_today.len();
+        assert!(count > 0);
+        let tasks = labels(Style::ENGLISH, &today).tasks;
+        assert_eq!(tasks, format!("Tasks due today ({count})"));
+        today.tasks_due_today.clear();
+        (today.current, today.next, today.state) = (None, None, TodayState::NoTimetable);
+        let expected = Labels {
+            tooltip: "Tabula Desktop".to_owned(),
+            now: None,
+            next: None,
+            tasks: "Tasks due today".to_owned(),
+        };
+        assert_eq!(labels(Style::ENGLISH, &today), expected);
     }
 }

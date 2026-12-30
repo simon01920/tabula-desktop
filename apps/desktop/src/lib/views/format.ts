@@ -17,10 +17,36 @@ export const inDays = (locale: string, days: number) => new Intl.RelativeTimeFor
 export function formatDuration(locale: string, ms: number) {
   const minutes = Math.max(0, Math.ceil(ms / 60000));
   const unit = (value: number, name: string) =>
-    new Intl.NumberFormat(locale, { style: "unit", unit: name, unitDisplay: "short" }).format(value);
+    // British English writes "25 mins"; the design says "25 min".
+    new Intl.NumberFormat(locale.startsWith("en") ? "en-US" : locale, { style: "unit", unit: name, unitDisplay: "short" }).format(value);
   if (minutes >= 48 * 60) return unit(Math.floor(minutes / 1440), "day");
   if (minutes < 60) return unit(minutes, "minute");
   return `${unit(Math.floor(minutes / 60), "hour")}${minutes % 60 ? ` ${unit(minutes % 60, "minute")}` : ""}`;
 }
-export const formatHundredths = (locale: string, value: number) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value / 100);
+export const formatHundredths = (locale: string, value: number, least = 0) =>
+  new Intl.NumberFormat(locale, { minimumFractionDigits: least, maximumFractionDigits: 2 }).format(value / 100);
+/** "9 days"; today and tomorrow by their names. */
+export const formatDays = (locale: string, days: number) =>
+  days < 2 ? inDays(locale, days) : new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
+/** For the start of a line: "Utorok 13. októbra". */
+export const upperFirst = (locale: string, text: string) => text.replace(/^./u, (first) => first.toLocaleUpperCase(locale));
+/** "12 to 16 October", "26 October to 1 November". */
+export function formatRange(locale: string, from: string, to: string) {
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
+  if (/^(sk|cs)/.test(locale)) {
+    // Their own range pattern writes the month as a number.
+    const start = formatDate(locale, from, from.slice(0, 7) === to.slice(0, 7) ? { day: "numeric" } : options);
+    return `${start} – ${formatDate(locale, to, options)}`;
+  }
+  const text = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).formatRange(utc(from), utc(to));
+  return locale.startsWith("en") ? text.replace(/\s*–\s*/, " to ") : text;
+}
+/** A moment on this computer's clock: its day ("yesterday", "1 March") and its time. */
+export function formatMoment(locale: string, at: number, now: number): [day: string, time: string] {
+  const day = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+  const days = Math.round((day(at) - day(now)) / 86_400_000);
+  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(at);
+  return [days === 0 || days === -1 ? inDays(locale, days) : date, new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(at)];
+}
+/** Whole days from one date to another. */
+export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);

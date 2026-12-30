@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-task-form"
+description = "Enables the task_form command without any pre-configured scope."
+commands.allow = ["task_form"]
+
+[[permission]]
+identifier = "deny-task-form"
+description = "Denies the task_form command without any pre-configured scope."
+commands.deny = ["task_form"]

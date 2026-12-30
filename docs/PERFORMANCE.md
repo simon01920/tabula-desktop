@@ -4,6 +4,28 @@ The one place for measured numbers. Targets: [ARCHITECTURE.md](ARCHITECTURE.md) 
 
 **No target has passed yet.** The matrix lets only a PHYSICAL run on the low-end reference PC pass a target. Everything here is from a fast development PC, so "met" below means "met on this PC": early evidence, not a result.
 
+**Start-up animation: the owner accepted about 0.35 s later to usable at a cold start (decision of 2026-12-30).** The app waits for the swipe of the logo (0.3 s); the fade and the entrance then run while it is already in use. Opening the window from the tray plays nothing. From process start, 2026-12-30, PC in use, unfocused window on the second screen:
+
+| Web view data | Without: Today there | With: usable | With: fully drawn, entrance over |
+|---|---|---|---|
+| existing | 1.32 s (1 start) | 1.68 s (3 starts, 1.66–2.11) | 2.09 s (2.06–2.52) |
+| new (first start ever) | no comparable figure | 2.51 s (3 starts, 2.05–2.60) | 2.92 s (2.46–3.00) |
+
+Few starts on a busy PC: early evidence. On the first start ever the wait is longer than the swipe: in one start Today was ready 0.86 s before it could be used.
+
+**What the launch covers.** It waits for Today, the week, the subject list and the font, however long they take; the code and data of the other views are loaded behind it and never waited for. Release build with the switches, `secondary`, same PC, a later and busier hour, existing web view data, 2 starts each: usable after 1.87 and 1.98 s without this loading, 1.84 and 2.14 s with it, the spread of one case being up to 0.3 s. **Two starts per case cannot show "no slower": a loss below about 0.3 s would not have been seen.** First opening of a view, from click until its text no longer changes (first start ever included, 3 starts each):
+
+| View | Without | With | |
+|---|---|---|---|
+| Timetable | 124–147 ms, in two steps | 73–95 ms | complete in its first frame |
+| Tasks | 39–52 ms | 38–40 ms | complete in its first frame |
+| Exams | 48–60 ms | 43–51 ms | complete in its first frame |
+| Absences | 38–41 ms | 33–37 ms | complete in its first frame |
+
+The measured benefit is the Timetable; for the other views the times overlap, and what they gain is the complete first frame.
+
+No layout shift in the 1.5 s after the take-over, with or without. The kept answers are about 60 KB as text for `secondary`, without the short forms of its 30 lessons; at most 200 answers are kept, and every write, a new day and coming back from the tray empty them; they are then loaded again when it is quiet. In the tray the window asks for nothing.
+
 ## Machine
 
 AMD Ryzen 7 3700X (8 cores, 16 threads), 32 GB RAM, displays at 60 Hz and 143 Hz (the harness does not record which one held the window), Windows 11 Pro build 26300. Measured 2026-12-30. The PC was in use and other builds may have run.
@@ -11,6 +33,7 @@ AMD Ryzen 7 3700X (8 cores, 16 threads), 32 GB RAM, displays at 60 Hz and 143 Hz
 ## Method (`scripts/perf.mjs`)
 
 - Release build with the cargo feature `dev-switches` (in `target/perf`), sample data `secondary`, clock started at the in-lesson instant of the scenarios and running, zone Europe/Bratislava. The feature is off by default; a test fails if a bundle configuration, workflow or default feature turns it on, and such a build says `[DEV SWITCHES]` in its window title.
+- **Window:** the figures below come from a focused window on the default screen. Since then the script opens it unfocused on the second screen (`TABULA_WINDOW_AT`), whose refresh rate and scale may differ: measure again before comparing.
 - **Start:** from spawning the process to the app printing that it first answered `today` (`TABULA_PERF=1`), which **excludes drawing**; a second measure waits for the Today card to be painted (below). "New web view data" uses an empty WebView2 folder; "existing" reuses one. **Neither is the cold start of the matrix** (first launch after a reboot): the OS file cache was warm.
 - **Memory:** 60 s after the start. The app process and every `tabula-desktop`/`msedgewebview2` process descended from it (7 processes), found through parent process IDs. Private working set is counted page by page (`QueryWorkingSet`); private bytes and working set come from `Get-Process`. Working set counts shared pages once per process, so its sum overstates.
 - **CPU:** processor time of the same processes over the following 60 s, as a percentage of one core. Window shown, tray running, no debug port.

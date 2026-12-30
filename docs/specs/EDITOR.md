@@ -82,19 +82,143 @@ In both paths editable chips (title, subject, due = next lesson, type) show **be
 
 ### 2.2 Spellcheck and text direction
 
-The editor uses the WebView's own spellchecker: no bundled dictionary, no cloud service added by Tabula.
+**Requirement** (owner, 2026-12-30: spell-check "for at least all supported languages"; M1). Not built.
 
-| Topic | Windows (WebView2) | macOS (WKWebView) |
-|---|---|---|
-| What checks | Chromium-based checker of the runtime. Default state and dictionary source **UNVERIFIED** | system spell checker (A). Apple's [`NSSpellChecker`](https://developer.apple.com/documentation/appkit/nsspellchecker) offers a language list, preferred languages and automatic identification (O); that WKWebView follows it is **UNVERIFIED** |
-| Language choice | the environment [`Language`](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2environmentoptions) option is documented for UI and `accept-languages`, not spelling (O). A user report says spelling follows it and ignores `lang` ([WebView2Feedback #5294](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5294), title only). No spellcheck setting found in the [settings API](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/winrt/microsoft_web_webview2_core/corewebview2settings) (O) | the student's macOS keyboard spelling settings (A) |
-| Slovak | **UNVERIFIED** | **UNVERIFIED** |
-
-| Rule | |
+| Requirement | Rule |
 |---|---|
-| Language | set `lang` from the app language as a hint; do not promise per-note or mixed-language checking |
-| Slovak | M1 manual test on both OSes, with and without the Slovak system language installed. If no Slovak checking is available, say so in Settings; underlining correct Slovak as wrong is a reason to turn checking off (per-device setting) |
-| Off | `spellcheck="false"` on code blocks, inline code and formula source. It is a hint browsers may ignore ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck), O): verify in M0 |
+| Languages | the 13 interface languages: en, sk, cs, de, fr, hu, ja, pl, ro, sr, sr-Latn, uk, zh-Hans. Slovak and Czech matter most. ja and zh-Hans: decision S1; uk: not shipped until its licence is confirmed (below) |
+| Language of a note | each note has one, and an optional second one for mixed notes. A new note takes the app language; the student changes it from the note's menu or the palette |
+| Suggestions | on a marked word, in the app's own menu, by mouse and keyboard |
+| Dictionary | "Add to dictionary" and "Ignore" (until restart); added words can be listed and removed in Settings |
+| Off | one switch per device in Settings; a note can be set to "No spell-check" |
+| Never checked | code blocks, inline code, formulas, web and mail addresses, words with digits, text a school block reads from its row |
+| Delivery | **downloadable dictionary packs per language** (owner, 2026-12-30: "use packs for dictionaries"); none in the installer |
+| Privacy | note text and words never leave the computer; typing never starts a download |
+| Offline | works with no network once the pack is there |
+| Never harmful | no word, however odd, may block typing, hang or close the app |
+
+#### Findings (all sources read 2026-12-30)
+
+**VERIFIED** = stated by the cited primary source, or read in the pinned source code. A report on a vendor's tracker is verified as *a report*, not as behaviour we have seen. Nothing here was tried on a machine.
+
+| # | Finding | Status | Source |
+|---|---|---|---|
+| F1 | Chromium on Windows chooses at run time: the Windows spell checker, and Hunspell for languages it cannot cover. The Windows checker needs the user's installed language packs | VERIFIED (Chromium); that WebView2 is the same: F5 | [spellcheck.md](https://chromium.googlesource.com/chromium/src/+/main/components/spellcheck/spellcheck.md) |
+| F2 | Chromium's Hunspell list has cs, de, en, fr, hu, pl, ro, sh (Serbian Latin), sk, sr, uk; no Japanese or Chinese | VERIFIED | [spellcheck_common.cc](https://chromium.googlesource.com/chromium/src/+/main/components/spellcheck/common/spellcheck_common.cc) |
+| F3 | Windows "Basic typing" (`Language.Basic~~~xx-XX`) carries spell checking "if available for the language" | VERIFIED; which of the 13 have it: UNVERIFIED | [Language FODs](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod) |
+| F4 | WebView2 checks one language, the environment `Language`; the element's `lang` is ignored (Microsoft reproduced it); there is no API to set spelling languages | VERIFIED as open reports | [#5294](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5294), [#5817](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5817); [environment options](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2environmentoptions) document `Language` for UI and `accept-languages` only |
+| F5 | WebView2 downloads a Hunspell dictionary from Microsoft's server when Windows has no checker. With runtime 159 the download fails silently for de, en-US, en-GB, fr, hu, ro and others (sk, cs, pl, sr, uk not mentioned) | VERIFIED: open report of 2026-12-24; our [review](../reviews/2026-12-30-spellcheck-spec.md) requested the de, hu and en-US files and got HTTP 400 | [#5868](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5868) |
+| F6 | A contenteditable focused from script gets no underlines until clicked again (names ProseMirror and Tiptap) | VERIFIED as an open report | [#5728](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5728) |
+| F7 | Tauri's web view library sets `Language` to the Windows display language; neither Tauri 2.13.1 nor wry 0.58.2 has a spell-check setting on either OS | VERIFIED in the pinned sources | [wry `webview2/mod.rs`](https://github.com/tauri-apps/wry/blob/dev/src/webview2/mod.rs) (read in the 0.58.2 crate) |
+| F8 | A `--lang` browser argument changes the spelling language | UNVERIFIED (other projects' claims; [#5817](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5817) found `--accept-lang` does not) | — |
+| F9 | The page cannot read the native checker's errors or suggestions. The host can read WebView2's context menu items; whether spelling suggestions are among them is UNVERIFIED | UNVERIFIED | [context menus](https://learn.microsoft.com/en-us/microsoft-edge/webview2/how-to/context-menus) |
+| F10 | The `spellcheck` attribute is only a hint, and checking may send content to a third party | VERIFIED | [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck) |
+| F11 | Windows ARM64 differs | UNVERIFIED (nothing found either way) | — |
+| F12 | macOS's `NSSpellChecker` has a list of available languages, the user's preferred ones, automatic identification and `learnWord` | VERIFIED; that WKWebView follows them, and what `lang` does: UNVERIFIED | [NSSpellChecker](https://developer.apple.com/documentation/appkit/nsspellchecker) |
+| F14 | A macOS web view showed no underlines although Safari did | UNVERIFIED (one forum report) | [ProseMirror forum](https://discuss.prosemirror.net/t/local-spell-check-in-macos-webview/8256) |
+
+**The web view's own checker, per language** (what a student would get today; every cell is UNVERIFIED on a machine):
+
+| Language | Windows installed in that language | English Windows | macOS |
+|---|---|---|---|
+| en | expected to work | expected to work | unknown until a Mac is asked |
+| sk, cs, pl | expected if Basic typing is present, else a download | not checked: the English checker marks the words wrong (F4) | unknown |
+| de, fr, hu, ro | as sk; the download fallback is broken (F5) | as sk | unknown |
+| sr, sr-Latn, uk | as sk | as sk | unknown |
+| ja, zh-Hans | no Hunspell (F2); the Windows checker unknown | nothing useful | unknown |
+
+So on Windows the only safe expectation is one language: the display language of the computer.
+
+Note, not a design input: a [third-party article](https://macreports.com/how-to-add-a-new-language-to-macs-spell-check/) (January 2024, several macOS versions old; no Apple list found) names 24 macOS spelling languages without sk, sr, uk, ja or zh, and says Hunspell files can be added in `~/Library/Spelling`. The recommendation below stands even if macOS has all of them; `availableLanguages` on a Mac answers it.
+
+#### Editor-level checkers
+
+| Candidate | What it is | Licence, state | Verdict |
+|---|---|---|---|
+| [`spellbook`](https://github.com/helix-editor/spellbook) | Rust, reads Hunspell files, check and suggest; a rewrite of Nuspell | MPL-2.0; 0.4.2 (2026-06-03, [crates.io](https://crates.io/crates/spellbook)); **alpha**; can hang or crash (below) | **PROPOSED**, only inside the worker process; MPL-2.0 is already allowed in `deny.toml` |
+| [`hunspell-rs`](https://crates.io/crates/hunspell-rs) | bindings to C++ [Hunspell](https://github.com/hunspell/hunspell) | wrapper Apache-2.0, library LGPL/GPL/MPL; wrapper last released 2022 | fallback (numbers below); adds a C++ build on three targets |
+| The systems' native APIs, called from Rust | Windows [`ISpellCheckerFactory::CreateSpellChecker`](https://learn.microsoft.com/en-us/windows/win32/api/spellcheck/nf-spellcheck-ispellcheckerfactory-createspellchecker) and macOS [`NSSpellChecker`](https://developer.apple.com/documentation/appkit/nsspellchecker) take a language and return suggestions, so they could feed our decorations (F4 and F9 limit only the web view) | part of the system | not the main path: results depend on installed language packs and the OS version, coverage of the 13 is unproven, two more code paths to test (no Mac), and our own path is needed anyway. **Kept as the fallback for a language our engine fails** |
+| [`nspell`](https://www.npmjs.com/package/nspell), [`hunspell-asm`](https://www.npmjs.com/package/hunspell-asm) | JavaScript; Hunspell as WebAssembly | MIT wrappers | not needed: the Rust side is there |
+| [`harper`](https://github.com/Automattic/harper) | grammar checker | Apache-2.0; English only | no |
+
+**`spellbook` can hang or crash its process.** Its open issue [#22](https://github.com/helix-editor/spellbook/issues/22) reports stack overflows, exponential time and a panic. Our [review](../reviews/2026-12-30-spellcheck-spec.md) measured one 96-letter nonsense word taking **26 s to check** with the published Hungarian dictionary, its suggestions unfinished after 60 s. A pasted string is enough. Issue [#21](https://github.com/helix-editor/spellbook/issues/21): split words can rank above the right one.
+
+Speed, MEASURED by that review (single runs, development PC, older dictionary files): 10,000 words checked in 2 to 390 ms; a dictionary loads in 28 to 554 ms and takes about 2 to 25 MB (150 MB with all loaded); suggestions usually 20 to 700 ms, but up to 2.6 s for long Czech and German words. Quality was a first impression only, not a test.
+
+#### Recommended design (PROPOSED)
+
+**One editor-level checker on both platforms; the web view's checker off in the editor.** A mix (system checker where good, ours elsewhere) is rejected: behaviour and coverage would differ per OS and per installed language pack, every path needs its own tests, and ours would still be needed.
+
+| Part | Design |
+|---|---|
+| Engine | `spellbook` in a **worker process of its own**: the app binary started as `--spell-worker`, talking over standard input and output; never in `tabula-core`. A thread is not enough: a hung thread cannot be stopped, and a stack overflow, which `catch_unwind` does not catch, closes the whole process |
+| Limits (PROPOSED) | a word over 40 letters is not checked; 500 ms per word, 3 s per suggestion request. Past a limit, or if the worker dies, the app kills and restarts it, leaves that word unmarked or shows "No suggestions", and does not send the word again until restart. After 3 restarts in a minute checking pauses until the app is restarted, with one quiet line |
+| Load limit (PROPOSED) | loading a dictionary is timed on its own, 10 s, not under the per-word limit, and the worker's memory is capped at 300 MB; past either, that language is shown as damaged |
+| Worker start | `--spell-worker` branches off first in `main`, before Tauri, the store and the single-instance check. No window and no console, in development builds too (on Windows no console window may ever flash), and a crash opens no system error dialog. If it cannot start, the app runs without marks |
+| Worker end | it exits when its input closes; on Windows it is also in a job object that ends it with the app. It runs from the installed program file, so the "come to rest" step before an install stops it: nothing of ours may hold files then ([UPDATES.md §5.3](UPDATES.md)) |
+| Never blocking | all calls are asynchronous; the editor never waits for the worker and keeps working without it |
+| Words | split with `Intl.Segmenter`; NFC, typographic apostrophe treated as `'`; a word is right if either of the note's two languages or the personal list accepts it; a word in a script that neither language uses is not checked (Japanese or Cyrillic words in a Slovak note). English accepts both British and American spellings |
+| Marking | ProseMirror decorations only: no document change, no CRDT operation, no undo step. **Only visible and changed text blocks are checked**; existing marks are mapped through edits, never rebuilt for the whole note; results cached per word; after a short pause; the word being typed is not marked; nothing during IME composition. "Next misspelling" checks onwards on demand |
+| Suggestions | the menu opens at once with "Add to dictionary" and "Ignore"; up to 5 suggestions arrive when ready; closing the menu drops the request |
+| Memory | only the dictionaries of open notes; released 5 minutes after the last such note closes (PROPOSED). Two loaded (about 50 MB at most) count against the 250 MB idle target |
+| Web view | `spellcheck="false"` on the editor and the title, so no second underline, no download (F5) and nothing sent anywhere (F10). The title is not checked in M1 |
+| Note language | two page fields (not in the document; no block attribute), written when the note is created. Store schema, so before the M1 freeze |
+| Personal dictionary | a record of its own (word, language) with id, `meta` and tombstone from the start, so that a removed word cannot come back once it syncs (S3). Schema, before the freeze |
+| Accessibility | wavy underline (shape, not colour alone), 3:1 contrast in both themes; `aria-invalid="spelling"` on the mark (screen-reader support UNVERIFIED); menu from the context-menu key, plus "next misspelling" (keys go into [SHORTCUTS.md](SHORTCUTS.md)); menu items are words with accessible names, focus returns to the text |
+
+**The spike falls back to C++ Hunspell** (same worker process) if, on the fixtures, any of these holds (PROPOSED): a listed right word is refused; the intended word is among the first five suggestions for under 90 % of the typos; a dictionary loads in over 600 ms; 10,000 words take over 500 ms; the 95th percentile of suggestions is over 2 s; an ordinary word hits a limit.
+
+#### Dictionary packs
+
+| Topic | Rule (the pattern of [READ_ALOUD.md §5.3](READ_ALOUD.md)) |
+|---|---|
+| What a pack is | per language: `.aff`, `.dic`, the licence text, the README and our note of any conversion (UTF-8 is made when the pack is built). Plain files, no archive unpacked. `en` holds US and British; `sr` and `sr-Latn` are separate |
+| Who starts a download | the student. At the first note, one quiet line offers the app language's pack with one click and its size: "Slovak spell-check: 4 MB, once. Works offline afterwards." Dismissed, it does not return. Choosing another note language shows "Download (size)" in the menu (owner choice S4) |
+| Hosting | our own GitHub Release assets, a release of their own (`dictionaries-1`). The host sees the IP address and which files were asked for |
+| Source archives | each dictionary's source archive is hosted in the same release, beside its pack (licence obligation; an upstream address can vanish). The manifest and Settings link to it |
+| Integrity | a manifest compiled into the signed app lists files, sizes, SHA-256, address, version, licence and source address. HTTPS only, also after a redirect; stops at one byte over the stated size, and never over 20 MB per file; written to a temporary name, hashed, then renamed; hashed again at each load; a wrong file is deleted |
+| States | not downloaded; downloading (progress, cancel, resume); ready; failed (plain words, "Try again": no connection, disk full, file damaged); damaged (offered again) |
+| No pack | no underlines and no nagging: one quiet line in the note's language menu, "Not downloaded" with the button, or "Connect once to download" offline |
+| Storage, removal | app local data, `dictionaries/<language>/<version>/`; not synced, not in backups. Settings lists packs with size, licence, source and **Remove**; uninstalling removes all |
+| Updates | only through a new manifest in an app update. The old pack keeps working; Settings offers "Update (size)"; it is deleted after the new one verifies |
+| Shared downloader | built here in M1; the read-aloud packs (M2) use it |
+
+For comparison, bundling all 11 would add about **6 to 8 MB compressed** to the installer and to every update (the review measured 6.2 MB with xz, 8.1 MB with gzip; 37.9 MB is the unpacked size). Packs are plain files, so a download is the unpacked size.
+
+**Sources** (checked 2026-12-30; the version is pinned in the manifest). The [wooorm](https://github.com/wooorm/dictionaries) collection is not used: last pushed 2024-09, and its Slovak file is from 2011. Every file is a **separate data file** read at run time and replaceable, never compiled in (no `include_str!`) and **never in `tabula-core`** (MIT/Apache). We read that as mere aggregation beside an AGPL-3.0 app. GPL, LGPL and MPL also require the **source**: the manifest and Settings give the pinned source address of each. A gate checks the manifest (source, version, hash, licence), since `deny.toml` sees only crates. **All licence readings here need professional review.**
+
+| Language | Source, version, date | MB unpacked | Licence | Fit |
+|---|---|---|---|---|
+| sk | [sk-spell/hunspell-sk](https://github.com/sk-spell/hunspell-sk/releases/tag/v2.4.9) v2.4.9, 2026-09-25 | 3.6 | MPL-2.0 | compatible |
+| cs | [LibreOffice `cs_CZ`](https://github.com/LibreOffice/dictionaries/tree/master/cs_CZ), M. Pošta's revision of 2021-02, last commit 2021-07-28 | 3.8 | "GNU/GPL" (below) | compatible on our reading |
+| en (US, GB) | [en-wl/wordlist](https://github.com/en-wl/wordlist/releases/tag/rel-2026.02.25) (SCOWL), 2026.02.25 | about 2 | SCOWL permissive terms (MIT and BSD) | compatible |
+| de | [LibreOffice `de`](https://github.com/LibreOffice/dictionaries/tree/master/de) frami, igerman98 20161207 (newest [upstream](https://www.j3e.de/ispell/igerman98/dict/)), last commit 2024-12-09 | 4.4 | GPL-2.0 or GPL-3.0 | compatible (GPL-3.0) |
+| fr | [LibreOffice `fr_FR`](https://github.com/LibreOffice/dictionaries/tree/master/fr_FR), Grammalecte "classique" 7.7 | about 1.4 | MPL-2.0 | compatible |
+| hu | [LibreOffice `hu_HU`](https://github.com/LibreOffice/dictionaries/tree/master/hu_HU) 1.9, 2025-12-16; not UTF-8, converted | 4.1 | MPL-2.0 or LGPL-3.0+ | compatible |
+| pl | [sjp.pl](https://sjp.pl/sl/ort/) `sjp-hunspell-pl-20261204`, 2026-12-04 | about 5 | GPL-2.0, LGPL-2.1, CC BY 4.0, MPL-1.1 or Apache-2.0: we take Apache-2.0 | compatible |
+| ro | [LibreOffice `ro`](https://github.com/LibreOffice/dictionaries/tree/master/ro) rospell 3.3.10, committed 2026-07-27 | 2.3 | GPL-2.0+, LGPL-2.1+ or MPL-1.1+ | compatible |
+| sr, sr-Latn | [LibreOffice `sr`](https://github.com/LibreOffice/dictionaries/tree/master/sr), M. Smiljanić, last commit 2019-04-20 | 6.8, 4.5 | LGPL-3.0+, MPL-2.0+ or GPL-3.0+ | compatible |
+| uk | [dict_uk](https://github.com/brown-uk/dict_uk/releases/tag/v6.8.6) v6.8.6, 2026-09-19 | about 9 | [MPL-1.1](https://github.com/brown-uk/dict_uk/blob/master/distr/hunspell/README.md) for the built files | **not shipped yet** |
+| ja, zh-Hans | no dictionary | — | — | — |
+
+- **Czech, the text found** ([README](https://github.com/LibreOffice/dictionaries/blob/master/cs_CZ/README_en.txt)): "This dictionary is licensed under the GNU/GPL license", with the GPL version 2 text attached and no version chosen. Section 9 of that text then lets the recipient choose any version, and the older source it grew from, [ispell_czech](https://github.com/tvondra/ispell_czech), states GPL-3.0. Taken as GPL-3.0 it can be distributed beside an AGPL-3.0 app. No file says "GPL-2.0 only" (that was a packager's label). Ask the 2021 author for one confirming sentence. A CC0 rewrite ([ceskeslovniky.cz](https://ceskeslovniky.cz/)) calls itself experimental.
+- **Ukrainian is blocked.** The project's [word data](https://github.com/brown-uk/dict_uk) is CC BY-NC-SA 4.0, and non-commercial terms are unusable because **the app has paid tiers**. The same README says the builds under `distr/` have their own licences, and `distr/hunspell` states MPL-1.1, which supports the built files being free of that term. No pack until the maintainers confirm it **in writing**. Until then a Ukrainian note shows "Spell-check for Ukrainian is not available yet", with no underlines; a second language of the note is still checked. MPL-1.1 alone is not GPL-compatible, so it depends on staying a separate data file.
+
+The review judged the proposed [DATA_MODEL.md](DATA_MODEL.md) change (page fields `spellLanguage`, `spellLanguage2`; record `dictionaryWord`) consistent, with seven additions listed in its [re-review](../reviews/2026-12-30-spellcheck-spec.md) (mainly normalising words before hashing); it is applied with work item N4 of the notes milestone, not before.
+
+#### Decisions for the owner
+
+| # | Question | Recommendation | Alternative and cost | If deferred |
+|---|---|---|---|---|
+| S1 | **Needs an explicit yes:** spell-check in 11 of 13 languages (10 until Ukrainian is confirmed). Japanese and Chinese users get the input method's own character choice, a "Spell-check is not available for this language" line, and checking of a second language (for example English words) | accept | research a separate checker for each: unbounded, no candidate known | **open**: the recorded requirement says all 13, so M1 cannot close without the answer |
+| S2 | Packs or installer | **decided: packs** (owner, 2026-12-30) | bundling would be about 6 to 8 MB compressed, with no downloader in M1 | — |
+| S3 | Do added words sync? | yes, with the account from M3: the records are ready for it | per device only: less M3 work, words added again on each computer | local until M3 |
+| S4 | May the app fetch a pack without a click? | **no**: one click on the offer, size shown | fetch the app language's pack at the first note: one click fewer, but network traffic the student did not ask for | no |
+
+**Open questions** (answered by work, not by the owner): Slovak and Czech quality and speed in `spellbook`; the Czech and Ukrainian confirmations; whether a subject should give its notes a default language (for language lessons). Native speakers check Slovak and Czech; the other languages have fixture-level assurance only.
+
+| Text direction | |
+|---|---|
 | Right-to-left readiness | logical CSS properties (`margin-inline-start`, `text-align: start`); block text takes its direction from its content (`dir="auto"`), so mixed-direction notes read correctly; code and formulas stay left-to-right. No RTL interface language is promised. Tests: [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) |
 
 ### 2.3 Read aloud
@@ -326,6 +450,7 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 | Schema gate | older build opens a newer note | read-only view; zero operations written | M0 |
 | Tables | §5.4 plus one test per command × undo × reopen | as §5.4 | M0, M1 |
 | Markdown | export → import golden fixtures | only the losses listed in §7.2 | M1 |
+| Spellcheck | fixtures per language (right words, wrong words, diacritics, a two-language note, code, formula, link); decorations through edits, remote edits and undo; personal list; the 96-letter Hungarian word and other hostile words; a killed worker; only visible and changed blocks checked in a 10,000-block note; every pack state (§2.2); a test-only hang and stack overflow, and a word of at most 40 letters that exceeds the time limit; the load limit; the worker's start (second instance, no window or console) and end (app exit, update while hanging); network off. Manual: [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) §6.2 | §2.2: nothing marked in excluded text; zero operations and undo steps; no hostile word blocks typing or closes the app; no request except a started pack download | M1 |
 | School blocks | both homework paths incl. Esc, delete, undo, copy, missing row, export | rules of §2 | M2 |
 | New node schema | fixture with quiz, mind map, page, audio, AI image and `aiMade` blocks: save, reopen, undo; open in a build with an older schema | exact JSON; older build is read-only and writes nothing | M0, M1 |
 | Quiz and mind map blocks | insert by slash, delete, undo, copy; edit the outline; offline edits on two devices; export | drawing matches outline; quiz rows kept; no network on the device path | M2 |

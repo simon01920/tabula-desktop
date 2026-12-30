@@ -1,5 +1,51 @@
 import { arrowTarget, type Spot } from "./logic";
 
+const focusables = (node: HTMLElement) => [...node.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary")].filter((item) => !item.matches(":disabled") && item.checkVisibility());
+/** After a page was left because its thing is gone: the heading of the list, from where Tab goes into it. */
+export function focusList() {
+  const heading = document.querySelector<HTMLElement>('[data-region="page"] h1');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+}
+/** When an edit takes away the control that has the focus, the one that stands in its place gets it. */
+export function keepFocus(node: HTMLElement) {
+  let focused: HTMLElement | undefined;
+  let around: HTMLElement[] = [];
+  const onIn = (event: FocusEvent) => {
+    focused = event.target as HTMLElement;
+    around = focusables(node);
+  };
+  // Left on purpose, it is still there; taken away, it is not.
+  const onOut = () => queueMicrotask(() => focused?.isConnected && !node.contains(document.activeElement) && (focused = undefined));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // What comes in its place may need another answer first: wait until the page is quiet.
+  const observer = new MutationObserver(() => {
+    if (!focused || focused.isConnected) return;
+    clearTimeout(timer);
+    timer = setTimeout(place, 100);
+  });
+  function place() {
+    if (!focused || focused.isConnected || document.activeElement !== document.body) return;
+    const at = around.indexOf(focused);
+    focused = undefined;
+    const before = around.slice(0, at).findLast((item) => item.isConnected);
+    const after = around.slice(at + 1).find((item) => item.isConnected);
+    if (!before && !after) return; // another page
+    const now = focusables(node);
+    (before ? (now[now.indexOf(before) + 1] ?? before) : now[Math.max(0, now.indexOf(after!) - 1)])?.focus();
+  }
+  observer.observe(node, { childList: true, subtree: true });
+  node.addEventListener("focusin", onIn);
+  node.addEventListener("focusout", onOut);
+  return () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    node.removeEventListener("focusin", onIn);
+    node.removeEventListener("focusout", onOut);
+  };
+}
+
 /** Arrow keys between the elements marked `data-cell="row,column,rows,columns[,lane]"`, with one tab stop for all. */
 export function arrows(node: HTMLElement) {
   const cells = () => [...node.querySelectorAll<HTMLElement>("[data-cell]")];
@@ -22,12 +68,23 @@ export function arrows(node: HTMLElement) {
     stop(all[to]);
     all[to].focus();
   };
+  let focused: HTMLElement | undefined;
   const onFocus = (event: FocusEvent) => {
     const cell = event.target as HTMLElement;
-    if (cell.dataset.cell) stop(cell);
+    focused = cell.dataset.cell ? cell : undefined;
+    if (focused) stop(focused);
   };
   // Every cell starts as a tab stop; this narrows it to one, again after each redraw.
-  const observer = new MutationObserver(() => stop());
+  const observer = new MutationObserver(() => {
+    if (focused && !focused.isConnected && document.activeElement === document.body) {
+      // An edit replaced the cell that had the focus: go on in its place, or where the list ends now.
+      const [r, c] = focused.dataset.cell!.split(",");
+      const all = cells();
+      const next = all.find((cell) => cell.dataset.cell!.startsWith(`${r},${c},`)) ?? all.at(-1);
+      stop(next);
+      next?.focus();
+    } else stop();
+  });
   observer.observe(node, { childList: true, subtree: true });
   stop();
   node.addEventListener("keydown", onKey);

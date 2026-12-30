@@ -1,10 +1,37 @@
-# Design research plan: captures and Banani (P1)
+# Design research: what was pulled, and the original plan
 
-Status: **PROPOSED, zero spend so far.** Nothing below runs before the owner approves it. Logs live in the git-ignored `design-refs/` folder (`CAPTURES.md`, `BANANI.md`); proprietary captures never enter the repository.
+Status: **done.** The owner approved the visual direction on 2026-12-30; the result is [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md). Section 0 says what really happened. Sections 1 to 6 are the P1 plan, kept as a record: **they are superseded and nothing in them is to be run.** Logs and images live in the git-ignored `design-refs/` folder and never enter the repository; this document describes them in words only.
+
+## 0. What was actually pulled (2026-12-30)
+
+Nothing was bought. No locked content was opened by going around a limit.
+
+| Service | Pulled | What it gave us | Where it stands |
+|---|---|---|---|
+| Owner's own images | 10 files | the models themselves: a dark Notion subject page; Craft's library as cards and as a list; Craft's document with insert panel and block menu; Craft's sign-in card; a calendar week; a light home with a board | complete |
+| **nicelydone** | 129 product screens (110 Craft, 10 Notion, 8 Notion Mail among the 128 stored images); no flows, no components | library, sheet with panel, tasks and agenda, menus, settings, empty states, three states of the sign-in card | **free allowance of 30 credits used up** |
+| **Pixlpin** | one search with three questions, 24 results viewed as links; the second search met the limit | Notion's block, "turn into", colour and table menus; dark pages | **free allowance used up** |
+| UILand | 190 screens and 34 flows as an index of links, 33 viewed; no images stored | Craft's onboarding in order (sign-in, code, name), calendars, study and flashcard screens of other products | the 3 full free searches used; single best matches still work |
+| SaaSFrame | 101 screens and 12 flows (75 steps), 176 small images | onboarding and sign-in sequences, palettes, settings, date pickers | free trial over |
+| Refcat | 8 screens, 2 flow records | the last screen of the Craft onboarding flow the owner chose; a dense calendar week. **Steps 1 to 12 of that flow are locked and were not seen** | free previews only |
+| FasterUI | icon samples of three sets, open illustration sets, 4 token sets, marketing pages | the choice of Lucide; candidates for empty-state drawings, each with its licence | no limit met |
+| VantaUI | notes on 30 items, no source | ideas for a countdown pill, tabs, onboarding | its terms allow study only: **no code or port of it may enter this repository** |
+| Awwwards and one more inspiration server | nothing | – | not connected in the working session |
+| **Banani** | **nothing: 0 of 12 credits** | – | **not used and stays unused** (owner, 2026-12-30: leave it, the concept screens already look good) |
+
+Counts are as logged by the agents that pulled them; services other than nicelydone and SaaSFrame showed no cost or balance.
+
+**What replaced Banani:** concept screens written by hand in HTML and CSS, our own work with invented school data, in light, dark and solid, at 1440 and 1024. The owner approved those.
+
+**What we took** is structure and behaviour, described in our own words in [../UX_PRINCIPLES.md](../UX_PRINCIPLES.md), rules 19 to 24. No image, icon, text or colour table of another product was copied. For the sign-in card we took a general structure: a centred translucent card over a soft sky backdrop, one primary action, quiet secondary links. Its scene, icon and wording are Tabula's.
+
+**Still without a good reference:** exams, grades and absences; the running-lesson countdown; quiz and review screens on a desktop; motion; the locked onboarding steps. They are designed from our own components, not blocked on more captures.
 
 Owner rule (2026-12-29): the capture services are used for **web screens only** (Notion web, Craft web). No mobile screens. Every search carries a web-platform filter.
 
 ## 1. Access check (P0, no credits used)
+
+*Superseded, kept as a record.*
 
 | Service | Connection | What the integration can do | Balance | How it was checked |
 |---|---|---|---|---|
@@ -17,6 +44,8 @@ Consequences:
 - **Banani generation is done by the owner in the Banani app** with the prompts in §4. Afterwards the owner selects the result and the design is read through the integration. No design has been generated.
 
 ## 2. Capture shot list (web only)
+
+*Superseded, kept as a record.*
 
 Free research left these questions open ([../UX_PRINCIPLES.md](../UX_PRINCIPLES.md) lists what public text did answer). Cost per item is an **ESTIMATE**: one search plus one screen detail; the real unit and price are unverified.
 
@@ -43,6 +72,8 @@ After each capture: log date, service, screen and state, local file name, actual
 
 ## 3. Banani plan: 12 credits, hard limit
 
+*Superseded, kept as a record.*
+
 A generation or an edit may cost several credits, so 12 credits is **not** 12 screens. The price per action is unknown, so the first generation is also the price probe.
 
 | Rank | Concept | Design questions it answers ([../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md) §11) | Cap | Brief's starting allocation |
@@ -64,6 +95,8 @@ Rules:
 
 ## 4. Draft prompts (synthetic content only)
 
+*Superseded, kept as a record.*
+
 Shared preamble for every prompt: *Desktop app for students, "Tabula": a calm school planner and notebook. Paper-like flat surfaces, no shadows or gradients, continuous rounded corners (8 px cells, 12 px cards). Font Inter; times and countdowns in a rounded font with tabular digits. Icons: Lucide outline. Colours: action ink blue #2541B2 (dark theme #8EA2FF); red #C62828 only for overdue and cancelled; yellow #FFE04A only for a hand-drawn "NOW" marker on the current lesson; page #F2F2F7 with white cards (dark: black page, #1C1C1E cards). Subjects are solid colour squares with an emoji and a three-letter code (red SJL, orange MAT, teal CHE, cyan BIO, brown NEJ). All names and content are invented. Window 1280 × 800. No promotional banners, chat, avatars of real people or stock photos.*
 
 - **G1:** *Left sidebar 240 px that runs the full window height, including under the window controls: workspace switcher "Lyceum Dúbrava – 2.B · 2026/27", search field "Search or jump to… Ctrl K", groups Planner (Today, Timetable, Tasks 3, Exams, Review 12), Subjects (five subjects with coloured badges, Biológia expanded with three pages), Notes (Daily notes, All pages), footer Settings. Centre: a note page "Bunka – mitóza" with breadcrumb, lesson chip "Tue 13 Oct · 3rd period · 214", a visible formatting toolbar (bold, italic, underline, headings, lists, checkbox, quote, code, formula, table, link), two paragraphs, a homework block with a checkbox "Pracovný list – bunka · due Thu", and a 3 × 4 table with a header row. Right inspector 320 px, docked: Lesson, Tasks from this page (2), Linked exam, Flashcards (14) with a Review button, Backlinks. Light theme. (If the price probe allows a second frame: the same screen with the inspector closed.)*
@@ -75,6 +108,8 @@ Prompts contain no private source, no identifiable people and no third-party cap
 
 ## 5. Visual approval checkpoint
 
+*Superseded, kept as a record.* *Passed on 2026-12-30.*
+
 Presented to the owner after the captures and the Banani concepts exist:
 - the strongest original concepts and one recommended direction, with what to keep and what to change;
 - evidence against the mobile identity and both desktop references;
@@ -84,6 +119,8 @@ Presented to the owner after the captures and the Banani concepts exist:
 If a tool is blocked, clearly labelled local alternatives (HTML sketches built from the proposed tokens) are shown with the gap stated. **No production shell and no M1 UI work starts before the owner's visual approval.** Independent M0 core work and disposable prototypes may proceed after P1 approval.
 
 ## 6. Owner choices
+
+*Superseded, kept as a record.*
 
 | Choice | Recommended | Alternative | If deferred | Decide by |
 |---|---|---|---|---|

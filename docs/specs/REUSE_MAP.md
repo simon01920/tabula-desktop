@@ -1,12 +1,14 @@
 # Reuse map: AppFlowy and AFFiNE / BlockSuite
 
-Status: **analysis for M1, nothing copied yet** (2026-12-30; corrected the same day after the [review](../reviews/2026-12-30-reuse-map.md)). The owner has permitted reuse wherever the licence of the exact path allows it ([../DECISIONS.md](../DECISIONS.md)). An engineering reading of the licence texts, **not legal advice**. Related: [EDITOR.md](EDITOR.md), [../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md), [SHORTCUTS.md](SHORTCUTS.md), [ADR-0004](../adr/0004-shared-core-licensing-boundary.md), [../PROVENANCE.md](../PROVENANCE.md).
+Status: **analysis for M1; used so far as listed in "Taken so far"** (2026-12-30; corrected the same day after the [review](../reviews/2026-12-30-reuse-map.md)). The owner has permitted reuse wherever the licence of the exact path allows it ([../DECISIONS.md](../DECISIONS.md)). An engineering reading of the licence texts, **not legal advice**. Related: [EDITOR.md](EDITOR.md), [../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md), [SHORTCUTS.md](SHORTCUTS.md), [ADR-0004](../adr/0004-shared-core-licensing-boundary.md), [../PROVENANCE.md](../PROVENANCE.md).
 
 **Marks.** **V** = verified: read in the named file. **P** = the file exists at that path, but its behaviour was not read. **W** = verified on 2026-12-30 at the public registry or GitHub, because the checkout does not contain it. **I** = inferred. In a table, the mark covers the whole row unless a cell says otherwise. Routes, efforts, landing places and ranks are recommendations, so they are always **I**.
 
 **Routes.** *Reuse* = copy the file, change names only. *Adapt* = port to Svelte 5 or Tiptap and keep recognisable logic (a derived work, always recorded). *Idea* = write our own from the described behaviour. *No* = do not use. **Effort:** S up to a day, M a few days, L more than a week.
 
 **Path roots.** `BS/` = `blocksuite/affine/` · `FE/` = `packages/frontend/` · `CORE/` = `packages/frontend/core/src/` (all AFFiNE) · `AF/` = `frontend/appflowy_flutter/lib/` · `AFP/` = `AF/plugins/document/presentation/editor_plugins/` · `AFR/` = `frontend/rust-lib/` (all AppFlowy).
+
+**Taken so far (2026-12-30), as recorded in [../PROVENANCE.md](../PROVENANCE.md):** from AFFiNE one adapted file, the resize handle of the sidebar and inspector (`src/lib/shell/ResizeHandle.svelte`, from `resize-panel.tsx`, MIT). Apart from the two projects, the drawings of the Lucide icons (`src/lib/ui/icons.ts`, ISC and MIT). **Nothing else:** no other file of AFFiNE, and none of AppFlowy.
 
 ## 1. The short answer
 
@@ -154,7 +156,7 @@ Why four efforts are ranges: **2** merged cells, keyboard access and one undo st
 | Remembering which groups are open | V `CORE/modules/navigation-panel/services/navigation-panel.ts` | — | Idea, S |
 | Page title | V `BS/fragments/doc-title/src/doc-title.ts` | P `AFP/header/cover_title.dart` | Adapt behaviour, S |
 | Page icon | V `CORE/blocksuite/block-suite-editor/doc-icon-picker.tsx` | P `AFP/header/emoji_icon_widget.dart` | Idea: subjects already have an emoji |
-| Cover | none found for pages (I) | P `AFP/cover/`, `AFP/header/desktop_cover.dart` | No: deliberately left out of our design |
+| Cover | none found for pages (I) | P `AFP/cover/`, `AFP/header/desktop_cover.dart` | Own code. The approved design has covers of its own: a frame in the subject's colour around a page preview, and an optional picture on a subject's page ([DESIGN_SYSTEM §4](../DESIGN_SYSTEM.md#4-subject-identity)). Nothing is taken from AppFlowy |
 | Breadcrumb | only on collection and tag pages: P `CORE/desktop/pages/workspace/{collection,tag}/list-header.tsx` | V `AF/workspace/presentation/widgets/view_title_bar.dart` | Idea from AppFlowy, S |
 | Back and forward | V `CORE/modules/navigation/entities/navigator.ts` | P `AF/workspace/presentation/home/navigation.dart` | Own code on SvelteKit's router |
 | Tabs, split view | P `CORE/modules/app-tabs-header/`, `CORE/modules/workbench/view/split-view/` | V (first part) `AF/workspace/application/tabs/tabs_bloc.dart` | No: not in v1 |
@@ -175,7 +177,7 @@ All V in `resize-panel.tsx`, `resize-panel.css.ts` and `app-sidebar/`:
 - A closed panel becomes `visibility: hidden`, so its controls cannot take focus.
 - A floating sidebar closes 20 px beyond its edge, but not while a menu is open.
 
-Adaptation notes (I): use pointer events with pointer capture instead of `mousemove` on the document; add what is missing for the keyboard (`role="separator"`, `aria-valuenow`, arrow keys); respect reduced motion; keep our widths from DESIGN_PROPOSAL §3. The `hovering` state is optional; leave it out of the first version.
+Adaptation notes (I): use pointer events with pointer capture instead of `mousemove` on the document; add what is missing for the keyboard (`role="separator"`, `aria-valuenow`, arrow keys); respect reduced motion; keep our widths from [DESIGN_SYSTEM §6](../DESIGN_SYSTEM.md#6-layout). The `hovering` state is optional; leave it out of the first version.
 
 ### 5.3 The tree and dragging
 
@@ -244,8 +246,8 @@ Paths under `CORE/components/explorer/`; all V, MIT by the root file.
 
 | Part | Behaviour | Route for us |
 |---|---|---|
-| `types.ts`, `display-preference.ts` | **one settings record** (view, sort, group, shown columns, icon, preview) drives every view. Each view keeps its own record, saved on the device, over defaults: newest change first; the list grouped by change date, the cards not grouped | Adapt: list and cards only, one record per view and place (all pages, subject) |
-| `display-menu/view-toggle.tsx` | three small icons as a radio group: masonry, grid, list | Adapt with two; add names for screen readers |
+| `types.ts`, `display-preference.ts` | **one settings record** (view, sort, group, shown columns, icon, preview) drives every view. Each view keeps its own record, saved on the device, over defaults: newest change first; the list grouped by change date, the cards not grouped | Adapt with three layouts (grid, preview cards, list), one record per place (all pages, subject) |
+| `display-menu/view-toggle.tsx` | three small icons as a radio group: masonry, grid, list | Adapt with all three, as approved ([DESIGN_SYSTEM §8.9](../DESIGN_SYSTEM.md#89-view-tabs-and-the-three-way-view-switch)); add names for screen readers |
 | `display-menu/order.tsx` | choosing the active field again reverses the direction; an arrow shows it | Adapt |
 | `docs-view/docs-list.tsx` | list row 42 px, group header 24 px, cards at least 220 px wide and stretched, gaps 12 (list) and 24 (cards), only visible items are drawn; Esc leaves selection mode | Adapt the sizes and layout; CSS grid first, drawing only visible rows when a measurement asks for it |
 | `docs-view/doc-list-item.tsx` | title with a preview line; Shift+click starts selecting, a second Shift+click takes the range | Adapt; add keyboard selection |
@@ -257,7 +259,7 @@ Paths under `CORE/components/explorer/`; all V, MIT by the root file.
 - V `CORE/modules/workbench/view/sidebar/{sidebar-container,sidebar-header-switcher}.tsx`: icon tabs of 24 px in the panel's header; each page view offers its own tabs and remembers the active one; hidden tabs stay mounted. P `detail-page/tabs/`: outline, journal with calendar, chat, frames, analytics. **Adapt** for lesson, tasks, outline and backlinks, with `role="tablist"` and arrow keys. Mount a tab only when it is first opened (I).
 - V `BS/fragments/outline/src/utils/scroll.ts`: the active heading is the last one above the middle of the visible area; a click scrolls smoothly, waits until the block stands still, then marks it for one second. **Idea:** headings come from ProseMirror; no smooth scrolling under reduced motion; recompute at most once per frame (theirs runs on every scroll event). P `outline-panel-body.ts`.
 - V (first part) `FE/component/src/ui/property/property.tsx`: name and value rows in a foldable section with "show all". **Idea** for page details under the title.
-- Covers: AppFlowy has them (P `AFP/header/{document_cover_widget,desktop_cover}.dart`, AGPL-3.0). Our design leaves them out; only the owner can change that.
+- Covers: AppFlowy has them (P `AFP/header/{document_cover_widget,desktop_cover}.dart`, AGPL-3.0). The owner approved covers on 2026-12-30 in our own form ([DESIGN_SYSTEM §4](../DESIGN_SYSTEM.md#4-subject-identity)); AppFlowy's code is not needed for it.
 
 ### 5.10 Date picker (AFFiNE)
 

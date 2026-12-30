@@ -1,0 +1,12 @@
+/* A page of the settings: one card of rows (docs/specs/UPDATES.md §6, the approved drawing). */
+.settings { max-width: 680px; margin: 0 auto; padding-top: 14px; }
+.settings > .crumb { margin-top: 0; }
+.settings h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0 16px; }
+.setting { display: flex; align-items: center; gap: 16px; padding: 16px 18px; position: relative; width: 100%; text-align: left; }
+.setting + .setting::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; border-top: 1px solid var(--line); }
+.setting b { font-weight: 600; display: block; }
+.setting .q { font-size: 13px; display: block; max-width: 52ch; }
+.setting:is(a):hover { background: var(--hover); }
+.setting:is(a):last-child { border-radius: 0 0 18px 18px; }
+.setting:focus-visible { outline-offset: -2px; }
+@media (max-width: 599px) { .setting { flex-wrap: wrap; gap: 10px 16px; } .setting .grow { min-width: min(220px, 100%); } }

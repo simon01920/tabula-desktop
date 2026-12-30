@@ -1,31 +1,48 @@
 // Drives the real debug app (embedded frontend, release CSP) through the WebView2 debug protocol: renders every view
-// at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/w6-shots.
+// at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/shell-shots/check.
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "../../..");
-const shots = join(root, ".work/w6-shots");
+const shots = join(root, ".work/shell-shots/check");
 const port = 9333;
 const { instants } = JSON.parse(readFileSync(join(root, "tests/fixtures/scenarios.json"), "utf8")).today;
 const states = { "before-school": "beforeSchool", "in-lesson": "inLesson", break: "break", "after-school": "afterSchool", holiday: "holiday" };
+/** How far the window or the page scrolls sideways. */
+const sideways = `Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("main > div, aside > div")].map((e) => e.scrollWidth - e.clientWidth))`;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(shots, { recursive: true });
 
-async function withApp(env, run) {
+/**
+ * The checks, by the environment they need: those with the same one share a start of the app, in the order of this file.
+ * `isAlone`: it needs a start of its own, because it changes the data or loads the page in its own way.
+ */
+const checks = new Map();
+function withApp(env, run, isAlone = false) {
+  const key = JSON.stringify([env, isAlone && checks.size]);
+  checks.set(key, [...(checks.get(key) ?? []), run]);
+}
+/** `early` runs as soon as there is a page, before the launch screen has gone. */
+async function startApp(env, runs, early) {
+  // The app is single-instance: a second one would hand over to the first and close.
+  const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
+  for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
+  assert(!isRunning(), "Tabula is already running");
   const app = spawn(join(root, "target/debug/tabula-desktop.exe"), [], {
-    env: { ...process.env, ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
-    stdio: "ignore",
+    env: { ...process.env, TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second", ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+    stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
+    windowsHide: true, // a debug build is a console program
   });
   let socket;
   try {
     let target;
     for (let i = 0; !target && i < 60; i++) {
       await sleep(250);
-      target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page"), () => undefined);
+      target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page" && t.url !== "about:blank"), () => undefined);
     }
     assert(target, "no debug target: is another instance running?");
     socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -51,43 +68,83 @@ async function withApp(env, run) {
     };
     await send("Runtime.enable");
     await send("Log.enable");
-    for (let i = 0; !(await js(`!!document.querySelector("nav a")`)) && i < 40; i++) await sleep(250);
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    // The launch screen covers the window until the data is there; then the parts come in for 0.4 s.
+    const launched = async () => {
+      const over = `!!document.querySelector("main h1") && !document.getElementById("launch") && !document.querySelector(".entering, .app[inert]")`;
+      for (let i = 0; !(await js(over)) && i < 100; i++) await sleep(100);
+      assert(await js(over), "the launch screen does not go");
+    };
+    await early?.({ js, send, sleep });
+    await launched();
     const size = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await sleep(250);
     };
     const click = async (selector) => {
+      // Below 860 px the sidebar is an overlay that is closed at first.
+      if (selector.startsWith("nav a") && !(await js(`!!document.querySelector("nav")`))) {
+        await js(`document.querySelector('[data-toggle="sidebar"]').click()`);
+        await sleep(100);
+      }
       await js(`document.querySelector(${JSON.stringify(selector)}).click()`);
       await sleep(350);
     };
+    // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
+    const press = async (key, modifiers = 0, code = key) => {
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const text = key === "Enter" ? "\r" : undefined;
+      await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
+      await sleep(200);
+    };
     const button = async (text) => {
       await js(`[...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
+      await sleep(350);
+    };
+    /** A choice in the timetable's "More" menu. */
+    const more = async (text) => {
+      await click('main [aria-label="More"]');
+      await js(`[...document.querySelectorAll(":popover-open [role^=menuitem]")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
       await sleep(350);
     };
     const shot = async (name) => {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       writeFileSync(join(shots, `${name}.png`), Buffer.from(data, "base64"));
       assert.equal(await js(`document.querySelector("main [role=alert]")?.textContent ?? ""`), "", `${name} shows an error`);
-      const overflow = await js(`document.documentElement.scrollWidth - innerWidth`);
+      const overflow = await js(sideways);
       if (overflow > 0) problems.push(`${name}: the page scrolls sideways by ${overflow}px`);
     };
     const start = async (locale) => {
       await js(`localStorage.clear(); localStorage.setItem("locale", "${locale}"); location.replace("/")`);
-      await sleep(900);
+      await sleep(200); // the old page is still there for a moment
+      await launched();
+      await sleep(200);
     };
-    await start("en");
-    await size(1024, 640);
-    await run({ js, size, click, button, shot, start, send, sleep });
-    // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
-    // that job) and its "new version?" request when the window regains focus.
-    const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
-    assert.deepEqual(problems.filter((text) => !known.some((part) => text.includes(part))), []);
-    await js(`localStorage.clear()`);
+    /** Another address, as if the app had started there. */
+    const visit = async (path) => {
+      await js(`location.replace("${path}")`);
+      await sleep(200);
+      await launched();
+      await sleep(200);
+    };
+    for (const run of runs) {
+      problems.length = 0;
+      await start("en");
+      await size(1024, 640);
+      await run({ js, size, click, button, more, shot, start, visit, send, sleep, press });
+      // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
+      // that job) and its "new version?" request when the window regains focus.
+      const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
+      assert.deepEqual(problems.filter((text) => !known.some((part) => text.includes(part))), []);
+      await send("Emulation.setEmulatedMedia", { features: [] });
+      await js(`localStorage.clear()`);
+    }
   } finally {
     socket?.close();
     app.kill();
     await new Promise((done) => (app.exitCode === null ? app.once("exit", done) : done()));
-    if (env.TABULA_FIXTURE) rmSync(join(tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    if (env.TABULA_FIXTURE) rmSync(join(env.TMP ?? tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     await sleep(500);
   }
 }
@@ -97,17 +154,36 @@ const at = (name, fixture = "secondary") => ({
   TABULA_NOW: String(instants.find((i) => i.name === name).epochMillis),
   TABULA_TZ: "Europe/Bratislava",
 });
+/** Text in a lesson that is not whole: cut by its own box, or outside its tile. */
+const cutLines = `[...document.querySelectorAll("main .lesson .lines > *")].filter((e) => e.checkVisibility()).filter((e) => {
+  const line = e.getBoundingClientRect(), tile = e.closest(".lesson").getBoundingClientRect();
+  return e.scrollHeight > e.clientHeight + 1 || line.top < tile.top - 0.5 || line.bottom > tile.bottom + 0.5;
+}).map((e) => e.className + ": " + e.textContent.trim())`;
+/** Periods, Times, Day and List at the sizes that matter: every line of every tile is whole. */
+async function wholeTiles({ js, size, click, button, more, shot }, name) {
+  await click(nav("/timetable"));
+  for (const [width, height] of [[1440, 900], [1024, 640], [800, 600]]) {
+    for (const view of ["Periods", "Times", "Day", "List"]) {
+      await size(width, height);
+      await (["Periods", "Times"].includes(view) ? button : more)(view);
+      assert.deepEqual(await js(cutLines), [], `${name}, ${view} at ${width}: cut text`);
+      if (width === 1024) await shot(`${name}-${view.toLowerCase()}`);
+    }
+  }
+  await size(1024, 640);
+  await button("Periods");
+}
 const nav = (path) => `nav a[href$="${path}"]`;
 
 // All thirteen languages: no sideways scrolling, no cut control labels, no clipped lines in the grid.
-await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
+withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
   const clipped = () =>
     js(`[
-      ...[...document.querySelectorAll("nav a, main h1, main h2, main th, main th > *, main button:not(.lesson), main label")]
-        .filter((e) => e.clientWidth > 0 && !e.closest(".hidden") && e.scrollWidth > e.clientWidth + 1),
-      ...[...document.querySelectorAll(".lesson, .lesson > span")].filter((e) => e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 1),
-    ].map((e) => e.textContent.trim())`);
-  const locales = await js(`[...document.querySelectorAll("nav option")].map((o) => o.value)`);
+      ...[...document.querySelectorAll("nav h2, header button, main h1, main h2, main th, main th > *, main button:not(.lesson, .toast *), main a, main label, aside h2, aside button")]
+        .filter((e) => e.clientWidth > 0 && !e.closest(".hidden, .cover") && e.scrollWidth > e.clientWidth + 1),
+    ].map((e) => e.textContent.trim()).concat(${cutLines})`);
+  await click("#settings");
+  const locales = await js(`[...document.querySelectorAll("main option")].map((o) => o.value)`);
   assert.equal(locales.length, 13);
   const shown = ["de", "ja", "uk", "zh-Hans"];
   const failures = [];
@@ -133,14 +209,14 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
     }
     for (const [width, height] of [[1024, 640], [800, 600], [560, 640]]) {
       await size(width, height);
-      for (const [path, view] of [["/", "today"], ["/timetable", "grid"], ["/tasks", "tasks"], ["/exams", "exams"]]) {
+      for (const [path, view] of [["/", "today"], ["/timetable", "grid"], ["/tasks", "tasks"], ["/exams", "exams"], ["/settings", "settings"]]) {
         await click(nav(path));
         await sleep(100);
         const name = `${view}-${locale}-${width}`;
         const wanted = width === 1024 ? shown.includes(locale) && (view === "today" || view === "grid") : name === "grid-hu-560";
         if (wanted) await shot(name);
         const cut = await clipped();
-        const overflow = await js(`document.documentElement.scrollWidth - innerWidth`);
+        const overflow = await js(sideways);
         if (cut.length || overflow > 0) failures.push(`${name}: overflow ${overflow}, clipped ${[...new Set(cut)].join(" | ")}`);
       }
     }
@@ -149,76 +225,412 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
   console.log("ok languages");
 });
 
-// Every view at every instant.
+// What Today says at every instant, against tests/fixtures/scenarios.json; then every other view.
 for (const { name } of instants) {
-  await withApp(at(name), async ({ js, click, shot, button }) => {
-    assert.equal(await js(`document.querySelector(".hero").dataset.state`), states[name], name);
+  withApp(at(name), async ({ js, size, click, shot, button, more }) => {
+    assert.equal(await js(`document.querySelector("[data-state]").dataset.state`), states[name], name);
+    const { expected } = instants.find((instant) => instant.name === name);
+    const said = await js(`(async () => {
+      const today = await window.__TAURI_INTERNALS__.invoke("today");
+      const text = (selector) => document.querySelector(selector)?.textContent.trim() ?? "";
+      return {
+        ids: [today.current?.id ?? null, today.next?.id ?? null],
+        names: [today.current?.subject.name, today.next?.subject.name],
+        hero: text("[data-state] h2"), now: text("[data-state] .now"), bar: document.querySelectorAll("[data-state] [role=progressbar]").length,
+        first: text("main .lesson strong"), rows: document.querySelectorAll(".rest > ul .lesson").length, rest: today.restOfToday.length, inspector: text("aside h2"),
+      };
+    })()`);
+    assert.deepEqual(said.ids, [expected.current, expected.next], `${name}: lessons`);
+    assert.equal(said.hero, said.names[0] ?? said.names[1], `${name}: hero`);
+    assert.deepEqual([said.now, said.bar], name === "in-lesson" ? ["Now", 1] : ["", 0], `${name}: NOW and the bar belong to a running lesson only`);
+    assert.equal(said.rows, said.rest, `${name}: rest of today`);
     await shot(`today-${name}`);
+    await size(1440, 900);
+    assert.equal(await js(`document.querySelector("aside h2").textContent`), said.names[1], `${name}: the inspector shows the next lesson`);
+    // The lesson countdown: in a lesson and in a break, and at no other time.
+    const foot = `document.querySelector("nav [role=timer]")`;
+    const row = await js(`${foot} && [${foot}.getAttribute("aria-label"), ${foot}.innerText.trim().split(/\\s*\\n\\s*/).join(" | "), !!${foot}.querySelector("button, a, [tabindex], [data-tip]")]`);
+    const rows = {
+      "in-lesson": ["Slovenský jazyk a literatúra, 25 minutes left, ends 10:45", "📖 | Slovenský jazyk a literatúra | 25 min", false],
+      break: ["Break, 5 minutes until Biológia", "Break | 5 min", false],
+    };
+    assert.deepEqual(row, rows[name] ?? null, `${name}: countdown row`);
+    const heard = { "in-lesson": "Slovenský jazyk a literatúra, until 10:45", break: "Break, until 10:55" }[name] ?? "";
+    assert.equal(await js(`document.querySelector("[role=status]").textContent`), heard, `${name}: spoken once`);
+    await shot(`today-${name}-1440`);
+    await size(1024, 640);
     await click(nav("/timetable"));
-    assert((await js(`document.querySelectorAll("table.grid .lesson").length`)) > 0 || name === "holiday", "grid");
+    assert((await js(`document.querySelectorAll("table .lesson").length`)) > 0 || name === "holiday", "grid");
     assert.equal(await js(`document.querySelectorAll(".lesson.current").length`), name === "in-lesson" ? 1 : 0);
     await shot(`grid-${name}`);
-    for (const view of ["Week", "Day", "Tiles", "List"]) await button(view);
+    await button("Times");
+    for (const view of ["Day", "List"]) await more(view);
     await click(nav("/tasks"));
-    assert((await js(`document.querySelectorAll("main .row").length`)) > 0, "tasks");
+    assert((await js(`document.querySelectorAll("main [data-task]").length`)) > 0, "tasks");
     await click(nav("/exams"));
-    await button("History");
+    await button("Past");
     await button("Grades");
-    assert((await js(`document.querySelectorAll("main section").length`)) > 0, "grades");
+    assert((await js(`document.querySelectorAll("main details").length`)) > 0, "grades");
     console.log(`ok ${name}`);
   });
 }
 
-// Orientations, the other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep }) => {
+// The frame: panels, shortcuts, history, menus, and every control with the keyboard alone.
+withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) => {
+  const there = (selector) => js(`!!document.querySelector(${JSON.stringify(selector)})`);
+  const focused = () => js(`(() => { const e = document.activeElement; return e.dataset.toggle ?? e.id ?? "" })()`);
+  const path = () => js(`location.pathname`);
+  assert(!(await there('nav a[href="/absences"]')), "no Absences while they are not tracked");
+  await size(1440, 900);
+  assert(await there("aside"), "the inspector is docked at 1440");
+  assert(await js(`(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(["x"], "x.txt"));
+    return ["dragover", "drop"].every((type) => !document.querySelector("main").dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })));
+  })()`), "a dropped file is refused");
+  await press("I", 9, "KeyI");
+  assert(!(await there("aside")), "Alt+Shift+I hides the inspector");
+  await press("I", 9, "KeyI");
+  await press("S", 9, "KeyS");
+  assert(!(await there("nav")), "Alt+Shift+S hides the sidebar");
+  assert.equal(await js(`document.querySelector("header [role=timer]")?.innerText.trim()`), "25 min", "the countdown moves to the title bar");
+  await shot("frame-no-sidebar");
+  await press("S", 9, "KeyS");
+  const regions = [];
+  for (let i = 0; i < 4; i++) {
+    await press("F6");
+    regions.push(await js(`document.activeElement.closest("[data-region]")?.dataset.region`));
+  }
+  assert.deepEqual(regions, ["sidebar", "page", "inspector", "sidebar"], "F6 walks the regions");
+
+  // Every control: reached by Tab, named, and with a focus ring.
+  await js(`document.querySelector("nav button").focus(); document.querySelector("nav button").dataset.reached = "yes"`);
+  const seen = [];
+  for (let i = 0; i < 90; i++) {
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    // 2 px snaps to 1.6 on a display at 125 %.
+    const stop = await js(`(() => {
+      const e = document.activeElement;
+      if (e === document.body) return null;
+      const ring = [e, ...e.querySelectorAll("*")].some((n) => getComputedStyle(n).outlineStyle !== "none" && parseFloat(getComputedStyle(n).outlineWidth) >= 1.5);
+      e.dataset.reached = "yes";
+      return { name: (e.getAttribute("aria-label") ?? e.textContent).trim(), ring };
+    })()`);
+    if (!stop) { if (seen.length) break; else continue; }
+    assert(stop.name && stop.ring, `no name or no focus ring: ${JSON.stringify(stop)}`);
+    seen.push(stop.name);
+  }
+  const missed = await js(`[...document.querySelectorAll("a[href], button, input, summary, [role=separator]")]
+    .filter((e) => e.checkVisibility() && !e.disabled && !e.dataset.reached && e.dataset.cell === undefined).map((e) => e.outerHTML.slice(0, 120))`);
+  assert.deepEqual(missed, [], "controls that Tab does not reach");
+  console.log(`   ${seen.length} tab stops`);
+
+  // History.
+  await press("2", 2, "Digit2");
+  assert.equal(await path(), "/timetable", "Ctrl+2");
+  await press("k", 2, "KeyK");
+  assert.equal(await path(), "/soon/search", "Ctrl+K");
+  await press("ArrowLeft", 1);
+  assert.equal(await path(), "/timetable", "Alt+Left goes back one step");
+  await press("ArrowRight", 1);
+  assert.equal(await path(), "/soon/search", "Alt+Right");
+  assert(await js(`document.querySelector('[aria-label="Forward"]').disabled && !document.querySelector('[aria-label="Back"]').disabled`), "the ends of the history");
+  await click('[aria-label="Back"]');
+  assert.equal(await path(), "/timetable", "Back");
+
+  // No dead control: every link of the sidebar leads to a page with a title.
+  for (const href of await js(`[...document.querySelectorAll("nav a")].map((a) => a.getAttribute("href"))`)) {
+    await click(`nav a[href="${href}"]`);
+    assert.equal(await path(), href);
+    assert(await js(`document.querySelector("main h1").textContent.trim().length > 0 && document.title.endsWith("Tabula")`), href);
+  }
+  await click(nav("/soon/notes"));
+  await shot("soon-notes");
+  await click('nav a[href^="/subject/"]');
+  await shot("subject");
+
+  // Menus: arrows, Escape, focus back.
+  await click(nav("/"));
+  await js(`document.querySelector("nav button").focus()`);
+  await press("Enter");
+  assert(await there("[role=menu]:popover-open"), "the workspace menu");
+  const first = await js(`document.activeElement.textContent.trim()`);
+  await shot("menu-workspace");
+  await press("ArrowDown");
+  assert.notEqual(await js(`document.activeElement.textContent.trim()`), first, "arrows move in the menu");
+  await press("Escape");
+  assert(!(await there(":popover-open:not([aria-hidden])")), "Escape closes the menu");
+  assert(await js(`document.activeElement === document.querySelector("nav button")`), "and returns the focus");
+  await press(",", 2, "Comma");
+  assert.equal(await path(), "/settings", "Ctrl+, opens the settings");
+  await sleep(200);
+  await shot("settings");
+  await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Dark").click()`);
+  await sleep(200);
+  assert.equal(await js(`document.documentElement.dataset.theme`), "dark");
+  await shot("settings-dark");
+  await js(`[...document.querySelectorAll("[role=radio]")].find((b) => b.textContent === "Solid").click()`);
+  assert(await js(`document.documentElement.classList.contains("solid")`), "the solid variant");
+  await js(`document.querySelectorAll("[role=radio]")[0].click(); document.querySelectorAll("[role=radio]")[3].click()`);
+  await click('[aria-label="Reminders"]');
+  await sleep(200);
+  await shot("reminders");
+  await press("Escape");
+
+  // The sidebar's width with the keyboard, remembered; double-click for the default.
+  const width = () => js(`Math.round(document.querySelector("nav").getBoundingClientRect().width)`);
+  await js(`document.querySelector("[role=separator]").focus()`);
+  await press("ArrowRight");
+  assert.equal(await width(), 268);
+  await press("End");
+  assert.equal(await width(), 360);
+  await js(`document.querySelector("[role=separator]").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))`);
+  await sleep(100);
+  assert.equal(await width(), 252);
+
+  // The countdown reserves its place: at a low window the subjects fold, and "N more" unfolds them.
+  await click(nav("/"));
+  await js(`document.activeElement.blur()`);
+  await size(1024, 640);
+  await shot("countdown-folded");
+  assert.deepEqual(await js(`[document.querySelectorAll('nav a[href^="/subject/"]').length, [...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent))?.textContent.trim()]`), [3, "9 more"]);
+  assert(await js(`document.querySelector("nav .scroll").getBoundingClientRect().bottom <= document.querySelector("nav [role=timer]").getBoundingClientRect().top + 0.5`), "nothing is covered");
+  assert.equal(await js(`(() => { const e = document.querySelector("nav .scroll"); return e.scrollHeight - e.clientHeight; })()`), 0, "Starred and Years stay in view at 1024 x 640");
+  await size(1024, 540);
+  await shot("countdown-low-window");
+  assert.notEqual(await js(`getComputedStyle(document.querySelector("nav .scroll")).maskImage`), "none", "a list that overflows fades out");
+  await js(`document.querySelector("nav .scroll").scrollTo(0, 999)`);
+  assert(await js(`[...document.querySelectorAll("nav .scroll a")].at(-1).getBoundingClientRect().bottom <= document.querySelector("nav .scroll").getBoundingClientRect().bottom - 27`), "the last row scrolls clear of the fade");
+  await size(1024, 640);
+  await js(`[...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent)).click()`);
+  await sleep(200);
+  assert.equal(await js(`document.querySelectorAll('nav a[href^="/subject/"]').length`), 12, "unfolded");
+  assert.equal(await js(`document.activeElement.textContent.trim().slice(-7)`), "Dejepis", "the focus goes on where the list was cut");
+
+  // Narrow: both panels are overlays; Escape closes them and returns the focus.
+  await size(800, 600);
+  assert(!(await there("nav")) && !(await there("aside")), "closed at first");
+  for (const [name, selector] of [["sidebar", "nav"], ["inspector", "aside"]]) {
+    await click(`[data-toggle="${name}"]`);
+    assert(await js(`document.querySelector("${selector}").contains(document.activeElement)`), `${name}: focus moves in`);
+    await sleep(250);
+    await shot(`overlay-${name}`);
+    await press("Escape");
+    assert(!(await there(selector)), `${name}: Escape closes`);
+    assert.equal(await focused(), name, `${name}: focus back`);
+  }
+  await js(`document.querySelectorAll("main .lesson")[1].click()`);
+  await sleep(350);
+  assert.equal(await js(`document.querySelector("aside h2").textContent`), "Nemecký jazyk", "a picked lesson opens the overlay");
+  await press("Escape");
+
+  // The smallest window: every control of the title bar is inside.
+  await size(480, 360);
+  assert.deepEqual(await js(`[...document.querySelectorAll("header button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.width < 24; }).map((b) => b.getAttribute("aria-label") ?? b.textContent)`), [], "title bar at 480");
+  await shot("frame-480x360");
+
+  // Zoomed to 200 and 400 %, down to the smallest window: nothing in the bar overlaps or is cut, no page scrolls sideways.
+  for (const [width, height] of [[430, 300], [370, 240], [320, 200], [240, 180], [120, 90]]) {
+    await size(width, height);
+    await click(nav("/"));
+    const boxes = await js(`[...document.querySelectorAll("header button, header [role=timer]")].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute("aria-label") ?? e.textContent, r.left, r.right]; }).sort((a, b) => a[1] - b[1])`);
+    boxes.forEach(([name, left, right], index) => assert(left >= 0 && right <= width + 0.5 && (!index || left >= boxes[index - 1][2] - 0.5), `${width}: ${name} collides`));
+    assert(boxes.some(([name]) => name === "Close") && boxes.length > 1, `${width}: the sidebar and Close stay`);
+    for (const route of ["/", "/timetable", "/tasks", "/exams", "/soon/notes"]) {
+      await click(nav(route));
+      if (width >= 240) assert((await js(sideways)) <= 0, `${width}: ${route} scrolls sideways`);
+    }
+    await click(nav("/"));
+    // At 120 px single words are wider than the page: there it may scroll.
+    if (width >= 240) await shot(`frame-${width}`);
+  }
+
+  // The bundled font, not one that happens to be installed.
+  assert.deepEqual(await js(`document.fonts.ready.then(() => [...document.fonts].map((f) => [f.family.replaceAll('"', ""), f.status]))`), [["Inter Tabula", "loaded"]]);
+
+  // The system's wishes.
+  await size(1440, 900);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+  await sleep(200);
+  assert.equal(await js(`getComputedStyle(document.querySelector("aside > div")).backdropFilter`), "none", "no blur when the system asks for less transparency");
+  assert.equal(await js(`[...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).transitionDuration.split(", ").some((d) => parseFloat(d) > 0)).length`), 0, "no movement when the system asks for less");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  console.log("ok frame");
+});
+
+// The launch screen, held for a moment: the same in both themes, still with less motion, and one thing to read.
+withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
+  // The first page is long there: load it again with an answer that never comes.
+  await send("Page.enable");
+  const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    const real = window.fetch.bind(window);
+    const refused = () => Promise.resolve(new Response('{"code":"storageDamaged","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } }));
+    window.fetch = (input, init) => (String(input.url ?? input).endsWith("/today") && !window.goOn ? sessionStorage.getItem("fails") ? refused() : new Promise((done) => (window.answer = () => done(real(input, init)))) : real(input, init));
+  ` });
+  const again = async () => {
+    await js("location.reload()");
+    await sleep(700);
+  };
+  await size(1440, 900);
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await again();
+    await shot(`launch-${scheme}`);
+    const seen = await js(`(() => {
+      const box = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+      const e = document.getElementById("launch");
+      return { name: e.querySelector(".mark").getAttribute("aria-label"), role: e.querySelector(".mark").getAttribute("role"), mark: box("#launch .mark"), cover: box("#launch"), said: e.querySelector(".help").textContent,
+        inert: document.querySelector(".app").inert, swiped: document.documentElement.classList.contains("launch-swiped"), font: getComputedStyle(e.querySelector("p")).fontFamily.split(",")[0], loops: document.querySelectorAll("#launch .tile")[0].getAnimations().length };
+    })()`);
+    assert.deepEqual([seen.name, seen.role, seen.said, seen.inert, seen.swiped, seen.loops, seen.font], ["Loading…", "progressbar", "", true, true, 1, '"Inter Tabula"'], scheme);
+    assert.deepEqual([seen.mark[0], seen.mark[2], seen.mark[3], seen.cover], [672, 96, 96, [0, 0, 1440, 900]], `${scheme}: place`);
+    // Slow: words, and after ten seconds a way out that the keyboard reaches.
+    const help = () => js(`(() => { const p = document.querySelector("#launch .line span:not(.out)")?.textContent ?? "", w = document.querySelector("#launch .told")?.textContent ?? "";
+      return [p, w, [...document.querySelectorAll("#launch button")].map((b) => b.textContent).join()]; })()`);
+    await sleep(1500);
+    assert.deepEqual(await help(), ["Sharpening pencils…", "", ""], `${scheme}: first words`);
+    await shot(`launch-slow-${scheme}`);
+    await sleep(9300);
+    assert.deepEqual((await help()).slice(1), ["Your data has not opened yet. You can wait or try again.", "Try again,Open anyway,Close"], `${scheme}: a way out`);
+    await press("Tab");
+    assert.deepEqual(await js(`[document.activeElement.textContent, getComputedStyle(document.activeElement).outlineStyle]`), ["Try again", "solid"]);
+    await shot(`launch-help-${scheme}`);
+    // The student need not wait.
+    await js(`[...document.querySelectorAll("#launch button")][1].click()`);
+    await sleep(700);
+    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${scheme}: opened anyway`);
+    // Failed: at once, without more words.
+    await js(`sessionStorage.setItem("fails", "1")`);
+    await again();
+    assert.deepEqual(await help(), ["", "Your data could not be opened.The data file is damaged. Tabula has not changed it: keep it, restart the computer and try again.", "Try again,Quit Tabula"], `${scheme}: failed`);
+    // Not `shot`: the view beneath shows the error too.
+    writeFileSync(join(shots, `launch-failed-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    await js(`sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
+    await sleep(900);
+    assert.deepEqual(await help(), ["", "", ""], `${scheme}: tried again`);
+  }
+  // The choice in the settings wins over the system, before the app has started.
+  await js(`localStorage.setItem("theme", "light")`);
+  await again();
+  assert.equal(await js(`getComputedStyle(document.documentElement).getPropertyValue("--launch-ink")`), "#2541b2", "the chosen theme");
+  // Its one word in the chosen language, before the app has started.
+  await js(`localStorage.setItem("locale", "sk")`);
+  await again();
+  assert.deepEqual(await js(`[document.documentElement.lang, document.querySelector("#launch .mark").getAttribute("aria-label")]`), ["sk", "Načítava sa…"]);
+  await js(`localStorage.setItem("locale", "en")`);
+  await again();
+  // The data comes: the screen leaves, the parts come in, and nothing is left behind.
+  await js("window.goOn = true; answer()");
+  await sleep(60);
+  assert(await js(`document.querySelector(".app.entering") && document.querySelector("#launch.leaving")`), "the change");
+  // A real click while the parts still come in.
+  const [x, y] = await js(`(() => { const r = document.querySelector('nav a[href="/tasks"]').getBoundingClientRect(); return [r.left + 60, r.top + 14]; })()`);
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  await sleep(60);
+  assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering")]`), ["/tasks", true], "input during the entrance");
+  await sleep(700);
+  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
+  // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
+  const back = await js(`(async () => {
+    let asked = 0;
+    const real = window.fetch;
+    window.fetch = (input, init) => ((asked += String(input.url ?? input).endsWith("/today")), real(input, init));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((done) => setTimeout(done, 100));
+    window.fetch = real;
+    return [asked > 0, !!document.querySelector("#launch, .entering"), location.pathname];
+  })()`);
+  assert.deepEqual(back, [true, false, "/tasks"], "back from the tray");
+  // The items of the tray menu.
+  for (const [view, path] of [["timetable", "/timetable"], ["today", "/"], ["tasks", "/tasks"], ["homework", "/tasks"], ["homework", "/tasks"]]) {
+    await js(`document.activeElement.blur(); dispatchEvent(new CustomEvent("open-view", { detail: "${view}" }))`);
+    await sleep(400);
+    assert.equal(await js("location.pathname"), path, view);
+    if (view === "homework") assert(await js(`document.activeElement.matches("form.open input")`), "the line for a new task is open");
+  }
+  // What was loaded during the launch: each view opens complete in its first frame, and nothing moves.
+  await js(`(async () => {
+    const call = window.__TAURI_INTERNALS__.invoke;
+    const opened = await call("absence_settings_form");
+    await call("update_absence_settings", { opened, form: { ...opened, isEnabled: true } });
+    location.replace("/");
+  })()`);
+  await sleep(700);
+  await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" }); window.goOn = true; answer()`);
+  await sleep(1500);
+  assert.deepEqual(await js("shifts"), [], "nothing moves after the take-over");
+  const late = [];
+  for (const href of ["/timetable", "/tasks", "/exams", "/absences"]) {
+    const seen = await js(`(async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      const text = () => document.querySelector("main").innerText.replace(/\\s+/g, " ");
+      const [title, from] = [document.title, performance.now()];
+      document.querySelector('nav a[href="${href}"]').click();
+      do await frame(); while (document.title === title);
+      const [first, after] = [text(), Math.round(performance.now() - from)];
+      await new Promise((done) => setTimeout(done, 700));
+      return { first, after, settled: text(), shifts: shifts.splice(0) };
+    })()`);
+    if (seen.first !== seen.settled || seen.shifts.length) late.push([href, seen]);
+    console.log(`   ${href} complete after ${seen.after} ms`);
+  }
+  assert.deepEqual(late, [], "opens complete, and nothing moves");
+  // Less motion: the mark at rest, then a cut.
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await again();
+  assert.deepEqual(await js(`[document.getElementById("launch").getAnimations({ subtree: true }).length, [...document.querySelectorAll("#launch .tile")].map((e) => getComputedStyle(e).opacity)]`), [0, ["1", "0.66", "0.36"]], "at rest");
+  await shot("launch-reduced-motion");
+  await js("window.goOn = true; answer()");
+  await sleep(60);
+  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering")`), "a cut");
+  // Zoomed in, and the smallest window at 200 %.
+  await size(240, 180);
+  await again();
+  assert(await js(`(() => { const p = document.querySelector("#launch p").getBoundingClientRect(), m = document.querySelector("#launch .mark").getBoundingClientRect(); return m.top >= 0 && p.bottom <= innerHeight; })()`), "nothing cut at 200 %");
+  await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  console.log("ok launch");
+}, true);
+
+// The other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
+withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, start, send, sleep, press }) => {
   const scheme = (value) => send("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-color-scheme", value }] : [] });
   await scheme("light");
   await shot("light-today");
   await click(nav("/timetable"));
   await shot("light-grid");
-  await button("⇅ Periods in rows");
-  await shot("grid-periods-as-rows");
-  await button("⇅ Periods in rows");
-  await js(`document.querySelector("table.grid .lesson.current").focus()`);
+  await js(`document.querySelector("table .lesson.current").focus()`);
   const label = () => js(`document.activeElement.getAttribute("aria-label")`);
   const before = await label();
   for (const key of ["ArrowRight", "ArrowDown", "ArrowUp", "ArrowLeft"]) {
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
+    await press(key);
     if (key === "ArrowRight") assert.notEqual(await label(), before, "arrow right moves");
   }
   assert.equal(await label(), before, "arrows return");
-  assert.equal(await js(`document.querySelectorAll('.timetable [data-cell][tabindex="0"]').length`), 1, "one tab stop");
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  assert.equal(await js(`document.querySelectorAll('.sheet [data-cell][tabindex="0"]').length`), 1, "one tab stop");
+  await press("Enter");
   await sleep(400);
-  assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, "Enter shows the detail");
+  assert.equal(await js(`document.querySelector("aside h2").textContent`), "Slovenský jazyk a literatúra", "Enter shows the detail");
   await shot("lesson-detail");
-  await click("dialog[open] button");
-  await button("Week");
+  await press("Escape");
+  await button("Times");
   await shot("week");
-  await js(`document.documentElement.style.fontSize = "28px"`);
-  await sleep(300);
-  assert.equal(await js(`[...document.querySelectorAll(".week .lesson")].filter((l) => l.scrollHeight > l.clientHeight + 1).length`), 0, "lines clipped at double size");
-  await shot("week-double-font");
-  await js(`document.documentElement.style.fontSize = ""`);
   assert.equal(await js(`document.title`), "Timetable – Tabula");
   await js(`for (let i = 0; i < 3; i++) document.querySelector('[aria-label="Next Week"]').click()`);
   await sleep(500);
-  assert.match(await js(`document.querySelector(".bar [aria-live]").textContent`), /2 Nov/, "three quick clicks, three weeks");
+  assert.match(await js(`document.querySelector("main h1").textContent`), /2 to 6 November/, "three quick clicks, three weeks");
   await button("Today");
-  await button("Day");
+  await more("Day");
   await shot("day");
-  await button("Tiles");
-  await shot("tiles");
-  await button("Grid");
-  await button("›");
+  await button("Periods");
+  await click('[aria-label="Next Week"]');
   await shot("grid-next-week");
   await button("Today");
   await size(800, 600);
   await shot("grid-800x600");
   await size(560, 800);
-  assert.equal(await js(`!!document.querySelector("table.grid")`), false, "list below 600");
+  assert.equal(await js(`!!document.querySelector("main table")`), false, "list below 600");
   await shot("list-560");
   await click(nav("/"));
   await shot("today-560");
@@ -229,8 +641,13 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   }
   await size(1024, 640);
   await click(nav("/tasks"));
-  await click('main input[type="checkbox"]');
   await shot("tasks");
+  for (const view of ["Board", "By subject", "Done"]) {
+    await js(`[...document.querySelectorAll("main [role=tab]")].find((b) => b.textContent.trim() === "${view}").click()`);
+    await sleep(200);
+    await shot(`tasks-${view.toLowerCase().replace(" ", "-")}`);
+  }
+  await js(`document.querySelector("main [role=tab]").click()`);
   await click(nav("/exams"));
   await shot("exams");
   await button("Grades");
@@ -249,18 +666,106 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   console.log("ok views");
 });
 
-await withApp(at("in-lesson", "university"), async ({ click, shot }) => {
-  await click(nav("/timetable"));
-  await shot("university-grid");
+// One edit there and back, with the keyboard: add, refuse, change in the dialog, delete, undo and redo.
+withApp(at("in-lesson"), async ({ js, size, click, shot, send, sleep, press }) => {
+  await size(1440, 900);
+  await click(nav("/tasks"));
+  const titles = () => js(`window.__TAURI_INTERNALS__.invoke("tasks").then((list) => list.groups.flatMap((group) => group.tasks).map((task) => task.title))`);
+  const type = async (text) => { await send("Input.insertText", { text }); await sleep(400); };
+  const said = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
+  const before = await titles();
+  await js(`document.querySelector("[data-task]").focus()`);
+  await press("n");
+  await press("Enter");
+  await sleep(300);
+  assert.match(await js(`document.querySelector("main form [role=alert]").textContent`), /Write a title/, "an empty title is refused");
+  await type("Nákres na biológiu");
+  await press("Enter");
+  await sleep(400);
+  assert.deepEqual([await said(), (await titles()).includes("Nákres na biológiu")], ["Task added", true]);
+  await js(`[...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Edit task").focus()`);
+  await press("Enter");
+  assert(await js(`document.querySelector("dialog[open]").contains(document.activeElement)`), "the dialog takes the focus");
+  for (let i = 0; i < 14; i++) {
+    await press("Tab");
+    // Leaving the last control, Chromium passes through the window's own frame once.
+    assert(await js(`document.activeElement === document.body || document.querySelector("dialog[open]").contains(document.activeElement)`), "Tab stays in the dialog");
+  }
+  await js(`document.querySelector("dialog [data-first]").select()`);
+  await type("Nákres bunky");
+  await shot("task-dialog");
+  await press("Enter", 2);
+  await sleep(400);
+  assert.equal(await js(`document.activeElement.textContent.trim()`), "Edit task", "saved, and the focus is back");
+  assert((await titles()).includes("Nákres bunky"));
+  await js(`[...document.querySelectorAll("[data-task]")].find((b) => b.textContent.includes("Nákres bunky")).focus()`);
+  await press("Delete");
+  await sleep(300);
+  assert.deepEqual([await said(), await titles()], ["Task deleted", before]);
+  await shot("toast");
+  await press("z", 2);
+  await sleep(300);
+  assert((await titles()).includes("Nákres bunky"), "Ctrl+Z");
+  await press("y", 2);
+  await sleep(300);
+  assert.deepEqual(await titles(), before, "Ctrl+Y");
+  // The last task goes, and the focus lands in the quick-add line, which was typed in before: Ctrl+Z still brings the task back.
+  const left = () => js(`document.querySelectorAll("main [data-task]").length`);
+  let gone = 0;
+  for (; (await left()) > 0; gone++) {
+    await js(`document.querySelector("main [data-task]").focus()`);
+    await press("Delete");
+    await sleep(400);
+  }
+  assert(await js(`document.activeElement.matches("main form input")`));
+  await press("z", 2);
+  await sleep(400);
+  assert.equal(await left(), 1, "Ctrl+Z in the emptied line");
+  await js(`document.querySelector("main form input").focus()`);
+  await type("x");
+  await press("z", 2);
+  await sleep(400);
+  assert.equal(await left(), 1, "typed text is the field's own to undo");
+  await press("Escape");
+  await js(`document.querySelector('[data-region="page"]').focus()`);
+  for (let i = 1; i < gone; i++) {
+    await press("z", 2);
+    await sleep(200);
+  }
+  assert.deepEqual(await titles(), before, "all are back");
+  console.log("ok editing");
+});
+
+withApp(at("in-lesson", "university"), async (app) => {
+  const { js, click, shot, press, sleep } = app;
+  await wholeTiles(app, "university");
   await click(nav("/absences"));
   await shot("university-absences");
+  // The three numbers and the states are the core's.
+  const counted = () => js(`window.__TAURI_INTERNALS__.invoke("absences").then(({ summary }) => [summary.total, ...["reached", "exceeded"].map((level) => summary.groups.filter((group) => group.level === level).length)])`);
+  const before = await counted();
+  assert.deepEqual(await js(`[...document.querySelectorAll(".numbers b")].map((b) => Number(b.textContent))`), before, "absences: the numbers");
+  await js(`document.querySelectorAll("main [role=tab]")[1].click()`);
+  await sleep(600);
+  assert.equal(await js(`[...document.querySelectorAll("main a")].filter((a) => a.textContent.trim() === "Catch up").length`), before[0], "every missed lesson that counts is listed");
+  await js(`[...document.querySelectorAll("main a")].find((a) => a.textContent.trim() === "Catch up").click()`);
+  await sleep(500);
+  await shot("university-catch-up");
+  await js(`document.querySelector('[data-toggle="inspector"]').click()`);
+  await sleep(200);
+  await js(`[...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Remove my absence").click()`);
+  await sleep(500);
+  assert.equal((await counted())[0], before[0] - 1, "an absence removed");
+  await press("z", 2);
+  await sleep(400);
+  assert.deepEqual(await counted(), before, "and taken back");
   await click(nav("/exams"));
   await shot("university-exams");
   console.log("ok university");
 });
 
 // Synthetic cases no fixture holds: the app's own answers, rewritten on the way in.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep }) => {
+withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sleep, press }) => {
   const fake = () =>
     js(`
       const real = window.fetch.bind(window);
@@ -276,10 +781,6 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
         return new Response(JSON.stringify(value), { headers });
       };
     `);
-  const press = async (key) => {
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
-  };
   await fake();
   // Three more lessons on Monday in the slot of the first one.
   await js(`window.__fake.timetable_week = (answer) => {
@@ -289,23 +790,44 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
     return [answer];
   }`);
   await click(nav("/timetable"));
-  const crowd = `[...document.querySelectorAll(".stack")].find((s) => s.children.length === 4)`;
-  for (const name of ["overlap-days-as-rows", "overlap-periods-as-rows"]) {
-    assert.equal(await js(`${crowd}?.children.length`), 4, `${name}: all four drawn`);
-    await js(`${crowd}.children[0].focus()`);
+  // Two are drawn, the other two wait behind "+2".
+  const crowd = `[...document.querySelector(".stack").querySelectorAll("[data-cell]")]`;
+  {
+    const name = "overlap";
+    assert.deepEqual(await js(`${crowd}.map((e) => e.textContent.trim().slice(-3))`).then((all) => [all.length, all[2]]), [3, "+2"], name);
+    await js(`${crowd}[0].focus()`);
     const reached = [];
-    for (let i = 0; i < 4; i++) {
-      reached.push(await js(`[...${crowd}.children].indexOf(document.activeElement)`));
-      if (i < 3) await press("ArrowDown");
+    for (let i = 0; i < 3; i++) {
+      reached.push(await js(`${crowd}.indexOf(document.activeElement)`));
+      if (i < 2) await press("ArrowDown");
     }
-    assert.deepEqual(reached, [0, 1, 2, 3], `${name}: arrows`);
-    await js(`${crowd}.children[3].click()`);
-    await sleep(300);
-    assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, `${name}: pointer`);
-    await click("dialog[open] button");
+    assert.deepEqual(reached, [0, 1, 2], `${name}: arrows`);
+    await press("Enter");
     await shot(name);
-    await button("⇅ Periods in rows");
+    await press("ArrowDown");
+    await press("Enter");
+    await sleep(300);
+    assert.equal(await js(`document.querySelector("aside h2").textContent`), "Fyzika", `${name}: the fourth lesson through the menu`);
+    await press("Escape");
   }
+  // Lessons of 10, 20, 30 and 40 minutes in the week by the clock.
+  await js(`window.__fake.timetable_week = (answer) => {
+    for (const day of answer.week.days) day.lessons.forEach((lesson, index) => {
+      const [hour, minute] = lesson.startTime.split(":").map(Number);
+      const end = hour * 60 + minute + [10, 20, 30, 40][index % 4];
+      lesson.endTime = String(Math.floor(end / 60)).padStart(2, "0") + ":" + String(end % 60).padStart(2, "0");
+    });
+    return [answer];
+  }`);
+  await button("Times");
+  await click('[aria-label="Next Week"]');
+  await button("Today");
+  for (const [width, height] of [[1440, 900], [1024, 640]]) {
+    await size(width, height);
+    assert.deepEqual(await js(cutLines), [], `short lessons at ${width}`);
+    await shot(`times-short-${width}`);
+  }
+  await button("Periods");
   await js(`delete window.__fake.timetable_week`);
   await click(nav("/"));
   await click(nav("/timetable"));
@@ -313,8 +835,8 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   // Narrow columns: no subject code is cut or under its badge.
   for (const width of [600, 700, 760]) {
     await size(width, 640);
-    const hidden = await js(`[...document.querySelectorAll("table.grid .lesson")].filter((lesson) => {
-      const code = lesson.querySelector("b").getBoundingClientRect();
+    const hidden = await js(`[...document.querySelectorAll("table .lesson")].filter((lesson) => {
+      const code = lesson.querySelector(".code").getBoundingClientRect();
       const box = lesson.getBoundingClientRect();
       const badge = lesson.querySelector(".badge")?.getBoundingClientRect();
       return code.right > box.right || (badge && badge.left < code.right && badge.bottom > code.top + 1);
@@ -342,19 +864,213 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   await fake();
   await js(`window.__fake.tasks = () => [{ code: "storageDamaged", message: "The data file is damaged." }, "error"]`);
   await click(nav("/tasks"));
-  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "⚠ Údaje sa nedajú otvoriť");
-  const { data } = await send("Page.captureScreenshot", { format: "png" });
-  writeFileSync(join(shots, "sk-error.png"), Buffer.from(data, "base64"));
+  assert.equal(await js(`document.querySelector("main [role=alert]").textContent.trim()`), "Údaje sa nedajú otvoriť");
   console.log("ok synthetic");
 });
 
-await withApp({ ...at("in-lesson", "elementary") }, async ({ shot, click }) => {
-  await click(nav("/timetable"));
-  await shot("elementary-grid");
+withApp(at("in-lesson", "elementary"), async (app) => {
+  await wholeTiles(app, "elementary");
   console.log("ok elementary");
 });
 
-await withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
+// Every page opened directly: while the day is not known yet, and when it cannot be read at all.
+withApp(at("in-lesson"), async (app) => {
+  const { js, send, shot, sleep } = app;
+  await wholeTiles(app, "secondary");
+  const subject = await js(`document.querySelector('nav a[href^="/subject/"]').getAttribute("href")`);
+  await js(`localStorage.setItem("day", "late")`);
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `{
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const how = localStorage.getItem("day");
+      const response = await real(input, init);
+      if (!how || String(input.url ?? input) !== "http://ipc.localhost/today") return response;
+      if (how === "late") return new Promise((done) => setTimeout(() => done(response), 1500));
+      const headers = new Headers(response.headers);
+      headers.set("Tauri-Response", "error");
+      return new Response(JSON.stringify({ code: "invalidArgument", message: "The data file is damaged." }), { headers });
+    };
+  }` });
+  for (const route of ["/timetable", "/tasks", "/exams", "/exams?view=grades", "/absences", subject]) {
+    await js(`localStorage.setItem("day", "late"); location.replace(${JSON.stringify(route)})`);
+    await sleep(1000);
+    assert(await js(`!!document.querySelector("main h1")?.textContent.trim()`), `${route}: blank while the day is not known`);
+    await sleep(1600);
+    if (route.startsWith("/exams") || route === "/timetable") assert(await js(`!!document.querySelector("aside .month") || innerWidth < 1180`), `${route}: the month comes with the day`);
+    await js(`localStorage.setItem("day", "broken"); location.replace(${JSON.stringify(route)})`);
+    await sleep(1200);
+    assert(await js(`!!document.querySelector("main h1")?.textContent.trim()`), `${route}: blank without the day`);
+    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${route}: one failing command does not keep the app closed`);
+    if (route !== "/timetable" && route !== "/absences") assert.match(await js(`document.querySelector("main [role=alert]")?.textContent ?? ""`), /\S/, `${route}: says that the day cannot be read`);
+    if (route === "/exams") {
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(shots, "exams-day-broken.png"), Buffer.from(data, "base64"));
+    }
+  }
+  await js(`localStorage.removeItem("day"); location.replace("/exams")`);
+  await sleep(1200);
+  await shot("exams-direct");
+  console.log("ok direct");
+});
+
+// Counting all subjects together: one total, no limits anywhere. It is the setting of these two schools.
+for (const fixture of ["secondary", "elementary"]) {
+  withApp(at("in-lesson", fixture), async ({ js, size, shot, sleep }) => {
+    await size(1440, 900);
+    await js(`location.replace("/absences")`);
+    await sleep(1200);
+    const button = async (text, within = "main") => {
+      await js(`[...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}").click()`);
+      await sleep(600);
+    };
+    await button("Track absences");
+    // The first lessons of last week, missed.
+    await js(`(async () => {
+      const call = window.__TAURI_INTERNALS__.invoke;
+      const { week } = await call("timetable_week", { date: "2026-10-07" });
+      for (const day of week.days) for (const lesson of day.lessons.slice(0, 2)) {
+        const lessonId = lesson.id.split(":").at(-2) ?? lesson.id;
+        await call("set_absence", { lessonId, date: day.date, isAbsent: true }).catch(() => {});
+      }
+    })()`);
+    await js(`location.replace("/absences")`);
+    await sleep(1200);
+    for (const mode of ["overall", "perCourse", "overall"]) {
+      await js(`document.querySelector(".period button").click()`);
+      await sleep(500);
+      await js(`(() => { const s = document.querySelector("dialog select"); s.value = "${mode}"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      await sleep(100);
+      assert.equal(await js(`document.querySelectorAll("dialog input").length`), mode === "overall" ? 0 : 1, "the usual limit belongs to counting by subject");
+      await button("Save", "dialog");
+      await sleep(500);
+      const seen = await js(`(async () => {
+        const { summary } = await window.__TAURI_INTERNALS__.invoke("absences");
+        return { total: summary.total, numbers: [...document.querySelectorAll(".numbers b")].map((b) => Number(b.textContent)), rows: document.querySelectorAll("main .entry-row").length, subjects: new Set(summary.groups.map((g) => g.subject?.id)).size, states: document.querySelectorAll("main .state, main .limit, main .warning, aside .verdict").length, limit: /Your limit/.test(document.querySelector("aside").textContent) };
+      })()`);
+      assert(seen.total > 0, `${fixture}: something was missed`);
+      assert.equal(seen.numbers[0], seen.total);
+      if (mode === "overall") assert.deepEqual([seen.numbers.length, seen.rows, seen.states, seen.limit], [1, seen.subjects, 0, false], `${fixture}: overall`);
+      else assert(seen.numbers.length === 3 && seen.states > 0 && seen.limit, `${fixture}: by subject`);
+      await shot(`absences-${fixture}-${mode}`);
+    }
+    console.log(`ok overall ${fixture}`);
+  });
+}
+
+// Updates, against the fake status of the back-end: from the first word at the foot to the restart that comes back.
+withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, size, click, shot, start, visit, sleep, press }) => {
+  await size(1440, 900);
+  const foot = () => js(`document.querySelector("nav button.line")?.getAttribute("aria-label") ?? ""`);
+  const popover = () => js(`document.querySelector(".calm:popover-open")?.innerText ?? ""`);
+  const until = async (test, what) => { for (let i = 0; !(await test()); i++) { assert(i < 100, what); await sleep(100); } };
+  const use = async (text, within = ".calm") => {
+    await js(`(() => { const b = [...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}"); b.focus(); b.click(); })()`);
+    await sleep(300);
+  };
+  assert.equal(await foot(), "Update available, Tabula 1.4.0");
+  await js(`document.querySelector("nav button.line").focus()`);
+  await press("Enter");
+  await sleep(300);
+  assert(await js(`document.activeElement.matches(".calm")`), "the focus starts on the popover, not on a button");
+  await shot("update-available");
+  await press("Escape");
+  assert(await js(`document.activeElement.matches("nav button.line")`), "Escape gives the focus back");
+  await press("Enter");
+  await use("Download");
+  assert.match(await foot(), /^Downloading/);
+  await until(async () => /^Update ready/.test(await foot()), "ready after the download");
+  assert.match(await popover(), /Your notes are saved first/);
+  assert(await js(`document.activeElement !== document.body`), "the focus stays in the popover");
+  await use("Later");
+  assert.match(await foot(), /^Installs later/);
+  await click(nav("/tasks"));
+  await js(`(() => { const i = document.querySelector("main form input"); i.value = "Návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
+  await sleep(400);
+  assert.match(await js(`document.querySelector("dialog[open]").innerText`), /Save what you were writing/, "an open form is asked about");
+  await shot("update-unsaved");
+  await use("Don’t save", "dialog[open]");
+  await until(() => js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => s.error?.code === "busy")`), "the fake installation comes back");
+  // "Don't save" counted for that request only: what is typed since is asked about again, and after nine seconds it is "unsaved".
+  await js(`(() => { const i = document.querySelector("main form input"); i.value = "Druhý návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
+  await sleep(9500);
+  const later = await js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => [s.error?.code, !!document.querySelector("dialog[open]"), document.querySelector("[data-spoken=updates]").textContent])`);
+  assert.deepEqual(later.slice(0, 2), ["unsaved", true], "asked again");
+  assert(!/finishing something/.test(later[2]), "and not called “busy” while the question is open");
+  await use("Keep editing", "dialog[open]");
+  for (const locale of ["en", "sk"]) {
+    await start(locale);
+    for (const what of ["", "/updates", "/changes"]) {
+      await visit(`/settings${what}`);
+      for (const [width, height] of [[1024, 640], [560, 640], [360, 400]]) {
+        await size(width, height);
+        await shot(`settings${what.replace("/", "-")}-${locale}-${width}`);
+      }
+      await size(1440, 900);
+    }
+    await visit("/settings/updates");
+    assert.equal(await js(`document.querySelector(".setting img").width`), 44, "the mark beside the version");
+    const switches = () => js(`[...document.querySelectorAll("[role=switch]")].map((b) => b.ariaChecked + (b.ariaDisabled ? " blocked" : "")).join()`);
+    await js(`document.querySelectorAll("[role=switch]")[1].click()`);
+    await sleep(300);
+    const chosen = await switches();
+    await js(`document.querySelectorAll("[role=switch]")[0].click()`);
+    await sleep(300);
+    assert.equal(await switches(), "false,false blocked", "installing by itself needs the daily look");
+    await js(`document.querySelectorAll("[role=switch]")[0].click()`);
+    await sleep(300);
+    assert.equal(await switches(), chosen, "the earlier choice comes back");
+  }
+  // The place for the tray's "Check for updates".
+  await js(`dispatchEvent(new CustomEvent("open-view", { detail: "today" }))`);
+  await sleep(400);
+  await js(`dispatchEvent(new CustomEvent("open-view", { detail: "updates" }))`);
+  await sleep(400);
+  assert.equal(await js("location.pathname"), "/settings/updates");
+  console.log("ok updates");
+});
+
+// The focus never falls out of the window: after every action that takes away its own button.
+withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
+  await size(1440, 900);
+  const held = () => js(`(() => { const e = document.activeElement; return e === document.body ? "" : (e.getAttribute("aria-label") ?? e.textContent).trim().slice(0, 40) || e.dataset.region; })()`);
+  const said = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
+  /** Presses a button that has the focus, as a person with a keyboard does. */
+  const use = async (text, within, toast, next) => {
+    await js(`(() => { const b = [...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}"); if (!b) throw Error("no button ${text}"); b.focus(); b.click(); })()`);
+    await sleep(900);
+    const now = await held();
+    assert(now, `${text}: the focus is lost`);
+    if (toast) assert.equal(await said(), toast);
+    if (next) assert.equal(now, next, `the focus after ${text}`);
+    console.log(`   ${text} -> ${now}`);
+  };
+  await click(nav("/timetable"));
+  await sleep(1000);
+  await js(`document.querySelector("table .lesson.current").focus(); document.activeElement.click()`);
+  await sleep(500);
+  await use("Cancel this lesson", "aside", "Lesson cancelled", "Restore this lesson");
+  await use("Undo", ".toast", "Undone: Lesson cancelled");
+  await use("Redo", ".toast");
+  await use("Restore this lesson", "aside", "Lesson restored");
+  await click(nav("/tasks"));
+  await js(`document.querySelectorAll("main [data-task]")[1].click()`);
+  await sleep(400);
+  await use("Delete", "aside", "Task deleted");
+  await use("Undo", ".toast");
+  await click(nav("/exams"));
+  await js(`[...document.querySelectorAll("main a")].find((a) => a.textContent.trim() === "Open exam").click()`);
+  await sleep(600);
+  await use("Mark done", "aside");
+  await use("Open again", "aside");
+  await use("Delete exam", "aside", "Exam deleted", "Exams");
+  await use("Undo", ".toast");
+  console.log("ok focus");
+});
+
+withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   await shot("empty-today");
   for (const path of ["/timetable", "/tasks", "/exams"]) {
     await click(nav(path));
@@ -362,3 +1078,83 @@ await withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   }
   console.log("ok empty");
 });
+
+for (const [key, runs] of checks) await startApp(JSON.parse(key)[0], runs);
+
+/** Into the tray and back, and an undo that fails. */
+async function trayAndUndo({ js, click, press, sleep }) {
+  await js(`(() => {
+    const real = window.fetch;
+    window.asked = [];
+    window.fetch = (input, init) => {
+      const url = String(input.url ?? input);
+      asked.push(url.split("/").at(-1));
+      return window.failing && url.endsWith(failing) ? Promise.resolve(new Response('{"code":"storageUnavailable","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } })) : real(input, init);
+    };
+  })()`);
+  const asked = () => js("asked.splice(0)");
+  await click(nav("/tasks"));
+  await sleep(2500);
+  // Hidden, it asks for nothing; back, it asks at once and says what the first close should have said.
+  await js(`dispatchEvent(new Event("app-hidden"))`);
+  await sleep(300);
+  await asked();
+  await sleep(6000);
+  assert.deepEqual(await asked(), [], "it rests in the tray");
+  await js(`dispatchEvent(new CustomEvent("app-shown", { detail: "Tabula keeps running." }))`);
+  await sleep(200);
+  assert((await asked()).includes("today"), "it asks when it is back");
+  assert.equal(await js(`document.querySelector(".toast .text").textContent`), "Tabula keeps running.");
+  // An undo that fails may be done in part: everything is asked again.
+  await click("main input[type=checkbox]");
+  await sleep(1500);
+  await js(`window.failing = "undo"`);
+  await asked();
+  await press("z", 2, "KeyZ");
+  const after = await asked();
+  assert(after.includes("undo") && after.lastIndexOf("tasks") > after.indexOf("undo"), `asked after a failed undo: ${after}`);
+}
+
+// The data cannot be opened, and then it can; midnight; into the tray and back; a write that fails.
+{
+  const blocked = join(tmpdir(), `tabula-blocked-${process.pid}`);
+  const webview = join(tmpdir(), `tabula-recovered-${process.pid}`);
+  writeFileSync(blocked, ""); // a file where the folder of the data should be
+  const env = { TABULA_FIXTURE: "secondary", TABULA_NOW: "1791928745000", TABULA_NOW_RUNS: "1", TABULA_TZ: "Europe/Bratislava", TABULA_WEBVIEW_DIR: webview, TMP: blocked, TEMP: blocked }; // 23:59:05
+  const early = async ({ js, sleep }) => {
+    const until = async (what) => {
+      for (let i = 0; !(await js(what).catch(() => false)) && i < 80; i++) await sleep(100);
+      assert(await js(what), what);
+    };
+    await until(`document.querySelectorAll("#launch button").length === 2`);
+    await js(`localStorage.setItem("locale", "en"); window.old = true; document.querySelector("#launch button").click()`);
+    await until(`!window.old && document.querySelectorAll("#launch button").length === 2`);
+    assert.deepEqual(await js(`[document.querySelector("#launch .told").textContent, document.querySelector("#launch .mark").getAttribute("role"), [...document.querySelectorAll("#launch button")].map((b) => b.textContent).join()]`), ["Your data could not be opened.Check that the disk is connected and has free space, then try again.", null, "Try again,Quit Tabula"], "still in the way");
+    rmSync(blocked);
+    await js(`document.querySelector("#launch button").click()`);
+    await sleep(700); // the old page is still there for a moment
+  };
+  await startApp(env, [async ({ js, size, click, press, sleep }) => {
+    await size(1440, 900);
+    const day = () => js(`window.__TAURI_INTERNALS__.invoke("today").then((today) => today.date)`);
+    assert.equal(await day(), "2026-10-13", "before midnight");
+    await click(nav("/tasks"));
+    await click(nav("/"));
+    for (let i = 0; (await day()) === "2026-10-13" && i < 700; i++) await sleep(100);
+    await sleep(300);
+    const seen = await js(`(async () => {
+      const title = document.title;
+      document.querySelector('nav a[href="/tasks"]').click();
+      do await new Promise((done) => requestAnimationFrame(done)); while (document.title === title);
+      const first = document.querySelector("main").innerText;
+      await new Promise((done) => setTimeout(done, 700));
+      return [first, document.querySelector("main").innerText];
+    })()`);
+    // Empty for a moment until all is loaded ahead again, but never yesterday's groups.
+    assert(seen[1].includes("Overdue") && (seen[0] === seen[1] || !/Overdue|Today/.test(seen[0])), `after midnight no answer of yesterday is shown: ${seen[0]}`);
+    await trayAndUndo({ js, click, press, sleep });
+    console.log("ok recovery");
+  }], early);
+  rmSync(blocked, { recursive: true, force: true });
+  rmSync(webview, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
+}

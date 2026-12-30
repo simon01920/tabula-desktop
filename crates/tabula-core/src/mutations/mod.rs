@@ -31,7 +31,7 @@ pub mod validation;
 use std::collections::HashSet;
 use std::fmt;
 
-pub use undo::{Undo, undo};
+pub use undo::{SkipReason, Skipped, Undo, undo};
 use validation::{Issue, Severity, validate};
 
 use crate::calendar::Calendar;
