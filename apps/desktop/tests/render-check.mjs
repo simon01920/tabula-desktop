@@ -19,10 +19,13 @@ mkdirSync(shots, { recursive: true });
 
 async function withApp(env, run) {
   // The app is single-instance: a second one would hand over to the first and close.
-  assert(!/tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"').toString()), "Tabula is already running");
+  const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
+  for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
+  assert(!isRunning(), "Tabula is already running");
   const app = spawn(join(root, "target/debug/tabula-desktop.exe"), [], {
-    env: { ...process.env, ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
-    stdio: "ignore",
+    env: { ...process.env, TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second", ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+    stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
+    windowsHide: true, // a debug build is a console program
   });
   let socket;
   try {
@@ -72,7 +75,7 @@ async function withApp(env, run) {
     };
     // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
     const press = async (key, modifiers = 0, code = key) => {
-      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
       const text = key === "Enter" ? "\r" : undefined;
       await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
@@ -80,6 +83,12 @@ async function withApp(env, run) {
     };
     const button = async (text) => {
       await js(`[...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
+      await sleep(350);
+    };
+    /** A choice in the timetable's "More" menu. */
+    const more = async (text) => {
+      await click('main [aria-label="More"]');
+      await js(`[...document.querySelectorAll(":popover-open [role^=menuitem]")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
       await sleep(350);
     };
     const shot = async (name) => {
@@ -95,7 +104,7 @@ async function withApp(env, run) {
     };
     await start("en");
     await size(1024, 640);
-    await run({ js, size, click, button, shot, start, send, sleep, press });
+    await run({ js, size, click, button, more, shot, start, send, sleep, press });
     // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
     // that job) and its "new version?" request when the window regains focus.
     const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
@@ -115,16 +124,34 @@ const at = (name, fixture = "secondary") => ({
   TABULA_NOW: String(instants.find((i) => i.name === name).epochMillis),
   TABULA_TZ: "Europe/Bratislava",
 });
+/** Text in a lesson that is not whole: cut by its own box, or outside its tile. */
+const cutLines = `[...document.querySelectorAll("main .lesson .lines > *")].filter((e) => e.checkVisibility()).filter((e) => {
+  const line = e.getBoundingClientRect(), tile = e.closest(".lesson").getBoundingClientRect();
+  return e.scrollHeight > e.clientHeight + 1 || line.top < tile.top - 0.5 || line.bottom > tile.bottom + 0.5;
+}).map((e) => e.className + ": " + e.textContent.trim())`;
+/** Periods, Times, Day and List at the sizes that matter: every line of every tile is whole. */
+async function wholeTiles({ js, size, click, button, more, shot }, name) {
+  await click(nav("/timetable"));
+  for (const [width, height] of [[1440, 900], [1024, 640], [800, 600]]) {
+    for (const view of ["Periods", "Times", "Day", "List"]) {
+      await size(width, height);
+      await (["Periods", "Times"].includes(view) ? button : more)(view);
+      assert.deepEqual(await js(cutLines), [], `${name}, ${view} at ${width}: cut text`);
+      if (width === 1024) await shot(`${name}-${view.toLowerCase()}`);
+    }
+  }
+  await size(1024, 640);
+  await button("Periods");
+}
 const nav = (path) => `nav a[href$="${path}"]`;
 
 // All thirteen languages: no sideways scrolling, no cut control labels, no clipped lines in the grid.
 await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
   const clipped = () =>
     js(`[
-      ...[...document.querySelectorAll("nav h2, header button, main h1, main h2, main th, main th > *, main button:not(.lesson), main a, main label, aside h2, aside button")]
+      ...[...document.querySelectorAll("nav h2, header button, main h1, main h2, main th, main th > *, main button:not(.lesson, .toast *), main a, main label, aside h2, aside button")]
         .filter((e) => e.clientWidth > 0 && !e.closest(".hidden, .cover") && e.scrollWidth > e.clientWidth + 1),
-      ...[...document.querySelectorAll(".interim .lesson, .interim .lesson > span")].filter((e) => e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 1),
-    ].map((e) => e.textContent.trim())`);
+    ].map((e) => e.textContent.trim()).concat(${cutLines})`);
   await click("#settings");
   const locales = await js(`[...document.querySelectorAll("nav option")].map((o) => o.value)`);
   assert.equal(locales.length, 13);
@@ -170,7 +197,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) =
 
 // What Today says at every instant, against tests/fixtures/scenarios.json; then every other view.
 for (const { name } of instants) {
-  await withApp(at(name), async ({ js, size, click, shot, button }) => {
+  await withApp(at(name), async ({ js, size, click, shot, button, more }) => {
     assert.equal(await js(`document.querySelector("[data-state]").dataset.state`), states[name], name);
     const { expected } = instants.find((instant) => instant.name === name);
     const said = await js(`(async () => {
@@ -203,16 +230,17 @@ for (const { name } of instants) {
     await shot(`today-${name}-1440`);
     await size(1024, 640);
     await click(nav("/timetable"));
-    assert((await js(`document.querySelectorAll("table.grid .lesson").length`)) > 0 || name === "holiday", "grid");
+    assert((await js(`document.querySelectorAll("table .lesson").length`)) > 0 || name === "holiday", "grid");
     assert.equal(await js(`document.querySelectorAll(".lesson.current").length`), name === "in-lesson" ? 1 : 0);
     await shot(`grid-${name}`);
-    for (const view of ["Week", "Day", "Tiles", "List"]) await button(view);
+    await button("Times");
+    for (const view of ["Day", "List"]) await more(view);
     await click(nav("/tasks"));
-    assert((await js(`document.querySelectorAll("main .row").length`)) > 0, "tasks");
+    assert((await js(`document.querySelectorAll("main [data-task]").length`)) > 0, "tasks");
     await click(nav("/exams"));
-    await button("History");
+    await button("Past");
     await button("Grades");
-    assert((await js(`document.querySelectorAll("main section").length`)) > 0, "grades");
+    assert((await js(`document.querySelectorAll("main details").length`)) > 0, "grades");
     console.log(`ok ${name}`);
   });
 }
@@ -290,7 +318,7 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
   await click(nav("/soon/notes"));
   await shot("soon-notes");
   await click('nav a[href^="/subject/"]');
-  await shot("soon-subject");
+  await shot("subject");
 
   // Menus: arrows, Escape, focus back.
   await click(nav("/"));
@@ -403,17 +431,14 @@ await withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, slee
   console.log("ok frame");
 });
 
-// Orientations, the other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
-await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, send, sleep, press }) => {
+// The other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
+await withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, start, send, sleep, press }) => {
   const scheme = (value) => send("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-color-scheme", value }] : [] });
   await scheme("light");
   await shot("light-today");
   await click(nav("/timetable"));
   await shot("light-grid");
-  await button("⇅ Periods in rows");
-  await shot("grid-periods-as-rows");
-  await button("⇅ Periods in rows");
-  await js(`document.querySelector("table.grid .lesson.current").focus()`);
+  await js(`document.querySelector("table .lesson.current").focus()`);
   const label = () => js(`document.activeElement.getAttribute("aria-label")`);
   const before = await label();
   for (const key of ["ArrowRight", "ArrowDown", "ArrowUp", "ArrowLeft"]) {
@@ -421,36 +446,29 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
     if (key === "ArrowRight") assert.notEqual(await label(), before, "arrow right moves");
   }
   assert.equal(await label(), before, "arrows return");
-  assert.equal(await js(`document.querySelectorAll('.timetable [data-cell][tabindex="0"]').length`), 1, "one tab stop");
+  assert.equal(await js(`document.querySelectorAll('.sheet [data-cell][tabindex="0"]').length`), 1, "one tab stop");
   await press("Enter");
   await sleep(400);
-  assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, "Enter shows the detail");
+  assert.equal(await js(`document.querySelector("aside h2").textContent`), "Slovenský jazyk a literatúra", "Enter shows the detail");
   await shot("lesson-detail");
-  await click("dialog[open] button");
-  await button("Week");
+  await press("Escape");
+  await button("Times");
   await shot("week");
-  await js(`document.documentElement.style.fontSize = "28px"`);
-  await sleep(300);
-  assert.equal(await js(`[...document.querySelectorAll(".week .lesson")].filter((l) => l.scrollHeight > l.clientHeight + 1).length`), 0, "lines clipped at double size");
-  await shot("week-double-font");
-  await js(`document.documentElement.style.fontSize = ""`);
   assert.equal(await js(`document.title`), "Timetable – Tabula");
   await js(`for (let i = 0; i < 3; i++) document.querySelector('[aria-label="Next Week"]').click()`);
   await sleep(500);
-  assert.match(await js(`document.querySelector(".bar [aria-live]").textContent`), /2 Nov/, "three quick clicks, three weeks");
+  assert.match(await js(`document.querySelector("main h1").textContent`), /2 to 6 November/, "three quick clicks, three weeks");
   await button("Today");
-  await button("Day");
+  await more("Day");
   await shot("day");
-  await button("Tiles");
-  await shot("tiles");
-  await button("Grid");
-  await button("›");
+  await button("Periods");
+  await click('[aria-label="Next Week"]');
   await shot("grid-next-week");
   await button("Today");
   await size(800, 600);
   await shot("grid-800x600");
   await size(560, 800);
-  assert.equal(await js(`!!document.querySelector("table.grid")`), false, "list below 600");
+  assert.equal(await js(`!!document.querySelector("main table")`), false, "list below 600");
   await shot("list-560");
   await click(nav("/"));
   await shot("today-560");
@@ -461,8 +479,13 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   }
   await size(1024, 640);
   await click(nav("/tasks"));
-  await click('main input[type="checkbox"]');
   await shot("tasks");
+  for (const view of ["Board", "By subject", "Done"]) {
+    await js(`[...document.querySelectorAll("main [role=tab]")].find((b) => b.textContent.trim() === "${view}").click()`);
+    await sleep(200);
+    await shot(`tasks-${view.toLowerCase().replace(" ", "-")}`);
+  }
+  await js(`document.querySelector("main [role=tab]").click()`);
   await click(nav("/exams"));
   await shot("exams");
   await button("Grades");
@@ -481,11 +504,75 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, se
   console.log("ok views");
 });
 
-await withApp(at("in-lesson", "university"), async ({ click, shot }) => {
-  await click(nav("/timetable"));
-  await shot("university-grid");
+// One edit there and back, with the keyboard: add, refuse, change in the dialog, delete, undo and redo.
+await withApp(at("in-lesson"), async ({ js, size, click, shot, send, sleep, press }) => {
+  await size(1440, 900);
+  await click(nav("/tasks"));
+  const titles = () => js(`window.__TAURI_INTERNALS__.invoke("tasks").then((list) => list.groups.flatMap((group) => group.tasks).map((task) => task.title))`);
+  const type = async (text) => { await send("Input.insertText", { text }); await sleep(400); };
+  const said = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
+  const before = await titles();
+  await js(`document.querySelector("[data-task]").focus()`);
+  await press("n");
+  await press("Enter");
+  await sleep(300);
+  assert.match(await js(`document.querySelector("main form [role=alert]").textContent`), /Write a title/, "an empty title is refused");
+  await type("Nákres na biológiu");
+  await press("Enter");
+  await sleep(400);
+  assert.deepEqual([await said(), (await titles()).includes("Nákres na biológiu")], ["Task added", true]);
+  await js(`[...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Edit task").focus()`);
+  await press("Enter");
+  assert(await js(`document.querySelector("dialog[open]").contains(document.activeElement)`), "the dialog takes the focus");
+  for (let i = 0; i < 14; i++) {
+    await press("Tab");
+    // Leaving the last control, Chromium passes through the window's own frame once.
+    assert(await js(`document.activeElement === document.body || document.querySelector("dialog[open]").contains(document.activeElement)`), "Tab stays in the dialog");
+  }
+  await js(`document.querySelector("dialog [data-first]").select()`);
+  await type("Nákres bunky");
+  await shot("task-dialog");
+  await press("Enter", 2);
+  await sleep(400);
+  assert.equal(await js(`document.activeElement.textContent.trim()`), "Edit task", "saved, and the focus is back");
+  assert((await titles()).includes("Nákres bunky"));
+  await js(`[...document.querySelectorAll("[data-task]")].find((b) => b.textContent.includes("Nákres bunky")).focus()`);
+  await press("Delete");
+  await sleep(300);
+  assert.deepEqual([await said(), await titles()], ["Task deleted", before]);
+  await shot("toast");
+  await press("z", 2);
+  await sleep(300);
+  assert((await titles()).includes("Nákres bunky"), "Ctrl+Z");
+  await press("y", 2);
+  await sleep(300);
+  assert.deepEqual(await titles(), before, "Ctrl+Y");
+  console.log("ok editing");
+});
+
+await withApp(at("in-lesson", "university"), async (app) => {
+  const { js, click, shot, press, sleep } = app;
+  await wholeTiles(app, "university");
   await click(nav("/absences"));
   await shot("university-absences");
+  // The three numbers and the states are the core's.
+  const counted = () => js(`window.__TAURI_INTERNALS__.invoke("absences").then(({ summary }) => [summary.total, ...["reached", "exceeded"].map((level) => summary.groups.filter((group) => group.level === level).length)])`);
+  const before = await counted();
+  assert.deepEqual(await js(`[...document.querySelectorAll(".numbers b")].map((b) => Number(b.textContent))`), before, "absences: the numbers");
+  await js(`document.querySelectorAll("main [role=tab]")[1].click()`);
+  await sleep(600);
+  assert.equal(await js(`[...document.querySelectorAll("main a")].filter((a) => a.textContent.trim() === "Catch up").length`), before[0], "every missed lesson that counts is listed");
+  await js(`[...document.querySelectorAll("main a")].find((a) => a.textContent.trim() === "Catch up").click()`);
+  await sleep(500);
+  await shot("university-catch-up");
+  await js(`document.querySelector('[data-toggle="inspector"]').click()`);
+  await sleep(200);
+  await js(`[...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Remove my absence").click()`);
+  await sleep(500);
+  assert.equal((await counted())[0], before[0] - 1, "an absence removed");
+  await press("z", 2);
+  await sleep(400);
+  assert.deepEqual(await counted(), before, "and taken back");
   await click(nav("/exams"));
   await shot("university-exams");
   console.log("ok university");
@@ -517,23 +604,44 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sl
     return [answer];
   }`);
   await click(nav("/timetable"));
-  const crowd = `[...document.querySelectorAll(".stack")].find((s) => s.children.length === 4)`;
-  for (const name of ["overlap-days-as-rows", "overlap-periods-as-rows"]) {
-    assert.equal(await js(`${crowd}?.children.length`), 4, `${name}: all four drawn`);
-    await js(`${crowd}.children[0].focus()`);
+  // Two are drawn, the other two wait behind "+2".
+  const crowd = `[...document.querySelector(".stack").querySelectorAll("[data-cell]")]`;
+  {
+    const name = "overlap";
+    assert.deepEqual(await js(`${crowd}.map((e) => e.textContent.trim().slice(-3))`).then((all) => [all.length, all[2]]), [3, "+2"], name);
+    await js(`${crowd}[0].focus()`);
     const reached = [];
-    for (let i = 0; i < 4; i++) {
-      reached.push(await js(`[...${crowd}.children].indexOf(document.activeElement)`));
-      if (i < 3) await press("ArrowDown");
+    for (let i = 0; i < 3; i++) {
+      reached.push(await js(`${crowd}.indexOf(document.activeElement)`));
+      if (i < 2) await press("ArrowDown");
     }
-    assert.deepEqual(reached, [0, 1, 2, 3], `${name}: arrows`);
-    await js(`${crowd}.children[3].click()`);
-    await sleep(300);
-    assert.equal(await js(`!!document.querySelector("dialog[open]")`), true, `${name}: pointer`);
-    await click("dialog[open] button");
+    assert.deepEqual(reached, [0, 1, 2], `${name}: arrows`);
+    await press("Enter");
     await shot(name);
-    await button("⇅ Periods in rows");
+    await press("ArrowDown");
+    await press("Enter");
+    await sleep(300);
+    assert.equal(await js(`document.querySelector("aside h2").textContent`), "Fyzika", `${name}: the fourth lesson through the menu`);
+    await press("Escape");
   }
+  // Lessons of 10, 20, 30 and 40 minutes in the week by the clock.
+  await js(`window.__fake.timetable_week = (answer) => {
+    for (const day of answer.week.days) day.lessons.forEach((lesson, index) => {
+      const [hour, minute] = lesson.startTime.split(":").map(Number);
+      const end = hour * 60 + minute + [10, 20, 30, 40][index % 4];
+      lesson.endTime = String(Math.floor(end / 60)).padStart(2, "0") + ":" + String(end % 60).padStart(2, "0");
+    });
+    return [answer];
+  }`);
+  await button("Times");
+  await click('[aria-label="Next Week"]');
+  await button("Today");
+  for (const [width, height] of [[1440, 900], [1024, 640]]) {
+    await size(width, height);
+    assert.deepEqual(await js(cutLines), [], `short lessons at ${width}`);
+    await shot(`times-short-${width}`);
+  }
+  await button("Periods");
   await js(`delete window.__fake.timetable_week`);
   await click(nav("/"));
   await click(nav("/timetable"));
@@ -541,8 +649,8 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sl
   // Narrow columns: no subject code is cut or under its badge.
   for (const width of [600, 700, 760]) {
     await size(width, 640);
-    const hidden = await js(`[...document.querySelectorAll("table.grid .lesson")].filter((lesson) => {
-      const code = lesson.querySelector("b").getBoundingClientRect();
+    const hidden = await js(`[...document.querySelectorAll("table .lesson")].filter((lesson) => {
+      const code = lesson.querySelector(".code").getBoundingClientRect();
       const box = lesson.getBoundingClientRect();
       const badge = lesson.querySelector(".badge")?.getBoundingClientRect();
       return code.right > box.right || (badge && badge.left < code.right && badge.bottom > code.top + 1);
@@ -574,10 +682,131 @@ await withApp(at("in-lesson"), async ({ js, size, click, button, shot, start, sl
   console.log("ok synthetic");
 });
 
-await withApp({ ...at("in-lesson", "elementary") }, async ({ shot, click }) => {
-  await click(nav("/timetable"));
-  await shot("elementary-grid");
+await withApp(at("in-lesson", "elementary"), async (app) => {
+  await wholeTiles(app, "elementary");
   console.log("ok elementary");
+});
+
+// Every page opened directly: while the day is not known yet, and when it cannot be read at all.
+await withApp(at("in-lesson"), async (app) => {
+  const { js, send, shot, sleep } = app;
+  await wholeTiles(app, "secondary");
+  const subject = await js(`document.querySelector('nav a[href^="/subject/"]').getAttribute("href")`);
+  await js(`localStorage.setItem("day", "late")`);
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `{
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const how = localStorage.getItem("day");
+      const response = await real(input, init);
+      if (!how || String(input.url ?? input) !== "http://ipc.localhost/today") return response;
+      if (how === "late") return new Promise((done) => setTimeout(() => done(response), 1500));
+      const headers = new Headers(response.headers);
+      headers.set("Tauri-Response", "error");
+      return new Response(JSON.stringify({ code: "storageDamaged", message: "The data file is damaged." }), { headers });
+    };
+  }` });
+  for (const route of ["/timetable", "/tasks", "/exams", "/exams?view=grades", "/absences", subject]) {
+    await js(`localStorage.setItem("day", "late"); location.replace(${JSON.stringify(route)})`);
+    await sleep(1000);
+    assert(await js(`!!document.querySelector("main h1")?.textContent.trim()`), `${route}: blank while the day is not known`);
+    await sleep(1600);
+    if (route.startsWith("/exams") || route === "/timetable") assert(await js(`!!document.querySelector("aside .month") || innerWidth < 1180`), `${route}: the month comes with the day`);
+    await js(`localStorage.setItem("day", "broken"); location.replace(${JSON.stringify(route)})`);
+    await sleep(1200);
+    assert(await js(`!!document.querySelector("main h1")?.textContent.trim()`), `${route}: blank without the day`);
+    if (route !== "/timetable" && route !== "/absences") assert.match(await js(`document.querySelector("main [role=alert]")?.textContent ?? ""`), /\S/, `${route}: says that the day cannot be read`);
+    if (route === "/exams") {
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(shots, "exams-day-broken.png"), Buffer.from(data, "base64"));
+    }
+  }
+  await js(`localStorage.removeItem("day"); location.replace("/exams")`);
+  await sleep(1200);
+  await shot("exams-direct");
+  console.log("ok direct");
+});
+
+// Counting all subjects together: one total, no limits anywhere. It is the setting of these two schools.
+for (const fixture of ["secondary", "elementary"]) {
+  await withApp(at("in-lesson", fixture), async ({ js, size, shot, sleep }) => {
+    await size(1440, 900);
+    await js(`location.replace("/absences")`);
+    await sleep(1200);
+    const button = async (text, within = "main") => {
+      await js(`[...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}").click()`);
+      await sleep(600);
+    };
+    await button("Track absences");
+    // The first lessons of last week, missed.
+    await js(`(async () => {
+      const call = window.__TAURI_INTERNALS__.invoke;
+      const { week } = await call("timetable_week", { date: "2026-10-07" });
+      for (const day of week.days) for (const lesson of day.lessons.slice(0, 2)) {
+        const lessonId = lesson.id.split(":").at(-2) ?? lesson.id;
+        await call("set_absence", { lessonId, date: day.date, isAbsent: true }).catch(() => {});
+      }
+    })()`);
+    await js(`location.replace("/absences")`);
+    await sleep(1200);
+    for (const mode of ["overall", "perCourse", "overall"]) {
+      await js(`document.querySelector(".period button").click()`);
+      await sleep(500);
+      await js(`(() => { const s = document.querySelector("dialog select"); s.value = "${mode}"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      await sleep(100);
+      assert.equal(await js(`document.querySelectorAll("dialog input").length`), mode === "overall" ? 0 : 1, "the usual limit belongs to counting by subject");
+      await button("Save", "dialog");
+      await sleep(500);
+      const seen = await js(`(async () => {
+        const { summary } = await window.__TAURI_INTERNALS__.invoke("absences");
+        return { total: summary.total, numbers: [...document.querySelectorAll(".numbers b")].map((b) => Number(b.textContent)), rows: document.querySelectorAll("main .entry-row").length, subjects: new Set(summary.groups.map((g) => g.subject?.id)).size, states: document.querySelectorAll("main .state, main .limit, main .warning, aside .verdict").length, limit: /Your limit/.test(document.querySelector("aside").textContent) };
+      })()`);
+      assert(seen.total > 0, `${fixture}: something was missed`);
+      assert.equal(seen.numbers[0], seen.total);
+      if (mode === "overall") assert.deepEqual([seen.numbers.length, seen.rows, seen.states, seen.limit], [1, seen.subjects, 0, false], `${fixture}: overall`);
+      else assert(seen.numbers.length === 3 && seen.states > 0 && seen.limit, `${fixture}: by subject`);
+      await shot(`absences-${fixture}-${mode}`);
+    }
+    console.log(`ok overall ${fixture}`);
+  });
+}
+
+// The focus never falls out of the window: after every action that takes away its own button.
+await withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
+  await size(1440, 900);
+  const held = () => js(`(() => { const e = document.activeElement; return e === document.body ? "" : (e.getAttribute("aria-label") ?? e.textContent).trim().slice(0, 40) || e.dataset.region; })()`);
+  const said = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
+  /** Presses a button that has the focus, as a person with a keyboard does. */
+  const use = async (text, within, toast, next) => {
+    await js(`(() => { const b = [...document.querySelectorAll("${within} button")].find((b) => b.textContent.trim() === "${text}"); if (!b) throw Error("no button ${text}"); b.focus(); b.click(); })()`);
+    await sleep(900);
+    const now = await held();
+    assert(now, `${text}: the focus is lost`);
+    if (toast) assert.equal(await said(), toast);
+    if (next) assert.equal(now, next, `the focus after ${text}`);
+    console.log(`   ${text} -> ${now}`);
+  };
+  await click(nav("/timetable"));
+  await sleep(1000);
+  await js(`document.querySelector("table .lesson.current").focus(); document.activeElement.click()`);
+  await sleep(500);
+  await use("Cancel this lesson", "aside", "Lesson cancelled", "Restore this lesson");
+  await use("Undo", ".toast", "Undone: Lesson cancelled");
+  await use("Redo", ".toast");
+  await use("Restore this lesson", "aside", "Lesson restored");
+  await click(nav("/tasks"));
+  await js(`document.querySelectorAll("main [data-task]")[1].click()`);
+  await sleep(400);
+  await use("Delete", "aside", "Task deleted");
+  await use("Undo", ".toast");
+  await click(nav("/exams"));
+  await js(`[...document.querySelectorAll("main a")].find((a) => a.textContent.trim() === "Open exam").click()`);
+  await sleep(600);
+  await use("Mark done", "aside");
+  await use("Open again", "aside");
+  await use("Delete exam", "aside", "Exam deleted", "Exams");
+  await use("Undo", ".toast");
+  console.log("ok focus");
 });
 
 await withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {

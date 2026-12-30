@@ -11,7 +11,6 @@
     years: ["nav.years.none", "clock", "soon.years"],
     search: ["nav.search", "search", "soon.search"],
     trash: ["nav.trash", "trash", "soon.trash"],
-    homework: ["today.addHomework", "tasks", "soon.editing"],
   };
   const [key, icon, text] = $derived(places[page.params.what ?? ""] ?? places.notes);
 </script>

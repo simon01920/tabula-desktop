@@ -1,7 +1,8 @@
 import type { CommandError } from "../bindings/CommandError";
+import { planner } from "./planner.svelte";
 
 /**
- * Asks a command again when state it reads changes, every few seconds (a lesson boundary, midnight)
+ * Asks a command again when state it reads changes, after every edit, every few seconds (a lesson boundary, midnight)
  * and when the window comes back (sleep and wake). Call during component setup.
  */
 export function load<T>(ask: () => Promise<T>, every = 10_000) {
@@ -9,6 +10,7 @@ export function load<T>(ask: () => Promise<T>, every = 10_000) {
   let error = $state.raw<CommandError>();
   let again = () => {};
   $effect(() => {
+    void planner.version;
     let live = true;
     let asked = 0;
     const run = () => {

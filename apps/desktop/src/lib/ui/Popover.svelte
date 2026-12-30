@@ -18,7 +18,7 @@
   let node = $state<HTMLElement>();
   let open = $state(false);
 
-  const stops = () => [...node!.querySelectorAll<HTMLElement>(role === "menu" ? '[role^="menuitem"]' : "a[href], button, input, select")].filter((item) => !item.matches(":disabled"));
+  const stops = () => [...node!.querySelectorAll<HTMLElement>(role === "menu" ? '[role^="menuitem"]' : 'a[href], button:not([tabindex="-1"]), input, select, textarea')].filter((item) => !item.matches(":disabled"));
   const close = () => node?.hidePopover();
   function place() {
     const from = document.querySelector(`[popovertarget="${id}"]`)?.getBoundingClientRect();

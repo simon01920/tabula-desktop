@@ -4,11 +4,14 @@
   import { tick, type Snippet } from "svelte";
   import { region as place, t } from "../i18n/index.svelte";
   import Panel from "../ui/Panel.svelte";
+  import Toast from "../ui/Toast.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
   import type { LessonView } from "../bindings/LessonView";
   import { timetableWeek, today } from "../commands";
   import { formatTime } from "../views/format";
   import { load } from "../views/load.svelte";
+  import { keepFocus } from "../views/nav";
+  import { planner } from "../views/planner.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
   import ResizeHandle from "./ResizeHandle.svelte";
@@ -66,7 +69,7 @@
     if (had && !region(name)) document.querySelector<HTMLElement>(`[data-toggle="${name}"]`)?.focus();
   }
   function otherRegion(step: number) {
-    const names = ["sidebar", "page", "inspector"].filter(region);
+    const names = ["sidebar", "page", "inspector", "toast"].filter(region);
     const at = names.findIndex(inside);
     enter(names[(at < 0 ? (step > 0 ? 0 : names.length - 1) : at + step + names.length) % names.length]);
   }
@@ -89,6 +92,12 @@
     if (mac ? main && alt && code === "KeyI" : alt && shift && !main && code === "KeyI") return () => toggle("inspector");
     if (mac ? main && (key === "[" || (other && key === "ArrowLeft")) : alt && !main && !shift && key === "ArrowLeft") return () => shell.canGoBack && history.back();
     if (mac ? main && (key === "]" || (other && key === "ArrowRight")) : alt && !main && !shift && key === "ArrowRight") return () => shell.canGoForward && history.forward();
+    // By the letter: Z and Y change places on Slovak, Czech and German keyboards. Text fields keep their own undo.
+    if (main && !other && !alt && !document.activeElement?.matches("input:not([type=checkbox]), textarea, [contenteditable]")) {
+      const letter = key.toLowerCase();
+      if (letter === "z") return () => (shift ? planner.redo() : planner.undo());
+      if (letter === "y" && !shift && !mac) return () => planner.redo();
+    }
     if (!main || other || alt || shift) return;
     // Digits by their place on the keyboard: Slovak and Czech layouts need Shift for them.
     if (code === "Digit1") return () => goto(resolve("/"));
@@ -114,7 +123,7 @@
   /** A click beside an overlay closes it; its own button already does. */
   function onpointerdown(event: PointerEvent) {
     const target = event.target as Element;
-    if (shell.overlay && !target.closest('[data-region="sidebar"], [data-region="inspector"], [data-toggle], [popover]')) shell.closeOverlay();
+    if (shell.overlay && !target.closest('[data-region="sidebar"], [data-region="inspector"], [data-region="toast"], [data-toggle], [popover], dialog')) shell.closeOverlay();
   }
 </script>
 
@@ -127,15 +136,16 @@
     {#if !shell.sidebarFloats}<ResizeHandle label={t("nav.resize")} width={shell.sidebarWidth} {...SIDEBAR} onresize={(width) => shell.resizeSidebar(width)} />{/if}
   {/if}
   <main tabindex="-1" data-region="page">
-    <div class="scroll" bind:this={scroller}>{@render children()}</div>
+    <div class="scroll" bind:this={scroller} {@attach keepFocus}>{@render children()}</div>
   </main>
   {#if shell.inspectorOpen}
     <aside class={{ floats: shell.inspectorFloats }} aria-label={t("nav.detailsPanel")} tabindex="-1" data-region="inspector">
-      <Panel float={shell.inspectorFloats}><div class="body">{@render shell.details?.()}</div></Panel>
+      <Panel float={shell.inspectorFloats}><div class="body" {@attach keepFocus}>{@render shell.details?.()}</div></Panel>
     </aside>
   {/if}
   <TitleBar {mac} countdown={now} />
   <p class="hidden" role="status">{spoken}</p>
+  <Toast />
 </div>
 <Tooltip />
 

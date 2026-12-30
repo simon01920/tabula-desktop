@@ -23,10 +23,23 @@ export function formatDuration(locale: string, ms: number) {
   if (minutes < 60) return unit(minutes, "minute");
   return `${unit(Math.floor(minutes / 60), "hour")}${minutes % 60 ? ` ${unit(minutes % 60, "minute")}` : ""}`;
 }
-export const formatHundredths = (locale: string, value: number) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value / 100);
+export const formatHundredths = (locale: string, value: number, least = 0) =>
+  new Intl.NumberFormat(locale, { minimumFractionDigits: least, maximumFractionDigits: 2 }).format(value / 100);
 /** "9 days"; today and tomorrow by their names. */
 export const formatDays = (locale: string, days: number) =>
   days < 2 ? inDays(locale, days) : new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
 /** For the start of a line: "Utorok 13. októbra". */
 export const upperFirst = (locale: string, text: string) => text.replace(/^./u, (first) => first.toLocaleUpperCase(locale));
+/** "12 to 16 October", "26 October to 1 November". */
+export function formatRange(locale: string, from: string, to: string) {
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
+  if (/^(sk|cs)/.test(locale)) {
+    // Their own range pattern writes the month as a number.
+    const start = formatDate(locale, from, from.slice(0, 7) === to.slice(0, 7) ? { day: "numeric" } : options);
+    return `${start} – ${formatDate(locale, to, options)}`;
+  }
+  const text = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).formatRange(utc(from), utc(to));
+  return locale.startsWith("en") ? text.replace(/\s*–\s*/, " to ") : text;
+}
+/** Whole days from one date to another. */
+export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);

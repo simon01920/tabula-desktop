@@ -11,15 +11,17 @@
   import Cover from "../ui/Cover.svelte";
   import Icon from "../ui/Icon.svelte";
   import ListRow from "../ui/ListRow.svelte";
+  import PlusTile from "../ui/PlusTile.svelte";
   import ProgressBar from "../ui/ProgressBar.svelte";
   import SectionLabel from "../ui/SectionLabel.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
   import Failure from "./Failure.svelte";
   import { formatDate, formatDays, formatDuration, formatTime, upperFirst } from "./format";
   import LessonDetails from "./LessonDetails.svelte";
+  import LessonRows from "./LessonRows.svelte";
   import { load } from "./load.svelte";
-  import { arrows } from "./nav";
-  import { roomText, rotationName } from "./texts";
+  import { planner } from "./planner.svelte";
+  import { homeworkQuery, roomText, rotationName } from "./texts";
 
   const view = $derived(shell.day);
   const week = load(() => timetableWeek(), 30_000);
@@ -31,6 +33,7 @@
   const lessons = $derived(week.data?.week?.days.find((day) => day.date === data?.date)?.lessons ?? []);
   const earlier = $derived(lessons.filter((lesson) => data && lesson.end <= data.now));
   const held = $derived(lessons.filter((lesson) => lesson.status !== "cancelled"));
+  const due = $derived(data ? planner.keep(data.tasksDueToday, (task) => task.group === "today") : []);
   let allDue = $state(false);
   let picked = $state<string>();
   const hero = $derived(data?.current ?? data?.next ?? null);
@@ -74,27 +77,11 @@
   }
 </script>
 
-{#snippet rows(list: LessonView[])}
-  <ul {@attach arrows}>
-    {#each list as lesson, index (lesson.id)}
-      {const on = $derived(lesson.id === selected?.id)}
-      <li>
-        <button type="button" class={["lesson", { on, cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" aria-current={on ? "true" : undefined} onclick={() => pick(lesson)}>
-          <span class="time num">{time(lesson.startTime)}<small>{time(lesson.endTime)}</small></span>
-          <SubjectTile subject={lesson.subject} size={32} />
-          <span class="grow"><strong class="cut">{lesson.subject.name}</strong><small class={["cut", lesson.status]}>{note(lesson)}</small></span>
-          <span class="room">{lesson.room ?? ""}</span>
-        </button>
-      </li>
-    {/each}
-  </ul>
-{/snippet}
-
 <svelte:head><title>{t("shell.tab.today")} – Tabula</title></svelte:head>
 
 <div class="pad">
   <div class="head">
-    <a class="plus" href={resolve("/soon/[what]", { what: "new" })} aria-label={t("nav.newPage")} lang={langOf("nav.newPage")} data-tip={t("nav.newPage")}><span><Icon name="plus" size={14} stroke={2.6} /></span></a>
+    <PlusTile href={soon("new")} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
     <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
     {#if meta}<p class="meta num" lang={langOf("today.lessons")}>{meta}</p>{/if}
   </div>
@@ -139,7 +126,7 @@
             </div>
             <div class="actions">
               <Button kind="primary" lang={langOf("today.openNotes")} href={soon("notes")}>{t("today.openNotes")}</Button>
-              <Button icon="tasks" lang={langOf("today.addHomework")} href={soon("homework")}>{t("today.addHomework")}</Button>
+              <Button icon="tasks" lang={langOf("today.addHomework")} href="{resolve('/tasks')}{homeworkQuery(hero, data.now)}">{t("today.addHomework")}</Button>
             </div>
           {:else}
             <p class="q">{t("today.header.nothingAhead")}</p>
@@ -152,20 +139,20 @@
     <div class="columns">
       <section class="rest">
         <SectionLabel>{t("today.section.restOfToday")}{#snippet action()}<a class="link" href={resolve("/timetable")}>{t("shell.tab.timetable")}</a>{/snippet}</SectionLabel>
-        {#if data.restOfToday.length}{@render rows(data.restOfToday)}
+        {#if data.restOfToday.length}<LessonRows lessons={data.restOfToday} selected={selected?.id} {note} onpick={pick} />
         {:else}<p class="q">{t(data.state === "dayOff" || data.state === "holiday" ? "today.header.free" : "today.header.dayOver")}</p>{/if}
         {#if earlier.length}
-          <details><summary><Icon name="forward" />{t("today.section.earlier")}</summary>{@render rows(earlier)}</details>
+          <details><summary><Icon name="forward" />{t("today.section.earlier")}</summary><LessonRows lessons={earlier} selected={selected?.id} {note} onpick={pick} /></details>
         {/if}
       </section>
       <section class="due">
         <SectionLabel>{t("today.section.dueToday")}{#snippet action()}<a class="link" lang={langOf("today.allTasks")} href={resolve("/tasks")}>{t("today.allTasks")}</a>{/snippet}</SectionLabel>
         <ul>
-          {#each data.tasksDueToday.slice(0, allDue ? undefined : 5) as task (task.id)}
-            <li class="task">
-              <Checkbox label={task.title} reason={t("soon.editing")} />
+          {#each due.slice(0, allDue ? undefined : 5) as task, index (task.id)}
+            <li class={["task", { done: planner.isDone(task) }]}>
+              <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
               <span class="grow">
-                {task.title}
+                <a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>
                 <small class="num">
                   {[
                     task.dueTime && (task.studyStart ? t("today.timeRange", time(task.studyStart), time(task.dueTime)) : time(task.dueTime)),
@@ -180,8 +167,8 @@
             <li class="q none" lang={langOf("today.due.none")}>{t("today.due.none")}</li>
           {/each}
         </ul>
-        {#if data.tasksDueToday.length > 5 && !allDue}
-          <Button kind="quiet" lang={langOf("today.due.all")} onclick={() => (allDue = true)}>{t("today.due.all", data.tasksDueToday.length)}</Button>
+        {#if due.length > 5 && !allDue}
+          <Button kind="quiet" lang={langOf("today.due.all")} onclick={() => (allDue = true)}>{t("today.due.all", due.length)}</Button>
         {/if}
         {#if data.overdueCount}
           <div class="overdue"><ListRow href="{resolve('/tasks')}?group=overdue"><span class="sign"><Icon name="warning" /></span><span class="grow">{t("today.tasks.overdueRow", data.overdueCount)}</span><Icon name="forward" /></ListRow></div>
@@ -219,9 +206,6 @@
   .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
   h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
   .meta { color: var(--pencil); margin-left: auto; align-self: flex-end; padding-bottom: 4px; text-align: right; }
-  .plus { width: 44px; height: 44px; border-radius: 14px; background: var(--pill); box-shadow: 0 0 0 1px var(--line), var(--lift); display: grid; place-items: center; flex: none; }
-  .plus:hover { box-shadow: 0 0 0 1px var(--line2), var(--lift); }
-  .plus > span { width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--card); display: grid; place-items: center; }
 
   .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); overflow: hidden; height: 262px; border-radius: 22px; }
   .plain { grid-template-columns: 1fr; height: auto; }
@@ -243,24 +227,15 @@
 
   .columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 0 28px; }
   .columns > section { min-width: 0; }
-  .lesson { display: flex; align-items: center; gap: 12px; padding: 7px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 14px; }
-  .lesson:hover { background: var(--hover); }
-  .lesson:active { background: var(--pressed); }
-  .lesson.on { background: var(--sel); }
   small { display: block; font-size: 12px; color: var(--pencil); font-weight: 400; }
-  .lesson strong { font-weight: 600; display: block; }
-  .time { width: 44px; font-weight: 500; white-space: nowrap; }
-  .room { color: var(--pencil); }
-  .modified, .added { color: var(--changed); }
-  small.cancelled { color: var(--red); }
-  .lesson.on small, .lesson.on .room { color: var(--text); }
-  .lesson.cancelled strong, .lesson.cancelled .time, .lesson.cancelled .room { text-decoration: line-through; }
   details { margin-top: 4px; }
   summary { display: inline-flex; align-items: center; gap: 6px; color: var(--pencil); font-size: 13px; height: 26px; list-style: none; border-radius: 8px; }
   summary:hover { color: var(--text); }
   details[open] > summary > :global(svg) { transform: rotate(90deg); }
 
   .task { display: flex; align-items: center; gap: 10px; padding: 6px 0; min-height: 36px; overflow-wrap: anywhere; }
+  .task a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .task.done a { text-decoration: line-through; color: var(--pencil); }
   .none { padding: 6px 0; }
   .overdue { color: var(--red); }
   .sign { width: 18px; display: grid; place-items: center; }

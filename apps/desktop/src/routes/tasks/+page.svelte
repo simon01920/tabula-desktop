@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import Tasks from "../../lib/views/Tasks.svelte";
 </script>
 
-<!-- "interim": the first form of this view in the new shell; its redesign drops the class and its part of styles/interim.css. -->
-<div class="pad interim"><Tasks /></div>
+<!-- A link that asks for something ("Add homework", a task) starts the page anew. -->
+{#key page.url.search}<Tasks />{/key}

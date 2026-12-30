@@ -7,8 +7,9 @@ import type { WeekView } from "../src/lib/bindings/WeekView.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
 import { countdown, subjectsThatFit } from "../src/lib/shell/countdown.ts";
-import { formatDays, stepDate, upperFirst } from "../src/lib/views/format.ts";
-import { arrowTarget, columns, dayCells, lanes, textOn, workspaceMark } from "../src/lib/views/logic.ts";
+import { daysBetween, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
+import { arrowTarget, bySeverity, bySubject, columns, dayCells, guessSubject, lanes, lessonIdOf, monthDays, textOn, weeksTo, workspaceMark } from "../src/lib/views/logic.ts";
+import type { SubjectView } from "../src/lib/bindings/SubjectView.ts";
 
 const lesson = (periodNumber: number | null, span = 1, startTime = "08:00", endTime = "08:45") =>
   ({ periodNumber, span, startTime, endTime }) as LessonView;
@@ -30,7 +31,7 @@ test("free cells, a double lesson, overlaps and a lesson without a period", () =
 
 test("overlapping time blocks share the width", () => {
   const out = lanes([lesson(1, 1, "08:00", "09:00"), lesson(1, 1, "08:30", "09:15"), lesson(2, 1, "10:00", "10:45")]);
-  assert.deepEqual(out.map((item) => [item.lane, item.of]), [[0, 2], [1, 2], [0, 1]]);
+  assert.deepEqual(out.map((item) => [item.lane, item.of, item.group]), [[0, 2, 0], [1, 2, 0], [0, 1, 1]]);
 });
 
 test("arrows move to the neighbouring cell, into and past a wide one", () => {
@@ -65,6 +66,55 @@ test("quick week steps add up, and start from today", () => {
   for (let click = 0; click < 3; click++) asked = stepDate(asked, "2026-10-13", 7);
   assert.equal(asked, "2026-11-03");
   assert.equal(stepDate(undefined, "2026-10-13", -7), "2026-10-06");
+});
+
+test("the dates of a week in words", () => {
+  assert.equal(formatRange("en-GB", "2026-10-12", "2026-10-16"), "12 to 16 October");
+  assert.equal(formatRange("en-GB", "2026-10-26", "2026-11-01"), "26 October to 1 November");
+  assert.equal(formatRange("sk-SK", "2026-10-12", "2026-10-16").replaceAll("\u00a0", " "), "12. – 16. októbra");
+  assert.deepEqual([daysBetween("2026-10-24", "2026-10-26"), daysBetween("2026-10-13", "2026-10-12")], [2, -1], "over a clock change, and back");
+});
+
+test("a month in whole weeks from Monday", () => {
+  const october = monthDays("2026-10-01");
+  assert.deepEqual([october.length, october[0], october.at(-1)], [35, "2026-09-28", "2026-11-01"]);
+  assert.deepEqual([monthDays("2027-02-01").length, monthDays("2028-02-01").at(-1)], [28, "2028-03-05"]);
+});
+
+test("week A or B: the nearest one, of two the one nearer to today", () => {
+  assert.equal(weeksTo(2, 2, 2, 5), 0);
+  assert.equal(weeksTo(1, 2, 2, 0), 1, "from this week forwards");
+  assert.equal(weeksTo(1, 2, 2, 1), -1, "from next week back to this one");
+  assert.equal(weeksTo(1, 2, 2, -3), 1);
+  assert.equal(weeksTo(4, 1, 4, 0), -1);
+  assert.equal(weeksTo(2, 4, 4, 0), 2);
+});
+
+test("a typed line names its subject by code or by name, also inflected", () => {
+  const subjects = [["Biológia", "BIO"], ["Slovenský jazyk a literatúra", "SJL"], ["Matematika", "MAT"], ["Etická výchova", null]].map(([name, shortName]) => ({ name, shortName }) as SubjectView);
+  const guess = (text: string) => guessSubject(text, subjects)?.name;
+  assert.equal(guess("Nákres mitochondrie na ďalšiu hodinu biológie"), "Biológia");
+  assert.equal(guess("sjl: čítanka s. 42"), "Slovenský jazyk a literatúra");
+  assert.equal(guess("úlohy z matematiky"), "Matematika");
+  assert.equal(guess("Odovzdať súhlas na exkurziu"), undefined);
+  assert.equal(guess("biolog"), undefined);
+});
+
+test("the lesson behind an occurrence", () => {
+  assert.equal(lessonIdOf("lesson:7AB0:2026-10-13"), "7AB0");
+  assert.equal(lessonIdOf("override:7AB0"), undefined);
+});
+
+test("absences: nearest to the limit first", () => {
+  const group = (level: "noAllowance" | "under" | "reached" | "exceeded", count: number, difference: number | null) => ({ level, count, difference });
+  const all = [group("noAllowance", 9, null), group("under", 0, 2), group("reached", 2, 0), group("under", 1, 1), group("exceeded", 3, 1), group("exceeded", 5, 3)];
+  assert.deepEqual(bySeverity(all).map((item) => [item.level, item.count]), [["exceeded", 5], ["exceeded", 3], ["reached", 2], ["under", 1], ["under", 0], ["noAllowance", 9]]);
+});
+
+test("absences counted overall: a subject once, without a limit, the most missed first", () => {
+  const course = (id: string, lessonType: string | null, count: number) => ({ subject: { id } as SubjectView, lessonType, count, allowance: 2, level: "exceeded" as const, difference: 1 });
+  const all = bySubject([course("a", "lecture", 1), course("b", null, 2), course("a", "lab", 3)]);
+  assert.deepEqual(all.map((item) => [item.subject?.id, item.lessonType, item.count, item.allowance, item.level]), [["a", null, 4, null, "noAllowance"], ["b", null, 2, null, "noAllowance"]]);
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {
@@ -183,22 +233,29 @@ test("every key the views use exists", () => {
   // Built keys: each family and the values it can take. A new family fails until it is listed.
   const families: Record<string, string> = {
     "exams.segment": "upcoming history",
+    "grades.period": "term schoolYear all",
     "tasks.kind": "homework assignment todo study",
     "tasks.section": "overdue today thisWeek later noDate completed",
-    "timetable.view": "grid timeBlocks day tiles list",
-    "lesson.badge": "absent exam",
+    "tasks.priority": "high urgent",
+    "timetable.view": "grid timeBlocks day list",
+    "subject.colour": "red orange yellow green teal cyan blue indigo purple pink brown gray",
+    "edit.refused": "invalid notFound deleted inUse lastTimetable archived rejected",
+    // Looked up with `has`: a code without a text falls back.
+    "edit.problem": "titleMissing nameMissing subjectMissing nothingChanged endNotAfterStart notStarted invalid",
+    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear",
   };
   const keys = Object.entries(families).flatMap(([family, values]) => values.split(" ").map((value) => `${family}.${value}`));
   const source = new URL("../src/", import.meta.url);
   const spaces = new Set([...Object.keys(texts).map((key) => key.split(".")[0]), "nav", "error"]);
-  const notKeys = ["lesson.status", "schedule.change", "tasks.kind", "tasks.priority", "exams.kind", "timetable.turned", "timetable.view"];
+  // "palette.classic.color" is a name that the data keeps, not a text.
+  const notKeys = ["lesson.status", "schedule.change", "tasks.kind", "tasks.priority", "exams.kind", "timetable.turned", "timetable.view", "tasks.view", "subject.view"];
   for (const folder of ["lib/views/", "lib/shell/", "lib/ui/", "routes/"]) {
     for (const file of readdirSync(new URL(folder, source), { recursive: true, encoding: "utf8" }).filter((name) => /\.(svelte|ts)$/.test(name))) {
       const code = readFileSync(new URL(folder + file.replaceAll("\\", "/"), source), "utf8");
       for (const [, key] of code.matchAll(/["'`]([a-zA-Z]\w*(?:\.\w+)+)["'`]/g)) {
         if (spaces.has(key.split(".")[0]) && !notKeys.includes(key)) keys.push(key);
       }
-      for (const [, family] of code.matchAll(/`([a-zA-Z]+\.[a-zA-Z.]+)\.\$\{/g)) assert.ok(families[family], `${file}: unlisted key family ${family}`);
+      for (const [, family] of code.matchAll(/`([a-zA-Z]+\.[a-zA-Z.]+)\.\$\{/g)) assert.ok(family === "palette.classic.color" || families[family], `${file}: unlisted key family ${family}`);
     }
   }
   const codes = readFileSync(new URL("lib/bindings/ErrorCode.ts", source), "utf8").split("=")[1].matchAll(/"(\w+)"/g);

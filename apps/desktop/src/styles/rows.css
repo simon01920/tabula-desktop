@@ -1,0 +1,20 @@
+/* The common row of exams and absences (docs/DESIGN_SYSTEM.md §8.23): emblem or date tile, name and one line, then columns. */
+.entry-row { display: flex; align-items: center; gap: 14px; padding: 9px 12px; margin: 0 -12px; border-radius: 18px; width: calc(100% + 24px); text-align: left; }
+.entry-row:hover { background: var(--hover); }
+.entry-row.selected { background: var(--sel); }
+.entry-row:focus-visible { outline-offset: -2px; }
+.entry-row strong { font-weight: 600; font-size: 15px; display: block; }
+.entry-row small { font-size: 12.5px; color: var(--pencil); display: block; }
+.entry-row.selected small { color: var(--text); }
+.crumb { display: inline-flex; align-items: center; gap: 5px; color: var(--pencil); font-weight: 500; padding: 4px 9px 4px 4px; margin: 2px 0 0 -4px; border-radius: 9px; }
+.crumb:hover { background: var(--hover); color: var(--text); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.tag { font-size: 12px; color: var(--pencil); background: var(--sel); border-radius: 10px; padding: 0 9px; line-height: 20px; white-space: nowrap; flex: none; }
+/* The parts every page has: "+" tile and title, then the views with the tools at the end. */
+.page-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+.page-top h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.page-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 0; margin-bottom: 14px; }
+.page-tools > [role="tablist"][role] { margin-bottom: 0; }
+.page-tools > .buttons { display: flex; align-items: center; gap: 2px; min-height: 32px; }
+@media (max-width: 1179px) { .page-top h1 { font-size: 27px; } }
+@media (max-width: 599px) { .entry-row { flex-wrap: wrap; gap: 6px 12px; } }

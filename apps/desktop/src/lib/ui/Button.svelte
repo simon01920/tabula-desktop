@@ -7,6 +7,7 @@
 
   type Props = Omit<HTMLButtonAttributes & HTMLAnchorAttributes, "class" | "type" | "children"> & {
     kind?: "primary" | "secondary" | "quiet" | "icon";
+    type?: "button" | "submit";
     icon?: IconName;
     /** Icon buttons have no text: this is their name, and their tooltip. */
     label?: string;
@@ -15,7 +16,7 @@
     href?: string;
     children?: Snippet;
   };
-  let { kind = "secondary", icon, label, reason, href, children, onclick, ...rest }: Props = $props();
+  let { kind = "secondary", type = "button", icon, label, reason, href, children, onclick, ...rest }: Props = $props();
 </script>
 
 {#snippet inside()}
@@ -27,8 +28,8 @@
   <a {...rest} {href} class={["button", kind]} aria-label={label} data-tip={label}>{@render inside()}</a>
 {:else}
   <button
-    type="button"
     {...rest}
+    {type}
     class={["button", kind]}
     aria-label={label}
     data-tip={label}
