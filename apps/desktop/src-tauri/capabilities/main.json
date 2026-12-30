@@ -3,5 +3,15 @@
   "identifier": "main",
   "description": "Main window: only the listed app commands. No core or plugin permissions.",
   "windows": ["main"],
-  "permissions": ["allow-app-info"]
+  "permissions": [
+    "allow-app-info",
+    "allow-today",
+    "allow-timetable-week",
+    "allow-lesson-detail",
+    "allow-tasks",
+    "allow-exams",
+    "allow-absences",
+    "allow-library",
+    "allow-search"
+  ]
 }

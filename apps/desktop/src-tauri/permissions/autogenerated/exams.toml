@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exams"
+description = "Enables the exams command without any pre-configured scope."
+commands.allow = ["exams"]
+
+[[permission]]
+identifier = "deny-exams"
+description = "Denies the exams command without any pre-configured scope."
+commands.deny = ["exams"]

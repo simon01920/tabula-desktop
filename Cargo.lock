@@ -361,6 +361,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "cap"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f125eb85b84a24c36b02ed1d22c9dd8632f53b3cde6e4d23512f94021030003"
+
+[[package]]
 name = "cargo-platform"
 version = "0.3.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1711,10 +1717,12 @@ dependencies = [
  "jiff-core",
  "jiff-static",
  "jiff-tzdb",
+ "jiff-tzdb-platform",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1743,6 +1751,15 @@ name = "jiff-tzdb"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
+
+[[package]]
+name = "jiff-tzdb-platform"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc65b284afcfa8f6cf189c7274c805505314a7ab975c60e1f548bff56525420e"
+dependencies = [
+ "jiff-tzdb",
+]
 
 [[package]]
 name = "jni"
@@ -3266,8 +3283,13 @@ dependencies = [
 name = "tabula-desktop"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.4",
+ "jiff",
  "rfd",
  "serde",
+ "serde_json",
+ "tabula-core",
+ "tabula-store",
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",
@@ -3278,6 +3300,7 @@ dependencies = [
 name = "tabula-notes"
 version = "0.1.0"
 dependencies = [
+ "cap",
  "serde_json",
  "yrs",
 ]

@@ -1,6 +1,11 @@
 mod commands;
+mod state;
+mod tray;
 
-use tauri::{AppHandle, Manager, WebviewWindowBuilder};
+use std::thread;
+
+use state::{AppState, Dev};
+use tauri::{AppHandle, Manager, RunEvent, WebviewWindowBuilder};
 
 const MAIN: &str = "main";
 
@@ -12,6 +17,12 @@ pub fn run() {
             focus_main(app)
         }))
         .setup(|app| {
+            // Before the window, so that no command can arrive without it.
+            let profile = match app.path().app_local_data_dir() {
+                Ok(directory) => directory.join("profile"),
+                Err(error) => fail_to_start(&error),
+            };
+            app.manage(AppState::open(&profile, Dev::from_env()));
             // The window has `"create": false`: created by Tauri itself, a web
             // view failure is a panic that a release build shows to nobody.
             let config = app
@@ -22,14 +33,31 @@ pub fn run() {
                 .find(|window| window.label == MAIN)
                 .ok_or("no main window in tauri.conf.json")?;
             if let Err(error) = WebviewWindowBuilder::from_config(app, config)?.build() {
+                app.state::<AppState>().close();
                 fail_to_start(&error);
             }
+            if tray::is_enabled()
+                && let Err(error) = tray::create(app, focus_main)
+            {
+                // The app works without it.
+                eprintln!("tray: {error}");
+            }
+            let handle = app.handle().clone();
+            thread::spawn(move || handle.state::<AppState>().maintain());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::app_info])
-        .run(tauri::generate_context!());
-    if let Err(error) = result {
-        fail_to_start(&error);
+        .invoke_handler(commands::handler())
+        .build(tauri::generate_context!());
+    match result {
+        // Closing the only window quits, as does Quit in the tray.
+        Ok(app) => app.run(|app, event| {
+            if let RunEvent::Exit = event
+                && let Some(state) = app.try_state::<AppState>()
+            {
+                state.close();
+            }
+        }),
+        Err(error) => fail_to_start(&error),
     }
 }
 

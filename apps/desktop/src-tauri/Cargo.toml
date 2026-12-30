@@ -15,11 +15,18 @@ name = "tabula_desktop_lib"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+getrandom = "0.4"
+jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform", "tzdb-zoneinfo"] }
 rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
-tauri = { version = "2", features = [] }
+tabula-core = { path = "../../../crates/tabula-core" }
+tabula-store = { path = "../../../crates/tabula-store" }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 ts-rs = "12"
+
+[dev-dependencies]
+serde_json = "1"
 
 [lints]
 workspace = true

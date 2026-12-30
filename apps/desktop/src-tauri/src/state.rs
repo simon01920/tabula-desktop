@@ -1,0 +1,359 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//! What every command reads: the store of the profile, its records, the clock and the time zone.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use jiff::{Timestamp, tz::TimeZone};
+use tabula_core::calendar::Calendar;
+use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
+use tabula_store::{Device, Retention, Store, StoreError};
+
+use crate::commands::{CommandError, ErrorCode};
+
+const ZONE_AGE: Duration = Duration::from_secs(5);
+const TEMPORARY: &str = "tabula-fixture-";
+
+/// Development switches. Release builds ignore the environment: always the system clock and the real profile.
+#[derive(Default)]
+pub struct Dev {
+    /// `TABULA_FIXTURE`: a name in `tests/fixtures/mobile-golden`, or `empty`, loaded into a temporary store.
+    pub fixture: Option<String>,
+    /// `TABULA_NOW`: milliseconds since 1970. The clock stands there unless `TABULA_NOW_RUNS` is set.
+    pub now: Option<i64>,
+    pub now_runs: bool,
+    /// `TABULA_TZ`: an IANA name.
+    pub zone: Option<String>,
+}
+
+impl Dev {
+    pub fn from_env() -> Self {
+        if !cfg!(debug_assertions) {
+            return Dev::default();
+        }
+        let var = |name| std::env::var(name).ok().filter(|value| !value.is_empty());
+        Dev {
+            fixture: var("TABULA_FIXTURE"),
+            now: var("TABULA_NOW").and_then(|now| now.parse().ok()),
+            now_runs: var("TABULA_NOW_RUNS").is_some(),
+            zone: var("TABULA_TZ"),
+        }
+    }
+}
+
+pub struct AppState {
+    /// `None` when it could not be opened, and after exit.
+    store: Mutex<Option<Store>>,
+    // shortcut: loaded once, M0 writes nothing; reload after each write when writes exist.
+    data: Result<Database, CommandError>,
+    fixed_now: Option<i64>,
+    now_runs: bool,
+    started: Instant,
+    zone_override: Option<String>,
+    zone_read: Mutex<Instant>,
+    /// The directory of a fixture run, removed on exit.
+    temporary: Option<PathBuf>,
+}
+
+impl AppState {
+    /// `profile` is used unless `dev` names a fixture. A store that cannot be opened is not fatal: every command then
+    /// answers with the reason.
+    pub fn open(profile: &Path, dev: Dev) -> Self {
+        if cfg!(debug_assertions) {
+            remove_stale(&std::env::temp_dir(), Duration::from_secs(24 * 60 * 60));
+        }
+        let temporary = dev
+            .fixture
+            .as_ref()
+            .map(|_| std::env::temp_dir().join(format!("{TEMPORARY}{}", std::process::id())));
+        let dir = temporary.as_deref().unwrap_or(profile);
+        let opened = open_store(dir, dev.fixture.as_deref()).and_then(|store| {
+            let data = store.load().map_err(store_error)?;
+            Ok((store, data))
+        });
+        let (store, data) = match opened {
+            Ok((store, data)) => (Some(store), Ok(data)),
+            Err(error) => (None, Err(error)),
+        };
+        AppState {
+            store: Mutex::new(store),
+            data,
+            fixed_now: dev.now,
+            now_runs: dev.now_runs,
+            started: Instant::now(),
+            zone_override: dev.zone,
+            zone_read: Mutex::new(Instant::now()),
+            temporary,
+        }
+    }
+
+    pub fn data(&self) -> Result<&Database, CommandError> {
+        self.data.as_ref().map_err(Clone::clone)
+    }
+
+    pub fn store(&self) -> MutexGuard<'_, Option<Store>> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Milliseconds since 1970.
+    pub fn now(&self) -> i64 {
+        let millis = |duration: Duration| i64::try_from(duration.as_millis()).unwrap_or(i64::MAX);
+        match self.fixed_now {
+            Some(now) if self.now_runs => now.saturating_add(millis(self.started.elapsed())),
+            Some(now) => now,
+            None => SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, millis),
+        }
+    }
+
+    /// Made anew for every question, so that a change of the system's zone counts.
+    pub fn calendar(&self) -> Calendar {
+        let settings = self.data.as_ref().ok().map(|data| &data.settings);
+        let fixed = settings.and_then(|settings| match &settings.time_zone_mode {
+            TimeZoneMode::Fixed { identifier } => Some(identifier.as_str()),
+            _ => None,
+        });
+        let name = self.zone_override.as_deref().or(fixed);
+        self.forget_system_zone();
+        // shortcut: the locale's first weekday is taken to be Monday; read it from the OS when the settings screen comes.
+        let first = settings.and_then(|settings| settings.week_start_override);
+        calendar(zone(name), first.unwrap_or(Weekday::Monday))
+    }
+
+    /// `jiff` keeps the system's zone for five minutes; here a change counts after [`ZONE_AGE`].
+    fn forget_system_zone(&self) {
+        let mut read = self
+            .zone_read
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if read.elapsed() >= ZONE_AGE {
+            jiff::tz::reset_system_time_zone_cache();
+            *read = Instant::now();
+        }
+    }
+
+    /// Indexes what waits for the search, then does the idle work of the store README.
+    pub fn maintain(&self) {
+        loop {
+            let done = match self.store().as_mut() {
+                Some(store) => store.catch_up_search(),
+                None => return,
+            };
+            match done {
+                Ok(true) => break,
+                Ok(false) => thread::yield_now(),
+                Err(error) => return log(&error),
+            }
+        }
+        if self.temporary.is_some() {
+            return;
+        }
+        // shortcut: "idle" is one minute after the start; watch for input when the app can write.
+        thread::sleep(Duration::from_secs(60));
+        let reader = match self.store().as_ref() {
+            Some(store) if store.check_is_due() => store.reader().ok(),
+            _ => None,
+        };
+        let checked = reader.map(|reader| reader.check());
+        if let Some(store) = self.store().as_ref() {
+            if let Some(Err(error)) = checked {
+                log(&error);
+                if matches!(error, StoreError::SearchIndex(_))
+                    && let Err(error) = store.repair_at_next_start()
+                {
+                    log(&error);
+                }
+            }
+            if let Err(error) = store.daily_backup(&Retention::default(), self.now()) {
+                log(&error);
+            }
+        }
+    }
+
+    /// Closes the store, so that the next start does not count as one after a crash.
+    pub fn close(&self) {
+        drop(self.store().take());
+        if let Some(dir) = &self.temporary {
+            // Best effort: it lies in the temporary directory.
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
+pub fn zone(name: Option<&str>) -> TimeZone {
+    name.and_then(|name| TimeZone::get(name).ok())
+        .unwrap_or_else(TimeZone::system)
+}
+
+pub fn calendar(zone: TimeZone, first_weekday: Weekday) -> Calendar {
+    let offset = move |seconds| match Timestamp::from_second(seconds) {
+        Ok(instant) => zone.to_offset(instant).seconds(),
+        Err(_) => 0,
+    };
+    Calendar::new(offset, first_weekday)
+}
+
+/// Only debug builds hold the path of the repository.
+#[cfg(not(debug_assertions))]
+pub fn fixture(_name: &str) -> Result<Database, CommandError> {
+    Err(CommandError::new(
+        ErrorCode::InvalidArgument,
+        "Unknown fixture.",
+    ))
+}
+
+#[cfg(debug_assertions)]
+pub fn fixture(name: &str) -> Result<Database, CommandError> {
+    let invalid = || CommandError::new(ErrorCode::InvalidArgument, "Unknown fixture.");
+    if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err(invalid());
+    }
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tests/fixtures/mobile-golden")
+        .join(format!("{name}.database.json"));
+    let bytes = std::fs::read(path).map_err(|_| invalid())?;
+    Database::open(&bytes).map_err(|_| invalid())
+}
+
+/// The exact form of a fixture run's folder: the prefix and the process ID.
+fn is_fixture_folder(name: &str) -> bool {
+    name.strip_prefix(TEMPORARY)
+        .is_some_and(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
+/// Removes what killed fixture runs left in `directory`: stores older than `age` that no instance holds.
+fn remove_stale(directory: &Path, age: Duration) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        // Before anything is opened: the lock of another program's store must never be taken, even briefly.
+        if !is_fixture_folder(&entry.file_name().to_string_lossy()) {
+            continue;
+        }
+        let modified = entry.metadata().and_then(|data| data.modified());
+        let is_old = modified.is_ok_and(|time| time.elapsed().is_ok_and(|elapsed| elapsed >= age));
+        // The lock of `tabula-store`: taken while a store is open.
+        let lock = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .open(entry.path().join("tabula.lock"));
+        let is_held = lock.is_ok_and(|file| file.try_lock().is_err());
+        if is_old && !is_held {
+            // Best effort: it lies in the temporary directory.
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
+fn open_store(dir: &Path, name: Option<&str>) -> Result<Store, CommandError> {
+    let unavailable = || {
+        CommandError::new(
+            ErrorCode::StorageUnavailable,
+            "The data could not be opened.",
+        )
+    };
+    let records = name
+        .filter(|name| *name != "empty")
+        .map(fixture)
+        .transpose()?;
+    std::fs::create_dir_all(dir).map_err(|_| unavailable())?;
+    let mut random = [0; 24];
+    getrandom::fill(&mut random).map_err(|_| unavailable())?;
+    let (id, node) = random.split_at(16);
+    let device = Device {
+        id: Uuid::from_random(id.try_into().map_err(|_| unavailable())?),
+        hlc_node: u64::from_le_bytes(node.try_into().map_err(|_| unavailable())?),
+    };
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
+    let mut store = Store::open(dir, device, now).map_err(store_error)?;
+    if let Some(records) = records {
+        store.import(&records, now).map_err(store_error)?;
+    }
+    Ok(store)
+}
+
+/// The store's own texts can name files, so the interface gets its own.
+pub fn store_error(error: StoreError) -> CommandError {
+    log(&error);
+    let (code, message) = match error {
+        StoreError::Damaged(_) => (ErrorCode::StorageDamaged, "The data file is damaged."),
+        StoreError::Missing => (ErrorCode::StorageMissing, "The data file is missing."),
+        StoreError::InUse => (ErrorCode::StorageInUse, "The data is already open."),
+        StoreError::NewerSchema { .. } => (
+            ErrorCode::StorageNewer,
+            "The data was written by a newer version of the app.",
+        ),
+        StoreError::OlderFile { .. } => (
+            ErrorCode::StorageOlderFile,
+            "The data file is older than the last one saved.",
+        ),
+        _ => (ErrorCode::StorageUnavailable, "The data could not be read."),
+    };
+    CommandError::new(code, message)
+}
+
+/// Debug builds only: the text can hold a path.
+fn log(error: &StoreError) {
+    if cfg!(debug_assertions) {
+        eprintln!("store: {error}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_old_fixture_stores_that_nobody_holds_are_removed() {
+        let root = std::env::temp_dir().join(format!("tabula-stale-{}", std::process::id()));
+        let make = |name: &str| {
+            let directory = root.join(name);
+            std::fs::create_dir_all(&directory).expect("directory");
+            std::fs::write(directory.join("tabula.lock"), "").expect("lock file");
+            directory
+        };
+        let (left, held) = (make("tabula-fixture-1"), make("tabula-fixture-2"));
+        // Not the app's own: the name is checked before a lock file is touched.
+        let others = [
+            "x",
+            "tabula-fixture-",
+            "tabula-fixture-abc",
+            "tabula-fixture-123x",
+        ]
+        .map(make);
+        let lock = std::fs::File::options()
+            .write(true)
+            .open(held.join("tabula.lock"))
+            .expect("open");
+        lock.try_lock().expect("lock");
+
+        remove_stale(&root, Duration::from_secs(3600));
+        assert!(left.exists(), "too young");
+        remove_stale(&root, Duration::ZERO);
+        assert!(!left.exists() && held.exists());
+        assert!(others.iter().all(|directory| directory.exists()));
+        drop(lock);
+        std::fs::remove_dir_all(&root).expect("clear");
+    }
+
+    #[test]
+    fn only_the_prefix_and_digits_name_a_fixture_folder() {
+        assert!(is_fixture_folder("tabula-fixture-123"));
+        for name in [
+            "x",
+            "tabula-stale-1",
+            "tabula-fixture-",
+            "tabula-fixture-abc",
+            "tabula-fixture-123x",
+            "a-tabula-fixture-1",
+        ] {
+            assert!(!is_fixture_folder(name), "{name}");
+        }
+    }
+}

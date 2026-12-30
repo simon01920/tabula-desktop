@@ -45,7 +45,21 @@ Run from the repository root (in Git Bash, `export PATH="$HOME/.cargo/bin:$PATH"
 | All merge gates | `bash scripts/gates.sh` (see [TESTING.md](TESTING.md)) |
 | Local Supabase | **PLANNED** (needs Docker; decide at M3) |
 
-**Adding a command:** the Rust function (`src-tauri/src/commands.rs`), its name in `src-tauri/build.rs` and in the handler list in `lib.rs`, `allow-<name>` in `src-tauri/capabilities/`, and a wrapper in `src/lib/commands.ts`.
+**Adding a command:** add it to the `commands!` list in `src-tauri/src/commands/mod.rs`, to `src-tauri/build.rs`, as `allow-<name>` in `src-tauri/capabilities/main.json`, and as a wrapper in `src/lib/commands.ts`. One test fails if any of the four is missing or out of date.
+
+**Running with sample data (debug builds only; the switches do not exist in release builds).** Close any running instance first: the app is single-instance.
+
+| Variable | Effect |
+|---|---|
+| `TABULA_FIXTURE` | `secondary`, `university`, another name in `tests/fixtures/mobile-golden`, or `empty`: loads that data into a temporary store. The real profile is never opened |
+| `TABULA_NOW` | Milliseconds since 1970. The clock stands at that instant; with `TABULA_NOW_RUNS=1` it advances from there |
+| `TABULA_TZ` | A time-zone name such as `Europe/Bratislava` |
+
+The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
+
+**Checking the interface in the running app (Windows):** `node apps/desktop/tests/render-check.mjs` after a debug build. It is not part of `scripts/gates.sh`.
+
+**Before changing schedule, task, exam or reminder logic in `crates/tabula-core`:** run `tools/core-compare` (see its README). It compares the Rust core with the mobile core on random school data and never runs automatically.
 
 **App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it before M4: it fixes the data folder and the updater identity.
 
