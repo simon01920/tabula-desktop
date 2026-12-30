@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#![doc = include_str!("../README.md")]
+mod backup;
+mod error;
+mod files;
+mod schema;
+mod search;
+mod store;
+
+pub use backup::{BackupFile, Reason, Retention, backups, newest_good_backup, restore};
+pub use error::{Result, StoreError};
+pub use search::{Hit, SearchResults};
+pub use store::{Change, Device, Reader, Store};

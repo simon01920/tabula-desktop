@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//! The files of a profile: the lock, and how a finished database gets into place.
+//!
+//! A database is always built under a temporary name. Renaming it to `ready.db` is the commit point; from then on
+//! every start finishes the replacement. `tabula.db` itself is therefore never half made.
+
+use std::fs::{self, File, TryLockError};
+use std::io::{Read, Seek, Write};
+use std::path::{Path, PathBuf};
+
+use rusqlite::Connection;
+
+use crate::backup;
+use crate::error::{Result, StoreError};
+use crate::store::FILE;
+
+const LOCK: &str = "tabula.lock";
+const BUILDING: &str = "building.tmp";
+const READY: &str = "ready.db";
+const SET_ASIDE: &str = "set-aside";
+/// A database and the files SQLite puts beside it. The database is first: see `finish_replacement`.
+const SUFFIXES: [&str; 4] = ["", "-wal", "-shm", "-journal"];
+
+/// Held by the one writer of a directory. The file also says what the database must at least contain, so that an
+/// older copy put in its place is noticed.
+pub(crate) struct Lock(File);
+
+impl Lock {
+    pub(crate) fn take(dir: &Path) -> Result<Self> {
+        fs::create_dir_all(dir)?;
+        let mut options = File::options();
+        options.read(true).write(true).create(true).truncate(false);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            // FILE_SHARE_READ | FILE_SHARE_WRITE: nobody can delete or rename the file while it is open.
+            options.share_mode(1 | 2);
+        }
+        let file = options.open(dir.join(LOCK))?;
+        match file.try_lock() {
+            Ok(()) => Ok(Lock(file)),
+            Err(TryLockError::WouldBlock) => Err(StoreError::InUse),
+            Err(TryLockError::Error(error)) => Err(error.into()),
+        }
+    }
+
+    /// Refuses to go on when the lock file was deleted or replaced, because another writer may then hold a new one.
+    /// Windows does not let that happen.
+    #[cfg(unix)]
+    pub(crate) fn require_in_place(&self, dir: &Path) -> Result<()> {
+        use std::os::unix::fs::MetadataExt;
+        let mine = self.0.metadata()?;
+        match fs::metadata(dir.join(LOCK)) {
+            Ok(there) if (there.dev(), there.ino()) == (mine.dev(), mine.ino()) => Ok(()),
+            _ => Err(StoreError::InUse),
+        }
+    }
+    #[cfg(not(unix))]
+    pub(crate) fn require_in_place(&self, _dir: &Path) -> Result<()> {
+        Ok(())
+    }
+
+    /// Number of batches written, and whether the next start has to check the whole file. Unreadable = (0, true).
+    pub(crate) fn state(&self) -> Result<(i64, bool)> {
+        let mut bytes = Vec::new();
+        (&self.0).rewind()?;
+        (&self.0).take(64).read_to_end(&mut bytes)?;
+        let text = String::from_utf8_lossy(&bytes);
+        let state = text
+            .trim_end()
+            .split_once(' ')
+            .and_then(|(writes, check)| Some((writes.parse().ok()?, check != "0")));
+        Ok(state.unwrap_or((0, true)))
+    }
+
+    /// Always the same length, so one state replaces the other in a single write.
+    pub(crate) fn set_state(&self, writes: i64, check: bool) -> Result<()> {
+        (&self.0).rewind()?;
+        let line = format!("{writes:020} {}\n", u8::from(check));
+        Ok((&self.0).write_all(line.as_bytes())?)
+    }
+
+    pub(crate) fn request_check(&self) -> Result<()> {
+        self.set_state(self.state()?.0, true)
+    }
+}
+
+pub(crate) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    name.into()
+}
+
+fn remove_database(path: &Path) -> Result<()> {
+    for suffix in SUFFIXES {
+        let path = with_suffix(path, suffix);
+        if path.try_exists()? {
+            fs::remove_file(path)?;
+        }
+    }
+    Ok(())
+}
+
+/// Closes a new database and flushes its one file.
+pub(crate) fn close(conn: Connection, path: &Path) -> Result<()> {
+    conn.close().map_err(|(_, error)| error)?;
+    Ok(File::options().write(true).open(path)?.sync_all()?)
+}
+
+/// Makes renames survive a power cut. Windows has no such call for folders.
+fn sync_folder(_dir: &Path) -> Result<()> {
+    #[cfg(unix)]
+    File::open(_dir)?.sync_all()?;
+    Ok(())
+}
+
+/// Replaces the database by the one `build` writes to the given path and closes. Until that is complete, nothing
+/// changes.
+pub(crate) fn replace(
+    dir: &Path,
+    lock: &Lock,
+    now_ms: i64,
+    build: impl FnOnce(&Path) -> Result<()>,
+) -> Result<()> {
+    let building = dir.join(BUILDING);
+    remove_database(&building)?;
+    build(&building).inspect_err(|_| {
+        // The first error is the one to report; the next build removes what is left.
+        let _ = remove_database(&building);
+    })?;
+    fs::rename(building, dir.join(READY))?;
+    sync_folder(dir)?;
+    finish_replacement(dir, lock, now_ms).inspect_err(|_| {
+        // The old database is still in place (a reader may hold it): the caller hears of a failure, so a later
+        // start must not carry it out after all.
+        if dir.join(FILE).exists() {
+            let _ = fs::remove_file(dir.join(READY));
+        }
+    })
+}
+
+/// Puts `ready.db` into place, if there is one. Can be repeated after an interruption at any step.
+pub(crate) fn finish_replacement(dir: &Path, lock: &Lock, now_ms: i64) -> Result<()> {
+    let ready = dir.join(READY);
+    if !ready.try_exists()? {
+        return Ok(());
+    }
+    // The database goes first and the new one comes last, so neither ever stands beside the WAL or the journal of
+    // the other.
+    let mut aside = None;
+    for suffix in SUFFIXES {
+        let name = format!("{FILE}{suffix}");
+        if dir.join(&name).try_exists()? {
+            if aside.is_none() {
+                aside = Some(new_set_aside(dir, now_ms)?);
+            }
+            if let Some(aside) = &aside {
+                fs::rename(dir.join(&name), aside.join(&name))?;
+            }
+        }
+    }
+    lock.set_state(0, false)?;
+    fs::rename(ready, dir.join(FILE))?;
+    sync_folder(dir)
+}
+
+fn new_set_aside(dir: &Path, now_ms: i64) -> Result<PathBuf> {
+    let folder = dir.join(SET_ASIDE);
+    let mut number = now_ms.max(0);
+    while folder.join(number.to_string()).try_exists()? {
+        number += 1;
+    }
+    let folder = folder.join(number.to_string());
+    fs::create_dir_all(&folder)?;
+    Ok(folder)
+}
+
+/// Rolls back what an interrupted process left in a rollback journal, which a read-only connection cannot do. Only
+/// the change to WAL mode uses one. A copy of both files is kept first.
+pub(crate) fn recover_journal(dir: &Path, now_ms: i64) -> Result<()> {
+    let database = dir.join(FILE);
+    let journal = with_suffix(&database, "-journal");
+    if !database.try_exists()? || !journal.try_exists()? {
+        return Ok(());
+    }
+    let aside = new_set_aside(dir, now_ms)?;
+    for path in [&database, &journal] {
+        if let Some(name) = path.file_name() {
+            fs::copy(path, aside.join(name))?;
+        }
+    }
+    let conn = Connection::open(&database)?;
+    // Any read triggers the rollback. Damage is reported by the checks that follow.
+    let _ = conn.query_row("SELECT count(*) FROM sqlite_schema", [], |_| Ok(()));
+    drop(conn);
+    if journal.try_exists()? {
+        fs::remove_file(journal)?;
+    }
+    Ok(())
+}
+
+/// Whether the last writer did not close the database: SQLite removes the WAL when it is closed.
+pub(crate) fn was_interrupted(dir: &Path) -> bool {
+    let wal = with_suffix(&dir.join(FILE), "-wal");
+    fs::metadata(wal).is_ok_and(|wal| wal.len() > 0)
+}
+
+/// Whether there was a database with content, asked when it is missing or has no tables.
+pub(crate) fn had_data(dir: &Path, lock: &Lock) -> Result<bool> {
+    let database = dir.join(FILE);
+    Ok(!backup::backups(dir)?.is_empty()
+        || lock.state()?.0 > 0
+        || (!database.try_exists()? && with_suffix(&database, "-wal").try_exists()?))
+}
