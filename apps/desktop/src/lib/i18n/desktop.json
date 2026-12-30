@@ -1,0 +1,131 @@
+{
+ "error.load": {
+  "en": "The data could not be read.",
+  "sk": "Údaje sa nepodarilo načítať."
+ },
+ "nav.label": {
+  "en": "Views",
+  "sk": "Zobrazenia"
+ },
+ "nav.language": {
+  "en": "Language",
+  "sk": "Jazyk"
+ },
+ "today.header.break": {
+  "en": "Break or free period",
+  "sk": "Prestávka alebo voľná hodina"
+ },
+ "today.left": {
+  "en": "%@ left",
+  "sk": "Zostáva %@"
+ },
+ "today.startsIn": {
+  "en": "in %@",
+  "sk": "o %@"
+ },
+ "today.due.none": {
+  "en": "Nothing is due today.",
+  "sk": "Na dnes nič nie je."
+ },
+ "today.due.all": {
+  "en": {
+   "one": "Show all (%lld)",
+   "other": "Show all (%lld)"
+  },
+  "sk": {
+   "other": "Zobraziť všetky (%lld)"
+  }
+ },
+ "timetable.view.list": {
+  "en": "List",
+  "sk": "Zoznam"
+ },
+ "timetable.view.label": {
+  "en": "View",
+  "sk": "Zobrazenie"
+ },
+ "timetable.turn": {
+  "en": "Swap days and periods",
+  "sk": "Vymeniť dni a hodiny"
+ },
+ "tasks.repeats": {
+  "en": "Repeats",
+  "sk": "Opakuje sa"
+ },
+ "tasks.subtasks": {
+  "en": "Subtasks: %lld of %lld",
+  "sk": "Podúlohy: %lld z %lld"
+ },
+ "absences.empty.off": {
+  "en": "Absence tracking is switched off.",
+  "sk": "Sledovanie absencií je vypnuté."
+ },
+ "absences.empty.none": {
+  "en": "No absences in this period.",
+  "sk": "V tomto období nie sú žiadne absencie."
+ },
+ "absences.line.under": {
+  "en": "%lld of %lld · %lld left",
+  "sk": "%lld z %lld · zostáva %lld"
+ },
+ "absences.untracked": {
+  "en": {
+   "one": "%lld absence is not tracked.",
+   "other": "%lld absences are not tracked."
+  },
+  "sk": {
+   "one": "%lld absencia sa nesleduje.",
+   "few": "%lld absencie sa nesledujú.",
+   "many": "%lld absencie sa nesleduje.",
+   "other": "%lld absencií sa nesleduje."
+  }
+ },
+ "absences.cancelled": {
+  "en": {
+   "one": "%lld record is for a lesson that was cancelled later.",
+   "other": "%lld records are for lessons that were cancelled later."
+  },
+  "sk": {
+   "one": "%lld záznam patrí k neskôr zrušenej hodine.",
+   "few": "%lld záznamy patria k neskôr zrušeným hodinám.",
+   "many": "%lld záznamu patrí k neskôr zrušeným hodinám.",
+   "other": "%lld záznamov patrí k neskôr zrušeným hodinám."
+  }
+ },
+ "error.storageDamaged": {
+  "en": "The data file is damaged.",
+  "sk": "Dátový súbor je poškodený."
+ },
+ "error.storageMissing": {
+  "en": "The data file is missing.",
+  "sk": "Dátový súbor chýba."
+ },
+ "error.storageInUse": {
+  "en": "The data is already open.",
+  "sk": "Údaje sú už otvorené."
+ },
+ "error.storageNewer": {
+  "en": "The data was written by a newer version of the app.",
+  "sk": "Údaje zapísala novšia verzia aplikácie."
+ },
+ "error.storageOlderFile": {
+  "en": "The data file is older than the last one saved.",
+  "sk": "Dátový súbor je starší než posledný uložený."
+ },
+ "error.storageUnavailable": {
+  "en": "The data could not be read.",
+  "sk": "Údaje sa nepodarilo načítať."
+ },
+ "error.searchUnavailable": {
+  "en": "Search is not available.",
+  "sk": "Vyhľadávanie nie je dostupné."
+ },
+ "error.notFound": {
+  "en": "This item no longer exists.",
+  "sk": "Táto položka už neexistuje."
+ },
+ "error.invalidArgument": {
+  "en": "The app could not handle this request.",
+  "sk": "Aplikácia nedokázala túto požiadavku spracovať."
+ }
+}

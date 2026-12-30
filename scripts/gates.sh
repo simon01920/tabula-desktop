@@ -3,6 +3,8 @@
 # missing tool is a failure.
 #   scripts/gates.sh                  all gates
 #   scripts/gates.sh frontend rust    only the named groups
+#   Not part of the gates (Windows only, launches the debug app):
+#   (cd apps/desktop && pnpm tauri build --debug --no-bundle && node tests/render-check.mjs)
 #   CARGO_SCOPE="-p tabula-desktop" scripts/gates.sh   narrow format, Clippy and tests while iterating
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -35,6 +37,7 @@ frontend() {
   step pnpm install --frozen-lockfile
   step pnpm lint
   step pnpm check
+  step node --test apps/desktop/tests/*.test.ts
   step pnpm build
 }
 

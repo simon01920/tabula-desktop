@@ -1,0 +1,574 @@
+{
+ "absences.line.count": {
+  "en": {
+   "one": "%lld absence",
+   "other": "%lld absences"
+  },
+  "sk": {
+   "few": "%lld absencie",
+   "many": "%lld absencie",
+   "one": "%lld absencia",
+   "other": "%lld absencií"
+  }
+ },
+ "absences.line.missed": {
+  "en": {
+   "one": "%lld missed lesson",
+   "other": "%lld missed lessons"
+  },
+  "sk": {
+   "few": "%lld vymeškané hodiny",
+   "many": "%lld vymeškanej hodiny",
+   "one": "%lld vymeškaná hodina",
+   "other": "%lld vymeškaných hodín"
+  }
+ },
+ "absences.line.over": {
+  "en": "%1$lld of %2$lld · %3$lld over",
+  "sk": "%1$lld z %2$lld · o %3$lld nad limit"
+ },
+ "absences.line.reached": {
+  "en": "%1$lld of %2$lld · allowance reached",
+  "sk": "%1$lld z %2$lld · limit dosiahnutý"
+ },
+ "absences.period.footer": {
+  "en": "Period: %@",
+  "sk": "Obdobie: %@"
+ },
+ "absences.period.range": {
+  "en": "%1$@ – %2$@",
+  "sk": "%1$@ – %2$@"
+ },
+ "exams.detail.topics": {
+  "en": "Topics",
+  "sk": "Témy"
+ },
+ "exams.empty.detail": {
+  "en": "Upcoming exams you add will appear here, with a countdown.",
+  "sk": "Tu sa zobrazia nadchádzajúce skúšky, ktoré pridáte, aj s odpočtom."
+ },
+ "exams.empty.history.detail": {
+  "en": "Exams that are completed or in the past will appear here.",
+  "sk": "Dokončené alebo minulé skúšky sa zobrazia tu."
+ },
+ "exams.empty.upcoming.title": {
+  "en": "No upcoming exams",
+  "sk": "Žiadne nadchádzajúce skúšky"
+ },
+ "exams.kind.final": {
+  "en": "Final exam",
+  "sk": "Záverečná skúška"
+ },
+ "exams.kind.midterm": {
+  "en": "Midterm",
+  "sk": "Polsemestrálna skúška"
+ },
+ "exams.kind.oral": {
+  "en": "Oral exam",
+  "sk": "Ústna skúška"
+ },
+ "exams.kind.practical": {
+  "en": "Practical exam",
+  "sk": "Praktická skúška"
+ },
+ "exams.kind.quiz": {
+  "en": "Quiz",
+  "sk": "Kvíz"
+ },
+ "exams.kind.test": {
+  "en": "Test",
+  "sk": "Test"
+ },
+ "exams.kind.written": {
+  "en": "Written exam",
+  "sk": "Písomná skúška"
+ },
+ "exams.next.title": {
+  "en": "Next exam",
+  "sk": "Najbližšia skúška"
+ },
+ "exams.period.derived": {
+  "en": "Exam period",
+  "sk": "Skúškové obdobie"
+ },
+ "exams.segment.history": {
+  "en": "History",
+  "sk": "História"
+ },
+ "exams.segment.label": {
+  "en": "Show",
+  "sk": "Zobraziť"
+ },
+ "exams.segment.upcoming": {
+  "en": "Upcoming",
+  "sk": "Nadchádzajúce"
+ },
+ "exams.status.done": {
+  "en": "Completed",
+  "sk": "Dokončené"
+ },
+ "exams.title": {
+  "en": "Exams",
+  "sk": "Skúšky"
+ },
+ "exams.week.of": {
+  "en": "Week of %@",
+  "sk": "Týždeň od %@"
+ },
+ "grades.count": {
+  "en": {
+   "one": "%lld grade",
+   "other": "%lld grades"
+  },
+  "sk": {
+   "few": "%lld známky",
+   "many": "%lld známky",
+   "one": "%lld známka",
+   "other": "%lld známok"
+  }
+ },
+ "grades.empty.message": {
+  "en": "Add your grades to see the average of each subject.",
+  "sk": "Pridajte známky a uvidíte priemer z každého predmetu."
+ },
+ "grades.empty.period": {
+  "en": "No grades in this period.",
+  "sk": "V tomto období nie sú žiadne známky."
+ },
+ "grades.overall": {
+  "en": "Overall Average",
+  "sk": "Celkový priemer"
+ },
+ "grades.period": {
+  "en": "Period",
+  "sk": "Obdobie"
+ },
+ "grades.period.all": {
+  "en": "All",
+  "sk": "Všetko"
+ },
+ "grades.period.schoolYear": {
+  "en": "School Year",
+  "sk": "Školský rok"
+ },
+ "grades.period.term": {
+  "en": "This Term",
+  "sk": "Toto obdobie"
+ },
+ "grades.title": {
+  "en": "Grades",
+  "sk": "Známky"
+ },
+ "grades.untitled": {
+  "en": "Grade",
+  "sk": "Známka"
+ },
+ "grades.weight": {
+  "en": "Weight %@",
+  "sk": "Váha %@"
+ },
+ "lesson.badge.absent": {
+  "en": "Absent",
+  "sk": "Absencia"
+ },
+ "lesson.badge.exam": {
+  "en": "Exam",
+  "sk": "Skúška"
+ },
+ "lesson.badge.tasks": {
+  "en": {
+   "one": "%lld task",
+   "other": "%lld tasks"
+  },
+  "sk": {
+   "few": "%lld úlohy",
+   "many": "%lld úlohy",
+   "one": "%lld úloha",
+   "other": "%lld úloh"
+  }
+ },
+ "lesson.status.added": {
+  "en": "Extra lesson",
+  "sk": "Mimoriadna hodina"
+ },
+ "lesson.status.cancelled": {
+  "en": "Canceled",
+  "sk": "Zrušená"
+ },
+ "lesson.status.modified": {
+  "en": "Changed",
+  "sk": "Zmenená"
+ },
+ "lessonType.lab": {
+  "en": "Lab",
+  "sk": "Laboratórium"
+ },
+ "lessonType.lecture": {
+  "en": "Lecture",
+  "sk": "Prednáška"
+ },
+ "lessonType.seminar": {
+  "en": "Seminar",
+  "sk": "Seminár"
+ },
+ "lessonType.tutorial": {
+  "en": "Tutorial",
+  "sk": "Konzultácia"
+ },
+ "now.marker": {
+  "en": "Now",
+  "sk": "Teraz"
+ },
+ "schedule.change.bringListChanged": {
+  "en": "Bring list changed",
+  "sk": "Zmenený zoznam vecí"
+ },
+ "schedule.change.buildingChanged": {
+  "en": "Building changed",
+  "sk": "Zmenená budova"
+ },
+ "schedule.change.lessonTypeChanged": {
+  "en": "Lesson type changed",
+  "sk": "Zmenený typ hodiny"
+ },
+ "schedule.change.notesChanged": {
+  "en": "Notes changed",
+  "sk": "Zmenené poznámky"
+ },
+ "schedule.change.roomChanged": {
+  "en": "Room changed",
+  "sk": "Zmenená učebňa"
+ },
+ "schedule.change.subjectChanged": {
+  "en": "Substitute subject",
+  "sk": "Suplovaný predmet"
+ },
+ "schedule.change.teacherChanged": {
+  "en": "Substitute teacher",
+  "sk": "Suplujúci učiteľ"
+ },
+ "schedule.change.timeChanged": {
+  "en": "Time changed",
+  "sk": "Zmenený čas"
+ },
+ "settings.absences.title": {
+  "en": "Absences",
+  "sk": "Absencie"
+ },
+ "shell.tab.timetable": {
+  "en": "Timetable",
+  "sk": "Rozvrh"
+ },
+ "shell.tab.today": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "tasks.due.tomorrow": {
+  "en": "Tomorrow",
+  "sk": "Zajtra"
+ },
+ "tasks.empty.allDone.title": {
+  "en": "All caught up",
+  "sk": "Všetko hotové"
+ },
+ "tasks.empty.detail": {
+  "en": "Homework, assignments and to-dos you add will appear here.",
+  "sk": "Tu sa zobrazia domáce úlohy, zadania a úlohy, ktoré pridáte."
+ },
+ "tasks.empty.filtered.title": {
+  "en": "No tasks for this subject",
+  "sk": "Žiadne úlohy pre tento predmet"
+ },
+ "tasks.field.priority": {
+  "en": "Priority",
+  "sk": "Priorita"
+ },
+ "tasks.filter.all": {
+  "en": "All Subjects",
+  "sk": "Všetky predmety"
+ },
+ "tasks.filter.showCompleted": {
+  "en": "Show Completed",
+  "sk": "Zobraziť hotové"
+ },
+ "tasks.filter.title": {
+  "en": "Subject",
+  "sk": "Predmet"
+ },
+ "tasks.filter.type": {
+  "en": "Type",
+  "sk": "Typ"
+ },
+ "tasks.filter.type.all": {
+  "en": "All Types",
+  "sk": "Všetky typy"
+ },
+ "tasks.kind.assignment": {
+  "en": "Assignment",
+  "sk": "Zadanie"
+ },
+ "tasks.kind.homework": {
+  "en": "Homework",
+  "sk": "Domáca úloha"
+ },
+ "tasks.kind.study": {
+  "en": "Revision",
+  "sk": "Učenie"
+ },
+ "tasks.kind.todo": {
+  "en": "To-do",
+  "sk": "Úloha"
+ },
+ "tasks.priority.high": {
+  "en": "High",
+  "sk": "Vysoká"
+ },
+ "tasks.priority.low": {
+  "en": "Low",
+  "sk": "Nízka"
+ },
+ "tasks.priority.normal": {
+  "en": "Normal",
+  "sk": "Bežná"
+ },
+ "tasks.priority.urgent": {
+  "en": "Urgent",
+  "sk": "Naliehavá"
+ },
+ "tasks.section.completed": {
+  "en": "Completed",
+  "sk": "Hotová"
+ },
+ "tasks.section.count": {
+  "en": {
+   "one": "%lld task",
+   "other": "%lld tasks"
+  },
+  "sk": {
+   "few": "%lld úlohy",
+   "many": "%lld úlohy",
+   "one": "%lld úloha",
+   "other": "%lld úloh"
+  }
+ },
+ "tasks.section.later": {
+  "en": "Later",
+  "sk": "Neskôr"
+ },
+ "tasks.section.noDate": {
+  "en": "No date",
+  "sk": "Bez dátumu"
+ },
+ "tasks.section.overdue": {
+  "en": "Overdue",
+  "sk": "Po termíne"
+ },
+ "tasks.section.thisWeek": {
+  "en": "This week",
+  "sk": "Tento týždeň"
+ },
+ "tasks.section.today": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "tasks.section.tomorrow": {
+  "en": "Tomorrow",
+  "sk": "Zajtra"
+ },
+ "tasks.title": {
+  "en": "Tasks",
+  "sk": "Úlohy"
+ },
+ "timetable.cycle.namedWeek": {
+  "en": "Week %@",
+  "sk": "Týždeň %@"
+ },
+ "timetable.cycle.numberedDay": {
+  "en": "Day %lld",
+  "sk": "Deň %lld"
+ },
+ "timetable.cycle.numberedWeek": {
+  "en": "Week %lld",
+  "sk": "Týždeň %lld"
+ },
+ "timetable.day.cancelled": {
+  "en": "Lessons canceled",
+  "sk": "Hodiny zrušené"
+ },
+ "timetable.day.noLessons": {
+  "en": "No lessons",
+  "sk": "Žiadne hodiny"
+ },
+ "timetable.detail.field.bringList": {
+  "en": "Bring",
+  "sk": "Priniesť"
+ },
+ "timetable.detail.field.building": {
+  "en": "Building",
+  "sk": "Budova"
+ },
+ "timetable.detail.field.lessonType": {
+  "en": "Type",
+  "sk": "Typ"
+ },
+ "timetable.detail.field.notes": {
+  "en": "Notes",
+  "sk": "Poznámky"
+ },
+ "timetable.detail.field.room": {
+  "en": "Room",
+  "sk": "Učebňa"
+ },
+ "timetable.detail.field.teacher": {
+  "en": "Teacher",
+  "sk": "Učiteľ"
+ },
+ "timetable.detail.period": {
+  "en": "Period %lld",
+  "sk": "%lld. hodina"
+ },
+ "timetable.detail.tasks": {
+  "en": "Tasks",
+  "sk": "Úlohy"
+ },
+ "timetable.empty.noLessons.title": {
+  "en": "No lessons yet",
+  "sk": "Zatiaľ žiadne hodiny"
+ },
+ "timetable.empty.noTimetable.message": {
+  "en": "Add a timetable to see your week here.",
+  "sk": "Pridajte rozvrh a váš týždeň sa zobrazí tu."
+ },
+ "timetable.legend.close": {
+  "en": "Close",
+  "sk": "Zavrieť"
+ },
+ "timetable.legend.tasks": {
+  "en": "Open tasks",
+  "sk": "Otvorené úlohy"
+ },
+ "timetable.legend.title": {
+  "en": "Symbols in the timetable",
+  "sk": "Symboly v rozvrhu"
+ },
+ "timetable.list.free": {
+  "en": "Free period",
+  "sk": "Voľná hodina"
+ },
+ "timetable.list.todayTag": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "timetable.view.day": {
+  "en": "Day",
+  "sk": "Deň"
+ },
+ "timetable.view.grid": {
+  "en": "Grid",
+  "sk": "Mriežka"
+ },
+ "timetable.view.tiles": {
+  "en": "Tiles",
+  "sk": "Dlaždice"
+ },
+ "timetable.view.timeBlocks": {
+  "en": "Week",
+  "sk": "Týždeň"
+ },
+ "timetable.week.next": {
+  "en": "Next Week",
+  "sk": "Nasledujúci týždeň"
+ },
+ "timetable.week.previous": {
+  "en": "Previous Week",
+  "sk": "Predchádzajúci týždeň"
+ },
+ "timetable.week.range": {
+  "en": "%1$@ – %2$@",
+  "sk": "%1$@ – %2$@"
+ },
+ "timetable.week.today": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "today.empty.noTimetable.message": {
+  "en": "Once you have a timetable, your day appears here.",
+  "sk": "Keď budete mať rozvrh, váš deň sa zobrazí tu."
+ },
+ "today.empty.noTimetable.title": {
+  "en": "No timetable yet",
+  "sk": "Zatiaľ žiadny rozvrh"
+ },
+ "today.header.dayOver": {
+  "en": "No more lessons today",
+  "sk": "Dnes už nie sú žiadne hodiny"
+ },
+ "today.header.first": {
+  "en": "First lesson",
+  "sk": "Prvá hodina"
+ },
+ "today.header.free": {
+  "en": "No lessons today",
+  "sk": "Dnes nie sú žiadne hodiny"
+ },
+ "today.header.holiday": {
+  "en": "Holidays",
+  "sk": "Prázdniny"
+ },
+ "today.header.next": {
+  "en": "Next",
+  "sk": "Ďalšia"
+ },
+ "today.header.nextLesson": {
+  "en": "Next lesson",
+  "sk": "Ďalšia hodina"
+ },
+ "today.header.nothingAhead": {
+  "en": "No lessons in the next few weeks.",
+  "sk": "V najbližších týždňoch nie sú žiadne hodiny."
+ },
+ "today.header.now": {
+  "en": "Now",
+  "sk": "Teraz"
+ },
+ "today.header.timeLeft": {
+  "en": "Time left",
+  "sk": "Zostáva"
+ },
+ "today.hero.bring": {
+  "en": "What to bring: %@",
+  "sk": "Čo treba priniesť: %@"
+ },
+ "today.hero.until": {
+  "en": "until %@",
+  "sk": "do %@"
+ },
+ "today.section.dueToday": {
+  "en": "Due today",
+  "sk": "Na dnes"
+ },
+ "today.section.earlier": {
+  "en": "Earlier today",
+  "sk": "Skôr dnes"
+ },
+ "today.section.nextExam": {
+  "en": "Next exam",
+  "sk": "Najbližšia skúška"
+ },
+ "today.section.restOfToday": {
+  "en": "Rest of today",
+  "sk": "Zvyšok dňa"
+ },
+ "today.tasks.overdueRow": {
+  "en": {
+   "one": "%lld overdue task",
+   "other": "%lld overdue tasks"
+  },
+  "sk": {
+   "few": "%lld úlohy po termíne",
+   "many": "%lld úlohy po termíne",
+   "one": "%lld úloha po termíne",
+   "other": "%lld úloh po termíne"
+  }
+ }
+}

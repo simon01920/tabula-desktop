@@ -1,10 +1,108 @@
-/* SvelteKit styles its screen-reader announcer inline, which the CSP blocks.
-   Not a styling system: the production interface waits for visual approval. */
-#svelte-announcer {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* M0 disposable interface. Colours: the proposed desktop tokens of docs/DESIGN_LANGUAGE.md §2. */
+:root {
+  color-scheme: light dark;
+  --ink: #2541b2; --on-ink: #fff; --correction: #c62828; --changed: #b35c00; --highlighter: #ffe04a;
+  --pencil: #6c6c70; --page: #f2f2f7; --card: #fff; --nested: #f2f2f7; --line: #c6c6c8; --text: #000;
+  font: 0.875rem/1.45 Inter, system-ui, sans-serif;
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #8ea2ff; --on-ink: #000; --correction: #ff6961; --changed: #ffb340;
+    --pencil: #a1a1a6; --page: #000; --card: #1c1c1e; --nested: #2c2c2e; --line: #48484a; --text: #fff;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --ink: #1a2f85; --correction: #a11b1b; --pencil: #48484a; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --ink: #b4c2ff; --correction: #ff8f88; --pencil: #c7c7cc; }
+}
+body { margin: 0; background: var(--page); color: var(--text); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+nav a { padding: 6px 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
+nav a[aria-current] { background: var(--ink); color: var(--on-ink); }
+nav label { margin-left: auto; }
+main { padding: 8px 16px 24px; }
+h1 { font-size: 1.7rem; margin: 8px 0 12px; }
+h2 { font-size: 1.05rem; margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+h1 small, h2 small, th small { font-size: 0.85rem; font-weight: 400; color: var(--pencil); }
+a { color: var(--ink); }
+button, select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 2px 10px; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.big { font-size: 1.4rem; font-weight: 600; margin: 4px 0; }
+.bad { color: var(--correction); }
+.changed { color: var(--changed); }
+.done { text-decoration: line-through; }
+.today { color: var(--ink); font-weight: 700; }
+.now { background: var(--highlighter); color: #000; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 0 6px; border-radius: 4px; }
+.empty { color: var(--pencil); padding: 24px 0; }
+.card { background: var(--card); border-radius: 12px; padding: 12px; margin: 0 0 12px; min-width: 0; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
+.hero progress { width: 100%; accent-color: var(--ink); }
+.heroLesson { display: flex; gap: 12px; align-items: center; font-size: 1.4rem; font-weight: 600; border: 0; padding: 0; text-align: left; background: none; }
+.subject { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 2px; border-radius: 6px; font-size: 11px; font-weight: 700; outline: 1px solid var(--line); }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 6px 8px; }
+li.row { width: auto; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.bar label { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+select { min-width: 0; max-width: 100%; }
+.row, .card h2 { overflow-wrap: anywhere; }
+.subject { min-width: 0; }
+.segment { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-bottom: 8px; }
+.bar .segment { margin: 0; }
+
+.timetable { overflow-x: auto; }
+table.grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.grid.days { min-width: 640px; }
+.grid thead td, .grid thead th:first-child { width: 76px; }
+.grid th { font-weight: 600; text-align: left; vertical-align: top; }
+.grid th small { display: block; }
+.grid td { height: 56px; padding: 0; vertical-align: top; background: var(--card); border-radius: 8px; }
+.stack { display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: 56px; container-type: inline-size; }
+.free { width: 100%; min-height: 56px; border-radius: 8px; }
+.lesson { position: relative; display: flex; flex-direction: column; align-items: flex-start; flex: 1; width: 100%; height: 100%; min-height: 44px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; text-align: left; line-height: 1.25; overflow: hidden; }
+.lesson span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson .extra { font-size: 0.75rem; }
+.lesson.current { outline: 3px solid var(--highlighter); box-shadow: 0 0 0 5px #000; }
+.lesson.current:focus-visible { outline-color: var(--ink); }
+/* Full contrast: struck through and a symbol, never faded. */
+.lesson.cancelled .name, .lesson.cancelled .extra, .lesson.cancelled .num { text-decoration: line-through 2px; }
+.badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; display: grid; place-items: center; border-radius: 8px; background: var(--card); color: var(--text); font-size: 11px; font-weight: 700; }
+.badge[data-badge="cancelled"], .badge[data-badge="absent"] { color: var(--correction); }
+/* Narrow columns: the code always stays; the emoji and the teacher go, and the badge gets its own line. */
+@container (max-width: 90px) {
+  .lesson { padding: 3px 2px; }
+  .lesson:has(.badge) { padding-top: 18px; }
+  .lesson .symbol, .lesson .teacher { display: none; }
+}
+.week { display: flex; gap: 4px; min-width: 600px; }
+.week section { flex: 1; min-width: 0; }
+.week h2 { font-size: 0.9rem; min-height: 3em; align-content: start; }
+.track { position: relative; background: var(--card); border-radius: 8px; }
+.block { position: absolute; box-sizing: border-box; padding: 1px; }
+.block .lesson { min-height: 0; }
+/* A tick at the edge: a line across the block would read as struck through. */
+.nowline { position: absolute; left: -4px; width: 12px; height: 3px; background: var(--correction); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.legend ul { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
+
+.panel { width: min(320px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; box-sizing: border-box; border: 0; border-left: 1px solid var(--line); background: var(--card); color: var(--text); padding: 12px 16px; overflow-wrap: anywhere; }
+.panel::backdrop { background: rgb(0 0 0 / 25%); }
+dt { color: var(--pencil); font-size: 0.85rem; }
+dd { margin: 0 0 8px; }
+
+@media (max-width: 859px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  main, nav { padding-left: 8px; padding-right: 8px; }
+  .panel { width: 100%; }
+}
+/* SvelteKit styles its screen-reader announcer inline, which the CSP blocks. */
+#svelte-announcer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
