@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! What every command reads: the store of the profile, its records, the clock and the time zone.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -13,10 +15,18 @@ use tabula_store::{Device, Retention, Store, StoreError};
 
 use crate::commands::{CommandError, ErrorCode};
 
+/// Whether the development switches are compiled in.
+pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
 const ZONE_AGE: Duration = Duration::from_secs(5);
 const TEMPORARY: &str = "tabula-fixture-";
+/// A fixture run's web view data. Beside the store's folder, not inside it: a killed app's web view holds its files a
+/// moment longer, and the render check removes the store's folder at once.
+const WEBVIEW: &str = "tabula-webview-";
+/// What the watchdog leaves behind: a log, and a mark that the next start has not yet told the user.
+const LOG: &str = "watchdog.log";
+const NOTICE: &str = "watchdog.notice";
 
-/// Development switches. Release builds ignore the environment: always the system clock and the real profile.
+/// Development switches. Without [`DEV`] the environment is ignored: always the system clock and the real profile.
 #[derive(Default)]
 pub struct Dev {
     /// `TABULA_FIXTURE`: a name in `tests/fixtures/mobile-golden`, or `empty`, loaded into a temporary store.
@@ -26,11 +36,15 @@ pub struct Dev {
     pub now_runs: bool,
     /// `TABULA_TZ`: an IANA name.
     pub zone: Option<String>,
+    /// `TABULA_WEBVIEW_DIR`: where the web view keeps its data, to measure a start with data already there.
+    pub webview: Option<PathBuf>,
+    /// `TABULA_PERF`: says on stderr when `today` was first answered.
+    pub perf: bool,
 }
 
 impl Dev {
     pub fn from_env() -> Self {
-        if !cfg!(debug_assertions) {
+        if !DEV {
             return Dev::default();
         }
         let var = |name| std::env::var(name).ok().filter(|value| !value.is_empty());
@@ -39,6 +53,8 @@ impl Dev {
             now: var("TABULA_NOW").and_then(|now| now.parse().ok()),
             now_runs: var("TABULA_NOW_RUNS").is_some(),
             zone: var("TABULA_TZ"),
+            webview: var("TABULA_WEBVIEW_DIR").map(PathBuf::from),
+            perf: var("TABULA_PERF").is_some(),
         }
     }
 }
@@ -53,15 +69,19 @@ pub struct AppState {
     started: Instant,
     zone_override: Option<String>,
     zone_read: Mutex<Instant>,
-    /// The directory of a fixture run, removed on exit.
-    temporary: Option<PathBuf>,
+    /// The directories of a fixture run, removed on exit.
+    temporary: Vec<PathBuf>,
+    /// Where [`LOG`] and [`NOTICE`] lie: the profile, or the temporary directory for a fixture run.
+    notes: PathBuf,
+    webview: Option<PathBuf>,
+    perf: AtomicBool,
 }
 
 impl AppState {
     /// `profile` is used unless `dev` names a fixture. A store that cannot be opened is not fatal: every command then
     /// answers with the reason.
     pub fn open(profile: &Path, dev: Dev) -> Self {
-        if cfg!(debug_assertions) {
+        if DEV {
             remove_stale(&std::env::temp_dir(), Duration::from_secs(24 * 60 * 60));
         }
         let temporary = dev
@@ -69,6 +89,15 @@ impl AppState {
             .as_ref()
             .map(|_| std::env::temp_dir().join(format!("{TEMPORARY}{}", std::process::id())));
         let dir = temporary.as_deref().unwrap_or(profile);
+        // A fixture run must not read or clear the real profile's interface settings.
+        let own_webview = (temporary.is_some() && dev.webview.is_none())
+            .then(|| std::env::temp_dir().join(format!("{WEBVIEW}{}", std::process::id())));
+        // A fixture run's own folder is gone before the next start could read it.
+        let notes = if temporary.is_some() {
+            std::env::temp_dir()
+        } else {
+            profile.to_path_buf()
+        };
         let opened = open_store(dir, dev.fixture.as_deref()).and_then(|store| {
             let data = store.load().map_err(store_error)?;
             Ok((store, data))
@@ -85,7 +114,26 @@ impl AppState {
             started: Instant::now(),
             zone_override: dev.zone,
             zone_read: Mutex::new(Instant::now()),
-            temporary,
+            webview: dev.webview.or_else(|| own_webview.clone()),
+            perf: AtomicBool::new(dev.perf),
+            temporary: temporary.into_iter().chain(own_webview).collect(),
+            notes,
+        }
+    }
+
+    /// The web view's data folder, when it is not the normal one.
+    pub fn webview_dir(&self) -> Option<&Path> {
+        self.webview.as_deref()
+    }
+
+    /// The first call of a `TABULA_PERF` run prints the wall clock, for the measuring script.
+    pub fn mark_first_answer(&self) {
+        if self.perf.swap(false, Ordering::Relaxed) {
+            let now = SystemTime::now().duration_since(UNIX_EPOCH);
+            eprintln!(
+                "perf: first-today {}",
+                now.map_or(0, |time| time.as_millis())
+            );
         }
     }
 
@@ -148,7 +196,7 @@ impl AppState {
                 Err(error) => return log(&error),
             }
         }
-        if self.temporary.is_some() {
+        if !self.temporary.is_empty() {
             return;
         }
         // shortcut: "idle" is one minute after the start; watch for input when the app can write.
@@ -173,12 +221,38 @@ impl AppState {
         }
     }
 
+    /// Writes why the app is leaving, for the log and for the next start. Best effort.
+    pub fn leave_note(&self, why: &str) {
+        eprintln!("watch: {why}");
+        let _ = std::fs::create_dir_all(&self.notes);
+        let log = std::fs::File::options()
+            .create(true)
+            .append(true)
+            .open(self.notes.join(LOG));
+        if let Ok(mut log) = log {
+            let now = SystemTime::now().duration_since(UNIX_EPOCH);
+            let _ = writeln!(log, "{} {why}", now.map_or(0, |time| time.as_secs()));
+        }
+        let _ = std::fs::write(self.notes.join(NOTICE), "");
+    }
+
+    /// Whether the last run left a notice. It is true once.
+    pub fn take_notice(&self) -> bool {
+        std::fs::remove_file(self.notes.join(NOTICE)).is_ok()
+    }
+
     /// Closes the store, so that the next start does not count as one after a crash.
     pub fn close(&self) {
         drop(self.store().take());
-        if let Some(dir) = &self.temporary {
-            // Best effort: it lies in the temporary directory.
-            let _ = std::fs::remove_dir_all(dir);
+        // The web view's processes let go of its files a moment after the window is gone. Best effort: what stays
+        // lies in the temporary directory and goes with [`remove_stale`].
+        for dir in &self.temporary {
+            for _ in 0..20 {
+                if std::fs::remove_dir_all(dir).is_ok() || !dir.exists() {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(100));
+            }
         }
     }
 }
@@ -196,8 +270,8 @@ pub fn calendar(zone: TimeZone, first_weekday: Weekday) -> Calendar {
     Calendar::new(offset, first_weekday)
 }
 
-/// Only debug builds hold the path of the repository.
-#[cfg(not(debug_assertions))]
+/// Only builds with the switches hold the path of the repository.
+#[cfg(not(any(debug_assertions, feature = "dev-switches")))]
 pub fn fixture(_name: &str) -> Result<Database, CommandError> {
     Err(CommandError::new(
         ErrorCode::InvalidArgument,
@@ -205,7 +279,7 @@ pub fn fixture(_name: &str) -> Result<Database, CommandError> {
     ))
 }
 
-#[cfg(debug_assertions)]
+#[cfg(any(debug_assertions, feature = "dev-switches"))]
 pub fn fixture(name: &str) -> Result<Database, CommandError> {
     let invalid = || CommandError::new(ErrorCode::InvalidArgument, "Unknown fixture.");
     if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
@@ -218,10 +292,12 @@ pub fn fixture(name: &str) -> Result<Database, CommandError> {
     Database::open(&bytes).map_err(|_| invalid())
 }
 
-/// The exact form of a fixture run's folder: the prefix and the process ID.
+/// The exact form of a fixture run's folders: a prefix and the process ID.
 fn is_fixture_folder(name: &str) -> bool {
-    name.strip_prefix(TEMPORARY)
-        .is_some_and(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit()))
+    [TEMPORARY, WEBVIEW].iter().any(|prefix| {
+        name.strip_prefix(prefix)
+            .is_some_and(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit()))
+    })
 }
 
 /// Removes what killed fixture runs left in `directory`: stores older than `age` that no instance holds.
@@ -231,16 +307,22 @@ fn remove_stale(directory: &Path, age: Duration) {
     };
     for entry in entries.flatten() {
         // Before anything is opened: the lock of another program's store must never be taken, even briefly.
-        if !is_fixture_folder(&entry.file_name().to_string_lossy()) {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if !is_fixture_folder(&name) {
             continue;
         }
         let modified = entry.metadata().and_then(|data| data.modified());
         let is_old = modified.is_ok_and(|time| time.elapsed().is_ok_and(|elapsed| elapsed >= age));
-        // The lock of `tabula-store`: taken while a store is open.
+        // The lock of `tabula-store`: taken while a store is open. Web view data is held by its run's store.
+        let store = match name.strip_prefix(WEBVIEW) {
+            Some(id) => directory.join(format!("{TEMPORARY}{id}")),
+            None => entry.path(),
+        };
         let lock = std::fs::File::options()
             .read(true)
             .write(true)
-            .open(entry.path().join("tabula.lock"));
+            .open(store.join("tabula.lock"));
         let is_held = lock.is_ok_and(|file| file.try_lock().is_err());
         if is_old && !is_held {
             // Best effort: it lies in the temporary directory.
@@ -327,6 +409,13 @@ mod tests {
             "tabula-fixture-123x",
         ]
         .map(make);
+        // Web view data has no lock file of its own: its run's store speaks for it.
+        let web = |id: &str| {
+            let directory = root.join(format!("tabula-webview-{id}"));
+            std::fs::create_dir_all(&directory).expect("directory");
+            directory
+        };
+        let (left_web, held_web) = (web("1"), web("2"));
         let lock = std::fs::File::options()
             .write(true)
             .open(held.join("tabula.lock"))
@@ -337,6 +426,7 @@ mod tests {
         assert!(left.exists(), "too young");
         remove_stale(&root, Duration::ZERO);
         assert!(!left.exists() && held.exists());
+        assert!(!left_web.exists() && held_web.exists(), "held by its run");
         assert!(others.iter().all(|directory| directory.exists()));
         drop(lock);
         std::fs::remove_dir_all(&root).expect("clear");
@@ -345,6 +435,7 @@ mod tests {
     #[test]
     fn only_the_prefix_and_digits_name_a_fixture_folder() {
         assert!(is_fixture_folder("tabula-fixture-123"));
+        assert!(is_fixture_folder("tabula-webview-123"));
         for name in [
             "x",
             "tabula-stale-1",

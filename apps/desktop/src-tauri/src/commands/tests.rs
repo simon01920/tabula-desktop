@@ -258,6 +258,9 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
     };
     let state = crate::state::AppState::open(Path::new("unused"), dev);
     assert_eq!(state.now(), NOW);
+    let webview = state.webview_dir().expect("own web view folder");
+    assert!(webview.starts_with(std::env::temp_dir()));
+    assert!(webview.to_string_lossy().contains("tabula-webview-"));
     let data = state.data().expect("data");
     let title = data.tasks[0].title.clone();
     state.maintain();
@@ -271,6 +274,8 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
     assert!(found.is_complete);
     let marked = found.hits.iter().flat_map(|hit| &hit.title);
     assert!(marked.into_iter().any(|segment| segment.is_match));
+    state.leave_note("test");
+    assert!(state.take_notice() && !state.take_notice(), "told once");
     state.close();
     assert!(state.store().is_none());
 
@@ -282,6 +287,39 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
         .data()
         .unwrap_err();
     assert_eq!(error.code, ErrorCode::InvalidArgument);
+}
+
+/// The `dev-switches` feature honours the environment in a release build: nothing that builds a bundle may turn it on.
+#[test]
+fn development_switches_cannot_ship_by_accident() {
+    // The gates test the default features.
+    if cfg!(feature = "dev-switches") {
+        panic!("dev-switches is on by default");
+    }
+    let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = include_str!("../../Cargo.toml");
+    assert!(
+        !manifest
+            .lines()
+            .any(|line| line.starts_with("default") && line.contains("dev-switches"))
+    );
+    let entries = |directory: &Path| {
+        std::fs::read_dir(directory)
+            .expect("directory")
+            .map(|entry| entry.expect("entry").path())
+            .collect::<Vec<_>>()
+    };
+    let configs = entries(crate_dir).into_iter().filter(|path| {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        name.starts_with("tauri") && (name.ends_with(".json") || name.ends_with(".toml"))
+    });
+    let workflows = entries(&crate_dir.join("../../../.github/workflows"));
+    let package = crate_dir.join("../package.json");
+    for path in configs.chain(workflows).chain([package]) {
+        let text = std::fs::read_to_string(&path).expect("file");
+        assert!(!text.contains("dev-switches"), "{}", path.display());
+        assert!(!text.contains("all-features"), "{}", path.display());
+    }
 }
 
 fn read(directory: &Path) -> BTreeMap<String, String> {

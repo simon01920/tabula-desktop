@@ -11,6 +11,10 @@ repository.workspace = true
 [lib]
 name = "tabula_desktop_lib"
 
+[features]
+# Lets a release build honour the development switches, for measurements only. Never in `default` or a bundle.
+dev-switches = []
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

@@ -74,7 +74,9 @@ commands! {
         Ok(AppInfo::current())
     }
     today(state) -> Today {
-        Ok(views::today_view(state.data()?, &state.calendar(), state.now()))
+        let today = views::today_view(state.data()?, &state.calendar(), state.now());
+        state.mark_first_answer();
+        Ok(today)
     }
     timetable_week(state, date: Option<String>, timetable_id: Option<String>) -> WeekAnswer {
         views::week_view(state.data()?, &state.calendar(), state.now(), date.as_deref(), timetable_id.as_deref())
