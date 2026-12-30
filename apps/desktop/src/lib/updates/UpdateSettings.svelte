@@ -45,7 +45,7 @@
       {const act = $derived(line.choice.act)}
       <Card>
         <div class="setting">
-          <Mark />
+          <Mark size={44} />
           <span class="grow">
             <b class="num">Tabula {status.current.version}</b>
             <span class={["q num line", line.sign]}><span class="sign">{#if line.sign}<Sign sign={line.sign} size={15} />{/if}</span><span lang={langOf(line.text[0])}>{t(...line.text)}</span></span>

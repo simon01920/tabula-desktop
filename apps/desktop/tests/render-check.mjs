@@ -17,13 +17,17 @@ const sideways = `Math.max(document.documentElement.scrollWidth - innerWidth, ..
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(shots, { recursive: true });
 
-/** The checks, by the environment they need: those with the same one share a start of the app, in the order of this file. */
+/**
+ * The checks, by the environment they need: those with the same one share a start of the app, in the order of this file.
+ * `isAlone`: it needs a start of its own, because it changes the data or loads the page in its own way.
+ */
 const checks = new Map();
-function withApp(env, run) {
-  const key = JSON.stringify(env);
+function withApp(env, run, isAlone = false) {
+  const key = JSON.stringify([env, isAlone && checks.size]);
   checks.set(key, [...(checks.get(key) ?? []), run]);
 }
-async function startApp(env, runs) {
+/** `early` runs as soon as there is a page, before the launch screen has gone. */
+async function startApp(env, runs, early) {
   // The app is single-instance: a second one would hand over to the first and close.
   const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
   for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
@@ -65,7 +69,14 @@ async function startApp(env, runs) {
     await send("Runtime.enable");
     await send("Log.enable");
     await send("Emulation.setFocusEmulationEnabled", { enabled: true });
-    for (let i = 0; !(await js(`!!document.querySelector("nav a")`)) && i < 40; i++) await sleep(250);
+    // The launch screen covers the window until the data is there; then the parts come in for 0.4 s.
+    const launched = async () => {
+      const over = `!!document.querySelector("main h1") && !document.getElementById("launch") && !document.querySelector(".entering, .app[inert]")`;
+      for (let i = 0; !(await js(over)) && i < 100; i++) await sleep(100);
+      assert(await js(over), "the launch screen does not go");
+    };
+    await early?.({ js, send, sleep });
+    await launched();
     const size = async (width, height) => {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await sleep(250);
@@ -106,13 +117,22 @@ async function startApp(env, runs) {
     };
     const start = async (locale) => {
       await js(`localStorage.clear(); localStorage.setItem("locale", "${locale}"); location.replace("/")`);
-      await sleep(900);
+      await sleep(200); // the old page is still there for a moment
+      await launched();
+      await sleep(200);
+    };
+    /** Another address, as if the app had started there. */
+    const visit = async (path) => {
+      await js(`location.replace("${path}")`);
+      await sleep(200);
+      await launched();
+      await sleep(200);
     };
     for (const run of runs) {
       problems.length = 0;
       await start("en");
       await size(1024, 640);
-      await run({ js, size, click, button, more, shot, start, send, sleep, press });
+      await run({ js, size, click, button, more, shot, start, visit, send, sleep, press });
       // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
       // that job) and its "new version?" request when the window regains focus.
       const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
@@ -124,7 +144,7 @@ async function startApp(env, runs) {
     socket?.close();
     app.kill();
     await new Promise((done) => (app.exitCode === null ? app.once("exit", done) : done()));
-    if (env.TABULA_FIXTURE) rmSync(join(tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    if (env.TABULA_FIXTURE) rmSync(join(env.TMP ?? tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     await sleep(500);
   }
 }
@@ -439,6 +459,140 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
   console.log("ok frame");
 });
 
+// The launch screen, held for a moment: the same in both themes, still with less motion, and one thing to read.
+withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
+  // The first page is long there: load it again with an answer that never comes.
+  await send("Page.enable");
+  const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    const real = window.fetch.bind(window);
+    const refused = () => Promise.resolve(new Response('{"code":"storageDamaged","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } }));
+    window.fetch = (input, init) => (String(input.url ?? input).endsWith("/today") && !window.goOn ? sessionStorage.getItem("fails") ? refused() : new Promise((done) => (window.answer = () => done(real(input, init)))) : real(input, init));
+  ` });
+  const again = async () => {
+    await js("location.reload()");
+    await sleep(700);
+  };
+  await size(1440, 900);
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await again();
+    await shot(`launch-${scheme}`);
+    const seen = await js(`(() => {
+      const box = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+      const e = document.getElementById("launch");
+      return { name: e.querySelector(".mark").getAttribute("aria-label"), role: e.querySelector(".mark").getAttribute("role"), mark: box("#launch .mark"), cover: box("#launch"), said: e.querySelector(".help").textContent,
+        inert: document.querySelector(".app").inert, swiped: document.documentElement.classList.contains("launch-swiped"), font: getComputedStyle(e.querySelector("p")).fontFamily.split(",")[0], loops: document.querySelectorAll("#launch .tile")[0].getAnimations().length };
+    })()`);
+    assert.deepEqual([seen.name, seen.role, seen.said, seen.inert, seen.swiped, seen.loops, seen.font], ["Loading…", "progressbar", "", true, true, 1, '"Inter Tabula"'], scheme);
+    assert.deepEqual([seen.mark[0], seen.mark[2], seen.mark[3], seen.cover], [672, 96, 96, [0, 0, 1440, 900]], `${scheme}: place`);
+    // Slow: words, and after ten seconds a way out that the keyboard reaches.
+    const help = () => js(`(() => { const p = document.querySelector("#launch .line span:not(.out)")?.textContent ?? "", w = document.querySelector("#launch .told")?.textContent ?? "";
+      return [p, w, [...document.querySelectorAll("#launch button")].map((b) => b.textContent).join()]; })()`);
+    await sleep(1500);
+    assert.deepEqual(await help(), ["Sharpening pencils…", "", ""], `${scheme}: first words`);
+    await shot(`launch-slow-${scheme}`);
+    await sleep(9300);
+    assert.deepEqual((await help()).slice(1), ["Your data has not opened yet. You can wait or try again.", "Try again,Open anyway,Close"], `${scheme}: a way out`);
+    await press("Tab");
+    assert.deepEqual(await js(`[document.activeElement.textContent, getComputedStyle(document.activeElement).outlineStyle]`), ["Try again", "solid"]);
+    await shot(`launch-help-${scheme}`);
+    // The student need not wait.
+    await js(`[...document.querySelectorAll("#launch button")][1].click()`);
+    await sleep(700);
+    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${scheme}: opened anyway`);
+    // Failed: at once, without more words.
+    await js(`sessionStorage.setItem("fails", "1")`);
+    await again();
+    assert.deepEqual(await help(), ["", "Your data could not be opened.The data file is damaged. Tabula has not changed it: keep it, restart the computer and try again.", "Try again,Quit Tabula"], `${scheme}: failed`);
+    // Not `shot`: the view beneath shows the error too.
+    writeFileSync(join(shots, `launch-failed-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    await js(`sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
+    await sleep(900);
+    assert.deepEqual(await help(), ["", "", ""], `${scheme}: tried again`);
+  }
+  // The choice in the settings wins over the system, before the app has started.
+  await js(`localStorage.setItem("theme", "light")`);
+  await again();
+  assert.equal(await js(`getComputedStyle(document.documentElement).getPropertyValue("--launch-ink")`), "#2541b2", "the chosen theme");
+  // Its one word in the chosen language, before the app has started.
+  await js(`localStorage.setItem("locale", "sk")`);
+  await again();
+  assert.deepEqual(await js(`[document.documentElement.lang, document.querySelector("#launch .mark").getAttribute("aria-label")]`), ["sk", "Načítava sa…"]);
+  await js(`localStorage.setItem("locale", "en")`);
+  await again();
+  // The data comes: the screen leaves, the parts come in, and nothing is left behind.
+  await js("window.goOn = true; answer()");
+  await sleep(60);
+  assert(await js(`document.querySelector(".app.entering") && document.querySelector("#launch.leaving")`), "the change");
+  // A real click while the parts still come in.
+  const [x, y] = await js(`(() => { const r = document.querySelector('nav a[href="/tasks"]').getBoundingClientRect(); return [r.left + 60, r.top + 14]; })()`);
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  await sleep(60);
+  assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering")]`), ["/tasks", true], "input during the entrance");
+  await sleep(700);
+  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
+  // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
+  const back = await js(`(async () => {
+    let asked = 0;
+    const real = window.fetch;
+    window.fetch = (input, init) => ((asked += String(input.url ?? input).endsWith("/today")), real(input, init));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((done) => setTimeout(done, 100));
+    window.fetch = real;
+    return [asked > 0, !!document.querySelector("#launch, .entering"), location.pathname];
+  })()`);
+  assert.deepEqual(back, [true, false, "/tasks"], "back from the tray");
+  // The items of the tray menu.
+  for (const [view, path] of [["timetable", "/timetable"], ["today", "/"], ["tasks", "/tasks"], ["homework", "/tasks"], ["homework", "/tasks"]]) {
+    await js(`document.activeElement.blur(); dispatchEvent(new CustomEvent("open-view", { detail: "${view}" }))`);
+    await sleep(400);
+    assert.equal(await js("location.pathname"), path, view);
+    if (view === "homework") assert(await js(`document.activeElement.matches("form.open input")`), "the line for a new task is open");
+  }
+  // What was loaded during the launch: each view opens complete in its first frame, and nothing moves.
+  await js(`(async () => {
+    const call = window.__TAURI_INTERNALS__.invoke;
+    const opened = await call("absence_settings_form");
+    await call("update_absence_settings", { opened, form: { ...opened, isEnabled: true } });
+    location.replace("/");
+  })()`);
+  await sleep(700);
+  await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" }); window.goOn = true; answer()`);
+  await sleep(1500);
+  assert.deepEqual(await js("shifts"), [], "nothing moves after the take-over");
+  const late = [];
+  for (const href of ["/timetable", "/tasks", "/exams", "/absences"]) {
+    const seen = await js(`(async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      const text = () => document.querySelector("main").innerText.replace(/\\s+/g, " ");
+      const [title, from] = [document.title, performance.now()];
+      document.querySelector('nav a[href="${href}"]').click();
+      do await frame(); while (document.title === title);
+      const [first, after] = [text(), Math.round(performance.now() - from)];
+      await new Promise((done) => setTimeout(done, 700));
+      return { first, after, settled: text(), shifts: shifts.splice(0) };
+    })()`);
+    if (seen.first !== seen.settled || seen.shifts.length) late.push([href, seen]);
+    console.log(`   ${href} complete after ${seen.after} ms`);
+  }
+  assert.deepEqual(late, [], "opens complete, and nothing moves");
+  // Less motion: the mark at rest, then a cut.
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await again();
+  assert.deepEqual(await js(`[document.getElementById("launch").getAnimations({ subtree: true }).length, [...document.querySelectorAll("#launch .tile")].map((e) => getComputedStyle(e).opacity)]`), [0, ["1", "0.66", "0.36"]], "at rest");
+  await shot("launch-reduced-motion");
+  await js("window.goOn = true; answer()");
+  await sleep(60);
+  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering")`), "a cut");
+  // Zoomed in, and the smallest window at 200 %.
+  await size(240, 180);
+  await again();
+  assert(await js(`(() => { const p = document.querySelector("#launch p").getBoundingClientRect(), m = document.querySelector("#launch .mark").getBoundingClientRect(); return m.top >= 0 && p.bottom <= innerHeight; })()`), "nothing cut at 200 %");
+  await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  console.log("ok launch");
+}, true);
+
 // The other views, keyboard, narrow windows, dark mode and Slovak, in a lesson.
 withApp(at("in-lesson"), async ({ js, size, click, button, more, shot, start, send, sleep, press }) => {
   const scheme = (value) => send("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-color-scheme", value }] : [] });
@@ -735,7 +889,7 @@ withApp(at("in-lesson"), async (app) => {
       if (how === "late") return new Promise((done) => setTimeout(() => done(response), 1500));
       const headers = new Headers(response.headers);
       headers.set("Tauri-Response", "error");
-      return new Response(JSON.stringify({ code: "storageDamaged", message: "The data file is damaged." }), { headers });
+      return new Response(JSON.stringify({ code: "invalidArgument", message: "The data file is damaged." }), { headers });
     };
   }` });
   for (const route of ["/timetable", "/tasks", "/exams", "/exams?view=grades", "/absences", subject]) {
@@ -747,6 +901,7 @@ withApp(at("in-lesson"), async (app) => {
     await js(`localStorage.setItem("day", "broken"); location.replace(${JSON.stringify(route)})`);
     await sleep(1200);
     assert(await js(`!!document.querySelector("main h1")?.textContent.trim()`), `${route}: blank without the day`);
+    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${route}: one failing command does not keep the app closed`);
     if (route !== "/timetable" && route !== "/absences") assert.match(await js(`document.querySelector("main [role=alert]")?.textContent ?? ""`), /\S/, `${route}: says that the day cannot be read`);
     if (route === "/exams") {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -804,7 +959,7 @@ for (const fixture of ["secondary", "elementary"]) {
 }
 
 // Updates, against the fake status of the back-end: from the first word at the foot to the restart that comes back.
-withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, size, click, shot, start, sleep, press }) => {
+withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, size, click, shot, start, visit, sleep, press }) => {
   await size(1440, 900);
   const foot = () => js(`document.querySelector("nav button.line")?.getAttribute("aria-label") ?? ""`);
   const popover = () => js(`document.querySelector(".calm:popover-open")?.innerText ?? ""`);
@@ -848,16 +1003,15 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
   for (const locale of ["en", "sk"]) {
     await start(locale);
     for (const what of ["", "/updates", "/changes"]) {
-      await js(`location.replace("/settings${what}")`);
-      await sleep(900);
+      await visit(`/settings${what}`);
       for (const [width, height] of [[1024, 640], [560, 640], [360, 400]]) {
         await size(width, height);
         await shot(`settings${what.replace("/", "-")}-${locale}-${width}`);
       }
       await size(1440, 900);
     }
-    await js(`location.replace("/settings/updates")`);
-    await sleep(900);
+    await visit("/settings/updates");
+    assert.equal(await js(`document.querySelector(".setting img").width`), 44, "the mark beside the version");
     const switches = () => js(`[...document.querySelectorAll("[role=switch]")].map((b) => b.ariaChecked + (b.ariaDisabled ? " blocked" : "")).join()`);
     await js(`document.querySelectorAll("[role=switch]")[1].click()`);
     await sleep(300);
@@ -869,6 +1023,12 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
     await sleep(300);
     assert.equal(await switches(), chosen, "the earlier choice comes back");
   }
+  // The place for the tray's "Check for updates".
+  await js(`dispatchEvent(new CustomEvent("open-view", { detail: "today" }))`);
+  await sleep(400);
+  await js(`dispatchEvent(new CustomEvent("open-view", { detail: "updates" }))`);
+  await sleep(400);
+  assert.equal(await js("location.pathname"), "/settings/updates");
   console.log("ok updates");
 });
 
@@ -919,4 +1079,82 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   console.log("ok empty");
 });
 
-for (const [key, runs] of checks) await startApp(JSON.parse(key), runs);
+for (const [key, runs] of checks) await startApp(JSON.parse(key)[0], runs);
+
+/** Into the tray and back, and an undo that fails. */
+async function trayAndUndo({ js, click, press, sleep }) {
+  await js(`(() => {
+    const real = window.fetch;
+    window.asked = [];
+    window.fetch = (input, init) => {
+      const url = String(input.url ?? input);
+      asked.push(url.split("/").at(-1));
+      return window.failing && url.endsWith(failing) ? Promise.resolve(new Response('{"code":"storageUnavailable","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } })) : real(input, init);
+    };
+  })()`);
+  const asked = () => js("asked.splice(0)");
+  await click(nav("/tasks"));
+  await sleep(2500);
+  // Hidden, it asks for nothing; back, it asks at once and says what the first close should have said.
+  await js(`dispatchEvent(new Event("app-hidden"))`);
+  await sleep(300);
+  await asked();
+  await sleep(6000);
+  assert.deepEqual(await asked(), [], "it rests in the tray");
+  await js(`dispatchEvent(new CustomEvent("app-shown", { detail: "Tabula keeps running." }))`);
+  await sleep(200);
+  assert((await asked()).includes("today"), "it asks when it is back");
+  assert.equal(await js(`document.querySelector(".toast .text").textContent`), "Tabula keeps running.");
+  // An undo that fails may be done in part: everything is asked again.
+  await click("main input[type=checkbox]");
+  await sleep(1500);
+  await js(`window.failing = "undo"`);
+  await asked();
+  await press("z", 2, "KeyZ");
+  const after = await asked();
+  assert(after.includes("undo") && after.lastIndexOf("tasks") > after.indexOf("undo"), `asked after a failed undo: ${after}`);
+}
+
+// The data cannot be opened, and then it can; midnight; into the tray and back; a write that fails.
+{
+  const blocked = join(tmpdir(), `tabula-blocked-${process.pid}`);
+  const webview = join(tmpdir(), `tabula-recovered-${process.pid}`);
+  writeFileSync(blocked, ""); // a file where the folder of the data should be
+  const env = { TABULA_FIXTURE: "secondary", TABULA_NOW: "1791928745000", TABULA_NOW_RUNS: "1", TABULA_TZ: "Europe/Bratislava", TABULA_WEBVIEW_DIR: webview, TMP: blocked, TEMP: blocked }; // 23:59:05
+  const early = async ({ js, sleep }) => {
+    const until = async (what) => {
+      for (let i = 0; !(await js(what).catch(() => false)) && i < 80; i++) await sleep(100);
+      assert(await js(what), what);
+    };
+    await until(`document.querySelectorAll("#launch button").length === 2`);
+    await js(`localStorage.setItem("locale", "en"); window.old = true; document.querySelector("#launch button").click()`);
+    await until(`!window.old && document.querySelectorAll("#launch button").length === 2`);
+    assert.deepEqual(await js(`[document.querySelector("#launch .told").textContent, document.querySelector("#launch .mark").getAttribute("role"), [...document.querySelectorAll("#launch button")].map((b) => b.textContent).join()]`), ["Your data could not be opened.Check that the disk is connected and has free space, then try again.", null, "Try again,Quit Tabula"], "still in the way");
+    rmSync(blocked);
+    await js(`document.querySelector("#launch button").click()`);
+    await sleep(700); // the old page is still there for a moment
+  };
+  await startApp(env, [async ({ js, size, click, press, sleep }) => {
+    await size(1440, 900);
+    const day = () => js(`window.__TAURI_INTERNALS__.invoke("today").then((today) => today.date)`);
+    assert.equal(await day(), "2026-10-13", "before midnight");
+    await click(nav("/tasks"));
+    await click(nav("/"));
+    for (let i = 0; (await day()) === "2026-10-13" && i < 700; i++) await sleep(100);
+    await sleep(300);
+    const seen = await js(`(async () => {
+      const title = document.title;
+      document.querySelector('nav a[href="/tasks"]').click();
+      do await new Promise((done) => requestAnimationFrame(done)); while (document.title === title);
+      const first = document.querySelector("main").innerText;
+      await new Promise((done) => setTimeout(done, 700));
+      return [first, document.querySelector("main").innerText];
+    })()`);
+    // Empty for a moment until all is loaded ahead again, but never yesterday's groups.
+    assert(seen[1].includes("Overdue") && (seen[0] === seen[1] || !/Overdue|Today/.test(seen[0])), `after midnight no answer of yesterday is shown: ${seen[0]}`);
+    await trayAndUndo({ js, click, press, sleep });
+    console.log("ok recovery");
+  }], early);
+  rmSync(blocked, { recursive: true, force: true });
+  rmSync(webview, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
+}

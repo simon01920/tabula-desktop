@@ -12,7 +12,7 @@ import { errorKey, has } from "../i18n/core";
 import { langOf, t } from "../i18n/index.svelte";
 
 /** `undo`: how many edits its button takes back. */
-type Toast = { text: string; lang?: string; isProblem?: boolean; undo?: number; redo?: boolean };
+type Toast = { text: string; lang?: string; isProblem?: boolean; isLong?: boolean; undo?: number; redo?: boolean };
 /** `at`: its place in the list where it was ticked. */
 type Tick = { task: TaskView; isDone: boolean; at: number; isUndone?: boolean };
 
@@ -21,7 +21,7 @@ export const problemKey = (problem: FieldProblem) => (has(`edit.problem.${proble
 export const refusalKey = ({ fields, reason }: Refusal) => (fields.length ? problemKey(fields[0].problem) : `edit.refused.${reason}`);
 
 class Planner {
-  /** Counts the edits: `load` asks again when it changes. */
+  /** Raised by every write, also one that failed: part of it may be done. `load` then asks again, and nothing kept counts. */
   version = $state(0);
   toast = $state.raw<Toast>();
   /** Tasks ticked while the toast is shown: they stay where they are until it goes. */
@@ -54,12 +54,13 @@ class Planner {
         this.#history = answer.history;
         this.#done.push(key);
         this.#undone = [];
-        this.version++;
         this.#say(key, { undo: edits });
       }
       return answer;
     } catch (error) {
       this.fail(error as CommandError);
+    } finally {
+      this.version++;
     }
   }
   /** For a button without a form: whatever stands in the way is said in the toast. */
@@ -111,7 +112,6 @@ class Planner {
         if (answer.label === "task.complete" || answer.label === "task.reopen") this.#turn(isRedo);
       }
       this.#history = answer.history;
-      this.version++;
       const what = t(key ?? "edit.done");
       const other = isRedo ? { undo: 1 } : { redo: true };
       if (answer.outcome === "partly") this.#say("edit.undo.partly", { isProblem: true }, String(answer.skipped.length));
@@ -122,6 +122,8 @@ class Planner {
       else this.#say(isRedo ? "edit.redo.done" : "edit.undo.done", other, what);
     } catch (error) {
       this.fail(error as CommandError);
+    } finally {
+      this.version++;
     }
   }
   undo = (steps = 1) => (this.#history.undo ? this.#back(undo, steps, false) : this.#say("edit.undo.nothing"));

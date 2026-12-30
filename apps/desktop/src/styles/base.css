@@ -1,7 +1,6 @@
 /* Reset, type and the few classes every screen shares. Everything else lives in its component. */
 *, ::before, ::after { box-sizing: border-box; margin: 0; }
-/* Inter 4.1, bundled. The name is ours, so that an installed Inter of another version is never taken instead. */
-@font-face { font-family: "Inter Tabula"; src: url("../lib/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+/* The font face itself is in static/launch.css: the launch screen needs it first. */
 /* Without optical sizing: it would draw large titles in the display cut, not in the approved one. */
 html { font: 14px/1.45 var(--sans); font-optical-sizing: none; -webkit-font-smoothing: antialiased; }
 body { color: var(--text); background: var(--wall) fixed; overflow: hidden; }

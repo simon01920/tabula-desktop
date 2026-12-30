@@ -4,7 +4,27 @@ The one place for measured numbers. Targets: [ARCHITECTURE.md](ARCHITECTURE.md) 
 
 **No target has passed yet.** The matrix lets only a PHYSICAL run on the low-end reference PC pass a target. Everything here is from a fast development PC, so "met" below means "met on this PC": early evidence, not a result.
 
-**Start-up animation (decided 2026-12-30, in progress on `feature/launch`): not measured yet.** Before it is merged, measure the start with and without it: the time until Today is drawn and usable must not grow.
+**Start-up animation: the owner accepted about 0.35 s later to usable at a cold start (decision of 2026-12-30).** The app waits for the swipe of the logo (0.3 s); the fade and the entrance then run while it is already in use. Opening the window from the tray plays nothing. From process start, 2026-12-30, PC in use, unfocused window on the second screen:
+
+| Web view data | Without: Today there | With: usable | With: fully drawn, entrance over |
+|---|---|---|---|
+| existing | 1.32 s (1 start) | 1.68 s (3 starts, 1.66–2.11) | 2.09 s (2.06–2.52) |
+| new (first start ever) | no comparable figure | 2.51 s (3 starts, 2.05–2.60) | 2.92 s (2.46–3.00) |
+
+Few starts on a busy PC: early evidence. On the first start ever the wait is longer than the swipe: in one start Today was ready 0.86 s before it could be used.
+
+**What the launch covers.** It waits for Today, the week, the subject list and the font, however long they take; the code and data of the other views are loaded behind it and never waited for. Release build with the switches, `secondary`, same PC, a later and busier hour, existing web view data, 2 starts each: usable after 1.87 and 1.98 s without this loading, 1.84 and 2.14 s with it, the spread of one case being up to 0.3 s. **Two starts per case cannot show "no slower": a loss below about 0.3 s would not have been seen.** First opening of a view, from click until its text no longer changes (first start ever included, 3 starts each):
+
+| View | Without | With | |
+|---|---|---|---|
+| Timetable | 124–147 ms, in two steps | 73–95 ms | complete in its first frame |
+| Tasks | 39–52 ms | 38–40 ms | complete in its first frame |
+| Exams | 48–60 ms | 43–51 ms | complete in its first frame |
+| Absences | 38–41 ms | 33–37 ms | complete in its first frame |
+
+The measured benefit is the Timetable; for the other views the times overlap, and what they gain is the complete first frame.
+
+No layout shift in the 1.5 s after the take-over, with or without. The kept answers are about 60 KB as text for `secondary`, without the short forms of its 30 lessons; at most 200 answers are kept, and every write, a new day and coming back from the tray empty them; they are then loaded again when it is quiet. In the tray the window asks for nothing.
 
 ## Machine
 

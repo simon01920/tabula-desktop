@@ -5,12 +5,15 @@ mod tray;
 mod updates;
 mod watch;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
+use std::time::Duration;
 
 use state::{AppState, Dev, WindowAt};
+use tauri::webview::{Color, PageLoadEvent};
 use tauri::{
-    App, AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, RunEvent,
-    WebviewWindowBuilder,
+    App, AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, RunEvent, Theme,
+    WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 const MAIN: &str = "main";
@@ -25,7 +28,8 @@ pub fn run() {
         // Must stay the first plugin: a second start hands over and exits here,
         // instead of competing for the WebView2 data folder.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            focus_main(app)
+            focus_main(app);
+            watch::check_after_second_start(app.clone());
         }))
         .setup(move |app| {
             // Before the store is opened: a refusal must leave nothing behind.
@@ -53,7 +57,15 @@ pub fn run() {
                 .iter()
                 .find(|window| window.label == MAIN)
                 .ok_or("no main window in tauri.conf.json")?;
-            let mut window = WebviewWindowBuilder::from_config(app, config)?;
+            // Hidden until the launch screen is there. Shown at once it would stand empty for most of a second, and white
+            // for its first frames: Windows shows it before it can be given a colour.
+            let mut window = WebviewWindowBuilder::from_config(app, config)?
+                .visible(false)
+                .on_page_load(|window, load| {
+                    if load.event() == PageLoadEvent::Finished {
+                        appear(&window);
+                    }
+                });
             if let Some(dir) = app.state::<AppState>().webview_dir() {
                 window = window.data_directory(dir.to_path_buf());
             }
@@ -64,10 +76,16 @@ pub fn run() {
             match window.build() {
                 Ok(window) => {
                     watch::window_is_there();
-                    if position.is_some() {
-                        // After it is shown, which adds the button. Best effort.
-                        let _ = window.set_skip_taskbar(true);
-                    }
+                    // Behind the page, should a frame of it be late. Best effort.
+                    let light = window.theme().is_ok_and(|theme| theme == Theme::Light);
+                    let _ = window.set_background_color(Some(launch_colour(light)));
+                    let late = window.clone();
+                    thread::spawn(move || {
+                        thread::sleep(LATEST_WINDOW);
+                        if !APPEARED.load(Ordering::Relaxed) {
+                            appear(&late);
+                        }
+                    });
                     if position.is_none() && app.state::<AppState>().take_notice() {
                         // Its own thread: the main loop must not wait for the reader.
                         thread::spawn(|| {
@@ -90,7 +108,7 @@ pub fn run() {
                 }
             }
             if tray::is_enabled()
-                && let Err(error) = tray::create(app, focus_main)
+                && let Err(error) = tray::create(app, open)
             {
                 // The app works without it.
                 eprintln!("tray: {error}");
@@ -104,14 +122,27 @@ pub fn run() {
         .invoke_handler(commands::handler())
         .build(tauri::generate_context!());
     match result {
-        // Closing the only window quits, as does Quit in the tray.
-        Ok(app) => app.run(|app, event| {
-            if let RunEvent::Exit = event
-                && let Some(state) = app.try_state::<AppState>()
-            {
-                state.reminders().finish(&state);
-                state.close();
+        Ok(app) => app.run(|app, event| match event {
+            RunEvent::WindowEvent {
+                event: WindowEvent::CloseRequested { api, .. },
+                ..
+            } => {
+                // Without its data it is of no use in the tray, and only a new process or "Try again" helps.
+                let state = app.state::<AppState>();
+                let keeps_running = state.keeps_running() && state.data().is_ok();
+                // Otherwise the only window goes, and with it the app. Quit in the tray does not come through here.
+                if hides(is_test_window(), tray::is_shown(app), keeps_running) {
+                    api.prevent_close();
+                    hide(app);
+                }
             }
+            RunEvent::Exit => {
+                if let Some(state) = app.try_state::<AppState>() {
+                    state.reminders().finish(&state);
+                    state.close();
+                }
+            }
+            _ => {}
         }),
         Err(error) => fail_to_start(&error),
     }
@@ -175,6 +206,64 @@ fn place(at: WindowAt, screens: &[Screen]) -> Option<(f64, f64)> {
     }
 }
 
+/// Whether closing the window only hides it. Never in a test run: a hidden copy would stay behind.
+fn hides(is_test: bool, has_tray: bool, keeps_running: bool) -> bool {
+    !is_test && has_tray && keeps_running
+}
+
+/// The window and its page stay as they are, so that opening again is immediate and starts nothing anew.
+fn hide(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(MAIN)
+        && window.hide().is_ok()
+    {
+        // It stops asking for the day (`Frame.svelte`); the tray has a clock of its own.
+        let _ = window.eval("dispatchEvent(new Event('app-hidden'))");
+        let handle = app.clone();
+        handle.state::<AppState>().set_hidden(true);
+        thread::spawn(move || handle.state::<AppState>().tell_it_stays());
+    }
+}
+
+/// A page that does not come must not leave the student without a window.
+const LATEST_WINDOW: Duration = Duration::from_secs(3);
+
+/// The first page has shown the window. A page that is loaded again must not bring back a hidden one.
+static APPEARED: AtomicBool = AtomicBool::new(false);
+
+/// Shows the window and tells the launch screen (`static/launch.js`) that its swipe is seen from now on.
+fn appear(window: &WebviewWindow) {
+    // Best effort: there is nobody to report to if the OS refuses.
+    if !APPEARED.swap(true, Ordering::Relaxed) {
+        let _ = window.show();
+    }
+    if is_test_window() {
+        // After it is shown, which adds the button.
+        let _ = window.set_skip_taskbar(true);
+    }
+    let _ = window.eval("dispatchEvent(new Event('launch-shown'))");
+}
+
+/// The middle of the launch screen's backdrop (`static/launch.css`).
+fn launch_colour(light: bool) -> Color {
+    if light {
+        Color(231, 234, 252, 255)
+    } else {
+        Color(24, 25, 34, 255)
+    }
+}
+
+/// From the tray. The view is one of those that `Frame.svelte` knows.
+fn open(app: &AppHandle, view: Option<&str>) {
+    if !is_test_window()
+        && let (Some(window), Some(view)) = (app.get_webview_window(MAIN), view)
+    {
+        let _ = window.eval(format!(
+            "dispatchEvent(new CustomEvent('open-view', {{ detail: '{view}' }}))"
+        ));
+    }
+    focus_main(app);
+}
+
 fn focus_main(app: &AppHandle) {
     if !is_test_window()
         && let Some(window) = app.get_webview_window(MAIN)
@@ -183,8 +272,15 @@ fn focus_main(app: &AppHandle) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        let state = app.state::<AppState>();
+        state.set_hidden(false);
+        // The page forgets what it kept and asks anew. What the first close should have said comes along.
+        let notice = state.take_untold();
+        let notice = notice.map_or_else(|| "null".to_owned(), |text| format!("{text:?}"));
+        let _ = window.eval(format!(
+            "dispatchEvent(new CustomEvent('app-shown', {{ detail: {notice} }}))"
+        ));
     }
-    watch::check_after_second_start(app.clone());
 }
 
 /// Says why nothing opened, on stderr and in a native dialog, then exits with 1.
@@ -208,6 +304,14 @@ fn fail_to_start(error: &tauri::Error) -> ! {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn closing_hides_only_where_the_window_can_come_back() {
+        assert!(hides(false, true, true));
+        assert!(!hides(false, true, false), "the student chose to quit");
+        assert!(!hides(false, false, true), "no tray");
+        assert!(!hides(true, true, true), "a test run");
+    }
 
     fn screen(is_primary: bool, x: i32, y: i32, scale: f64) -> Screen {
         Screen {

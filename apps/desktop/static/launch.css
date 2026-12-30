@@ -1,0 +1,66 @@
+/* The launch screen, as in the mobile apps: the mark and the name; the highlighter swipes in once (0.3 s), then the
+   three lessons light up from top to bottom until the first view can work; words come under it when that takes long. With reduced motion: the mark at rest.
+   Colours: the window's own backdrop from styles/tokens.css, which is not there yet (a test compares them). */
+
+/* Inter 4.1, bundled. The name is ours, so that an installed Inter of another version is never taken instead. */
+@font-face { font-family: "Inter Tabula"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root { --launch-wall: linear-gradient(155deg, #9db8f6 0%, #c6cef8 36%, #ebd6ea 68%, #fbdda0 100%); --launch-pane: rgba(255, 255, 255, 0.58); --launch-ink: #2541b2; }
+:root[data-theme="dark"] { --launch-wall: linear-gradient(155deg, #24367f 0%, #1b2250 38%, #1e1730 70%, #4a3a14 100%); --launch-pane: rgba(23, 23, 25, 0.84); --launch-ink: #a3b3ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --launch-wall: linear-gradient(155deg, #24367f 0%, #1b2250 38%, #1e1730 70%, #4a3a14 100%); --launch-pane: rgba(23, 23, 25, 0.84); --launch-ink: #a3b3ff; }
+}
+:root.solid { --launch-wall: none; --launch-pane: #f6f7fb; }
+:root.solid[data-theme="dark"] { --launch-pane: #19191b; }
+@media (prefers-color-scheme: dark) { :root.solid:not([data-theme]) { --launch-pane: #19191b; } }
+
+#launch { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: linear-gradient(var(--launch-pane), var(--launch-pane)), var(--launch-wall); user-select: none; cursor: default; }
+#launch p { margin: 0; font: 700 28px/1.2 "Inter Tabula", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; font-optical-sizing: none; letter-spacing: -0.03em; color: var(--launch-ink); }
+/* The geometry of favicon.svg, in parts of its 1024 units. Boxes, not one drawing: the moving ones are then layers of
+   their own, which go on while the page's thread is busy starting the app. */
+#launch .mark { position: relative; width: 96px; height: 96px; border-radius: calc(229 / 1024 * 96px); background: linear-gradient(#3d63e0, #22389a); }
+/* Below the name, so that the mark does not move when words come. */
+#launch .help { position: absolute; top: calc(50% + 97px); left: 24px; right: 24px; display: grid; justify-items: center; gap: 14px; text-align: center; }
+#launch .help p { display: grid; font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0; min-height: 1.4em; }
+#launch .help p:not(.line):empty { display: none; }
+#launch .told { display: grid; gap: 4px; max-width: 460px; }
+#launch .help span { grid-area: 1 / 1; }
+#launch .help .out { opacity: 0; }
+#launch .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#launch button { font: 600 14px/20px "Inter Tabula", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--launch-ink); background: none; border: 1px solid; border-radius: 10px; padding: 7px 16px; cursor: pointer; }
+#launch button:focus-visible { outline: 2px solid var(--launch-ink); outline-offset: 2px; }
+/* A low or zoomed window: everything one below the other, to be scrolled. */
+@media (max-height: 460px) {
+  #launch:has(.ways > *) { overflow: auto; justify-content: safe center; }
+  #launch .help { position: static; }
+  #launch:not(:has(.ways > *)) .help { display: none; }
+}
+#launch i { position: absolute; display: block; }
+#launch .bar { left: calc(210 / 1024 * 100%); top: calc(202 / 1024 * 100%); width: calc(620 / 1024 * 100%); height: calc(170 / 1024 * 100%); transform: rotate(-3deg); }
+#launch .swipe { inset: 0; transform-origin: left center; }
+#launch .swipe::before { content: ""; position: absolute; inset: 0; border-radius: 3px; background: #ffe04a; transform: skewX(-14.79deg); }
+#launch .tile { left: calc(394 / 1024 * 100%); top: calc(402 / 1024 * 100%); width: calc(236 / 1024 * 100%); height: calc(118 / 1024 * 100%); border-radius: 3px; background: #fff; }
+#launch .tile:nth-child(3) { top: calc(550 / 1024 * 100%); opacity: 0.66; }
+#launch .tile:nth-child(4) { top: calc(698 / 1024 * 100%); opacity: 0.36; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* From its leading edge, along its own tilt. launch.js says when. */
+  :root:not(.launch-go) #launch .swipe { transform: scaleX(0); }
+  .launch-go #launch .swipe { animation: launch-swipe 0.3s cubic-bezier(0, 0, 0.58, 1) backwards; }
+  @keyframes launch-swipe { from { transform: scaleX(0); } }
+  /* A lesson every half second: 0.15 s at rest, 0.35 s to hand the light on. */
+  #launch .tile:nth-child(3) { opacity: 0.36; }
+  #launch .tile:nth-child(3) { opacity: 0.36; }
+  .launch-go #launch .tile { animation: launch-first 1.5s 0.3s ease-in-out infinite backwards; }
+  .launch-go #launch .tile:nth-child(3) { animation-name: launch-second; }
+  .launch-go #launch .tile:nth-child(4) { animation-name: launch-third; }
+  .launch-still #launch .tile { animation: none; }
+  @keyframes launch-first { 0%, 10%, 100% { opacity: 1; } 33.33%, 76.67% { opacity: 0.36; } }
+  @keyframes launch-second { 0%, 10%, 66.67%, 100% { opacity: 0.36; } 33.33%, 43.33% { opacity: 1; } }
+  @keyframes launch-third { 0%, 43.33%, 100% { opacity: 0.36; } 66.67%, 76.67% { opacity: 1; } }
+  #launch .help span { animation: launch-word 0.3s ease-out; }
+  #launch .help .out { transition: opacity 0.3s ease-out; }
+  @keyframes launch-word { from { opacity: 0; } }
+  #launch.leaving { opacity: 0; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+}
+#launch.leaving { pointer-events: none; }

@@ -5,7 +5,7 @@
 use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -31,6 +31,9 @@ const WEBVIEW: &str = "tabula-webview-";
 /// What the watchdog leaves behind: a log, and a mark that the next start has not yet told the user.
 const LOG: &str = "watchdog.log";
 const NOTICE: &str = "watchdog.notice";
+/// Marks beside the data, of this computer only: closing the window quits; the student was told about the tray.
+const QUITS: &str = "close-quits";
+const TOLD: &str = "tray-told";
 
 /// Development switches. Without [`DEV`] the environment is ignored: always the system clock and the real profile.
 #[derive(Default)]
@@ -46,6 +49,10 @@ pub struct Dev {
     pub webview: Option<PathBuf>,
     /// `TABULA_PERF`: says on stderr when `today` was first answered.
     pub perf: bool,
+    /// `TABULA_LAUNCH_SLOW`: milliseconds the first answer of `today` waits, which keeps the launch screen that long.
+    pub launch_slow: u64,
+    /// `TABULA_LAUNCH_FAIL`: the first answer of `today` is an error.
+    pub launch_fail: bool,
     /// `TABULA_WINDOW_AT`: see [`WindowAt`]. Any value also keeps the window from taking the focus.
     pub window_at: Option<String>,
     /// `TABULA_UPDATE_FAKE`: a state of the updater to show, see `updates/fake.rs`.
@@ -88,6 +95,10 @@ impl Dev {
             zone: var("TABULA_TZ"),
             webview: var("TABULA_WEBVIEW_DIR").map(PathBuf::from),
             perf: var("TABULA_PERF").is_some(),
+            launch_slow: var("TABULA_LAUNCH_SLOW")
+                .and_then(|hold| hold.parse().ok())
+                .unwrap_or(0),
+            launch_fail: var("TABULA_LAUNCH_FAIL").is_some(),
             window_at: var("TABULA_WINDOW_AT"),
             update_fake: var("TABULA_UPDATE_FAKE"),
         }
@@ -160,8 +171,17 @@ pub struct AppState {
     temporary: Vec<PathBuf>,
     /// Where [`LOG`] and [`NOTICE`] lie: the profile, or the temporary directory for a fixture run.
     notes: PathBuf,
+    /// Of the store, for [`QUITS`] and [`TOLD`] too.
+    folder: PathBuf,
+    fixture: Option<String>,
+    /// The first close could not be told by the system: the window says it when it is opened again.
+    is_untold: AtomicBool,
+    /// Since when the window is hidden in the tray.
+    hidden: Mutex<Option<Instant>>,
     webview: Option<PathBuf>,
     perf: AtomicBool,
+    launch_slow: AtomicU64,
+    launch_fail: AtomicBool,
     reminders: Scheduler,
     updates: Updates,
 }
@@ -187,16 +207,17 @@ impl AppState {
         } else {
             profile.to_path_buf()
         };
-        let opened = open_store(dir, dev.fixture.as_deref()).and_then(|store| {
-            let session = store.session().map_err(store_error)?;
-            Ok((store, Records(Arc::new(session))))
-        });
-        let (store, records) = match opened {
+        let (store, records) = match open_session(dir, dev.fixture.as_deref()) {
             Ok((store, records)) => (Some(store), Ok(records)),
             Err(error) => (None, Err(error)),
         };
         let reminders = Scheduler::open(&dev);
+        let folder = dir.to_path_buf();
         AppState {
+            folder,
+            fixture: dev.fixture,
+            is_untold: AtomicBool::new(false),
+            hidden: Mutex::new(None),
             reminders,
             updates: Updates::off(),
             store: Mutex::new(store),
@@ -208,6 +229,8 @@ impl AppState {
             zone_read: Mutex::new(Instant::now()),
             webview: dev.webview.or_else(|| own_webview.clone()),
             perf: AtomicBool::new(dev.perf),
+            launch_slow: AtomicU64::new(dev.launch_slow),
+            launch_fail: AtomicBool::new(dev.launch_fail),
             temporary: temporary.into_iter().chain(own_webview).collect(),
             notes,
         }
@@ -227,8 +250,13 @@ impl AppState {
         self.webview.as_deref()
     }
 
-    /// The first call of a `TABULA_PERF` run prints the wall clock, for the measuring script.
-    pub fn mark_first_answer(&self) {
+    /// The first call of a `TABULA_PERF` run prints the wall clock, for the measuring script; with `TABULA_LAUNCH_SLOW`
+    /// it waits before, and with `TABULA_LAUNCH_FAIL` it fails.
+    pub fn mark_first_answer(&self) -> Result<(), CommandError> {
+        let hold = self.launch_slow.swap(0, Ordering::Relaxed);
+        if hold > 0 {
+            thread::sleep(Duration::from_millis(hold));
+        }
         if self.perf.swap(false, Ordering::Relaxed) {
             let now = SystemTime::now().duration_since(UNIX_EPOCH);
             eprintln!(
@@ -236,10 +264,36 @@ impl AppState {
                 now.map_or(0, |time| time.as_millis())
             );
         }
+        if self.launch_fail.swap(false, Ordering::Relaxed) {
+            let message = "TABULA_LAUNCH_FAIL is set.";
+            return Err(CommandError::new(ErrorCode::StorageUnavailable, message));
+        }
+        Ok(())
     }
 
     pub fn reminders(&self) -> &Scheduler {
         &self.reminders
+    }
+
+    /// Once more, after the store could not be opened: the student may have put right what was wrong.
+    pub fn reopen(&self) -> Result<(), CommandError> {
+        // Held to the end, so that two attempts cannot open it twice.
+        let mut store = self.store();
+        if self.data().is_ok() {
+            return Ok(());
+        }
+        match open_session(&self.folder, self.fixture.as_deref()) {
+            Ok((opened, records)) => {
+                *store = Some(opened);
+                *lock(&self.records) = Ok(records);
+                self.reminders.data_changed();
+                Ok(())
+            }
+            Err(error) => {
+                *lock(&self.records) = Err(error.clone());
+                Err(error)
+            }
+        }
     }
 
     pub fn data(&self) -> Result<Records, CommandError> {
@@ -358,9 +412,14 @@ impl AppState {
     /// Indexes what waits for the search, then does the idle work of the store README.
     pub fn maintain(&self) {
         loop {
-            let done = match self.store().as_mut() {
-                Some(store) => store.catch_up_search(),
-                None => return,
+            // A statement of its own: the store must not stay locked while this waits.
+            let done = self.store().as_mut().map(Store::catch_up_search);
+            let Some(done) = done else {
+                if self.data().is_ok() {
+                    return; // closed
+                }
+                thread::sleep(ZONE_AGE); // not opened yet, see `reopen`
+                continue;
             };
             match done {
                 Ok(true) => break,
@@ -411,6 +470,65 @@ impl AppState {
     /// Whether the last run left a notice. It is true once.
     pub fn take_notice(&self) -> bool {
         std::fs::remove_file(self.notes.join(NOTICE)).is_ok()
+    }
+
+    /// Whether closing the window leaves Tabula in the tray: the choice of the student, at first yes.
+    pub fn keeps_running(&self) -> bool {
+        !self.folder.join(QUITS).exists()
+    }
+
+    pub fn set_keeps_running(&self, keeps_running: bool) -> std::io::Result<()> {
+        match std::fs::remove_file(self.folder.join(QUITS)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+        if keeps_running {
+            return Ok(());
+        }
+        self.mark(QUITS)
+    }
+
+    fn mark(&self, name: &str) -> std::io::Result<()> {
+        std::fs::create_dir_all(&self.folder)?;
+        std::fs::write(self.folder.join(name), "")
+    }
+
+    /// The first close into the tray says so, once. May wait for the system: not for the main thread.
+    pub fn tell_it_stays(&self) {
+        if self.folder.join(TOLD).exists() {
+            return;
+        }
+        if self.reminders.tell_it_stays() {
+            // Best effort: at worst it is said again.
+            let _ = self.mark(TOLD);
+        } else {
+            self.is_untold.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// The same, for the window that is opened again, when the system did not say it. Once.
+    pub fn take_untold(&self) -> Option<String> {
+        if !self.is_untold.swap(false, Ordering::Relaxed) {
+            return None;
+        }
+        let _ = self.mark(TOLD);
+        Some(self.reminders.words_for_staying().join(". "))
+    }
+
+    pub fn set_hidden(&self, is_hidden: bool) {
+        *lock(&self.hidden) = is_hidden.then(Instant::now);
+    }
+
+    /// How long no window has been visible. `None`: one is, or the first is still being made.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "for updates in the tray, docs/specs/UPDATES.md §5.3"
+        )
+    )]
+    pub fn hidden_for(&self) -> Option<Duration> {
+        lock(&self.hidden).map(|since| since.elapsed())
     }
 
     /// Closes the store, so that the next start does not count as one after a crash.
@@ -550,6 +668,12 @@ fn remove_stale(directory: &Path, age: Duration) {
     }
 }
 
+fn open_session(dir: &Path, fixture: Option<&str>) -> Result<(Store, Records), CommandError> {
+    let store = open_store(dir, fixture)?;
+    let session = store.session().map_err(store_error)?;
+    Ok((store, Records(Arc::new(session))))
+}
+
 fn open_store(dir: &Path, name: Option<&str>) -> Result<Store, CommandError> {
     let unavailable = || {
         CommandError::new(
@@ -649,6 +773,63 @@ mod tests {
         assert_eq!((start(), told()), (Some(Weekday::Sunday), 1));
         state.change(Step::Edit("test", &next)).expect("saved");
         assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
+        state.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn a_store_that_could_not_be_opened_is_opened_when_it_can_be() {
+        let dir = std::env::temp_dir().join(format!("tabula-reopen-{}", std::process::id()));
+        // A file where the folder should be.
+        std::fs::write(&dir, "").expect("file");
+        let state = Arc::new(AppState::open(&dir, Dev::default()));
+        assert!(state.data().is_err());
+        // It waits for the store, and must let others at it meanwhile.
+        let waiting = state.clone();
+        thread::spawn(move || waiting.maintain());
+        thread::sleep(Duration::from_millis(100));
+        let begun = Instant::now();
+        assert_eq!(
+            state.reopen().expect_err("still in the way").code,
+            ErrorCode::StorageUnavailable
+        );
+        std::fs::remove_file(&dir).expect("clear");
+        state.reopen().expect("opened");
+        assert!(state.data().is_ok());
+        state.reopen().expect("nothing to do");
+        assert!(begun.elapsed() < ZONE_AGE);
+        // In use by another copy, with that reason.
+        let other = AppState::open(&dir, Dev::default());
+        assert_eq!(
+            other.reopen().expect_err("in use").code,
+            ErrorCode::StorageInUse
+        );
+        state.close();
+        other.reopen().expect("free again");
+        other.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn closing_keeps_running_until_the_student_chooses_and_is_told_once() {
+        let dir = std::env::temp_dir().join(format!("tabula-close-{}", std::process::id()));
+        let state = AppState::open(&dir, Dev::default());
+        assert!(state.keeps_running());
+        for choice in [false, false, true, true] {
+            state.set_keeps_running(choice).expect("saved");
+            assert_eq!(state.keeps_running(), choice);
+        }
+        state.tell_it_stays();
+        assert!(state.folder.join(TOLD).exists() && state.take_untold().is_none());
+        state.is_untold.store(true, Ordering::Relaxed);
+        let words = state.take_untold().expect("said in the window instead");
+        assert!(words.starts_with("Tabula keeps running. ") && state.take_untold().is_none());
+
+        assert!(state.hidden_for().is_none());
+        state.set_hidden(true);
+        assert!(state.hidden_for().is_some());
+        state.set_hidden(false);
+        assert!(state.hidden_for().is_none());
         state.close();
         std::fs::remove_dir_all(&dir).expect("clear");
     }

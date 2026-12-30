@@ -16,7 +16,8 @@
 //! 5. Typed text reaches Rust and the disk continuously; a test kills the page while typing.
 //! 6. Before leaving, pending note operations are written; waiting for the store has a time limit.
 //! 7. The user is told why the app closed. (Done: a notice at the next start.)
-//! 8. From M2: a window closed to the tray or destroyed to save memory is not a dead app.
+//! 8. A window closed to the tray is not a dead app. (Done: it is only hidden, its page still answers.) From M2: nor is
+//!    one destroyed to save memory.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};

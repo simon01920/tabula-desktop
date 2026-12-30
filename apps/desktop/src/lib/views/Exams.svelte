@@ -24,6 +24,7 @@
   import Segmented from "../ui/Segmented.svelte";
   import SplitButton from "../ui/SplitButton.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
+  import { gradedExams } from "./asks";
   import DateTile from "./DateTile.svelte";
   import ExamDialog from "./ExamDialog.svelte";
   import ExamPage from "./ExamPage.svelte";
@@ -48,12 +49,8 @@
   let planning = $state.raw<{ exam: ExamView; first: StudyPlanAnswer; hasOpen: boolean }>();
 
   const answer = load(() => exams(period));
-  // Which exam a grade is for stands in its form only. The first one of an exam counts here.
-  const graded = load(async () => {
-    const all = (await exams("all")).grades.grades;
-    const forms = await Promise.all(all.map((grade) => gradeForm(grade.id)));
-    return all.map((grade, index) => ({ grade, form: forms[index] }));
-  }, 300_000);
+  // The first grade of an exam counts here.
+  const graded = load(gradedExams, 300_000);
   const gradeOf = (exam: ExamView) => graded.data?.find((item) => item.form.examId === exam.id);
   const all = load(library, 60_000);
   const revision = load(() => tasks(undefined, "study"), 30_000);

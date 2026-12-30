@@ -57,7 +57,8 @@
   const weekName = (index: number) => cycle?.labels?.[index - 1] ?? String(index);
   const alternating = $derived(cycle && week?.rotation ? [...new Set(lessons.map((lesson) => lessonIdOf(lesson.id)).filter(Boolean))].join() : "");
   const single = load(async () => {
-    const ids = alternating ? alternating.split(",") : [];
+    if (!alternating) return; // not an empty set: that would count as the answer
+    const ids = alternating.split(",");
     const forms = await Promise.all(ids.map((lesson) => lessonForm(lesson)));
     return new Set(ids.filter((_, index) => forms[index].cycleWeeks.length === 1));
   }, 3_600_000);

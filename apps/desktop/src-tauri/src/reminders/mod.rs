@@ -9,7 +9,7 @@
 //! tests and macOS (until it is built) use [`Fake`], which only writes down what it is given.
 
 mod fake;
-mod texts;
+pub mod texts;
 #[cfg(windows)]
 mod toasts;
 
@@ -395,8 +395,28 @@ impl Scheduler {
             .all(|done| report(done).is_some())
     }
 
-    fn style(&self, data: &Database) -> Style {
-        self.platform.style().with(&data.settings.hour_cycle)
+    /// How the system writes.
+    pub fn style(&self) -> Style {
+        self.platform.style()
+    }
+
+    pub fn words_for_staying(&self) -> Vec<String> {
+        ["stays", "staysHow"]
+            .map(|key| texts::own(self.style(), &format!("desktop.tray.{key}"), vec![]))
+            .concat()
+    }
+
+    /// Says once that closing the window has left Tabula in the tray. Whether the system took it.
+    pub fn tell_it_stays(&self) -> bool {
+        let platform = &self.platform;
+        if platform.kind() == Kind::Missing
+            || matches!(platform.allowed(), Allowed::No | Allowed::ByPolicy)
+        {
+            return false;
+        }
+        report(platform.prepare());
+        report(platform.introduce(&self.words_for_staying(), true)).is_some()
+            && platform.allowed() == Allowed::Yes
     }
 
     /// Makes what waits in the system equal to the plan. Running it again changes nothing.
@@ -416,7 +436,7 @@ impl Scheduler {
         let platform = &self.platform;
         let start = now();
         let is_on = is_on(data);
-        let style = self.style(data);
+        let style = self.style().with(&data.settings.hour_cycle);
         let mut allowed = platform.allowed();
         let mut has_failed = false;
         let announce = self.announce.swap(false, Ordering::Relaxed);
@@ -425,7 +445,7 @@ impl Scheduler {
             report(platform.prepare());
         }
         if is_on && allowed == Allowed::Unknown {
-            let lines = texts::own(style, "desktop.reminder.on");
+            let lines = texts::own(style, "desktop.reminder.on", vec![]);
             report(platform.introduce(&lines, announce));
             allowed = platform.allowed();
             has_failed = allowed == Allowed::Unknown;
@@ -469,7 +489,7 @@ impl Scheduler {
             }));
             let last = last_instant(data, calendar, start).filter(|_| HAS_LAST);
             wanted.extend(last.map(|at| {
-                let lines = texts::own(style, "desktop.reminder.last");
+                let lines = texts::own(style, "desktop.reminder.last", vec![]);
                 Toast::new(Group::Last, "last".to_owned(), at, String::new(), lines)
             }));
         }

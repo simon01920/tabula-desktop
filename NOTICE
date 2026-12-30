@@ -7,6 +7,10 @@ The crate crates/tabula-core (when present) is licensed MIT OR Apache-2.0.
 "Tabula" and the Tabula logo are trademarks of their owner and are NOT licensed under the
 terms above. Modified versions must not use them.
 
+Brand
+-----
+The Tabula name, logo and app icon are © 2026 Simon Polakovič. All rights reserved. They are not covered by the licence of the source code. You may not use them for a modified version of the app without permission.
+
 Third-party software
 --------------------
 Agent skill text under .claude/skills/ (development aid, not part of the product):
@@ -84,9 +88,9 @@ Lucide 1.57.0 (icons in apps/desktop/src/lib/ui/icons.ts)
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
-Inter 4.1 (font, apps/desktop/src/lib/fonts/InterVariable.woff2)
+Inter 4.1 (font, apps/desktop/static/fonts/InterVariable.woff2)
   Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
-  SIL Open Font License, Version 1.1 (full text: apps/desktop/src/lib/fonts/LICENSE.txt)
+  SIL Open Font License, Version 1.1 (full text: apps/desktop/static/fonts/LICENSE.txt)
 
 Each further dependency and borrowed file will be
 listed here with its licence and copyright notice when it is added; per-file provenance is kept

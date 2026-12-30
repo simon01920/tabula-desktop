@@ -3,10 +3,8 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { AbsenceGroupView } from "../bindings/AbsenceGroupView";
-  import type { AbsenceRecordView } from "../bindings/AbsenceRecordView";
-  import type { LessonView } from "../bindings/LessonView";
   import type { AbsenceSettingsInput } from "../bindings/AbsenceSettingsInput";
-  import { absenceList, absences, absenceSettingsForm, setAbsence, subjectAllowances, timetableWeek } from "../commands";
+  import { absences, absenceSettingsForm, setAbsence, subjectAllowances } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import { shell } from "../shell/shell.svelte";
@@ -25,9 +23,10 @@
   import AbsenceLimit from "./AbsenceLimit.svelte";
   import AbsenceSettings from "./AbsenceSettings.svelte";
   import Failure from "./Failure.svelte";
-  import { addDays, formatDate, formatTime, upperFirst } from "./format";
+  import { formatDate, formatTime, upperFirst } from "./format";
+  import { missedLessons, type Missed } from "./asks";
   import { load } from "./load.svelte";
-  import { bySeverity, bySubject, lessonIdOf } from "./logic";
+  import { bySeverity, bySubject } from "./logic";
   import { arrows, focusList } from "./nav";
   import { planner, trackAbsences } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
@@ -52,15 +51,7 @@
   const nameOf = (group: AbsenceGroupView) => [group.subject?.name, group.lessonType && kindName("lessonType", group.lessonType)].filter(Boolean).join(", ");
 
   const total = $derived(summary?.total ?? 0);
-  /** The records; when a lesson was, and who teaches it, comes from the weeks they are in. */
-  const found = load(async () => {
-    const { records } = await absenceList();
-    const mondays = [...new Set(records.map(({ date }) => addDays(date, -((new Date(`${date}T00:00Z`).getUTCDay() + 6) % 7))))];
-    const weeks = await Promise.all(mondays.map((date) => timetableWeek(date)));
-    const lessons = weeks.flatMap(({ week }) => week?.days.flatMap((day) => day.lessons) ?? []);
-    return records.map((record) => ({ ...record, lesson: lessons.find((lesson) => lesson.date === record.date && lessonIdOf(lesson.id) === record.lessonId) }));
-  }, 60_000);
-  type Missed = AbsenceRecordView & { lesson?: LessonView };
+  const found = load(missedLessons, 60_000);
   const missed = $derived<Missed[]>(found.data ?? []);
   const byTime = (a: Missed, b: Missed) => (a.lesson?.start ?? 0) - (b.lesson?.start ?? 0);
   const days = $derived([...new Set(missed.map((record) => record.date))].slice(0, shownDays).map((date) => ({ date, records: missed.filter((record) => record.date === date).sort(byTime) })));
