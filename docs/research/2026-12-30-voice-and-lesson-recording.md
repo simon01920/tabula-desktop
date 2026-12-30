@@ -4,6 +4,10 @@ Status: research only, corrected after the [independent review](../reviews/2026-
 
 Labels: **VERIFIED** (page, file or law text read on 2026-12-30; number in brackets = source list at the end), **SECONDARY** (a search summary or a third party's statement), **ESTIMATE** (our arithmetic or judgement), **UNVERIFIED**, **PROPOSED** (design). US$ unless marked €; €1 = $1.0662 as in AI_AND_COSTS. "WER" is word error rate: wrong, missing and added words per 100 spoken words; lower is better.
 
+## Owner's decision, 2026-12-30
+
+**This decision replaces the recommendations below; the legal parts of this report are now background information, not a gate.** The owner decided ([DECISIONS](../DECISIONS.md), last two rows): **dictation has no restrictions**, so no time cap, no forced stop, no extra gate or warning ("No restrictions will be given for dictation just to protect someone privacy … Everything can be misused but that is up to the user not the tool"). **Lesson recording is built, for Ultra only.** Before the first use the student accepts a short text, translated into all 13 languages: they have the approval of everyone recorded for the lesson and its content, and Tabula is a tool whose authors and contributors are not responsible for misuse. The sound is not kept after the transcript is done. The transcript stays viewable and goes to the AI, which writes the summary and the school notes from a core prompt. Replaced by this: the dictation limits of 3.4, ways A, B and C, decisions L1 to L8, the 7-day storage of sound, the safeguards of 5.8, the gates in section 9 and the limit of 4.3 (now 13 lesson notes a month, counted by the server). **What is built is specified in [VOICE](../specs/VOICE.md).** The findings on engines, quality, sizes and costs still hold.
+
 ## For the owner
 
 **Safe to build now**
