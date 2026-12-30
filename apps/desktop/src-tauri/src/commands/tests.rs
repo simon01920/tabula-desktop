@@ -274,6 +274,16 @@ fn a_fixture_run_loads_searches_and_cleans_up() {
     assert!(found.is_complete);
     let marked = found.hits.iter().flat_map(|hit| &hit.title);
     assert!(marked.into_iter().any(|segment| segment.is_match));
+    // Sample data never reaches the notifications of the computer, and a change of the last seconds is not lost.
+    let reminders = state.reminders();
+    let status = reminders.status(data, &state.calendar(), &|| state.now());
+    assert!(status.is_simulated && status.is_on && status.scheduled > 5);
+    assert_eq!(status.problem, None);
+    assert!(reminders.cancel_all());
+    reminders.data_changed();
+    reminders.finish(&state);
+    let again = reminders.status(data, &state.calendar(), &|| state.now());
+    assert_eq!(again, status);
     state.leave_note("test");
     assert!(state.take_notice() && !state.take_notice(), "told once");
     state.close();

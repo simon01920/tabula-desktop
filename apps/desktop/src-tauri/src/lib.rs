@@ -1,4 +1,5 @@
 mod commands;
+mod reminders;
 mod state;
 mod tray;
 mod watch;
@@ -71,6 +72,8 @@ pub fn run() {
             }
             let handle = app.handle().clone();
             thread::spawn(move || handle.state::<AppState>().maintain());
+            let handle = app.handle().clone();
+            thread::spawn(move || reminders::keep(&handle.state::<AppState>()));
             Ok(())
         })
         .invoke_handler(commands::handler())
@@ -81,6 +84,7 @@ pub fn run() {
             if let RunEvent::Exit = event
                 && let Some(state) = app.try_state::<AppState>()
             {
+                state.reminders().finish(&state);
                 state.close();
             }
         }),

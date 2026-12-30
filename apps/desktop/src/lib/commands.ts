@@ -6,6 +6,7 @@ import type { AppInfo } from "./bindings/AppInfo";
 import type { Exams } from "./bindings/Exams";
 import type { LessonDetail } from "./bindings/LessonDetail";
 import type { Library } from "./bindings/Library";
+import type { ReminderStatus } from "./bindings/ReminderStatus";
 import type { SearchAnswer } from "./bindings/SearchAnswer";
 import type { TaskList } from "./bindings/TaskList";
 import type { Today } from "./bindings/Today";
@@ -21,4 +22,5 @@ export const tasks = (subjectId?: string, kind?: string) => invoke<TaskList>("ta
 export const exams = (gradePeriod?: "term" | "schoolYear" | "all") => invoke<Exams>("exams", { gradePeriod });
 export const absences = () => invoke<AbsenceAnswer>("absences");
 export const library = () => invoke<Library>("library");
+export const reminderStatus = () => invoke<ReminderStatus>("reminder_status");
 export const search = (query: string, limit?: number) => invoke<SearchAnswer>("search", { query, limit });

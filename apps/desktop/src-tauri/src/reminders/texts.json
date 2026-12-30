@@ -1,0 +1,182 @@
+{
+ "reminder.exam.inDays": {
+  "en": {
+   "one": "In %1$lld day, on %2$@",
+   "other": "In %1$lld days, on %2$@"
+  },
+  "sk": {
+   "few": "Za %1$lld dni (%2$@)",
+   "many": "Za %1$lld dní (%2$@)",
+   "one": "Za %1$lld deň (%2$@)",
+   "other": "Za %1$lld dní (%2$@)"
+  }
+ },
+ "reminder.exam.inDaysAt": {
+  "en": {
+   "one": "In %1$lld day, on %2$@ at %3$@",
+   "other": "In %1$lld days, on %2$@ at %3$@"
+  },
+  "sk": {
+   "few": "Za %1$lld dni (%2$@ o %3$@)",
+   "many": "Za %1$lld dní (%2$@ o %3$@)",
+   "one": "Za %1$lld deň (%2$@ o %3$@)",
+   "other": "Za %1$lld dní (%2$@ o %3$@)"
+  }
+ },
+ "reminder.exam.title": {
+  "en": "Exam: %@",
+  "sk": "Skúška: %@"
+ },
+ "reminder.exam.today": {
+  "en": "Today",
+  "sk": "Dnes"
+ },
+ "reminder.exam.todayAt": {
+  "en": "Today at %@",
+  "sk": "Dnes o %@"
+ },
+ "reminder.exam.tomorrow": {
+  "en": "Tomorrow",
+  "sk": "Zajtra"
+ },
+ "reminder.exam.tomorrowAt": {
+  "en": "Tomorrow at %@",
+  "sk": "Zajtra o %@"
+ },
+ "reminder.followUp.title": {
+  "en": "Still to do: %@",
+  "sk": "Ešte treba urobiť: %@"
+ },
+ "reminder.lesson.inDaysAt": {
+  "en": {
+   "one": "In %1$lld day, on %2$@ at %3$@",
+   "other": "In %1$lld days, on %2$@ at %3$@"
+  },
+  "sk": {
+   "few": "Za %1$lld dni (%2$@ o %3$@)",
+   "many": "Za %1$lld dní (%2$@ o %3$@)",
+   "one": "Za %1$lld deň (%2$@ o %3$@)",
+   "other": "Za %1$lld dní (%2$@ o %3$@)"
+  }
+ },
+ "reminder.lesson.title": {
+  "en": "%@",
+  "sk": "%@"
+ },
+ "reminder.lesson.todayAt": {
+  "en": "Starts at %@",
+  "sk": "Začína o %@"
+ },
+ "reminder.lesson.tomorrowAt": {
+  "en": "Tomorrow at %@",
+  "sk": "Zajtra o %@"
+ },
+ "reminder.packTonight.inDays": {
+  "en": {
+   "one": "%1$lld item to pack for %3$@: %2$@",
+   "other": "%1$lld items to pack for %3$@, starting with %2$@"
+  },
+  "sk": {
+   "few": "%1$lld veci na zbalenie na %3$@, najprv %2$@",
+   "many": "%1$lld veci na zbalenie na %3$@, najprv %2$@",
+   "one": "%1$lld vec na zbalenie na %3$@: %2$@",
+   "other": "%1$lld vecí na zbalenie na %3$@, najprv %2$@"
+  }
+ },
+ "reminder.packTonight.title": {
+  "en": "Pack your bag",
+  "sk": "Zbaľte si tašku"
+ },
+ "reminder.packTonight.today": {
+  "en": {
+   "one": "%1$lld item to pack for today: %2$@",
+   "other": "%1$lld items to pack for today, starting with %2$@"
+  },
+  "sk": {
+   "few": "%1$lld veci na zbalenie na dnes, najprv %2$@",
+   "many": "%1$lld veci na zbalenie na dnes, najprv %2$@",
+   "one": "%1$lld vec na zbalenie na dnes: %2$@",
+   "other": "%1$lld vecí na zbalenie na dnes, najprv %2$@"
+  }
+ },
+ "reminder.packTonight.tomorrow": {
+  "en": {
+   "one": "%1$lld item to pack for tomorrow: %2$@",
+   "other": "%1$lld items to pack for tomorrow, starting with %2$@"
+  },
+  "sk": {
+   "few": "%1$lld veci na zbalenie na zajtra, najprv %2$@",
+   "many": "%1$lld veci na zbalenie na zajtra, najprv %2$@",
+   "one": "%1$lld vec na zbalenie na zajtra: %2$@",
+   "other": "%1$lld vecí na zbalenie na zajtra, najprv %2$@"
+  }
+ },
+ "reminder.room": {
+  "en": "Room %@",
+  "sk": "Učebňa %@"
+ },
+ "reminder.study.inDays": {
+  "en": "Revision on %1$@ from %2$@ to %3$@",
+  "sk": "Učenie %1$@ od %2$@ do %3$@"
+ },
+ "reminder.study.today": {
+  "en": "Revision from %1$@ to %2$@",
+  "sk": "Učenie od %1$@ do %2$@"
+ },
+ "reminder.study.tomorrow": {
+  "en": "Revision tomorrow from %1$@ to %2$@",
+  "sk": "Zajtra učenie od %1$@ do %2$@"
+ },
+ "reminder.task.dueInDays": {
+  "en": {
+   "one": "Due in %1$lld day, on %2$@",
+   "other": "Due in %1$lld days, on %2$@"
+  },
+  "sk": {
+   "few": "Termín o %1$lld dni (%2$@)",
+   "many": "Termín o %1$lld dní (%2$@)",
+   "one": "Termín o %1$lld deň (%2$@)",
+   "other": "Termín o %1$lld dní (%2$@)"
+  }
+ },
+ "reminder.task.dueInDaysAt": {
+  "en": {
+   "one": "Due in %1$lld day, on %2$@ at %3$@",
+   "other": "Due in %1$lld days, on %2$@ at %3$@"
+  },
+  "sk": {
+   "few": "Termín o %1$lld dni (%2$@ o %3$@)",
+   "many": "Termín o %1$lld dní (%2$@ o %3$@)",
+   "one": "Termín o %1$lld deň (%2$@ o %3$@)",
+   "other": "Termín o %1$lld dní (%2$@ o %3$@)"
+  }
+ },
+ "reminder.task.dueToday": {
+  "en": "Due today",
+  "sk": "Termín je dnes"
+ },
+ "reminder.task.dueTodayAt": {
+  "en": "Due today at %@",
+  "sk": "Termín je dnes o %@"
+ },
+ "reminder.task.dueTomorrow": {
+  "en": "Due tomorrow",
+  "sk": "Termín je zajtra"
+ },
+ "reminder.task.dueTomorrowAt": {
+  "en": "Due tomorrow at %@",
+  "sk": "Termín je zajtra o %@"
+ },
+ "reminder.task.title": {
+  "en": "%@",
+  "sk": "%@"
+ },
+ "desktop.reminder.on": {
+  "en": "Reminders are on",
+  "sk": "Pripomienky sú zapnuté"
+ },
+ "desktop.reminder.last": {
+  "en": "Open Tabula to keep reminders coming",
+  "sk": "Otvorte Tabulu, aby pripomienky chodili aj ďalej"
+ }
+}

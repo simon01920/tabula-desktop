@@ -11,6 +11,7 @@ fn main() {
             "exams",
             "absences",
             "library",
+            "reminder_status",
             "search",
         ]),
     ))

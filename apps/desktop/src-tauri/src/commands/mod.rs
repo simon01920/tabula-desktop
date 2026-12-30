@@ -10,6 +10,7 @@ use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
+use crate::reminders::ReminderStatus;
 use crate::state::{AppState, store_error};
 pub use types::*;
 pub use views::today_view;
@@ -93,6 +94,9 @@ commands! {
     }
     absences(state) -> AbsenceAnswer {
         Ok(views::absence_view(state.data()?, &state.calendar(), state.now()))
+    }
+    reminder_status(state) -> ReminderStatus {
+        Ok(state.reminders().status(state.data()?, &state.calendar(), &|| state.now()))
     }
     library(state) -> Library {
         Ok(views::library_view(state.data()?))

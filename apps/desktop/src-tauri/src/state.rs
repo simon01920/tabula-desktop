@@ -14,6 +14,7 @@ use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
 use tabula_store::{Device, Retention, Store, StoreError};
 
 use crate::commands::{CommandError, ErrorCode};
+use crate::reminders::Scheduler;
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -75,6 +76,7 @@ pub struct AppState {
     notes: PathBuf,
     webview: Option<PathBuf>,
     perf: AtomicBool,
+    reminders: Scheduler,
 }
 
 impl AppState {
@@ -106,7 +108,9 @@ impl AppState {
             Ok((store, data)) => (Some(store), Ok(data)),
             Err(error) => (None, Err(error)),
         };
+        let reminders = Scheduler::open(&dev);
         AppState {
+            reminders,
             store: Mutex::new(store),
             data,
             fixed_now: dev.now,
@@ -137,6 +141,11 @@ impl AppState {
         }
     }
 
+    pub fn reminders(&self) -> &Scheduler {
+        &self.reminders
+    }
+
+    // Whoever makes this change must call `reminders().data_changed()` after each write.
     pub fn data(&self) -> Result<&Database, CommandError> {
         self.data.as_ref().map_err(Clone::clone)
     }
