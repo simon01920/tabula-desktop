@@ -1,0 +1,21 @@
+# A disposable spike with its own workspace: see REPORT.md.
+[workspace]
+
+[package]
+name = "reminder-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+
+[dependencies]
+jiff = { version = "1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
+tabula-core = { path = "../../crates/tabula-core" }
+
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Data_Xml_Dom", "Foundation", "Foundation_Collections", "UI_Notifications",
+    "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant",
+    "Win32_UI_Notifications", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_Storage_EnhancedStorage",
+] }

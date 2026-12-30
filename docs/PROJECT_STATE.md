@@ -31,7 +31,8 @@ Read this, `CLAUDE.md` and [DECISIONS.md](DECISIONS.md) at the start of every se
 |---|---|---|
 | P11 text expansion for read-aloud | `crates/tabula-core/src/spoken`, `tests/fixtures/spoken` | in progress |
 | P10 speech-engine spike on three targets | `spikes/speech`, `.github/workflows/speech-spike.yml` | in progress |
-| P4 reminder delivery spike | `spikes/reminders` | in progress |
+| P4 reminder delivery spike | `spikes/reminders` | done and reviewed ([reviews/2026-12-30-p4-reminder-spike.md](reviews/2026-12-30-p4-reminder-spike.md)); the manual tests of its report §8 need the owner at the PC; macOS untested |
+| P1 and P2 planner editing logic | `crates/tabula-core/src/mutations`, `tools/core-compare` | in progress |
 | Next | P1 and P2 planner editing logic (`crates/tabula-core/src/mutations`), P6 flashcard logic, P8 import and export | wait for P11 to leave the core crate |
 
 Rule while several agents share the working tree: one writer per path, no workspace-wide formatting, nobody but the lead commits.
@@ -62,7 +63,7 @@ Rule while several agents share the working tree: one writer per path, no worksp
 | No Mac; Windows-on-ARM device unknown | hands-on verification of two of three targets | owner decision; CI runners after the first push |
 | Legal and tax questions (seller identity, trade licence, VAT), and the open choice about non-Google AI for accounts without the 18+ confirmation | M3 texts and launch | professional advice; owner decision |
 | Open issues KI-1 to KI-23 | see deadlines; KI-7 to KI-10 and KI-23 before the notes crate takes outside input; KI-22 before any export or sharing | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
-| CI on macOS | M0 criteria 5 and 6 | CI is green on Linux, Windows x64 and Windows ARM64. On macOS the store's tests failed intermittently (35 of 200 runs, a lock reported in use); fixed and reviewed ([reviews/2026-12-30-store-lock-macos.md](reviews/2026-12-30-store-lock-macos.md)); the 200-run proof on macOS is recorded here when it has finished. The editor spike's tests have not run on macOS yet |
+| CI on macOS | M0 criteria 5 and 6 | CI is green on Linux, Windows x64 and Windows ARM64. On macOS the store's tests failed intermittently (35 of 200 runs, a lock reported in use); fixed and reviewed ([reviews/2026-12-30-store-lock-macos.md](reviews/2026-12-30-store-lock-macos.md)); proof: 200 runs of the store tests on macOS after the fix, 0 failures. The editor spike's tests have not run on macOS yet |
 | Long notes (decision D) | the M1 editor | the owner chooses between pages and a block limit; the 10,000-block typing target is missed |
 
 ## Agent readiness (tested)
