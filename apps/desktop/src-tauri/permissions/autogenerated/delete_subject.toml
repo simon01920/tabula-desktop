@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-delete-subject"
+description = "Enables the delete_subject command without any pre-configured scope."
+commands.allow = ["delete_subject"]
+
+[[permission]]
+identifier = "deny-delete-subject"
+description = "Denies the delete_subject command without any pre-configured scope."
+commands.deny = ["delete_subject"]

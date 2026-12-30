@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-absence"
+description = "Enables the set_absence command without any pre-configured scope."
+commands.allow = ["set_absence"]
+
+[[permission]]
+identifier = "deny-set-absence"
+description = "Denies the set_absence command without any pre-configured scope."
+commands.deny = ["set_absence"]

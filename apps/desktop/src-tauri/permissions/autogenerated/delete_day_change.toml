@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-delete-day-change"
+description = "Enables the delete_day_change command without any pre-configured scope."
+commands.allow = ["delete_day_change"]
+
+[[permission]]
+identifier = "deny-delete-day-change"
+description = "Denies the delete_day_change command without any pre-configured scope."
+commands.deny = ["delete_day_change"]

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! The read-only commands. To add one: add it to `commands!` below, to `build.rs`, to `capabilities/main.json` and as a
+//! The commands: those that read, and those that change the planner (`edits.rs`, with the forms in `forms.rs`), all of
+//! which go through [`AppState::change`]. To add one: add it to `commands!` below, to `build.rs`, to `capabilities/main.json` and as a
 //! wrapper in `src/lib/commands.ts` (the tests fail until all four agree), then
 //! `UPDATE_BINDINGS=1 cargo test -p tabula-desktop`.
 
+mod edits;
+mod forms;
 mod types;
 mod views;
 
@@ -11,7 +14,12 @@ use tauri::State;
 use ts_rs::TS;
 
 use crate::reminders::ReminderStatus;
-use crate::state::{AppState, store_error};
+use crate::state::{AppState, Step};
+use edits::{DayChangeList, EditAnswer, UndoAnswer, UndoHistory};
+use forms::{
+    DayChangeInput, ExamInput, LessonInput, NewTimetableInput, SubjectInput, TaskInput, TermsInput,
+    TimetableInput,
+};
 pub use types::*;
 pub use views::today_view;
 
@@ -65,6 +73,8 @@ macro_rules! commands {
         fn export(config: &ts_rs::Config) -> Vec<(&'static str, String, &'static [&'static str])> {
             $(<$out as TS>::export_all(config).expect(stringify!($out));)*
             CommandError::export_all(config).expect("CommandError");
+            // No command answers with this one.
+            NewTimetableInput::export_all(config).expect("NewTimetableInput");
             vec![$((stringify!($name), <$out as TS>::name(config), &[$(stringify!($arg)),*])),*]
         }
     };
@@ -75,42 +85,127 @@ commands! {
         Ok(AppInfo::current())
     }
     today(state) -> Today {
-        let today = views::today_view(state.data()?, &state.calendar(), state.now());
+        let today = views::today_view(&*state.data()?, &state.calendar(), state.now());
         state.mark_first_answer();
         Ok(today)
     }
     timetable_week(state, date: Option<String>, timetable_id: Option<String>) -> WeekAnswer {
-        views::week_view(state.data()?, &state.calendar(), state.now(), date.as_deref(), timetable_id.as_deref())
+        views::week_view(&*state.data()?, &state.calendar(), state.now(), date.as_deref(), timetable_id.as_deref())
     }
     lesson_detail(state, occurrence_id: String, date: String, timetable_id: Option<String>) -> LessonDetail {
         let (data, calendar) = (state.data()?, state.calendar());
-        views::lesson_view(data, &calendar, state.now(), &occurrence_id, &date, timetable_id.as_deref())
+        views::lesson_view(&data, &calendar, state.now(), &occurrence_id, &date, timetable_id.as_deref())
     }
     tasks(state, subject_id: Option<String>, kind: Option<String>) -> TaskList {
-        views::task_list(state.data()?, &state.calendar(), state.now(), subject_id.as_deref(), kind.as_deref())
+        views::task_list(&*state.data()?, &state.calendar(), state.now(), subject_id.as_deref(), kind.as_deref())
     }
     exams(state, grade_period: Option<String>) -> Exams {
-        views::exam_view_all(state.data()?, &state.calendar(), state.now(), grade_period.as_deref())
+        views::exam_view_all(&*state.data()?, &state.calendar(), state.now(), grade_period.as_deref())
     }
     absences(state) -> AbsenceAnswer {
-        Ok(views::absence_view(state.data()?, &state.calendar(), state.now()))
+        Ok(views::absence_view(&*state.data()?, &state.calendar(), state.now()))
     }
     reminder_status(state) -> ReminderStatus {
-        Ok(state.reminders().status(state.data()?, &state.calendar(), &|| state.now()))
+        Ok(state.reminders().status(&*state.data()?, &state.calendar(), &|| state.now()))
     }
     library(state) -> Library {
-        Ok(views::library_view(state.data()?))
+        Ok(views::library_view(&*state.data()?))
     }
     search(state, query: String, limit: Option<u32>) -> SearchAnswer {
-        state.data()?;
-        let store = state.store();
-        let unavailable = || CommandError::new(ErrorCode::SearchUnavailable, "Search is not available.");
-        let store = store.as_ref().ok_or_else(unavailable)?;
-        let found = store.search(&query, limit.unwrap_or(20).min(100) as usize).map_err(|error| {
-            store_error(error);
-            unavailable()
-        })?;
-        Ok(found.into())
+        Ok(state.search(&query, limit.unwrap_or(20).min(100) as usize)?.into())
+    }
+
+    task_form(state, id: String) -> TaskInput {
+        edits::task_form(state, &id)
+    }
+    create_task(state, form: TaskInput) -> EditAnswer {
+        edits::create_task(state, &form)
+    }
+    update_task(state, id: String, opened: TaskInput, form: TaskInput) -> EditAnswer {
+        edits::update_task(state, &id, &opened, &form)
+    }
+    delete_task(state, id: String) -> EditAnswer {
+        edits::delete_task_command(state, &id)
+    }
+    toggle_task_done(state, id: String, is_done: bool) -> EditAnswer {
+        edits::toggle_task(state, &id, is_done)
+    }
+    exam_form(state, id: String) -> ExamInput {
+        edits::exam_form(state, &id)
+    }
+    create_exam(state, form: ExamInput) -> EditAnswer {
+        edits::create_exam(state, &form)
+    }
+    update_exam(state, id: String, opened: ExamInput, form: ExamInput) -> EditAnswer {
+        edits::update_exam(state, &id, &opened, &form)
+    }
+    delete_exam(state, id: String) -> EditAnswer {
+        edits::delete_exam_command(state, &id)
+    }
+    subject_form(state, id: String) -> SubjectInput {
+        edits::subject_form(state, &id)
+    }
+    create_subject(state, timetable_id: String, form: SubjectInput) -> EditAnswer {
+        edits::create_subject(state, &timetable_id, &form)
+    }
+    update_subject(state, id: String, opened: SubjectInput, form: SubjectInput) -> EditAnswer {
+        edits::update_subject(state, &id, &opened, &form)
+    }
+    delete_subject(state, id: String) -> EditAnswer {
+        edits::delete_subject_command(state, &id)
+    }
+    lesson_form(state, id: String) -> LessonInput {
+        edits::lesson_form(state, &id)
+    }
+    create_lesson(state, timetable_id: String, form: LessonInput) -> EditAnswer {
+        edits::create_lesson(state, &timetable_id, &form)
+    }
+    update_lesson(state, id: String, opened: LessonInput, form: LessonInput) -> EditAnswer {
+        edits::update_lesson(state, &id, &opened, &form)
+    }
+    delete_lesson(state, id: String) -> EditAnswer {
+        edits::delete_lesson_command(state, &id)
+    }
+    day_changes(state, timetable_id: String) -> DayChangeList {
+        edits::day_changes(state, &timetable_id)
+    }
+    create_day_change(state, timetable_id: String, date: String, change: DayChangeInput) -> EditAnswer {
+        edits::create_day_change(state, &timetable_id, &date, &change)
+    }
+    delete_day_change(state, id: String) -> EditAnswer {
+        edits::delete_day_change_command(state, &id)
+    }
+    set_absence(state, lesson_id: String, date: String, is_absent: bool) -> EditAnswer {
+        edits::set_absence(state, &lesson_id, &date, is_absent)
+    }
+    terms_form(state, timetable_id: String) -> TermsInput {
+        edits::terms_form(state, &timetable_id)
+    }
+    save_terms(state, timetable_id: String, opened: TermsInput, form: TermsInput) -> EditAnswer {
+        edits::save_terms_command(state, &timetable_id, &opened, &form)
+    }
+    timetable_form(state, id: String) -> TimetableInput {
+        edits::timetable_form(state, &id)
+    }
+    create_timetable(state, form: NewTimetableInput) -> EditAnswer {
+        edits::create_timetable(state, &form)
+    }
+    update_timetable(
+        state, id: String, opened: TimetableInput, form: TimetableInput, bell_name: String
+    ) -> EditAnswer {
+        edits::update_timetable(state, &id, &opened, &form, &bell_name)
+    }
+    delete_timetable(state, id: String) -> EditAnswer {
+        edits::delete_timetable_command(state, &id)
+    }
+    undo(state) -> UndoAnswer {
+        edits::take_back(state, Step::Undo)
+    }
+    redo(state) -> UndoAnswer {
+        edits::take_back(state, Step::Redo)
+    }
+    can_undo_redo(state) -> UndoHistory {
+        edits::history(state)
     }
 }
 

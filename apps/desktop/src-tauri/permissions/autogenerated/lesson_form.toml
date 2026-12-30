@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lesson-form"
+description = "Enables the lesson_form command without any pre-configured scope."
+commands.allow = ["lesson_form"]
+
+[[permission]]
+identifier = "deny-lesson-form"
+description = "Denies the lesson_form command without any pre-configured scope."
+commands.deny = ["lesson_form"]

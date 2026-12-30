@@ -3,7 +3,7 @@
 
 use super::{ChangedRecord, EditError, Editing};
 use crate::json::{DecodeError, Json, JsonCodec, Object};
-use crate::model::{EntityType, Uuid, record_id};
+use crate::model::{EntityType, Uuid, closed_vocabulary, record_id};
 use crate::sync::StampError;
 
 /// How to take an edit back. It is an edit like any other, with a new clock, and taking *it* back repeats the first one.
@@ -104,29 +104,57 @@ impl JsonCodec for Undo {
     }
 }
 
-/// Takes an earlier edit back.
-pub fn undo(edit: &mut Editing, undo: &Undo) -> Result<(), EditError> {
+closed_vocabulary! {
+    /// Why an undo leaves a record, or a part of it, as it is.
+    SkipReason {
+        /// Deleted since: it stays deleted.
+        DeletedSince = "deletedSince",
+        /// A part has changed since: some fields have a newer value, which stays, or a subtask that the edit changed was
+        /// deleted, which it stays. The rest goes back.
+        ChangedSince = "changedSince",
+        /// It is not in the database.
+        Missing = "missing",
+    }
+}
+
+/// What an undo did not take back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Skipped {
+    pub entity: EntityType,
+    pub id: Uuid,
+    pub reason: SkipReason,
+}
+
+/// Takes an earlier edit back, and says what it left as it is. The caller must tell the user: the rest went back, also
+/// where it now refers to a deleted record (then [`Applied::warnings`](super::Applied::warnings) has it).
+pub fn undo(edit: &mut Editing, undo: &Undo) -> Result<Vec<Skipped>, EditError> {
     edit.whole(|edit| take_back(edit, undo))
 }
 
-fn take_back(edit: &mut Editing, undo: &Undo) -> Result<(), EditError> {
+fn take_back(edit: &mut Editing, undo: &Undo) -> Result<Vec<Skipped>, EditError> {
+    let mut skipped = Vec::new();
     for step in &undo.steps {
         let id = record_id(&step.after)
             .and_then(str::parse::<Uuid>)
             .map_err(|error| EditError::Stamping(error.into()))?;
+        let mut skip = |reason| {
+            let entity = step.entity;
+            skipped.push(Skipped { entity, id, reason });
+        };
         let Some(stored) = ChangedRecord::find(&edit.database, step.entity, id) else {
+            skip(SkipReason::Missing);
             continue;
         };
         if stored.is_deleted() && !is_deleted(&step.after) {
+            skip(SkipReason::DeletedSince);
             continue;
         }
         let children = step.entity.child_collections();
-        let reverted = revert(
-            step.before.as_ref(),
-            &step.after,
-            stored.to_object(),
-            children,
-        );
+        let (before, stored) = (step.before.as_ref(), stored.to_object());
+        let (reverted, is_whole) = revert(before, &step.after, stored, children);
+        if !is_whole {
+            skip(SkipReason::ChangedSince);
+        }
         if step.is_unlinked {
             edit.unlinked.insert(id);
         }
@@ -135,15 +163,21 @@ fn take_back(edit: &mut Editing, undo: &Undo) -> Result<(), EditError> {
         }
         ChangedRecord::put(edit, step.entity, &reverted)?;
     }
-    Ok(())
+    Ok(skipped)
 }
 
 /// Fields that only make sense together: they go back together or not at all.
 const TOGETHER: [[&str; 2]; 2] = [["start", "end"], ["due", "linkedLesson"]];
 
-/// `now` without the changes from `before` to `after`.
-fn revert(before: Option<&Object>, after: &Object, now: Object, children: &[&str]) -> Object {
+/// `now` without the changes from `before` to `after`, and whether all of them went back: false when a newer value stays.
+fn revert(
+    before: Option<&Object>,
+    after: &Object,
+    now: Object,
+    children: &[&str],
+) -> (Object, bool) {
     let mut result = now.clone();
+    let mut is_whole = true;
     let is_current = |key: &String| {
         let group = TOGETHER.iter().find(|group| group.contains(&key.as_str()));
         match group {
@@ -154,7 +188,11 @@ fn revert(before: Option<&Object>, after: &Object, now: Object, children: &[&str
     if let Some(before) = before {
         for key in before.keys().chain(after.keys()) {
             let is_field = key != "id" && key != "meta" && !children.contains(&key.as_str());
-            if is_field && before.get(key) != after.get(key) && is_current(key) {
+            if is_field && before.get(key) != after.get(key) {
+                if !is_current(key) {
+                    is_whole &= now.get(key) == before.get(key);
+                    continue;
+                }
                 match before.get(key) {
                     Some(value) => result.insert(key.clone(), value.clone()),
                     None => result.remove(key),
@@ -162,11 +200,12 @@ fn revert(before: Option<&Object>, after: &Object, now: Object, children: &[&str
             }
         }
         for collection in children {
-            let reverted = revert_children(
+            let (reverted, are_whole) = revert_children(
                 before.get(collection),
                 after.get(collection),
                 now.get(collection),
             );
+            is_whole &= are_whole;
             if now.contains_key(collection) {
                 result.insert((*collection).to_owned(), reverted);
             }
@@ -178,10 +217,14 @@ fn revert(before: Option<&Object>, after: &Object, now: Object, children: &[&str
     {
         meta.insert("isDeleted".to_owned(), Json::Bool(was_deleted));
     }
-    result
+    (result, is_whole)
 }
 
-fn revert_children(before: Option<&Json>, after: Option<&Json>, now: Option<&Json>) -> Json {
+fn revert_children(
+    before: Option<&Json>,
+    after: Option<&Json>,
+    now: Option<&Json>,
+) -> (Json, bool) {
     let find = |children: Option<&Json>, id: &Json| -> Option<Object> {
         let Some(Json::Array(children)) = children else {
             return None;
@@ -190,8 +233,9 @@ fn revert_children(before: Option<&Json>, after: Option<&Json>, now: Option<&Jso
         child.object().ok().cloned()
     };
     let Some(Json::Array(now)) = now else {
-        return Json::Array(Vec::new());
+        return (Json::Array(Vec::new()), true);
     };
+    let mut are_whole = true;
     let reverted = now.iter().map(|child| {
         let (Ok(child), Some(id)) = (child.object(), child.get("id")) else {
             return child.clone();
@@ -199,12 +243,23 @@ fn revert_children(before: Option<&Json>, after: Option<&Json>, now: Option<&Jso
         match find(after, id) {
             Some(after) => {
                 let before = find(before, id);
-                Json::Object(revert(before.as_ref(), &after, child.clone(), &[]))
+                let is_gone = is_deleted(child) && !is_deleted(&after);
+                are_whole &= !(is_gone && before.as_ref().is_some_and(|old| differ(old, &after)));
+                let (child, is_whole) = revert(before.as_ref(), &after, child.clone(), &[]);
+                are_whole &= is_whole;
+                Json::Object(child)
             }
             None => Json::Object(child.clone()),
         }
     });
-    Json::Array(reverted.collect())
+    let reverted = Json::Array(reverted.collect());
+    (reverted, are_whole)
+}
+
+/// Whether two states of a child differ in more than their metadata.
+fn differ(a: &Object, b: &Object) -> bool {
+    let mut keys = a.keys().chain(b.keys());
+    keys.any(|key| key != "meta" && a.get(key) != b.get(key))
 }
 
 fn is_deleted(record: &Object) -> bool {

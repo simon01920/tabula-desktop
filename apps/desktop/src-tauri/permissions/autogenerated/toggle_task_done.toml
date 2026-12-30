@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-toggle-task-done"
+description = "Enables the toggle_task_done command without any pre-configured scope."
+commands.allow = ["toggle_task_done"]
+
+[[permission]]
+identifier = "deny-toggle-task-done"
+description = "Denies the toggle_task_done command without any pre-configured scope."
+commands.deny = ["toggle_task_done"]

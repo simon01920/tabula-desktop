@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-day-changes"
+description = "Enables the day_changes command without any pre-configured scope."
+commands.allow = ["day_changes"]
+
+[[permission]]
+identifier = "deny-day-changes"
+description = "Denies the day_changes command without any pre-configured scope."
+commands.deny = ["day_changes"]

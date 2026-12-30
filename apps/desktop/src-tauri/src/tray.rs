@@ -184,7 +184,7 @@ pub fn create(app: &App, open: fn(&AppHandle)) -> tauri::Result<()> {
                     return;
                 }
             };
-            let today = today_view(data, &state.calendar(), state.now());
+            let today = today_view(&data, &state.calendar(), state.now());
             let text = text(&today);
             if shown.as_ref() != Some(&text) {
                 match items.show(&text) {

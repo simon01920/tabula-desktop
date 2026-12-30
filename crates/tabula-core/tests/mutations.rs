@@ -17,7 +17,10 @@ use tabula_core::mutations::subjects::*;
 use tabula_core::mutations::tasks::*;
 use tabula_core::mutations::terms::*;
 use tabula_core::mutations::timetables::*;
-use tabula_core::mutations::{Applied, EditError, Editing, Problem, Undo, undo};
+use tabula_core::mutations::validation::IssueCode;
+use tabula_core::mutations::{
+    Applied, EditError, Editing, Problem, SkipReason, Skipped, Undo, undo,
+};
 use tabula_core::sync::{HybridLogicalClock, merge_databases};
 use tabula_core::*;
 
@@ -81,7 +84,17 @@ impl Device {
 
     #[track_caller]
     fn undo(&mut self, applied: &Applied) -> Applied {
-        self.edit(|edit| undo(edit, &applied.undo))
+        self.undo_with_skipped(applied).0
+    }
+
+    #[track_caller]
+    fn undo_with_skipped(&mut self, applied: &Applied) -> (Applied, Vec<Skipped>) {
+        let mut skipped = Vec::new();
+        let undone = self.edit(|edit| {
+            skipped = undo(edit, &applied.undo)?;
+            Ok(())
+        });
+        (undone, skipped)
     }
 
     fn task(&self, id: Id<TaskItem>) -> &TaskItem {
@@ -1903,6 +1916,142 @@ fn undo_does_not_touch_what_was_deleted_since() {
     assert!(device.undo(&created).changes.is_empty());
 }
 
+fn skipped<E: Entity>(id: Id<E>, reason: SkipReason) -> Skipped {
+    let (entity, id) = (E::TYPE, id.uuid());
+    Skipped { entity, id, reason }
+}
+
+/// KI-32, first case: the settings go back to a timetable that is gone, and the caller can say so.
+#[test]
+fn undoing_an_archive_after_a_deletion_elsewhere_names_the_timetable() {
+    let mut device = Device::secondary();
+    let own = device.database.active_timetable().unwrap().id;
+    device.edit(|edit| set_active_timetable(edit, own));
+    let new = NewTimetable {
+        name: "Next".to_owned(),
+        emoji: None,
+        times: NewTimes::Free(45),
+        bell_name: String::new(),
+        like: None,
+        school_year: None,
+        school: None,
+    };
+    device.edit(|edit| add_timetable(edit, id(1), &new, || unreachable!()));
+    let archived = device.edit(|edit| archive_timetable(edit, own));
+    device.edit(|edit| delete_timetable(edit, own));
+
+    let (undone, left) = device.undo_with_skipped(&archived);
+    assert_eq!(left, [skipped(own, SkipReason::DeletedSince)]);
+    assert!(get(&device.database.timetables, own).is_deleted());
+    let warnings = undone
+        .warnings
+        .iter()
+        .map(|issue| (issue.code, issue.field));
+    let dangling = (IssueCode::ReferencesDeletedEntity, "activeTimetableID");
+    assert_eq!(warnings.collect::<Vec<_>>(), [dangling]);
+}
+
+/// KI-32, second case: the sessions come back, the exam does not.
+#[test]
+fn undoing_a_completion_after_the_exam_was_deleted_names_the_exam() {
+    let mut device = Device::secondary();
+    let today = device.calendar.local(device.now).0;
+    let form = ExamForm {
+        title: "Midterm".to_owned(),
+        date: today,
+        ..ExamForm::new(None, today)
+    };
+    let exam: Id<Exam> = id(1);
+    device.edit(|edit| save_exam(edit, exam, None, &form));
+    device.edit(|edit| {
+        save_task(edit, id(2), None, &plain_task("Revise", DueChoice::None))?;
+        let mut session = get(&edit.database().tasks, id(2)).clone();
+        session.kind = TaskKind::Study;
+        session.exam_id = Some(exam);
+        session.due = Some(TaskDue::Date { date: today });
+        edit.put(&session)
+    });
+    let done = device.edit(|edit| complete_exam(edit, exam));
+    assert!(device.task(id(2)).is_deleted());
+    device.edit(|edit| delete_exam(edit, exam));
+
+    let (undone, left) = device.undo_with_skipped(&done);
+    assert_eq!(left, [skipped(exam, SkipReason::DeletedSince)]);
+    assert!(get(&device.database.exams, exam).is_deleted());
+    let mut codes = undone.warnings.iter().map(|issue| issue.code);
+    assert!(codes.any(|code| code == IssueCode::ReferencesDeletedEntity));
+}
+
+#[test]
+fn an_undo_says_when_a_newer_value_stays() {
+    let mut device = Device::secondary();
+    let form = plain_task("Essay", DueChoice::None);
+    let poem = TaskForm {
+        title: "Poem".to_owned(),
+        notes: Some("Ten lines".to_owned()),
+        ..form.clone()
+    };
+    let novel = TaskForm {
+        title: "Novel".to_owned(),
+        ..poem.clone()
+    };
+    device.edit(|edit| save_task(edit, id(1), None, &form));
+    let first = device.edit(|edit| save_task(edit, id(1), Some(&form), &poem));
+    let second = device.edit(|edit| save_task(edit, id(1), Some(&poem), &novel));
+    assert_eq!(device.undo_with_skipped(&second).1, [], "in order");
+    device.edit(|edit| save_task(edit, id(1), Some(&poem), &novel));
+
+    let task: Id<TaskItem> = id(1);
+    let (_, left) = device.undo_with_skipped(&first);
+    assert_eq!(left, [skipped(task, SkipReason::ChangedSince)]);
+    let stored = device.task(task);
+    assert_eq!((&*stored.title, &stored.notes), ("Novel", &None));
+    // The old value is there already: nothing newer stays.
+    device.edit(|edit| save_task(edit, task, Some(&novel), &form));
+    assert_eq!(device.undo_with_skipped(&first).1, []);
+}
+
+#[test]
+fn an_undo_says_when_a_subtask_was_deleted_since() {
+    let mut device = Device::secondary();
+    let part = |number, title: &str| SubtaskForm {
+        id: id(number),
+        title: title.to_owned(),
+        is_done: false,
+    };
+    let form = |subtasks| TaskForm {
+        subtasks,
+        ..plain_task("Essay", DueChoice::None)
+    };
+    let task: Id<TaskItem> = id(1);
+    let old = form(vec![part(2, "Draft"), part(3, "Print")]);
+    let new = form(vec![part(2, "Outline"), part(3, "Print")]);
+    device.edit(|edit| save_task(edit, task, None, &old));
+    let renamed = device.edit(|edit| save_task(edit, task, Some(&old), &new));
+    let without = form(vec![part(3, "Print")]);
+    device.edit(|edit| save_task(edit, task, Some(&new), &without));
+    let (_, left) = device.undo_with_skipped(&renamed);
+    assert_eq!(left, [skipped(task, SkipReason::ChangedSince)]);
+    assert!(get_part(device.task(task), id(2)).is_deleted());
+
+    // One that the edit did not change is no part of it.
+    let titled = TaskForm {
+        title: "Poem".to_owned(),
+        ..without.clone()
+    };
+    let change = device.edit(|edit| save_task(edit, task, Some(&without), &titled));
+    let empty = TaskForm {
+        subtasks: Vec::new(),
+        ..titled.clone()
+    };
+    device.edit(|edit| save_task(edit, task, Some(&titled), &empty));
+    assert_eq!(device.undo_with_skipped(&change).1, []);
+}
+
+fn get_part(task: &TaskItem, id: Id<Subtask>) -> &Subtask {
+    task.subtasks.iter().find(|item| item.id == id).unwrap()
+}
+
 #[test]
 fn an_undo_can_be_kept_as_json() {
     let mut device = Device::secondary();
@@ -1915,7 +2064,7 @@ fn an_undo_can_be_kept_as_json() {
     let read = Undo::from_json(&Json::parse(text.as_bytes()).unwrap()).unwrap();
     assert_eq!(read, created.undo);
     assert_eq!(read.to_json().to_canonical(), text);
-    device.edit(|edit| undo(edit, &read));
+    device.edit(|edit| undo(edit, &read).map(drop));
     assert!(!get(&device.database.subjects, subject).is_deleted());
 
     // The form is stable: this text was written once and must stay readable.
