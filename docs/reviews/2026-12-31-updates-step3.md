@@ -282,3 +282,54 @@ All 84 updater tests, 45 times: 29 quiet runs and 12 runs three at a time passed
 | Rust: the other crates | not run again; the merge does not touch them. Claimed: 474 passed in all, 7 ignored |
 | Frontend: lint, tests | passed, 57 tests |
 | Full render check, `licences`, `secrets` | not run again |
+
+# Re-review 4 (second merge), 2026-12-31
+
+Reviewed: the merge `92c4755` (page transition, Animations setting, note storage) and four uncommitted files on top (`state.rs`, `prepare.ts`, `updates.svelte.ts`, `updates.test.ts`). The app was not started; nothing was staged.
+
+## Verdict: PASS
+
+**The lead may commit the four files and merge the branch into `feature/shell`.** No conditions. While this review ran, `feature/shell` moved on to `b73c70c` (notes schema, documents). A trial merge has no conflict and touches none of the four files; run the gates once on the result. "Must still be proven before any real release" stays in force.
+
+## 1. The conflicts
+
+- `state.rs`: only the imports collided; both sides are complete. `UNTRANSLATED.md`: counted again by a program, 416 texts, 411 untranslated and 2 proposed: right. `render-check.mjs`: both parts are there, whole.
+- **The hold and the copy of the old page cannot fight.** The copy lies inside `.app`, so it is held twice: by `.app` and by its own `inert`, which the hold never touches, because it looks only for open dialogs and the copy has none. Clearing the copy away replaces what is in `.outgoing` and changes neither `.app` nor the hold.
+- A held page that changes its route stays held, since `.app` stays. The field that had the focus is then gone, and the focus is rightly not forced anywhere.
+
+## 2. The two hidden clashes
+
+**`drafts.ts`: right.** A real form can not be missed: the copy is made by `cloneNode`, and the real page always stays in `main`. What was typed into a page that the student has left is gone with that page, with or without a transition. No unit test is owed: it is one CSS selector, which needs a real page, and the render check proves it by putting such a form into the copy and expecting `ready`.
+
+**`state.rs`: right, and enough for the hourly loop.** While the store is closed for an installation, `pause` has taken it away, and the records give an error. Everybody else who touches it:
+
+| Who | In that window |
+|---|---|
+| Reminders, tray | ask for the records, get the error, and go on in the next round |
+| Search, undo, changes, every note command | an error as the answer; nothing is written |
+| An open note | its session outlives the closing; the editor may send the same operations again |
+| `keep_notes`, and `maintain` while it still indexes | wait and look again |
+| A daily backup that has already begun | goes on with its own read-only connection. If the installer ends the process, an unfinished file with its own name is left, never a half backup under a real name |
+
+Nothing dies, panics or writes into the database. Two small things, no condition:
+
+- **M3.** "Closed for good" is asked in two steps: is the store gone, then are the records all right (`keep_a_day_or_wait`, `maintain`, `keep_notes`). If the store is opened again exactly between the two, the loop ends until the next start. That needs a whole opening of the store between two neighbouring lines, so it is very unlikely. *Fix:* hold the store lock while asking both.
+- **M4.** `tend_notes` counts a note as done when the store was closed under it (`Unwritten::Closed`), and `reopen` does not call `tend_soon`. After a failed installation the search text of such a note waits for the next change or start. *Fix:* call `self.editors.tend_soon()` in `reopen`.
+
+## 3. M2: sound
+
+A state older than the newest one heard is ignored; an equal one is not, and a failure of our own always counts. The numbers only grow while the program runs, and a page that is loaded again starts anew. The new test was run here against a copy without the fix: it failed, and it alone.
+
+## 4. KI-42
+
+500 ms is right: more than twice the old limit, and still below the 800 ms of a whole attempt, as the comment says. Keeping the entry open for two weeks is right too, since the cause of the third case is likely and not proven.
+
+## Gates
+
+| Gate | Result |
+|---|---|
+| Rust, all crates: format, Clippy, tests | passed: 548 passed, 0 failed, 11 ignored |
+| Frontend: lint, check, tests, build | passed, 61 tests |
+| Full render check, `licences`, `secrets` | not run here. The render check is the implementer's: 12 copies, all code 0 |
+
+The interface was built anew for these gates, so the debug program in this worktree has to be built again before the next render check.

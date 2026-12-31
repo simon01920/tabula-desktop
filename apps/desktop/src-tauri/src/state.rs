@@ -478,10 +478,14 @@ impl AppState {
         thread::sleep(Duration::from_secs(60));
         self.check_if_due();
         // The app can stay in the tray for weeks.
-        // Closed for an update that may not take place is not closed for good.
-        while self.keep_a_day() || self.data().is_err() {
+        while self.keep_a_day_or_wait() {
             thread::sleep(Duration::from_secs(60 * 60));
         }
+    }
+
+    /// False: closed for good. Closed for an update that may not take place is not.
+    fn keep_a_day_or_wait(&self) -> bool {
+        self.keep_a_day() || self.data().is_err()
     }
 
     /// The backup of the day, and what is thrown away after it. False: the store is closed.
@@ -935,6 +939,33 @@ mod tests {
         state.close();
         other.reopen().expect("free again");
         other.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn the_backup_of_the_day_goes_on_after_an_installation_that_failed() {
+        const DAY: i64 = 24 * 60 * 60 * 1000;
+        let dir = std::env::temp_dir().join(format!("tabula-daily-{}", std::process::id()));
+        let mut state = AppState::open(&dir, Dev::default());
+        let count = |state: &AppState| state.backup_times().len();
+        let start = 1_800_000_000_000;
+        state.fixed_now = Some(start);
+        assert!(state.keep_a_day_or_wait());
+        assert_eq!(state.back_up(Duration::ZERO), Ok(true));
+        let before = state.backup_times();
+        assert_eq!(before.len(), 2, "of the day and before the update");
+        state.pause();
+        // The hourly look falls into the installation, on the next day.
+        state.fixed_now = Some(start + DAY);
+        assert!(state.keep_a_day_or_wait(), "it must look again later");
+        assert_eq!(count(&state), 2);
+        state.reopen().expect("the installer did not start");
+        assert!(state.keep_a_day_or_wait());
+        let after = state.backup_times();
+        assert_eq!(after.len(), 3);
+        assert!(before.iter().all(|time| after.contains(time)));
+        state.close();
+        assert!(!state.keep_a_day_or_wait(), "closed for good");
         std::fs::remove_dir_all(&dir).expect("clear");
     }
 

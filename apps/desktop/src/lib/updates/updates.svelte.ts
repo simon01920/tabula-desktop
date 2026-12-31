@@ -60,7 +60,7 @@ class Updates {
     for (const type of ["keydown", "beforeinput", "pointerdown", "click", "paste", "drop"]) addEventListener(type, (event) => this.isLeaving && refuse(event), true);
     new MutationObserver(() => this.#hold.cover()).observe(document, { subtree: true, attributeFilter: ["open"] });
     onUpdateChanged((status) => {
-      this.preparation.now(status.state); // not delayed by typing
+      this.preparation.now(status.state, status.revision); // not delayed by typing
       this.#hear(status);
     }).catch(() => {});
     onUpdatePrepare((request) => this.preparation.asked(request, request.deadline - Date.now())).catch(() => {});

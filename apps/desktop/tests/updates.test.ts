@@ -192,6 +192,25 @@ test("the back-end gives up waiting: the question goes, and an old choice counts
   assert.equal(take(), "lock, unlock", "no answer to a question that is over");
 });
 
+test("only a state that is newer than the preparation ends it", async () => {
+  const { seen, preparation, take } = prepared();
+  preparation.now("preparing", 8);
+  await preparation.asked({ token: 9, reason: "restart" });
+  assert.equal(take(), "lock, drafts, 9 ready");
+  preparation.now("ready", 7);
+  assert.equal(seen.isLocked, true, "told late, from before the preparation");
+  preparation.now("ready", 9);
+  assert.equal(take(), "unlock");
+  // The next one, and the end of the one before it told late.
+  preparation.now("preparing", 10);
+  await preparation.asked({ token: 10, reason: "restart" });
+  preparation.now("ready", 9);
+  assert.equal(seen.isLocked, true);
+  // The answer could not be delivered.
+  preparation.now("failed");
+  assert.equal(seen.isLocked, false);
+});
+
 /** An editor that needs so long to save, or fails. */
 const editor = (needs: number, fails = false) => {
   const it = { unsaved: true, asked: 0, isUnsaved: () => it.unsaved, settle: () => (it.asked++, new Promise<void>((done, fail) => setTimeout(() => (fails ? fail(new Error("disk full")) : ((it.unsaved = false), done())), needs))) };

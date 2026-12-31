@@ -24,6 +24,8 @@ export class Preparation {
   #question?: Question;
   /** The request that is being worked on. Undefined: the back-end no longer waits. */
   #token?: number;
+  /** Of the newest state that was heard. */
+  #revision = 0;
 
   constructor(ways: Ways) {
     this.#ways = ways;
@@ -71,8 +73,13 @@ export class Preparation {
     if (choice === "keep" || !(await this.#close(question.token, SAVES, givenUp))) this.#ways.answer(question.token, "cancelled");
   }
 
-  /** The state of the back-end, as soon as it is known: any other than "preparing" ends the preparation. */
-  now(state: UpdateState) {
+  /**
+   * The state of the back-end, as soon as it is known: any other than "preparing" ends the preparation. States can arrive in the
+   * wrong order, and one from before the preparation must not end it. Without `revision` it is a failure of our own.
+   */
+  now(state: UpdateState, revision = this.#revision) {
+    if (revision < this.#revision) return;
+    this.#revision = revision;
     if (state === "preparing") return;
     this.#token = undefined;
     if (this.#question) this.#ask();
