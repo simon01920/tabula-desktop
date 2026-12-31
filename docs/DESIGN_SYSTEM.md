@@ -909,7 +909,7 @@ An implementer who reaches one of these **stops and asks for a specification**. 
 | Open item | What is missing | Needed by |
 |---|---|---|
 | **Drag and drop** | what is lifted and how it looks; the insertion line; valid and invalid targets; scrolling at the edge; cancelling | insert panel, block handle, table rows, board, sidebar |
-| **Editor blocks that are not drawn** | bulleted and numbered lists, headings 1 to 3 (one size is drawn), quote, code, formula, image, file, divider, toggle | the note, insert panel, [EDITOR §2](specs/EDITOR.md#2-block-families) |
+| **Editor blocks that are not drawn** | bulleted and numbered lists, headings 1 to 3 (one size is drawn), quote, code, formula, image, file, sound and video player, website (frame with its bar, card, the menu after pasting an address), divider, toggle | the note, insert panel, [EDITOR §2](specs/EDITOR.md#2-block-families) |
 | **Forms** | editing a lesson, a change on one day, a task, an exam, an absence, a grade, a subject; select, time field, radio choice, colour choice, validation and unsaved changes. The text field in §8.15 is a proposal only | inspector actions such as "Edit the change" |
 | **Find in page** and replace; the search results page | the bar, its place, match marks, counts; result rows and filters | [DESIGN_PROPOSAL §5](DESIGN_PROPOSAL.md#5-finding-things) |
 | **Reminders** | what the bell in the title bar opens; list, empty state, permission request | every screen |

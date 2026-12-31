@@ -31,7 +31,8 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | Quotes | `blockquote` | StarterKit | — | `>` + space | `/quote` | |
 | Code | `codeBlock` | `code-block-lowlight` (MIT) | language (short list) | ```` ``` ```` + Enter | `/code` | no run button |
 | Math | `inlineMath`, `blockMath` | `extension-mathematics` (MIT) + KaTeX; mhchem contrib (A: ships with KaTeX, confirm M0) | LaTeX source | `$…$` inline, `$$` + space block (A: configure input rules) | `/math` `/chem` | store source, never rendered HTML |
-| Images, files | `image`; `fileAttachment` | `image` + `file-handler` (MIT); file card **CUSTOM** | attachment id; image also alt text, width, alignment | — | `/image` `/file` | never a path or remote URL. `fileAttachment` is the card of **any** file, also audio, video, a table or slides: name, size and kind come from the attachment record, the viewer from the type of the file |
+| Images, files | `image`; `fileAttachment` | `image` + `file-handler` (MIT); file card **CUSTOM** | attachment id; image also alt text, caption, width, alignment; file also the width of a video | — | `/image` `/file` | never a path or remote URL. `fileAttachment` is the card of **any** file, also audio, video, a table or slides: name, size and kind come from the attachment record, the viewer from the type of the file. Rules: §2.5 |
+| Website or online video | `embedBlock` | **CUSTOM** node view | address, view (page or card), height, title | — | `/embed` | §2.4. Pasting an address offers it |
 | Divider | `horizontalRule` | StarterKit | — | `---` | `/divider` | |
 | Page break | `pageBreak` | **CUSTOM** | — | — | — (palette) | visible, deletable; only at the top level of a note (§6) |
 | Tables | `table`, `tableRow`, `tableHeader`, `tableCell` | `extension-table` (MIT) + prosemirror-tables; extras **CUSTOM** (§5) | colspan, rowspan, colwidth, align (O: CRDT), background from the palette | — | `/table` (size grid) | no nested tables |
@@ -246,6 +247,120 @@ Free, unlimited, on every plan, **natural local voices only**: never the plain s
 | Scrolling | keeps the sentence in view unless the student scrolls; no animation under reduced motion |
 | Screen readers | a listening aid, not a screen reader; does not announce each sentence |
 
+### 2.4 Websites and online videos (`embedBlock`)
+
+Owner, 2026-12-31: "embedding of the a website or a video for example similarly how notion does it". Attributes, limits and merge cases: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §2.2. Security: [SECURITY.md](SECURITY.md) §4.2. Not built. **O** here = observed 2026-12-31.
+
+#### Making one
+
+| Way | Rule |
+|---|---|
+| Paste an address | it is pasted as a link, at once. If the address is `https:` or `http:` and is now the only thing in a paragraph where a block may stand, a small menu opens below it: **Embed**, **Link card**, **Plain link**. The caret stays in the text: ↓ enters the menu, Enter chooses, Esc or typing on keeps the plain link. In running text, in a cell, under a homework title and in code there is no menu |
+| `/embed`, and "Website or video" in the Insert group | a field for the address with the buttons Embed and Link card |
+| Existing link or embed | context menu: "Turn into" Embed, Link card or Plain link; for a link only when it is alone in its paragraph, as after pasting |
+
+**Before the student chooses Embed or Link card, nothing is requested.** Pasted HTML never makes an embed, whatever it contains (H6): only an address and the student's own choice do. Pasted embed code (`<iframe …>` as text) stays text.
+
+After the choice the link stays and shows "Checking…" (view state, not stored) until the answer comes, at most 5 seconds; Esc stops it and keeps the link. Then **one transaction** deletes the link's text and inserts the finished block above the paragraph, which stays as an empty line with the caret: one undo gives the link back. The paragraph is never replaced, so that nothing typed there on another device is lost (EDITOR_SCHEMA §2.2). If the link is no longer alone in its paragraph or is gone, nothing is inserted.
+
+#### Page or card: how the app finds out
+
+A page cannot see whether another site refused to be framed: the browser shows an error page inside the frame, and the headers of another origin cannot be read. So **Rust asks once, when the block is made**; `load` and `error` events of the frame are not used for this.
+
+1. **Address of a known video site** (table below): `view` = `frame`. The watch pages refuse framing, but the site's player address is made for it, so no headers are looked at. The title comes from the site's oEmbed address (O: both answer without a key).
+2. **Any other address:** one `GET` by Rust, following at most 5 redirects, `https:` only, without cookies, at most 512 KB of the body, 5 seconds in all. The User-Agent is `Mozilla/5.0 (compatible; TabulaDesktop/<version>)`; no language, account or device value is sent. A wrong certificate counts as "no answer", and there is no way round it. The 512 KB count after decompression; what is beyond is not read. The last answer decides:
+
+| Answer | `view` |
+|---|---|
+| status 2xx, `text/html` or `application/xhtml+xml`, no refusal in the headers | `frame` |
+| a refusal in the headers | `card`, with the line "This site can't be shown inside another app, so it's a link card." |
+| no answer, another status, another type (a PDF, a picture) | `card`, with the line "Tabula couldn't check this page, so it's a link card. You can try Show as page." |
+
+**A refusal** ([CSP](https://www.w3.org/TR/CSP3/#directive-frame-ancestors) and [HTML](https://html.spec.whatwg.org/multipage/speculative-loading.html#the-x-frame-options-header) standards):
+
+- If any enforced `Content-Security-Policy` header has `frame-ancestors`, only these directives count and `X-Frame-Options` is ignored. Each one must contain `*` or `http:`; everything else (`'none'`, `'self'`, any list of sites, `https:`) refuses, because the app's own address is `http://tauri.localhost` on Windows.
+- Otherwise `X-Frame-Options`, all values together in lower case, without duplicates: one value `deny` or `sameorigin` refuses; several values refuse if one of them is `deny`, `sameorigin` or `allowall`; anything else does not.
+- `Content-Security-Policy-Report-Only` and `<meta>` elements do not count.
+
+This is an answer about one request, not a promise: a site can change its mind or answer a program differently from a browser. So the student can always change it by hand, and nothing is asked again unless the student does so.
+
+The title is the `og:title`, else the `<title>`, of the same answer. Character set: from the `Content-Type` header, else a byte order mark, else `<meta>` in the first 1,024 bytes, else UTF-8; if it is unknown or the title does not decode cleanly, the title is left out. Without a title the card shows the host. **No icon is fetched or stored**: a card has one of our own signs, a play sign for a known video site and a globe for the rest.
+
+| Known video site | Recognised (host also with `www.` or `m.`) | Shown in the frame |
+|---|---|---|
+| YouTube | `youtube.com/watch?v=ID`, `/shorts/ID`, `/live/ID`, `/embed/ID`; `youtu.be/ID`; `youtube-nocookie.com/embed/ID`. `ID` = 11 characters `A–Z a–z 0–9 _ -` | `https://www.youtube-nocookie.com/embed/ID`, with `?start=` in seconds from `t` or `start` (`90`, `90s`, `1m30s`) |
+| Vimeo | `vimeo.com/ID`, `vimeo.com/ID/HASH`, `player.vimeo.com/video/ID?h=HASH`. `ID` = digits, `HASH` = letters and digits | `https://player.vimeo.com/video/ID?dnt=1`, with `&h=HASH` if there is one |
+
+The list is one table in the frontend, used when the block is made and each time it is shown. Any address that does not fit exactly goes through step 2. Other video and learning sites need no entry if they allow framing; an address from a site's own "Embed" or "Share" dialog is made for that and works through step 2. New entries need no schema change.
+
+#### What the student sees
+
+| State | Shown |
+|---|---|
+| Page | the site in a frame as wide as the block, with a quiet bar: title, host, "Open in browser", "Show as card", "⋯". Loaded when the block is near the visible part (`loading="lazy"`), without a click |
+| Card | sign, title (two lines at most), host. A click opens the address in the system browser |
+| Setting "Load embedded pages only when I click them" is on | a frame shows the card with "Load"; a click loads it until the note is left |
+| Offline | the card with "You're offline" instead of the frame; when the connection is back, the frame loads. A connection that only seems to work shows the browser's own error page in the frame; the bar stays usable |
+| Address on the local network | card only (SECURITY §4.2) |
+| Preview of an old version, read-only view of a newer note, print | the card, never a frame |
+
+- **Height:** drag the lower edge, or the context menu: Smaller, Larger (80 px a step), Automatic. Written once, when the drag ends. A frame is never drawn taller than the visible note area minus 96 px, so the page can always be scrolled past it.
+- **Drags never end in a website.** A frame takes no pointer events (`pointer-events: none`) until the pointer moves over it without a pressed button; then it does. It is covered again as soon as the pointer is over anything else, when Tabula is no longer the active window, and at the start of any drag, the drag of a height included. Because a drag sends no such movement, a file or block dropped there always goes into the note, also when it comes from outside straight onto the frame. With touch the first tap only uncovers it.
+- **"Show as page"** on a card repeats the check. A refusal keeps the card and says so; without an answer the frame is tried anyway. **"Refresh title"** repeats the request for the title only. **"Show as card"** asks nobody.
+- **Video:** never starts by itself; no autoplay parameter is ever added and `allow` does not name `autoplay`. Full screen is offered; on Windows the video may fill only Tabula's window (wry 0.58.2 has no handling for it; test).
+- **YouTube on macOS:** its player demands a referring address ([YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality)). On Windows the app's page sends `http://tauri.localhost/`; on macOS its address is `tauri:`, which probably sends none (A). If the test shows a refusal, the macOS build draws YouTube blocks as cards; the stored `view` does not change.
+- **Frames cost memory.** A frame is removed when the note is left, when its toggle is closed and when the window is hidden to the tray, so nothing plays on unseen. Moving the block loads the page again. The page transition makes **no copy** of a page that holds a frame, a video or an audio player: the old page leaves at once (its copy would load everything again).
+- **Reduced motion or Animations "None":** loading and resizing without movement. What the site does inside is the site's; most honour the system's wish.
+
+#### Keyboard, focus and screen readers
+
+| Rule | |
+|---|---|
+| Tab never falls into a frame | the frame has `tabindex="-1"` and is not on the way through the note |
+| In | select the block, Enter. On a card Enter opens the browser |
+| Out | a focus stop directly before and directly after the frame exists while the frame has the focus: Tab past the last control, or Shift+Tab before the first, lands on it, and it selects the block again |
+| Out of a page that holds Tab itself | keys pressed in a page of another site never reach the app, so neither Esc nor F6 can work there. Leave Tabula and come back (Alt+Tab, Cmd+Tab): when the window becomes active again after a frame had the focus, the app selects the block, not the frame. This works for every page (window event from Rust, no key needed). The help text of the block says so |
+| A page that grabs the focus | if a frame gets the focus without Enter and without the pointer over it, the focus goes straight back to where it was, so typing never ends up in a website |
+| Links that open a window | only after the student entered the frame, one for each entry; the rule is in SECURITY §4.2. Held back, the bar shows "This page wants to open *host*" with Open, so no link is dead |
+| Names | the block is a group "Website: *title*, *host*" or "Video: …"; the frame's `title` is the same; "Checking…", the refusal lines and "You're offline" are announced politely. Everything in the bar is also in the context menu |
+
+#### Elsewhere
+
+Search finds title and address. Read aloud skips the block. **AI features get neither the page nor the block.** Export: §7.2. Copying to another program gives a link.
+
+### 2.5 Pictures and files in the page
+
+Owner, 2026-12-31: pictures "placed there in the document and shown there"; a file "lays there" also when it is not supported. Both blocks hold an attachment ID and how it is shown, nothing else about the file ([DATA_MODEL.md](DATA_MODEL.md) §3.6, §3.7c). Not built.
+
+| | Picture (`image`) | Any file (`fileAttachment`) |
+|---|---|---|
+| Ways in | drop, paste, `/image`, Insert | drop, paste, `/file`, Insert |
+| Which block | a kind the web view shows: PNG, JPEG, WebP, GIF, AVIF, BMP, SVG. Always through `<img>`, never put into the page, so nothing inside an SVG runs or loads | everything else, and a picture chosen with `/file` |
+| Shown | in the page, upright by its EXIF note; `width` in percent by dragging the side handle or from the menu; alignment; alt text from the menu ("Describe this picture"); caption below | card: icon by kind, name with its real ending, kind, size; for sound and video the player below |
+| Click | larger in the page area | opens (below). Also: Save a copy, Show in folder |
+| In a table cell, under a homework title | yes | no |
+
+- **A paste with picture bytes** (a screenshot, "Copy image" in a browser) uses the bytes, also when the clipboard has HTML with a single `<img>` beside them. A picture that is only named by an address in pasted HTML is not fetched; its alt text stays.
+- **Caption** (pictures only): one line of plain text under the picture, at most 500 units, in the soft text style, wrapping, aligned with the picture. A selected picture without one shows "Add a caption", also in the menu; Enter or leaving the field stores it as one undo step, Esc cancels, an empty field removes it. Search finds it; a screen reader reads it as the picture's caption, beside the alt text. The label "Made by AI" of an infographic is not the caption: it stays, and a caption stands below it. Files have no caption. Captions are not spell-checked in M1.
+- **Several files at once** make several blocks in their order, in one undo step. A drop between blocks inserts there.
+- **HEIC, and TIFF on Windows:** a file card, until the converted preview (`imagePreview`, documents stage) exists. The block is then still a file card; "Turn into picture" comes with the preview.
+- **How bytes arrive.** `/image` and `/file`: Rust opens the dialog and copies the file itself. Drop and paste: the page has the bytes but no path; it hands them to Rust in pieces of 4 MB (begin, piece, finish, cancel). Rust hashes while writing to a temporary file, renames, and writes the attachment row. **The block is inserted only when the row exists**; until then a placeholder with progress and Cancel, which is not in the document. Closing the note cancels; leftovers are deleted at the next start.
+- **Limits:** 2 GB per file on the computer; an empty file and a folder are refused with a hint; a full disk leaves nothing behind. A picture above 100 megapixels gets a file card. Pictures load only near the visible part (one of 100 megapixels takes about 400 MB while shown).
+- **The file stays as it is.** Nothing is taken out of a picture, also not the place where it was taken, neither in the store, nor in sync, nor in "Save a copy" and exports. Only a copy sent to AI loses it ([PRIVACY.md](PRIVACY.md) §2).
+
+**Opening a file.** Inside Tabula: pictures, and sound and video in the note, from M1; with the documents stage PDF, slides (`.pptx`), spreadsheets (`.xlsx .xlsm .xls .xlsb .ods .csv .tsv`), text and code files ([research](../research/2026-12-30-documents-and-ink.md) §19.1). **Everything else, and until then these too, opens in its default program**, from a working copy; Tabula asks once per file before programs, scripts and shortcuts only ([SECURITY.md](SECURITY.md) §5.1).
+
+**Sound and video files need no further node.** The card shows a player when the web view can play the file; this is a rule of display, not stored:
+
+| | |
+|---|---|
+| Decided | on each device when the card is drawn: `canPlayType` for the type in the attachment record is not empty, and the player reports no error. Else, or after an error, the plain card. Nothing is stored |
+| Sound | play, pause, position, speed. Windows: MP3, M4A, WAV, FLAC, Ogg (reported by headless Edge). macOS: the same (A); Ogg from Safari 18.4 on macOS 15.4 ([WebKit](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)) |
+| Video | the first picture, play, position, volume, full screen, in the shape of the video. **Resized like a picture** (side handle or menu), stored as `width` in percent of the text column; without it natural size, at most the column and 480 px high. If the same file is a card on another computer, `width` is ignored there and kept. Windows: MP4 with H.264, WebM. HEVC and `.mov`, the usual iPhone video, were reported as not playable there: card. macOS: MP4 and MOV with H.264 or HEVC, WebM (A, no Mac tried) |
+| Loading | only the head of the file, when near the visible part; never starts by itself; stops when the note is left |
+
+No separate subtitle files in M1. What this rule cannot do: "card instead of player" cannot be remembered; that would need an attribute.
+
 ## 3. Toolbar
 
 One row, always visible, styles first, no ribbon tabs (grouping informed by O: word; no code or icons reused).
@@ -257,7 +372,7 @@ One row, always visible, styles first, no ribbon tabs (grouping informed by O: w
 | 3 | Text | B, I, U, Strike, Highlight, Colour, Clear formatting; More: sub, super, inline code | pressed + `aria-pressed`; mixed selection = not pressed |
 | 4 | Lists | Bullets, Numbers, To-do, Outdent, Indent | pressed for current list type |
 | 5 | Align | Left, Centre, Right | one pressed; none if mixed |
-| 6 | Insert | Table, Link, Image/File, Formula, Divider, Callout, Homework ("Make homework" when text is selected) | — |
+| 6 | Insert | Table, Link, Image/File, Website or video, Formula, Divider, Callout, Homework ("Make homework" when text is selected) | — |
 | 7 | End | Read aloud (§2.3), Find, Export/Print | pressed while reading |
 
 **Disable rules** (one `isEnabled` per command, using editor `can()`; disable rather than hide, with a tooltip naming the reason):
@@ -266,7 +381,7 @@ One row, always visible, styles first, no ribbon tabs (grouping informed by O: w
 |---|---|
 | Caret/selection in code block | all marks, alignment, lists, formula, homework, callout |
 | Math node or image/file selected | marks, block style, lists (align stays for images) |
-| School, quiz, page or audio block selected | marks, block style, lists, align |
+| School, quiz, page, audio, file or embed block selected | marks, block style, lists, align |
 | Cell selection (several cells) | block style, link, Insert group |
 | Inside a table | Insert table, divider |
 | Toggle summary | block style, lists, alignment, Insert |
@@ -334,7 +449,7 @@ Verify each against prosemirror-tables defaults before writing code (A: most mat
 | Borders | default grid only | per-edge model and UI | PROPOSED defer — **owner selects** | Word border styles dropped on import/paste | — | — |
 | Rectangular copy/paste | prosemirror-tables paste | grow table, merged-cell cases | REQUIRED baseline | #290 may split merged cells | select cells by keyboard, copy, paste at target | one undo restores overwritten cells and size |
 | Word and Excel paste | HTML paste (A: partial) | clean-up of Office HTML, fixtures | PROPOSED include: text, grid, spans, bold/italic. Untested | no formulas, fonts, borders, Excel formats beyond shown text | paste fixture by keyboard, check spans | one undo removes whole paste |
-| Rich content in cells | cells accept blocks | restrict schema: paragraphs, lists, to-dos, math, image, code | PROPOSED include; no headings, tables, school, quiz, mind map, page or audio blocks in cells | GFM flattens to one line or HTML | build list + formula in a cell | undo steps stay inside cell |
+| Rich content in cells | cells accept blocks | restrict schema: paragraphs, lists, to-dos, math, image, code | PROPOSED include; no headings, tables, school, quiz, mind map, page, audio, file or embed blocks in cells | GFM flattens to one line or HTML | build list + formula in a cell | undo steps stay inside cell |
 | Narrow-window overflow | wrapper needed | table scrolls inside its own box, header visible | REQUIRED baseline; long words wrap, minimum column width | print must fit page width: scale down, warn below 70 % | Tab to off-screen cell scrolls it into view | scroll position is not an undo step |
 | Text on merge / split | — | see §5.2 | REQUIRED baseline | split does not redistribute text | merge then split by menu | two undos give the original JSON |
 | Invalid selections | auto-expand, `fixTables` | tooltip reasons | REQUIRED baseline | remote edits can leave a ragged stored table (O: CRDT) | disabled Merge announces reason | repair must not add an undo step |
@@ -401,7 +516,8 @@ Offline merges, splits and moves **can lose typed text** with the shipped bindin
 | Toggle | `<details><summary>` | same | open state |
 | Callout | `> [!note]` | same; unknown kind → note | other apps show a quote |
 | Math | `$…$`, `$$…$$`, `\ce{}` inside | custom tokenizer | a literal `$` must be escaped |
-| Image, file | copied to an `assets/` folder, relative link | files imported, new attachment ids; remote URLs stay links | ids change |
+| Image, file | copied to an `assets/` folder, relative link | files imported, new attachment ids; remote URLs stay links | ids change; a caption is written as a paragraph below the picture and comes back as one |
+| Website or online video | a paragraph with a link: title, else the address; the full address in PDF and print | a link; **no embed recreated** | page or card, height |
 | Simple table | GFM | GFM | alignment only |
 | Merged or multi-paragraph table | HTML `<table>` fallback | allow-listed table parser | widths, colours |
 | Homework, exam, flashcard, lesson chip | readable text resolved from the row (e.g. `- [ ] Read ch. 3 (due 2027-02-10)`) | plain text or to-do; **no row recreated** | link, ids, review state |
@@ -439,7 +555,7 @@ Export warns once, listing what this page will lose.
 | H3 | Edit before the binding is ready | Editor is non-editable until the binding reports ready |
 | H4 | Paid Tiptap packages in a public repo | Banned: the whole `@tiptap-pro/*` scope and paid Pages, Conversion, AI/AI Toolkit, Comments, Snapshots, Paste handler, Diagrams, Whiteboard, Footnotes, Notion-like and DOCX editor templates; no copied template source. CI fails if `@tiptap-pro` or `registry.tiptap.dev` appears in any `package.json`, lockfile or `.npmrc` |
 | H5 | KaTeX 0.19.5 is outside `extension-mathematics` peer range `^0.16.4 … ^0.18.0` (O: reg) | Pin KaTeX **0.18.x** for now, because the Tiptap mathematics extension's peer range ends at ^0.18; revisit when it widens (one exact version). Bundle woff2 fonts locally; `trust:false`, `throwOnError:false`, finite `maxExpand` |
-| H6 | Hostile pasted or imported HTML | Keep only schema-known nodes, marks, attributes; strip scripts, handlers, iframes, forms, SVG, styles outside allowed formatting, unsafe link schemes, remote images ([SECURITY.md](SECURITY.md)). Copy puts no internal ids on the clipboard for other apps |
+| H6 | Hostile pasted or imported HTML | Keep only schema-known nodes, marks, attributes; strip scripts, handlers, iframes, forms, SVG, styles outside allowed formatting, unsafe link schemes, remote images ([SECURITY.md](SECURITY.md)). An `iframe` stays stripped although embeds exist: `embedBlock` has no parse rule, so only an address and the student's choice make one (§2.4). Copy puts no internal ids on the clipboard for other apps |
 | H7 | Broken or leaked file paths | Attachments referenced by id only; missing blob → placeholder with name and Retry |
 | H8 | Unmaintained binding (y-tiptap on Yjs 13) | Pin versions; upgrades re-run the M0 suite |
 | H9 | "Saved" shown too early | Show only after the database commit is acknowledged |
@@ -462,6 +578,9 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 | IME composition | manual: Slovak dead keys and a CJK IME in paragraph, table cell, slash menu, toggle summary; a remote edit arrives mid-composition | no duplicated or lost characters; composition not cancelled; shortcuts and input rules do not fire mid-composition | M0 |
 | Keyboard only | manual walkthrough: insert every family via `/`, move a block, edit a table, leave the editor | no mouse needed; no focus trap; visible focus | M1 |
 | Attachment availability | delete the blob; sync a reference before its blob; open offline | placeholder, no crash, reference kept; image appears when blob arrives | M0, M1 |
+| Pictures and files | drop, paste and pick each kind of §2.5, several at once; a screenshot; a 2 GB file; cancel, close the note, kill the process and fill the disk while copying; `.py`, `.docm`, an unknown type; resize, describe and caption by keyboard (501 units, a line break, emptied again); copy into another page and purge the first; a note with 20 photos of 48 megapixels; a photo with its place, saved again | the saved file has the same hash; shown or card as in §2.5; no block without a row, no row without a file; undo is one step; the copy still opens | M1 |
+| Sound and video files | each format of §2.5 on each platform; a file with a wrong ending; a damaged one; a video resized, reopened, and opened where it is a card | player or card, never an empty box; nothing starts by itself; seeking works in a 1 GB file | M1 |
+| Embeds | a local test server that answers with each header case of §2.4 (none; `deny`; `sameorigin`; two values; an unknown value; `frame-ancestors` with `*`, `'none'`, a list, `https:`; both headers; report-only), redirects, no answer, a PDF; every address form of the table, and near misses (`youtube.com.example.org`, an `ID` of 12 characters); offline; undo and redo; the setting; closed toggle, hidden window; a page that holds Tab and one that grabs the focus; a file dropped on a frame, slowly and straight from outside, and a height dragged across it; a wrong certificate; a small compressed answer that unpacks to 1 GB; titles in windows-1250 and in an unknown character set; the merge cases of EDITOR_SCHEMA §2.2; hostile HTML with `iframe`, `embed` and look-alike attributes. Manual: a real YouTube and Vimeo video on each platform | the view of §2.4; no request before the choice, none later without the student; focus always gets out; no pasted HTML makes an embed; the video plays | M1 |
 | Crash recovery | kill the process at 200 random points while typing and during table commands | database opens; every acknowledged operation present; at most the last unacknowledged batch (~100 ms) lost | M0 |
 | Offline reopen | fixture with all families, network off, restart | editor JSON identical; KaTeX fonts and images render; no network request | M0, M1 |
 | Undo ownership | local, remote, local edits; undo twice | only local edits revert | M0 |

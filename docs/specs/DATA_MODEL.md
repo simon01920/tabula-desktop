@@ -556,6 +556,8 @@ The recommended defaults were accepted with the P1 package (2026-12-30, [DECISIO
 
 **M1 schema freeze: `blockSchema` 1, confirmed by the lead on 2026-12-31 after independent review ([docs/reviews/2026-12-31-schema-batch.md](../reviews/2026-12-31-schema-batch.md)).** `schemaVersion` 1, protocol 1.
 
+**Amended once, the same day, before any build existed:** the block `embedBlock`, the `caption` of `image` and the `width` of `fileAttachment` were added on the owner's request and the number stayed 1. Reason and limits of this exception: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §5.
+
 **Rule from now on:** any change to a frozen name needs a new block-schema number, a migration note and the owner's word.
 
 **None of the fixtures exists yet:** `every-block` is built by the implementer of the editor, F12 and F13 with the storage and sync work. The link check of the repository (`linkcheck.sh`) looks neither at anchors nor into `docs/specs/prompts/`.
@@ -566,7 +568,7 @@ From this date every name here keeps its meaning; what is listed as "later" can 
 
 | What | Names | Used from |
 |---|---|---|
-| Blocks (41 nodes), with attributes and content rules as in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §1 and §2 | `doc`, `text`, `hardBreak`, `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`, `details`, `detailsSummary`, `detailsContent`, `callout`, `blockquote`, `codeBlock`, `inlineMath`, `blockMath`, `image`, `fileAttachment`, `horizontalRule`, `pageBreak`, `table`, `tableRow`, `tableHeader`, `tableCell`, `cueBlock`, `cuePrompt`, `cueNotes`, `lessonChip`, `pageChip`, `examLink`, `homeworkBlock`, `flashcardBlock`, `quizBlock`, `mindMapBlock`, `aiPageBlock`, `audioBlock`, `recordingBlock`, `documentBlock`, `inkBlock` | the column "First used" there |
+| Blocks (42 nodes), with attributes and content rules as in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §1 and §2 | `doc`, `text`, `hardBreak`, `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`, `details`, `detailsSummary`, `detailsContent`, `callout`, `blockquote`, `codeBlock`, `inlineMath`, `blockMath`, `image`, `fileAttachment`, `embedBlock`, `horizontalRule`, `pageBreak`, `table`, `tableRow`, `tableHeader`, `tableCell`, `cueBlock`, `cuePrompt`, `cueNotes`, `lessonChip`, `pageChip`, `examLink`, `homeworkBlock`, `flashcardBlock`, `quizBlock`, `mindMapBlock`, `aiPageBlock`, `audioBlock`, `recordingBlock`, `documentBlock`, `inkBlock` | the column "First used" there |
 | Marks (10), §3 there | `bold`, `italic`, `underline`, `strike`, `code`, `link`, `highlight`, `textStyle`, `superscript`, `subscript` | M1 |
 | `page` | `title`, `kind`, `documentKind`, `sourceAttachmentID`, `sourceURL`, `paper`, `spellLanguage`, `spellLanguage2`, `icon`, `subjectID`, `parentPageID`, `sortKey`, `dailyDate`, `isFavourite`, `lastEditedAt`, `deletedWith` (§3.1) | M1; `document`, `documentKind`, `sourceAttachmentID`, `sourceURL` later |
 | `pageLink` | `pageID`, `target`, `role`, `catchUpState`, `subjectID`, `timetableID`, `subjectName`, `start`, `end`, `lessonType` (§3.2) | M1 |

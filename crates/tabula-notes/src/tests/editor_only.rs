@@ -486,3 +486,68 @@ fn everything_the_spike_can_write_is_allowed() {
         );
     }
 }
+
+/// The check knows types and the length of a string. Ranges, unknown views and addresses are for the reader, who keeps the
+/// value (EDITOR_SCHEMA.md §2.2 and §6).
+#[test]
+fn an_embed_has_four_attributes() {
+    let places = [
+        ("embedBlock", "url"),
+        ("embedBlock", "view"),
+        ("embedBlock", "height"),
+        ("embedBlock", "title"),
+        ("image", "caption"),
+        ("fileAttachment", "width"),
+    ];
+    let text = |value: &str| [vec![119], string(value)].concat();
+    let mut refused: Vec<(String, Vec<Vec<u8>>)> = Vec::new();
+    for (kind, name) in places {
+        load(&set(kind, name, text_value(4_096)));
+        for (what, value) in [
+            ("too long", text_value(4_097)),
+            ("a list of numbers", list(2, &[125, 1])),
+            ("a list of ids", strings(1, ID)),
+            ("an empty list", list(0, &[])),
+            ("an object", vec![118, 0]),
+            ("null", vec![126]),
+            ("undefined", vec![127]),
+            ("binary", binary(4)),
+        ] {
+            refused.push((format!("{kind}.{name}: {what}"), set(kind, name, value)));
+        }
+    }
+    for (kind, name) in [
+        ("embedBlock", "html"),
+        ("embedBlock", "src"),
+        ("embedBlock", "width"),
+        ("embedBlock", "caption"),
+        ("image", "url"),
+        ("fileAttachment", "caption"),
+        ("fileAttachment", "url"),
+        ("paragraph", "url"),
+    ] {
+        refused.push((format!("{kind}.{name}"), set(kind, name, text("x"))));
+    }
+    for (name, updates) in &refused {
+        let error = Note::load(updates.iter().map(Vec::as_slice)).err();
+        assert!(
+            matches!(error, Some(NoteError::Unsupported(_))),
+            "{name}: {error:?}"
+        );
+    }
+    // Kept as they are, for the reader to handle.
+    for (kind, name, value) in [
+        ("embedBlock", "url", "javascript:alert(1)"),
+        ("embedBlock", "url", "http://user:word@localhost/"),
+        ("embedBlock", "url", "not an address"),
+        ("embedBlock", "view", "hologram"),
+        ("image", "caption", "a\nb"),
+    ] {
+        let note = load(&set(kind, name, text(value)));
+        assert_eq!(note.blocks().unwrap()[0].attrs[name], value);
+    }
+    for (kind, name) in [("embedBlock", "height"), ("fileAttachment", "width")] {
+        let note = load(&set(kind, name, vec![125, 0x41]));
+        assert_eq!(note.blocks().unwrap()[0].attrs[name], -1);
+    }
+}

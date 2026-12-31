@@ -2039,10 +2039,9 @@ fn every_reference_inside_a_moved_block_is_offered_back() {
     let mut missed = Vec::new();
     for (kind, attributes) in check::allowed::ELEMENTS {
         // Those whose only content is what an attribute names.
-        let Some(name) = attributes
-            .iter()
-            .find(|name| (name.ends_with("Id") && **name != "blockId") || **name == "latex")
-        else {
+        let Some(name) = attributes.iter().find(|name| {
+            (name.ends_with("Id") && **name != "blockId") || ["latex", "url"].contains(name)
+        }) else {
             continue;
         };
         let (a, b) = (Writer::new(1), Writer::new(2));
@@ -2175,4 +2174,87 @@ fn nothing_with_content_passes_as_filling() {
         "an empty paragraph before the first block of the note: {}",
         is_filling(&front)
     );
+}
+
+/// An embed, a picture and a file with every attribute that a student sees.
+fn embed_picture_and_file(w: &Writer) -> Vec<Vec<u8>> {
+    let add = |kind: &'static str, attributes: Vec<(&'static str, Any)>| {
+        w.edit(|root, txn| {
+            let node = root.push_back(txn, XmlElementPrelim::empty(kind));
+            for (name, value) in attributes {
+                node.insert_attribute(txn, name, value);
+            }
+        })
+    };
+    vec![
+        add(
+            "embedBlock",
+            vec![
+                ("url", "https://example.org/skalar?a=1#b".into()),
+                ("view", "frame".into()),
+                ("height", Any::Number(yrs::Number::Float(160.0))),
+                ("title", "Skalárny súčin".into()),
+            ],
+        ),
+        add(
+            "image",
+            vec![("attachmentId", "X-1".into()), ("caption", "Obr. 3".into())],
+        ),
+        add(
+            "fileAttachment",
+            vec![
+                ("attachmentId", "X-2".into()),
+                ("width", Any::Number(yrs::Number::Float(50.0))),
+            ],
+        ),
+        w.paragraph(3, "A", "text"),
+        add("embedBlock", vec![("url", "https://example.com/".into())]),
+    ]
+}
+
+#[test]
+fn an_embed_and_a_caption_are_text_for_the_search() {
+    let note = load(&embed_picture_and_file(&Writer::new(1)));
+    let lines = [
+        "Skalárny súčin",
+        "https://example.org/skalar?a=1#b",
+        "Obr. 3",
+        "text",
+        "https://example.com/",
+    ];
+    assert_eq!(text_of(&note), lines.join("\n"));
+    let blocks = note.blocks().unwrap();
+    assert_eq!(blocks[0].attrs["height"], json!(160));
+    assert_eq!(blocks[2].attrs["width"], json!(50));
+}
+
+/// One device deletes a toggle while the other puts an embed and a picture into it.
+#[test]
+fn a_swallowed_embed_and_a_caption_are_offered_back() {
+    let (a, b) = (Writer::new(1), Writer::new(2));
+    let base = a.edit(|root, txn| {
+        root.push_back(txn, XmlElementPrelim::empty("detailsContent"));
+    });
+    b.receive(&base);
+    let delete = a.edit(|root, txn| root.remove(txn, 0));
+    let add = b.edit(|root, txn| {
+        let Some(XmlOut::Element(toggle)) = root.get(txn, 0) else {
+            panic!("toggle")
+        };
+        let embed = toggle.push_back(txn, XmlElementPrelim::empty("embedBlock"));
+        embed.insert_attribute(txn, "url", "https://example.org/");
+        embed.insert_attribute(txn, "title", "Skalárny súčin");
+        let image = toggle.push_back(txn, XmlElementPrelim::empty("image"));
+        image.insert_attribute(txn, "attachmentId", "X-1");
+        image.insert_attribute(txn, "caption", "Obr. 3");
+    });
+    let after = load(&[base.clone(), delete.clone(), add.clone()]);
+    let lost = lost_content(&load(&[base.clone(), delete]), &load(&[base, add]), &after).unwrap();
+    assert_eq!(lost.len(), 2, "{lost:?}");
+    let has = |item: &LostBlock, name: &str, value: &str| assert_eq!(item.attrs[name], value);
+    assert_eq!(lost[0].kind, "embedBlock");
+    has(&lost[0], "url", "https://example.org/");
+    has(&lost[0], "title", "Skalárny súčin");
+    assert_eq!(lost[1].kind, "image");
+    has(&lost[1], "caption", "Obr. 3");
 }

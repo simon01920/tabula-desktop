@@ -11,7 +11,7 @@ Labels: **VERIFIED** (source and date given), **PROPOSED** (our design choice), 
 3. Nothing goes to AI unless the student starts it and has seen exactly what will be sent.
 4. Accounts and sync are optional; turning them off never removes local features.
 
-Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and one-time downloads: a voice pack for read-aloud and a dictionary pack for spell-check (per language), and the speech-recognition pack for dictation and lesson recording. All are in the tables below; state all in the privacy notice.
+Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import, an embedded website or video in a note (asked for once when it is made, then loaded by its site each time the note shows it) and one-time downloads: a voice pack for read-aloud and a dictionary pack for spell-check (per language), and the speech-recognition pack for dictation and lesson recording. All are in the tables below; state all in the privacy notice.
 
 ## 2. Data map (PROPOSED)
 
@@ -22,6 +22,8 @@ Network traffic without an account: the automatic update check (at most once in 
 | Absences (may reveal illness) | until sign-in | yes (see question 8) | never |
 | Note content and history, handwriting and marks on documents | until sign-in | yes, as change operations | never handwriting; only selected text, or text extracted from a selected file |
 | Files in subjects and notes (any type), web links | until sign-in | yes, private storage; larger files stay on the computer | only text extracted from a selected file; never the file |
+| Photos: the place, time and camera that the camera wrote into the file | **kept: the file is stored exactly as it is**, also in "Save a copy" and exports, so whoever gets the file gets these too | yes, inside the file | removed from any copy sent to AI (none is sent today) |
+| Websites and videos embedded in a note: address, title, view, height | until sign-in. **When a note with an embedded page is shown, that website is contacted and sees the visit as in a browser: IP address, browser type and its own cookies, but not the note.** A switch in Settings loads embedded pages only on a click (off by default). This happens on every computer that shows the note, also on a second one that received it by sync, or one that got it from somebody else. Sync itself contacts no website | the block with these values, never the page's content | never, neither block nor page |
 | Flashcards, quizzes, review history and quiz attempts (answers and results) | until sign-in | yes | generation source only; review history and attempts never |
 | Spell-check: the note's text | always | no | no |
 | Own spelling words (may be names of people) | until sign-in | open (EDITOR S3); a removed word is emptied at once, but can remain in local backups | no |
@@ -63,6 +65,7 @@ Exports, printouts and backup files are under the student's control once saved a
 | Update host: GitHub Releases, which hands file requests on to `release-assets.githubusercontent.com` (also GitHub) | IP address and technical request data; on a download also the new version and the platform in the address | GitHub's own policy; we receive no list of who checked | PROPOSED, not built |
 | Reserve update address on the project's own domain, asked only if GitHub gives no valid answer | the same | **run by the project**: access logs off or deleted within 30 days (PROPOSED); nothing exists there today | PROPOSED, not built |
 | Holiday sources: `openholidaysapi.org`, and `date.nager.at` for countries it does not cover | country, language, years, IP | UNKNOWN | operators, hosting region and terms UNKNOWN |
+| Embedded website, and YouTube or Vimeo for their videos (chosen by the student, or by whoever wrote a shared note) | IP address, browser type, the page asked for, on Windows the app's fixed address `http://tauri.localhost` as the referring page; once a request by the app itself for headers and title | that site's own policy. YouTube is loaded from `youtube-nocookie.com`, Vimeo with `dnt=1` | PROPOSED, not built |
 | Calendar-link host (chosen by the student, e.g. a school) | IP and the requested link | that host's policy | UNKNOWN |
 
 ### What leaves for server AI, per feature

@@ -74,6 +74,8 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
+| Embedded website or video, selected: go into the page; a card opens in the browser. **Proposed** | Enter; out again with Tab past the last control or Shift+Tab before the first | same | keys inside a page of another site do not reach the app ([EDITOR §2.4](EDITOR.md#24-websites-and-online-videos-embedblock)) |
+| Menu after pasting an address: Embed, Link card, Plain link. **Proposed** | ↓ enters it, Enter chooses, Esc or typing keeps the link | same | |
 | Slash menu | / at the start of a line or after a space | same | |
 | Clear formatting (character formatting only; never changes the block type) | no shortcut: toolbar or palette | same | |
 | Code block, formula, table, callout, toggle | no shortcut: slash menu, Markdown shortcut or toolbar | same | Tiptap's Ctrl+Alt+C is dropped (rule 1) |

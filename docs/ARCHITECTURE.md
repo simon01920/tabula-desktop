@@ -294,7 +294,7 @@ Same model as [SECURITY](specs/SECURITY.md), which holds the detailed rules.
 **Decision SECURITY leaves to this page: all networking and authentication run in Rust.** `supabase-js` is not used.
 
 - Tokens never enter the WebView, so injected script cannot read the session.
-- The content security policy can drop the Supabase addresses and allow only the app itself, plus the page protocol as the single permitted frame source.
+- The content security policy can drop the Supabase addresses and allow only the app itself. Frames may show the page protocol and, for embeds in notes, `https:` websites ([SECURITY §4.2](specs/SECURITY.md#42-embedded-websites)).
 - Sync continues while the window is hidden.
 - Cost: we write a small client for the Auth, database, Storage and Realtime endpoints ourselves. We know of no official Rust SDK (ASSUMED). Start without Realtime: polling plus "sync now" is enough to be correct.
 

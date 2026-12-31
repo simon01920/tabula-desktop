@@ -379,7 +379,7 @@ Plan-based space is **not** proposed because it would change the locked plan ben
 | Case | Behaviour | Message |
 |---|---|---|
 | Large PDF over 50 MB | kept and opened locally, not uploaded | "This file is over 50 MB, so it stays on this computer only." Actions: Show file / Remove from page |
-| Large photo over 5 MB | on import offer a smaller copy, ticked by default, longest side 2,560 px; the file the student picked is not touched. Location data removed on upload | "Make this photo smaller? {a} MB → about {b} MB" |
+| Large photo over 5 MB | on import offer a smaller copy, ticked by default, longest side 2,560 px; the file the student picked is not touched. Location data stays in the photo, in the smaller copy and in the cloud too; only a copy sent to AI loses it (lead, 2026-12-31; AI_STUDY_TOOLS §10) | "Make this photo smaller? {a} MB → about {b} MB" |
 | Offline | added and opened locally; upload waits | "Waiting for internet" |
 | File from another device | downloaded when opened; "Keep on this computer" per subject | "Available online. Download {size}" |
 | Same file added twice | one stored copy per account, found by content hash (SHA-256). **Never compared across accounts**, which would reveal who owns a file | none |

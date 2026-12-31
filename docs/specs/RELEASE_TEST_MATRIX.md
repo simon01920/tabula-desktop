@@ -68,6 +68,7 @@ P = manual on physical machine, A = automated in CI, **G = verification gap**. W
 | Reminders with app closed | P quit, sleep, powered-off cases | **G** | **G** |
 | Upgrade from previous version | P signed test update; A schema migration tests | A install over old; **G** | A migration tests; **G** |
 | Locked AI-page frame (§6.1) | P + A | **G** unless a device; A | **G**; A partial |
+| Embedded websites, sound and video files ([EDITOR](EDITOR.md) §2.4, §2.5; hostile site: [SECURITY](SECURITY.md) §13): a YouTube and a Vimeo video play, a site opens in a frame, full screen, a card opens the browser, the keyboard gets out | P + A | A; **G** | A partial; **G**, above all YouTube |
 | Read-aloud (§6.1) | P, both engines | **G** (both engines built in CI; if `libpiper` fails: Supertonic voices only, recorded) | **G** (both engines built in CI) |
 | Ultra-only features: page, audio, infographic (§6.1) | P in staging | **G** | **G** |
 | Performance targets | P on reference PC (UNMEASURED until obtained) | **UNMEASURED** | **UNMEASURED** |

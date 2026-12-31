@@ -70,8 +70,9 @@ The source opens through the page that owns the attachment. A number the file do
 | `codeBlock` | block cell | `text*` | +B `language:name?` | 1 | M1 |
 | `inlineMath` | inline | - | `latex:str` | 1 | M1 |
 | `blockMath` | block cell | - | +B `latex:str` | 1 | M1 |
-| `image` | block cell | - | +B `attachmentId:uuid` `alt:str?` `width:int?` `textAlign:name?` | 1 | M1 |
-| `fileAttachment` | block | - | +B `attachmentId:uuid` | 1 | M1 |
+| `image` | block cell | - | +B `attachmentId:uuid` `alt:str?` `caption:str?` `width:int?` `textAlign:name?` | 1 | M1 |
+| `fileAttachment` | block | - | +B `attachmentId:uuid` `width:int?` | 1 | M1 |
+| `embedBlock` | block | - | +B `url:str` `view:name?` `height:int?` `title:str?` | 1 | M1 |
 | `horizontalRule` | block | - | +B | 1 | M1 |
 | `pageBreak` | topBlock | - | +B | 1 | M1 |
 | `table` | block | `tableRow+` | +B | 1 | M1 |
@@ -102,14 +103,19 @@ The source opens through the page that owns the attachment. A number the file do
 | `type` (ordered list) | the HTML list types `1`, `a`, `A`, `i`, `I` |
 | `textAlign`, `align` | `left`, `center`, `right`. Two names because the two Tiptap extensions use them; both are kept |
 | `kind` (callout) | `note`, `definition`, `formula`, `exam-tip`, `warning` |
-| `width` (image) | percent of the text column, 10–100; absent = natural size, at most the column |
+| `width` (image, file) | percent of the text column, 10–100; absent = natural size, at most the column. On a `fileAttachment` it counts only while a video is shown in the page; a kind shown as a card, sound included, ignores it and keeps the value |
+| `caption` (image) | plain text under the picture, one line of at most 500 UTF-16 units, cut at a whole character; line breaks become spaces; no formatting or links. Absent = none; an emptied caption is removed, not stored as `""`. Longer in stored data: shown cut, value kept. It is not the alt text: `alt` describes the picture for those who cannot see it |
+| `url` (embed) | an `https:` address in its normal form (§2.2) |
+| `view` (embed) | `frame` = the page itself in the note, `card` = a link card |
+| `height` (embed) | height of the frame in CSS pixels, 160–2,000; absent = 16:9 of the block's width for a video site, else 480 |
+| `title` (embed) | the page's title when the block was made or last refreshed: at most 300 UTF-16 units, cut at a whole character, without control and text-direction characters; absent = none known |
 | `colspan`, `rowspan` | 1–1,000 |
 | `background`; `color` of the marks | a palette **name**, never a colour value |
 | `targetBlockId` | the block in the target page to scroll to; missing there = the top of the page |
 | `targetPart` | a page **inside a document**: the name of its part, for example `pdf:<ATTACHMENT>:17` (DATA_MODEL §3.6a). The part need not have content. If the file was replaced since, the named file is opened while it is kept, else the same page number of the present one |
 | `targetArea` | a place on that page: `x,y` or `x,y,w,h`, whole numbers 0–1000, thousandths of the unrotated page from its top left corner. Only with `targetPart` |
 
-**Defaults.** `level` 1, `checked` false, `start` 1, `colspan` 1, `rowspan` 1, `latex` empty, `kind` `note`; every other attribute `null`. An attribute without `?` must be written; if it is missing or unreadable in stored data, readers use the default, or for an ID the placeholder of §5, and change nothing.
+**Defaults.** `level` 1, `checked` false, `start` 1, `colspan` 1, `rowspan` 1, `latex` empty, `kind` `note`, `view` `card`, `url` empty; every other attribute `null`. An attribute without `?` must be written; if it is missing or unreadable in stored data, readers use the default, or for an ID the placeholder of §5, and change nothing.
 
 ### 2.1 What happens when a content rule breaks
 
@@ -131,6 +137,39 @@ Two devices can each make a valid change that together break a rule. The editor 
 **The empty paragraph.** Because these elements may now be empty, our own extension puts one empty paragraph into every empty `detailsContent`, `cueNotes`, `tableCell` and `tableHeader` in two cases only: in the same transaction as a structural edit **the student makes** (inserting a table included), and when **the student's own click or key press** puts the caret into one. Never on opening, on a focus change, on a selection set or restored by the program, or on a remote change. It does not change `lastEditedAt`. `homeworkBlock` may stay empty.
 
 **Tables.** The rules allow a table inside a list inside a cell. The editor prevents it when inserting and pasting; readers accept it.
+
+### 2.2 The embed block
+
+A website or an online video in the note. Behaviour: [EDITOR.md](EDITOR.md) §2.4.
+
+| Rule | |
+|---|---|
+| What is stored | the address, the view, the height and the title. **Nothing of the page itself**, no site name (the host is read from `url` each time, so it cannot lie), no icon, and no address of a video site's player (made from `url` when shown, so a later build can correct it without touching notes) |
+| Normal form of `url` | the student's text, trimmed; without a scheme `https://` is put in front, `http://` becomes `https://`; parsed by the WHATWG URL rules; user name and password removed; written back as the parser prints it. Query and fragment stay. Longer than 4,096 units afterwards: no embed is made, the text stays as it is |
+| Where it may stand | group `block`, so also in lists, toggles, callouts, quotes and cues; not in a table cell and not under a homework title, like `fileAttachment` |
+| Attributes a reader cannot use | `view` unknown: shown as `card`. `height` outside its range: shown at the nearest limit. `title` too long: shown cut. `url` missing, unreadable or not `https:`: a box "This link can't be shown" with the stored text and Copy; nothing is loaded. **In every case the stored value stays** |
+| No ID | the block names no record. `url` is never rewritten by a copy (§4) |
+
+**Two devices.** The four values merge one by one; of two changes to the same value one wins, the same on both devices. Every row was tried with the pinned binding in both orders, 2026-12-31 (conversion functions, no window). The binding can also write a pasted-over embed into the same element, so `url` and `title` of different edits can meet.
+
+| One device | The other | Result |
+|---|---|---|
+| changes the height | changes the view | both changes |
+| both change the same value | | one of them, the same on both devices |
+| pastes another embed over the block | refreshes the title or changes height or view | new address with the old title, height or view. Nothing is lost, and the card always names the host of the real `url`; "Refresh title" repairs the rest |
+| deletes the block or makes it a plain link | changes a value | the deletion wins; the plain link is there |
+| both make it a plain link | | the link stands there twice |
+| makes an embed out of a link | types before, behind or inside that link | the embed, and below it a paragraph with the typed text (rule below) |
+| both make an embed out of the same link | | two equal embeds, one paragraph below |
+| moves a block | changes its caption, title, height or view | the block stands at the new place with the old value; the change is lost and not offered, as with every attribute |
+
+**Making an embed out of a link never removes the paragraph.** In one transaction the link's own text is deleted, the paragraph **stays the same element**, and the embed is inserted directly above it. The empty line that remains is where the caret goes. This guarantees that text the other device types in that paragraph at the same time survives. Putting the embed *in place of* the paragraph loses that text: tried both ways with the pinned binding, 2026-12-31, in five surroundings and both orders. What lost-text recovery still has to catch: an embed put into a toggle, callout or list that the other device deletes at the same time; it is offered back by its `url` (§6).
+
+A `frame` that a site refuses is only an empty frame with its bar; "Show as card" is in the bar. No case breaks a content rule, because the block has no content.
+
+**`caption` and the file's `width`** need no merge test of their own: both are single values on a block without content, the mechanism tried above, and they change no content rule. What follows from it: two devices that edit the same caption at the same time keep **one** of the two texts, as with `alt`; and a caption changed here while another picture is pasted over the block there stands under the new picture.
+
+**Captions are plain text by decision** (lead, 2026-12-31). Formatting or links in them later would need another shape of the block and raise `blockSchema`.
 
 ## 3. Marks
 
@@ -166,6 +205,8 @@ Needed wherever content is copied under new IDs (block copy, notebook import "Ad
 | `sourceBlockIds` | blocks | same | rewritten |
 | `sourceSegments` | every attachment ID before a colon | same; "source removed" once it is gone | rewritten |
 
+`embedBlock` holds no ID besides those of `+B`: copy, duplicate, template, "Recovered" page and "Add as a copy" take `url`, `view`, `height` and `title` over unchanged. The same holds for `caption` of a picture and `width` of a file; only their `attachmentId` follows the table.
+
 **An `inkBlock` whose part this build cannot open** (every one in M1). A second block with the same `inkId` is never made: one drawing would stand in two places, and in another page the reference would dangle.
 
 | Action | Rule |
@@ -186,11 +227,14 @@ The other blocks of later features hold only the ID of a record and are copied b
 | Block known to the schema, its feature not built yet | the box "Made with a newer version" with the block's name; any text in it stays readable. It can be moved, copied (except `inkBlock`, §4) and deleted like a block and is offered in no menu | the rest of the note stays editable; the block's attributes and content are kept as they are |
 | Note with a `blockSchema` above this build's | the **whole note** in the read-only view; an unknown block is the same box, its text is shown as plain text, an unknown mark is ignored | nothing (EDITOR H1) |
 | Unknown value of a `name` attribute | the default look | value kept |
+| `embedBlock` whose `url` cannot be used | the box of §2.2 | nothing |
 | ID with no record here (not synced, deleted, purged) | the placeholder of the block with Restore or "not here yet" (EDITOR §2) | nothing |
 
 **This is why every row of §2 must be in the first build**, also those marked M2 and later: a later build that uses only these names leaves `blockSchema` at 1, and older builds keep editing.
 
 **Raising the number.** A new node, mark or attribute, a changed content rule or a changed type raises `blockSchema`. A new value of a `name` attribute does not.
+
+**The one amendment before the first release, 2026-12-31.** After the freeze of the same day three things were added together and the number stayed 1: the node `embedBlock`, the attribute `caption` of `image`, and the attribute `width` of `fileAttachment`. By the rule above it should have become 2. The lead decided otherwise, on the owner's request of 2026-12-31 ([DECISIONS.md](../DECISIONS.md), "pictures, files and embeds in the page"), because the reason for the rule is missing: no build with an editor has been given to anyone, so no note exists that an older build could damage. This is the only such exception. Notes written by development builds are not student data. From the first build that leaves the project, the rule has no exception.
 
 ## 6. The fixture with every block
 
@@ -199,7 +243,7 @@ The other blocks of later features hold only the ID of a record and are copied b
 | Part | Content |
 |---|---|
 | Nodes | every row of §2 at least once; a toggle, a cue, a table cell, a mind map and a homework block with **no** content; a mind map with two lists; nested: list in list, table with merged cells inside a toggle, list with a formula in a cell, notes under a homework title |
-| Attributes | every attribute set once; every one with `?` absent once; `aiMade` with `sourceBlockIds` (64 entries), with `sourceSegments` (8 files, 64 ranges) and with both; `targetPart` with a point and with an area; one unknown value of each open list |
+| Attributes | every attribute set once; every one with `?` absent once; `aiMade` with `sourceBlockIds` (64 entries), with `sourceSegments` (8 files, 64 ranges) and with both; `targetPart` with a point and with an area; one unknown value of each open list; three `embedBlock`s: every attribute set (`view` `frame`, `height` 160, a `title` of 300 units), `url` alone, and `view` unknown with `height` 2,000; an `image` with a `caption` of 500 units and one without; a `fileAttachment` of a video with `width` 10, one of a PDF with `width` 100 (ignored, kept) and one without |
 | Marks | every mark, all of them on one run of text, `code` with `bold` |
 | References | one ID with a record and one without for each ID attribute |
 
@@ -213,7 +257,22 @@ The other blocks of later features hold only the ID of a record and are copied b
 | "Add as a copy" | content; every ID of §4 rewritten, none left from the file |
 | build whose schema lacks one node, one mark and one attribute | read-only, zero operations |
 | each limit of §1 plus one | refused by the editor, and by Rust when it comes from outside |
+| two devices, each row of §2.2 | as decided there; the typed text of "makes an embed out of a link" is in the note, not in recovery; an embed in a deleted toggle gives a recovered entry |
 
 "Unchanged" treats an absent attribute and its default as equal. The test that compares this file, the Tiptap schema and the Rust allow-list (EDITOR H13) compares **content rules only between this file and Tiptap**, because the Rust check does not know them.
+
+**What a new row of §2 needs, in one commit** (EDITOR H13). For the amendment of 2026-12-31 (`embedBlock`, `caption`, the file's `width`):
+
+| Place | Change |
+|---|---|
+| this file | the three rows of §2. **They stand here since 2026-12-31, so the Rust test below fails until its list agrees: commit both together** |
+| Rust, `crates/tabula-notes/src/check.rs`, `allowed::ELEMENTS` | `("embedBlock", &["blockId", "url", "view", "height", "title"])` after `fileAttachment`; `"caption"` in the list of `image`; `"width"` in the list of `fileAttachment`. `the_list_is_the_specification` fails without it. The check knows neither ranges nor address rules: a bad `url`, `height`, `width` or `caption` from outside is accepted and handled by the reader (§2.2) |
+| Rust, text for search and history, `Note::plain_text` | `title` and `url` of `embedBlock`, `caption` of `image`, each on a line of its own; a test finds a note by each |
+| Rust, `crates/tabula-notes/src/recovery.rs`, `REFERENCES` | `"url"`; the test `every_reference_inside_a_moved_block_is_offered_back` also picks `url` |
+| Tiptap schema of the editor | an atom in group `block`, draggable, the four attributes with default `null`, **not rendered to HTML** and with **no parse rule**, so no pasted HTML can make one. For other programs it is written as a paragraph with a link: text = title or address. `caption` on `image` and `width` on `fileAttachment`: default `null`, not rendered to HTML, no parse rule |
+| the test that compares the three | nothing: it reads the tables |
+| editor fixture `every-block` | the embeds, pictures and files of the table above; every reader of the fixture (Rust check, reopen, export, "Add as a copy") runs over it |
+| Rust fixture `editor-schema.yjs` | made again once its generator uses the editor's real schema; until then a hand-made operation with an `embedBlock` in the Rust tests: accepted; with a fifth attribute: refused; with a `url` of 4,097 units: refused; an `image` with `caption` and a `fileAttachment` with `width`: accepted |
+| words | name of the block, its commands and the lines of EDITOR §2.4; "Add a caption" and the width commands for a video; in all languages |
 
 Records and parts have their own fixtures: [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §13, F12 and F13.
