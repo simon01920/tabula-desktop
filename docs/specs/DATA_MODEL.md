@@ -184,8 +184,22 @@ ID `tabula.dictionaryWord.v1|<language>|<word>`. The word stands last and a code
 |---|---|---|
 | `review` | `id`, `cardID`, `kind` (`review`/`undo`/`reset`), `rating`, `reviewedAt` ms, `timeZone`, `durationMs`, `algorithm`, `undoes` opt, `confidence` opt (`sure`/`unsure`/`noIdea`; education proposal #5, approved with the P1 package) | never edited. Merged by union on `id`; replay order (`reviewedAt`, `id`). A full `meta` would multiply the size of the largest table |
 | `quizAttempt` | `id`, `runID` (one pass through a quiz), `quizID`, `questionID`, `questionHash`, `chosen` option ID opt, `result` (`right`/`notYet`/`knew`), `answeredAt` ms, `timeZone` | one row per answered question; same rules as `review` and syncs like it. `questionHash` marks answers given before the question was edited. Scores are computed from it. Never sent to an AI provider; never changes a card's schedule |
-| `attachment` | `id`, `kind` open (`file`, `aiPage`, `aiAudio`, `aiInfographic`, `lessonTranscript`, `slidePictures`, `imagePreview`; absent = `file`), `sha256`, `byteCount`, `mimeType`, `fileName` (at most 255 characters, display only), `owner{type,id}` (`task` or `page`), `copyOf` opt (attachment ID of the **first** original, 3.7c), `webMark` opt (`true` = the file came with the system's "from the internet" mark, [SECURITY.md](SECURITY.md) §5), `generated` opt (3.7), `derived` opt (3.7b) | immutable description of a file. **Any file type is allowed**; unknown types have `mimeType` `application/octet-stream`. For task attachments `id` = mobile `AttachmentRef.id`, which already names the stored file (CONFIRMED `Core/Model/TaskItem.swift`). Mobile stores Apple UTIs in `contentType`; we store MIME here and leave the mobile field alone |
+| `attachment` | `id`, `kind` open (`file`, `aiPage`, `aiAudio`, `aiInfographic`, `lessonTranscript`, `slidePictures`, `imagePreview`; absent = `file`), `sha256`, `byteCount`, `mimeType`, `fileName` (at most 255 characters, display only), `owner{type,id}` (`task` or `page`), `copyOf` opt (attachment ID of the **first** original, 3.7c), `webMark` opt (`true` = the file came with the system's "from the internet" mark, [SECURITY.md](SECURITY.md) §5), `pixelWidth` and `pixelHeight` opt (rules below), `generated` opt (3.7), `derived` opt (3.7b) | immutable description of a file. **Any file type is allowed**; unknown types have `mimeType` `application/octet-stream`. For task attachments `id` = mobile `AttachmentRef.id`, which already names the stored file (CONFIRMED `Core/Model/TaskItem.swift`). Mobile stores Apple UTIs in `contentType`; we store MIME here and leave the mobile field alone |
 | note operation, note snapshot | below; wire form: [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §6 | CRDT content |
+
+**`pixelWidth`, `pixelHeight`** of an attachment: the size of a picture or video in its own pixels, as it stands upright.
+
+| | Rule |
+|---|---|
+| Value | whole numbers, 1–100,000, after applying the orientation in the file (EXIF of a picture, rotation of a video). **Both or neither** |
+| Set | once, in the same write that makes the record, by the device that adds the file; Rust reads them from the file. Immutable like the hash |
+| Absent | every other kind of file; a size that cannot be read, is outside the range, or does not exist (an SVG without its own size). The file is added all the same, and nothing is filled in later |
+| Copy record (3.7c) | carries both over unchanged |
+| From another device or an import | whole numbers; one alone, or one outside the range, counts as absent for display, and the stored value stays. They are a hint for the layout: once the file is here, its real size is used, and the record is not corrected |
+| Columns | `pixel_width`, `pixel_height`, INTEGER, NULL = absent |
+| Phones | not in the mobile document: attachments of pages are unknown there, and the mobile child record of a task attachment gets no new field (§10.2) |
+
+Not to be confused with `width` of the `image` and `fileAttachment` blocks, which is the display width in percent.
 
 **Note operation.** `opID`, `pageID`, **`part`** (3.6a), `device`, `deviceSeq` (1, 2, 3 … per page, part and device), **`seen`**, `engine`, `engineFormat`, `blockSchema`, `bytes`, `sha256`.
 
@@ -314,6 +328,7 @@ An attachment has exactly one owner and never changes, so a page that gets a fil
 |---|---|
 | ID of the copy | `tabula.attachment.copy.v1\|<PAGE>\|<FIRST ORIGINAL>`, `<PAGE>` = the receiving page. Two devices make the same record; pasting twice gives one record; none is made if the page already owns the first original |
 | `copyOf` of the copy | `<FIRST ORIGINAL>` |
+| `pixelWidth`, `pixelHeight` of the copy | as in the record it is made from |
 | Blocks and `sourceAttachmentID` | name the page's **own** record |
 | Part names, `targetPart`, `sourceDocument.part`, `derived.attachmentID` and `generated.recheckOf` and every attachment ID **inside** a `yjs-doc` or `yjs-ink` part | always the **first original**, so a part can be copied byte for byte |
 | Looking up an ID X in page P | F = first original of X (X itself if its record is unknown here); then the record that P owns with `id` = F or `copyOf` = F; else X |
@@ -505,7 +520,7 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 | `note_ops.seen` | **Built** (M1 N4, schema version 3). TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
 | `note_ops.checked_at_ms` | **Built** (M1 N4, schema version 3). Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | | **Planned** | |
-| `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `copyOf`, `generated`, `derived`, `webMark` | **authoritative** |
+| `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `copyOf`, `generated`, `derived`, `webMark`, `pixelWidth`, `pixelHeight` | **authoritative** |
 | `lesson_recording`, `lesson_notes_draft` | §3.7a | device-local |
 | `deferred_records` | rows from a newer app version, stored raw | kept until understood |
 | `overwritten_values` | losing values of real conflicts | device-local journal |
@@ -556,7 +571,7 @@ The recommended defaults were accepted with the P1 package (2026-12-30, [DECISIO
 
 **M1 schema freeze: `blockSchema` 1, confirmed by the lead on 2026-12-31 after independent review ([docs/reviews/2026-12-31-schema-batch.md](../reviews/2026-12-31-schema-batch.md)).** `schemaVersion` 1, protocol 1.
 
-**Amended once, the same day, before any build existed:** the block `embedBlock`, the `caption` of `image` and the `width` of `fileAttachment` were added on the owner's request and the number stayed 1. Reason and limits of this exception: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §5.
+**Amended once, the same day, before any build existed:** the block `embedBlock`, the `caption` of `image` and the `width` of `fileAttachment` were added on the owner's request and the number stayed 1. Reason and limits of this exception: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §5. **Part of the same amendment, written in on 2027-01-01, still before any build:** the optional fields `pixelWidth` and `pixelHeight` of `attachment` (§3.6), so that a file that has not arrived yet can keep its place in the page. They are not on a block, so they do not touch `blockSchema`, and as new optional fields they do not touch `schemaVersion`.
 
 **Rule from now on:** any change to a frozen name needs a new block-schema number, a migration note and the owner's word.
 
@@ -578,7 +593,7 @@ From this date every name here keeps its meaning; what is listed as "later" can 
 | `task` | `sourceDocument` (§2); specified, not yet in `tabula-core` | with documents |
 | `dictionaryWord` | `word`, `language` (§3.5a) | M1 |
 | `deck`, `card`, `quiz`, `quizQuestion`, `review`, `quizAttempt`, `examTopicCheck` | all fields of §3.3 to §3.6 | M2 |
-| `attachment` | `id`, `kind` with all seven values, `sha256`, `byteCount`, `mimeType`, `fileName`, `owner`, `copyOf`, `webMark`, `generated` (§3.7), `derived` (§3.7b) | M1: `file`; the other kinds later |
+| `attachment` | `id`, `kind` with all seven values, `sha256`, `byteCount`, `mimeType`, `fileName`, `owner`, `copyOf`, `webMark`, `pixelWidth`, `pixelHeight` (§3.6), `generated` (§3.7), `derived` (§3.7b) | M1: `file`; the other kinds later |
 | Note operation and snapshot | operation: `opID`, `pageID`, `part`, `device`, `deviceSeq`, `seen`, `engine`, `engineFormat`, `blockSchema`, `bytes`, `sha256`, `void`; snapshot: `coverage` and `coversSeq` in place of `deviceSeq` and `seen` (SYNC_CONTRACT §6) | M1 with `part` = `""` |
 | Parts and engines | names, characters, `yjs-note`, `yjs-doc`, `yjs-ink`, the gate (§3.6a) | `yjs-note` M1; the others later |
 | Transcript file | `formatVersion` 1, §3.7a | M3 |
@@ -596,7 +611,7 @@ From this date every name here keeps its meaning; what is listed as "later" can 
 | `kind: document` | none; new value of an open vocabulary | never changes | page rules | file limits, SYNC_CONTRACT §11 | F12, F13 |
 | `dictionaryWord` | none; new root array, kept and merged by ID | by derived ID | emptied tombstone | 40 characters | F13 |
 | `part` | none; mobile has no note content | each part by itself | with the page | 64 characters; 8 MiB | F12 |
-| Attachment kinds, `copyOf`, `derived`, `webMark` | none; not in the mobile document. Task attachments keep the mobile child record unchanged | union by ID, immutable | release, SYNC_CONTRACT §11 | 64 KB for `derived` | F11, F13 |
+| Attachment kinds, `copyOf`, `derived`, `webMark`, `pixelWidth`, `pixelHeight` | none; not in the mobile document. Task attachments keep the mobile child record unchanged | union by ID, immutable | release, SYNC_CONTRACT §11 | 64 KB for `derived`; 1–100,000 pixels | F11, F13 |
 | Transcript | none | immutable file | with its note | 5 MB, 10,000 segments | F13 |
 | Blocks and marks | none; mobile has no note content | CRDT | with the text | EDITOR_SCHEMA | `every-block` |
 

@@ -234,7 +234,7 @@ The other blocks of later features hold only the ID of a record and are copied b
 
 **Raising the number.** A new node, mark or attribute, a changed content rule or a changed type raises `blockSchema`. A new value of a `name` attribute does not.
 
-**The one amendment before the first release, 2026-12-31.** After the freeze of the same day three things were added together and the number stayed 1: the node `embedBlock`, the attribute `caption` of `image`, and the attribute `width` of `fileAttachment`. By the rule above it should have become 2. The lead decided otherwise, on the owner's request of 2026-12-31 ([DECISIONS.md](../DECISIONS.md), "pictures, files and embeds in the page"), because the reason for the rule is missing: no build with an editor has been given to anyone, so no note exists that an older build could damage. This is the only such exception. Notes written by development builds are not student data. From the first build that leaves the project, the rule has no exception.
+**The one amendment before the first release, 2026-12-31.** After the freeze of the same day three things were added together and the number stayed 1: the node `embedBlock`, the attribute `caption` of `image`, and the attribute `width` of `fileAttachment`. (The same amendment covers two fields of the attachment **record**, `pixelWidth` and `pixelHeight`, DATA_MODEL §3.6; they are deliberately not attributes of a block and do not count for this number.) By the rule above it should have become 2. The lead decided otherwise, on the owner's request of 2026-12-31 ([DECISIONS.md](../DECISIONS.md), "pictures, files and embeds in the page"), because the reason for the rule is missing: no build with an editor has been given to anyone, so no note exists that an older build could damage. This is the only such exception. Notes written by development builds are not student data. From the first build that leaves the project, the rule has no exception.
 
 ## 6. The fixture with every block
 
@@ -273,6 +273,7 @@ The other blocks of later features hold only the ID of a record and are copied b
 | the test that compares the three | nothing: it reads the tables |
 | editor fixture `every-block` | the embeds, pictures and files of the table above; every reader of the fixture (Rust check, reopen, export, "Add as a copy") runs over it |
 | Rust fixture `editor-schema.yjs` | made again once its generator uses the editor's real schema; until then a hand-made operation with an `embedBlock` in the Rust tests: accepted; with a fifth attribute: refused; with a `url` of 4,097 units: refused; an `image` with `caption` and a `fileAttachment` with `width`: accepted |
+| attachment record, not a block: `crates/tabula-store`, table `attachments` | `pixelWidth`, `pixelHeight` = columns `pixel_width`, `pixel_height` (DATA_MODEL §3.6): read when the file is added, carried over by copy records, compared by backup and migration, given to the editor with name, size and kind. Nothing to do in `check.rs` or the Tiptap schema |
 | words | name of the block, its commands and the lines of EDITOR §2.4; "Add a caption" and the width commands for a video; in all languages |
 
 Records and parts have their own fixtures: [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §13, F12 and F13.
