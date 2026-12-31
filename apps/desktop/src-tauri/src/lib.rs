@@ -23,9 +23,11 @@ const MAIN: &str = "main";
 const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
     show: focus_main,
     tray: |app, is_there| {
+        // Never on the main thread while an icon exists: `remove` waits for that thread. The updates call this from their
+        // own task; what they do on the main thread comes before there is an `AppState`, and then they do not call it.
         if !is_there {
             tray::remove(app);
-        } else if tray::is_enabled()
+        } else if tray::tray_wanted(is_test_window())
             && let Err(error) = tray::create(app, open)
         {
             eprintln!("tray: {error}");
@@ -49,13 +51,16 @@ pub fn run() {
         WindowAt::parse(value)
             .unwrap_or_else(|| refuse(&format!("{value:?} is neither second nor x,y")))
     });
-    let result = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if !is_apart(&dev) {
         // Must stay the first plugin: a second start hands over and exits here,
         // instead of competing for the WebView2 data folder.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             focus_main(app);
             watch::check_after_second_start(app.clone());
-        }))
+        }));
+    }
+    let result = builder
         .setup(move |app| {
             // Before the store is opened: a refusal must leave nothing behind.
             let position = window_at.map(|at| {
@@ -160,9 +165,9 @@ pub fn run() {
                     fail_to_start(&error);
                 }
             }
-            if tray::is_enabled()
-                && let Err(error) = tray::create(app.handle(), open)
-            {
+            if !tray::tray_wanted(is_test_window()) {
+                eprintln!("tray: none in a test run");
+            } else if let Err(error) = tray::create(app.handle(), open) {
                 // The app works without it.
                 eprintln!("tray: {error}");
             }
@@ -248,6 +253,12 @@ fn prove(app: &AppHandle, is_hidden: bool) {
 /// A window of an automated run (`TABULA_WINDOW_AT`): it must never come forward or open a dialog.
 fn is_test_window() -> bool {
     Dev::from_env().window_at.is_some()
+}
+
+/// A test run with sample data has a store and web view data of its own. It must neither be handed to the app that
+/// somebody is using, which would come forward, nor take that app's place.
+fn is_apart(dev: &Dev) -> bool {
+    dev.window_at.is_some() && dev.fixture.is_some()
 }
 
 /// Ends a test start that cannot open where it was told to: the default place is the screen somebody is working on.
@@ -427,6 +438,19 @@ fn fail_to_start(error: &tauri::Error) -> ! {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_test_run_with_sample_data_starts_beside_another_app() {
+        let dev = |window_at: Option<&str>, fixture: Option<&str>| Dev {
+            window_at: window_at.map(str::to_owned),
+            fixture: fixture.map(str::to_owned),
+            ..Dev::default()
+        };
+        assert!(is_apart(&dev(Some("second"), Some("secondary"))));
+        assert!(!is_apart(&dev(Some("second"), None)), "the real profile");
+        assert!(!is_apart(&dev(None, Some("secondary"))));
+        assert!(!is_apart(&Dev::default()));
+    }
 
     #[test]
     fn closing_hides_only_where_the_window_can_come_back() {

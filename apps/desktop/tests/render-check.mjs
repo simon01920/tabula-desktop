@@ -2,10 +2,10 @@
 // at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/shell-shots/check.
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs
 import assert from "node:assert/strict";
-import { execSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -28,12 +28,8 @@ function withApp(env, run, isAlone = false) {
 }
 /** `early` runs as soon as there is a page, before the launch screen has gone. */
 async function startApp(env, runs, early) {
-  // The app is single-instance: a second one would hand over to the first and close.
-  const isRunning = () => /tabula-desktop/i.test(execSync('tasklist /FI "IMAGENAME eq tabula-desktop.exe"', { windowsHide: true }).toString());
-  for (let i = 0; isRunning() && i < 120; i++) await sleep(1000); // the last one takes a moment to go
-  assert(!isRunning(), "Tabula is already running");
-  const app = spawn(join(root, "target/debug/tabula-desktop.exe"), [], {
-    env: { ...process.env, TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second", ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+  await alone();
+  const app = startCopy(join(root, "target/debug/tabula-desktop.exe"), { ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, {
     stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
     windowsHide: true, // a debug build is a console program
   });
@@ -142,9 +138,7 @@ async function startApp(env, runs, early) {
     }
   } finally {
     socket?.close();
-    app.kill();
-    await new Promise((done) => (app.exitCode === null ? app.once("exit", done) : done()));
-    if (env.TABULA_FIXTURE) rmSync(join(env.TMP ?? tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await end(app);
     await sleep(500);
   }
 }
@@ -1072,6 +1066,52 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, 
   await sleep(200);
   assert.match((await read()).value, /Znova píšem/);
   console.log("ok updates hold the page");
+});
+
+// A new page comes in moving after a click, but not from the keyboard, not with less motion, and not in a hurry.
+withApp(at("in-lesson"), async ({ js, size, send, sleep, press }) => {
+  await size(1440, 900);
+  // Every movement of the page area is counted and held where it starts, so nothing here depends on the clock.
+  await js(`(() => {
+    const real = Element.prototype.animate;
+    window.moved = 0;
+    Element.prototype.animate = function (...how) {
+      const movement = real.apply(this, how);
+      if (this.matches("main > .scroll")) moved++, movement.pause();
+      return movement;
+    };
+  })()`);
+  const row = (index) => `document.querySelectorAll('nav a[href^="/subject/"]')[${index}]`;
+  /** How many movements began since the last time, how many are on the page, and how visible it is. */
+  const seen = async (index) => {
+    await sleep(400);
+    assert.equal(await js("location.pathname"), await js(`${row(index)}.getAttribute("href")`));
+    return js(`(() => { const e = document.querySelector("main > .scroll"); return [moved, e.getAnimations().length, Number(getComputedStyle(e).opacity), (moved = 0)].slice(0, 3); })()`);
+  };
+  const mouse = async (index) => {
+    const [x, y] = await js(`(() => { const r = ${row(index)}.getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; })()`);
+    for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  };
+  await mouse(0);
+  assert.deepEqual(await seen(0), [1, 1, 0.35], "a click: one movement, and never an empty page");
+  await js(`${row(1)}.focus()`);
+  await press("Enter");
+  assert.deepEqual(await seen(1), [0, 0, 1], "the keyboard: at once, also while the last page still came in");
+  await mouse(2);
+  assert.deepEqual(await seen(2), [1, 1, 0.35], "the mouse again");
+  // The same kind of click, long after the last one: only the wish for less motion can stop it.
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await mouse(0);
+  assert.deepEqual(await seen(0), [0, 0, 1], "less motion");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  // Two pages at the same moment: the clock of the page stands still for it.
+  await js("performance.now = () => 1e9");
+  await mouse(1);
+  assert.deepEqual(await seen(1), [1, 1, 0.35], "the first of two");
+  await mouse(2);
+  assert.deepEqual(await seen(2), [0, 0, 1], "in a hurry: the first movement is dropped, the page is whole");
+  await js("delete performance.now");
+  console.log("ok page transition");
 });
 
 // The focus never falls out of the window: after every action that takes away its own button.

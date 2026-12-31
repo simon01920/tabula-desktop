@@ -4,10 +4,10 @@
 //   node scripts/perf.mjs --skip-build   measure what is built
 //   node scripts/perf.mjs --only=start,idle,blank,views
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { alone, end, start } from "./test-copy.mjs";
 
 const root = join(import.meta.dirname, "..");
 const work = join(root, ".work/perf");
@@ -34,8 +34,6 @@ if (!process.argv.includes("--skip-build")) {
   // Its own target folder: the build with the switches never lies where a bundle is made from.
   build("--features dev-switches", { CARGO_TARGET_DIR: join(root, "target/perf") });
 }
-
-const running = () => psJson("@(Get-Process tabula-desktop -ErrorAction SilentlyContinue | Select-Object Id)");
 
 /** The app and every process below it. WebView2's are all children or grandchildren of the app that started them. */
 function tree(pid) {
@@ -105,8 +103,6 @@ function memory(pid) {
 }
 
 const env = (webview) => ({
-  ...process.env,
-  TABULA_WINDOW_AT: process.env.TABULA_WINDOW_AT || "second",
   TABULA_FIXTURE: "secondary",
   TABULA_NOW: String(instants.find((i) => i.name === "in-lesson").epochMillis),
   TABULA_NOW_RUNS: "1",
@@ -116,10 +112,10 @@ const env = (webview) => ({
 });
 
 async function withApp(webview, run, extra = {}) {
-  assert.equal(running().length, 0, "close every Tabula Desktop first: a second start is handed to the first one");
-  const started = Date.now();
+  await alone();
   // Not `windowsHide`: it would also ask for a hidden app window.
-  const app = spawn(measured, [], { env: { ...env(webview), ...extra }, stdio: ["ignore", "ignore", "pipe"] });
+  const app = start(measured, { ...env(webview), ...extra }, { stdio: ["ignore", "ignore", "pipe"] });
+  const started = app.startedAt;
   let log = "";
   app.stderr.on("data", (data) => (log += data));
   const first = async () => {
@@ -134,12 +130,9 @@ async function withApp(webview, run, extra = {}) {
     return await run({ pid: app.pid, first, started });
   } finally {
     const processes = app.exitCode === null ? tree(app.pid) : [];
-    // Close the window as a user does, so that the web view writes its data; then nothing may be left.
-    ps(`(Get-Process -Id ${app.pid} -ErrorAction SilentlyContinue).CloseMainWindow()`);
-    for (let i = 0; app.exitCode === null && i < 100; i++) await sleep(100);
-    if (app.exitCode === null) app.kill();
+    // As a user does, so that the web view writes its data; then nothing may be left.
+    await end(app);
     for (let i = 0; i < 100 && processes.some((p) => alive(p.pid)); i++) await sleep(100);
-    rmSync(join(tmpdir(), `tabula-fixture-${app.pid}`), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

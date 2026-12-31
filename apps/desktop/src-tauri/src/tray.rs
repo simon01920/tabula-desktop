@@ -28,9 +28,10 @@ pub fn is_shown(app: &AppHandle) -> bool {
     app.tray_by_id(ID).is_some()
 }
 
-/// The single place to switch the tray off, when there is a setting for it.
-pub fn is_enabled() -> bool {
-    true
+/// The single place to switch the tray off, when there is a setting for it. None in a test run: a test copy that is
+/// killed leaves its icon behind, and hundreds of them crashed the taskbar of Windows.
+pub fn tray_wanted(is_test: bool) -> bool {
+    !is_test
 }
 
 /// What changes in the menu. The rest of it are fixed words.
@@ -362,6 +363,12 @@ mod tests {
         for holder in ["TrayIcon,", "TrayIcon<", "TrayIcon>", "= builder.build("] {
             assert!(!code.contains(holder), "{holder}");
         }
+    }
+
+    #[test]
+    fn only_a_test_run_has_no_tray() {
+        assert!(tray_wanted(false));
+        assert!(!tray_wanted(true));
     }
 
     #[test]

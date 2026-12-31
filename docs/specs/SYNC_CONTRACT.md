@@ -50,8 +50,9 @@ create table public.note_ops (
   user_id uuid not null references auth.users on delete cascade,
   op_id uuid not null,
   page_id uuid not null,
+  part text not null check (part ~ '^[A-Za-z0-9:._-]{0,64}$'),   -- '' = main part of the page (DATA_MODEL §3.6a); no default: a push must name it
   device_id uuid not null,              -- the author's device ID, never the clock node
-  device_seq bigint not null,           -- 1, 2, 3 … per page and device
+  device_seq bigint not null,           -- 1, 2, 3 … per page, part and device
   seen text not null,                   -- canonical JSON: device_id → highest device_seq, news since the author's previous operation
   engine text not null, engine_format int not null, block_schema int not null,
   bytes bytea, sha256 bytea not null,   -- bytes null only with void
@@ -59,13 +60,13 @@ create table public.note_ops (
   check ((bytes is null) = (void is not null)),
   seq bigint not null, received_at timestamptz not null default now(),
   primary key (user_id, op_id),
-  unique (user_id, page_id, device_id, device_seq)
+  unique (user_id, page_id, part, device_id, device_seq)
 );
--- note_snapshots(user_id, snapshot_id, page_id, coverage, covers_seq, engine…, bytes, sha256, seq)
+-- note_snapshots(user_id, snapshot_id, page_id, part, coverage, covers_seq, engine…, bytes, sha256, seq)
 -- reviews(user_id, id, card_id, kind, rating, reviewed_at_ms, time_zone, duration_ms, algorithm, undoes, seq)   -- + confidence, see DATA_MODEL §3.6
 -- quiz_attempts(user_id, id, run_id, quiz_id, question_id, question_hash, chosen, result, answered_at_ms, time_zone, seq)
 -- attachments(user_id, id, kind, sha256, byte_count, mime_type, file_name, owner_type, owner_id, generated,
---             state, reserved_until, rejected_at, seq)   state: pending | ready | released; kind, generated: §11.1
+--             derived, copy_of, web_mark, state, reserved_until, rejected_at, seq)   state: pending | ready | released; kind, generated, derived: §11.1
 -- index (user_id, seq) on every table with seq; user_id … on delete cascade everywhere
 ```
 
@@ -227,22 +228,28 @@ Known side effect: if the task repeats, B created the next one from the old dead
 | "Erase now" for one record | one mutation that empties the text fields and deletes; the emptied tombstone syncs like any edit |
 | Restore | a new mutation with a newer clock |
 | Page in the trash | tombstone plus untouched content for **30 days** from `deleted_since` |
-| Page purge | by a server job after that period or at once on "Delete permanently". It deletes operations and snapshots, releases the page's attachments, sets `payload = null` and `purged_at`, and gives the row a new change number |
+| Page purge | by a server job after that period or at once on "Delete permanently". It deletes operations and snapshots **of all parts**, releases the page's attachments (files, artefacts, transcripts, derived pictures), sets `payload = null` and `purged_at`, and gives the row a new change number |
 | Profile without an account | no server job: the app purges its own page trash at start-up, 30 days after the deletion, by the device clock, and only if a verified local backup from after the deletion exists. The local purge mark is never pushed |
 
-**Purge is terminal and the only exception to "a later edit revives".** Clients drop the local copy and keep the ID. A later push or operation for it gets `purged`. If a device still holds an unsent operation **or an unsent change of the page row** (restored, moved, renamed), it first saves the **full document** as a new page "Recovered: …" and re-creates the links. The only change that does not count is its own deletion of the page.
+**Purge is terminal and the only exception to "a later edit revives".** Clients drop the local copy and keep the ID. A later push or operation for it gets `purged`. If a device still holds an unsent operation **of any part or an unsent change of the page row** (restored, moved, renamed), it first saves the **full page with all its parts**, also those it cannot open, as a new page "Recovered: …" and re-creates the links. The only change that does not count is its own deletion of the page.
 
 Purge exists only for pages. Other tombstones must stay: absences, page links and open revision sessions use derived IDs again, and a deleted next occurrence of a **repeated task** must never be created again, which only its tombstone prevents (CONFIRMED `Core/Model/TaskRepetition.swift`).
 
 ## 6. Notes
 
-One page = one CRDT document of the CRDT engine (ADR-0001). The server treats operations as opaque bytes.
+A page has one or more **parts**; each part is one CRDT document (ADR-0001). The part `""` is the main part: the text of a note, or the page order of a document. Names and content of parts: [DATA_MODEL.md](DATA_MODEL.md) §3.6a.
+
+**Everything this section says about the operations and snapshots of a page applies to each part by itself:** numbers, `seen`, readiness, "held", coverage, pruning, limits. `seen` and `coverage` never name another part. "For this page" below means "for this page and part". The page row, purge and `lastEditedAt` belong to the whole page.
+
+`part` is a **required field of protocol 1** in `noteOp` and `noteSnapshot`; without it, or with a name that breaks the rule, the item is refused with `invalid_payload`. It cannot be added later: a client that ignored it would see one device and number twice and take its folder for a copy. The server checks only length and characters. A client keeps, syncs, backs up and exports parts whose name or engine it does not know.
+
+The server treats operations as opaque bytes.
 
 ### 6.1 Append
 
 ```json
 { "kind": "noteOp", "opId": "77777777-7777-4777-8777-777777777777",
-  "pageId": "55555555-5555-4555-8555-555555555555",
+  "pageId": "55555555-5555-4555-8555-555555555555", "part": "",
   "device": "CCCCCCCC-CCCC-4CCC-8CCC-CCCCCCCCCCCC", "deviceSeq": 18,
   "seen": { "DDDDDDDD-DDDD-4DDD-8DDD-DDDDDDDDDDDD": 7 },
   "engine": "<ADR-0001>", "engineFormat": 1, "blockSchema": 1,
@@ -258,10 +265,10 @@ A pulled operation has the same fields plus `seq`. **`seen`** lists what the aut
 | Case | Answer |
 |---|---|
 | Same `opId`, same hash, same `seen` | `applied` with the original `seq` |
-| Same `opId`, other hash **or other `seen`** | `op_id_reused`: a client bug; the operation is quarantined locally |
+| Same `opId`, other hash, other `part` **or other `seen`** | `op_id_reused`: a client bug; the operation is quarantined locally |
 | `deviceSeq` higher than expected | `op_gap` with `expected`; client resends from there. `expected` = the higher of the last stored number and the highest number covered by a stored snapshot, plus 1. The server therefore never holds a hole that no snapshot covers. Rows are never removed while the page exists, only emptied (`void`) |
 | `deviceSeq` below `expected`, no row there (covered only by a snapshot) | stored, `applied` |
-| `deviceSeq` already used by another `opId` | `device_seq_taken`: the app folder was copied or restored. Client pulls the content stream to the head and marks every operation the server already has (same `opId`) as sent. If the clash remains: "Changing the device ID" below |
+| `deviceSeq` already used **in this part** by another `opId` | `device_seq_taken`: the app folder was copied or restored. Client pulls the content stream to the head and marks every operation the server already has (same `opId`) as sent. If the clash remains: "Changing the device ID" below |
 | `seen` names an operation the server does not hold for this page | `op_missing` with the missing device and number; see "Held" below |
 | Page row unknown | `page_unknown`; push the page entity first |
 | Page purged | `purged` |
@@ -272,14 +279,14 @@ A pulled operation has the same fields plus `seq`. **`seen`** lists what the aut
 
 **Operations that cannot be sent.** Rust refuses a batch over **8 MiB (8,388,608 bytes)** before storing it; it counts as refused (its news and bytes go into the next batches, DATA_MODEL §3.6), and the editor splits it into several transactions. An operation that is damaged on its own device, or still too large, must not block the ones after it: the client sends the item with `"void": "skipped"`, no `bytes`, and the original `sha256`. It takes the number and keeps its `seen`; the original stays in local quarantine. A skipped operation counts as present only through a snapshot that covers it, so the author's device sends a snapshot of its healthy document that covers the number (exception in 6.2); until one arrives, operations that build on it wait on other devices (6.4). `"void": "pruned"` marks an operation whose bytes were removed after the history period; it keeps its `seen` too; the server accepts it only if a stored snapshot covers it, so here the snapshot goes first.
 
-**The same signal while pulling.** A round pulls before it pushes, so a copied folder usually shows up there: a pulled operation has the same page, device ID and number as **any** local operation with **another** `opId`, whether the ID is this device's present or a former one (after a restore, unsent operations stand under the former ID). The client does not fail. It changes the device ID as below, in the transaction that stores the pulled operation. Lower numbers are safe: the server has no holes, so everything of ours below this number came earlier in the pull. Unsent operations of other note pages keep their ID and number and are handled the same way if they collide.
+**The same signal while pulling.** A round pulls before it pushes, so a copied folder usually shows up there: a pulled operation has the same page, part, device ID and number as **any** local operation with **another** `opId`, whether the ID is this device's present or a former one (after a restore, unsent operations stand under the former ID). The client does not fail. It changes the device ID as below, in the transaction that stores the pulled operation. Lower numbers are safe: the server has no holes, so everything of ours below this number came earlier in the pull. Unsent operations of other pages **and of other parts of the same page** keep their ID and number and are handled the same way if they collide.
 
 **Changing the device ID**, always in one transaction:
 
 1. Take a **fresh** device ID (and clock node), never one already in use here, and use it from now on. Reason: an operation already written under the present ID may name the one being renumbered, while the renumbered one would have to wait for that operation as its predecessor; each would wait for the other for ever.
-2. Give the unsent operations of this page under the clashing ID, from the clashing number upwards, the numbers 1, 2, 3 … under the fresh ID.
+2. Give the unsent operations of this page and part under the clashing ID, from the clashing number upwards, the numbers 1, 2, 3 … under the fresh ID.
 3. Add the old ID with the last number below the clash to the `seen` of the first of them, otherwise the chain breaks. If that would be entry 65, put an empty operation with the entries in front, as at the limit (DATA_MODEL §3.6).
-4. In the `seen` of **all** unsent operations of this page, under whichever ID, replace the numbers just given up by the new ones; they would otherwise point to someone else's operation. Nothing that names them has been sent, because operations go out in causal order.
+4. In the `seen` of **all** unsent operations of this page and part, under whichever ID, replace the numbers just given up by the new ones; they would otherwise point to someone else's operation. Nothing that names them has been sent, because operations go out in causal order.
 5. Delete the snapshots that covered those numbers and build them again from operations.
 
 Page metadata and content travel separately. Content operations never touch the page row except through `lastEditedAt` (DATA_MODEL §3.1).
@@ -288,7 +295,7 @@ Page metadata and content travel separately. Content operations never touch the 
 
 ```json
 { "kind": "noteSnapshot", "snapshotId": "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
-  "pageId": "55555555-5555-4555-8555-555555555555", 
+  "pageId": "55555555-5555-4555-8555-555555555555", "part": "",
   "coverage": { "CCCCCCCC-CCCC-4CCC-8CCC-CCCCCCCCCCCC": 18, "DDDDDDDD-DDDD-4DDD-8DDD-DDDDDDDDDDDD": 7 }, "coversSeq": 413,
   "engine": "<ADR-0001>", "engineFormat": 1, "blockSchema": 1,
   "sha256": "94ceb24b4f9fb30bfadae9d5da151b3e2cc934cd9fdb69116f925e4f3f4e148c",
@@ -305,8 +312,9 @@ Page metadata and content travel separately. Content operations never touch the 
 
 ### 6.3 Reading and safety
 
-- `blockSchema` or `engineFormat` newer than the app understands on **any** operation or snapshot of a page → the page opens read-only and writes nothing. Checked before the editor exists: opening a note with an older editor schema deletes unknown blocks and syncs the deletion ([EDITOR.md](EDITOR.md) H1).
-- An operation from outside (sync, import, restore) is hash-checked, checked against an allow-list and applied to a scratch copy **before it is shown**. This may happen after it is stored (ADR-0003). A bad one is quarantined with its page, `seq` and error, alone; valid operations and other pages continue.
+- `engine` says what a part contains: `yjs-note` (text), `yjs-doc` (main part of a document), `yjs-ink` (a surface). `engineFormat` and `blockSchema` count for each engine by itself.
+- **The gate is per part.** An unknown `engine`, or a number newer than the app understands, on **any** operation or snapshot of a part → that part is not opened for editing and nothing is written to it; the other parts stay usable. If it is the **main part**, the whole page is read-only or stays closed. A page of an unknown `kind`, or whose main part does not fit its `kind`, stays closed. The exact table: DATA_MODEL §3.6a. Checked before an editor or surface exists: opening a note with an older editor schema deletes unknown blocks and syncs the deletion ([EDITOR.md](EDITOR.md) H1).
+- An operation from outside (sync, import, restore) is hash-checked, checked against the allow-list **of its engine** and applied to a scratch copy **before it is shown**. If the app does not know the engine, the bytes stay unchecked, are never shown and are not a fault. This may happen after it is stored (ADR-0003). A bad one is quarantined with its page, `seq` and error, alone; valid operations and other pages continue.
 - Convergence does not mean intent survived: concurrent block moves, joins and cell merges can drop typed text. Lost-text detection belongs to ADR-0003.
 
 ### 6.4 When a predecessor is missing
@@ -390,6 +398,7 @@ A later reset never replaces the reason `erased` with `restored`, so a device th
 | Situation | Behaviour |
 |---|---|
 | Unknown field | kept, merged, sent back |
+| Unknown part, engine or page `kind` | stored, synced, backed up, exported; never opened, snapshotted or pruned by this client (DATA_MODEL §3.6a) |
 | Unknown attachment `kind` | the row with all its fields and the file are **preserved**, synced, backed up and exported. Shown as name, size and "Update Tabula to open this". Never displayed, never treated as `file`, never handed to the operating system, never released by this client |
 | Unknown record type | stored raw in `deferred_records` (or not requested, see `types`), never pushed |
 | Record with a newer `schemaVersion` | deferred raw and **not editable** ("Update Tabula to change this"). The cursor moves on. This differs from mobile, which holds back its whole sync state (CONFIRMED `Core/Sync/CloudSync.swift`); one new record must not stop all others |
@@ -419,7 +428,7 @@ Request errors use HTTP status plus `{"error":"<code>"}`; item errors use `statu
 | `invalid_payload`, `hash_mismatch` | item | re-encode once; then quarantine and show in sync status |
 | `too_large` | item | keep local, name the record. Entities 900,000 bytes, operations and snapshots 8 MiB; an operation is split or skipped (6.1) |
 | `op_gap`, `op_missing`, `op_id_reused`, `device_seq_taken`, `coverage_open`, `page_unknown`, `purged` | item | section 5, 6 |
-| `quota_exceeded` | item | attachments only; text and planner data keep syncing |
+| `quota_exceeded` | item | attachments. **Text, handwriting and planner data never count** and keep syncing. The server may also answer it for a `noteOp` above a ceiling against abuse (value open, far above normal use): the client keeps the operation, goes on working and tries again daily |
 | `upload_busy` | item | attachments only: 20 uploads are open, or an old object is just being removed. Try again in the next round |
 
 ## 11. Attachments
@@ -435,21 +444,25 @@ Request errors use HTTP status plus `{"error":"<code>"}`; item errors use `statu
 - Interrupted upload: resumes, or starts again; the row stays `pending`. Other devices show "still on the other computer". An upload not completed within 24 hours gives its reserved space back; the row stays `pending` and asks again before the next try. An upload that finished without the confirmation arriving needs no second transfer: step 2 finds the object.
 - **Direct upload past the app** is refused by the Storage policy (§2.1). The policy sees that space is reserved, not how much, so a changed client could declare 1 byte and send 50 MB. Therefore (PROPOSED) a user has at most **20 open reservations**, a rejected one keeps its place until its 24 hours are over, and an **hourly** server job compares the real with the declared size of every `pending` object. The possible excess is at most 20 × 50 MB until the next run. The same job ends expired reservations and deletes objects that no attachment row names, and objects whose rows are all `pending` with an expired reservation.
 - **Damaged object.** A client cannot replace an object, because its path is its hash. On `blob_corrupt` a rate-limited server function reads the object and computes the hash. If it is wrong, the function deletes the object and sets every row with that hash to `pending`; a device that has the good file uploads it again. If it is right, the fault was in the download.
+- **What counts:** only files: originals, artefacts, transcripts, derived pictures. Operations and snapshots of any part do not.
+- A file over the size limit of the cloud is treated like a full allowance: the row syncs as `pending`, the answer is `quota_exceeded`, the file stays on this computer. Other devices show the page and its marks with "This file is on your other computer". On the computer a file may have up to 2 GB (PROPOSED).
 - Allowance full: the local file stays, the row stays `pending`, the message offers "Free up space". Nothing is removed automatically.
 - Release: when a page is purged or the last use has been gone for the whole history period, the client pushes the attachment item with `state: released` (after upload an attachment row allows only this change and taking it back: a file used again is pushed as `pending`, and step 2 finds the object). A server job deletes the object **30 days after the release** (the length of the page trash period) if no `pending` or `ready` row of that user names the hash then, checked again under the account lock immediately before; a push at that moment gets `upload_busy`. This is the only place that defines the clean-up time. Objects must be deleted through the Storage API, not by SQL (ASSUMED, check at M3).
 - Two rows with the same hash share one object and count once against the allowance.
 
 ### 11.1 Kinds and generated artefacts
 
-`kind` is open: `file` (also when absent), `aiPage`, `aiAudio`, `aiInfographic`. Fields of `generated`: DATA_MODEL §3.7; canonical JSON, at most 64 KB (PROPOSED), immutable. Artefacts use the same upload, allowance and release as any file. Making them needs Ultra; **keeping, syncing and opening them does not**.
+`kind` is open: `file` (also when absent; any file type), `aiPage`, `aiAudio`, `aiInfographic`, `lessonTranscript`, `slidePictures`, `imagePreview`. Fields of `generated` and `derived`: DATA_MODEL §3.7 and §3.7b; canonical JSON, at most 64 KB each (PROPOSED), immutable. **A lesson's sound is never an attachment and is never offered to this protocol.** A `recordingBlock` whose transcript row is unknown here shows "The transcript is being made on another computer". Artefacts use the same upload, allowance and release as any file. Making them needs Ultra; **keeping, syncing and opening them does not**.
 
 | Kind | Size (ESTIMATE, AI_STUDY_TOOLS §5–§7) | 50 MB per file |
 |---|---|---|
 | `aiPage` | about 100 KB | fits |
-| `aiAudio` | MP3 at 64 kbit/s: 4.8 MB for 10 minutes, the proposed longest episode; 30 minutes would be 14.4 MB | fits |
+| `aiAudio` | MP3 at 64 kbit/s: 4.8 MB for 10 minutes, the proposed longest episode | fits |
 | `aiInfographic` | 1–4 MB | fits |
+| `lessonTranscript` | about 40–100 KB for 45 minutes, at most 5 MB | fits |
+| `slidePictures` | some MB for a deck | a larger one stays on this computer; the slides can then be written on only here |
 
-The proposed monthly limits together (10 pages, 30 minutes, 15 images) make at most about 75 MB, so the proposed 500 MB lasts at least six such months without other files. With a full allowance a new artefact stays on this computer, like any file.
+There is no monthly count per tool. A whole allowance of 12M units spent only on infographics, the largest artefacts per unit, makes about 28 pictures or at most about 112 MB a month (ESTIMATE), so the proposed 500 MB lasts about four such months without other files. With full storage a new artefact stays on this computer, like any file.
 
 **Before an `aiPage` is shown**, every time and also right after sync, import or restore, Rust checks in this order: SHA-256 of the file → `keyID` known → signature over file bytes and `allowListVersion` → version supported → the app's own parser. Only then does the page protocol serve it, inside the locked frame.
 
@@ -509,6 +522,8 @@ The 18+ confirmation, plan and quota are account facts on the server ([ENTITLEME
 | F9 older and newer | client with a lower `schemaVersion`, `blockSchema`, `protocol` | this repository |
 | F10 epoch and account | restore the server to an older head, let another device write until the numbers are used again, then reconnect a device with a snapshot whose `coversSeq` is higher: no operation is skipped, missing ones of **all** devices return. A device that loaded a page only from a snapshot edits it, its author's device is gone, the server is restored to before that work: the edits still reach the server through the snapshot. Erase: nothing is pushed before the answer. First sign-in with local content and an **empty** cloud: the question with counts appears, nothing is uploaded before it. Deleted account: asked, not wiped; expired session: not taken for a deletion | this repository |
 | F11 artefacts | one of each kind through upload, sync and restore; a page with changed bytes, changed version, missing signature, unknown key, newer version: never shown, never lost; a re-check of an unsigned, altered or withdrawn-key page is refused and gives no signature; an older client with an unknown `kind` keeps row and file unchanged and displays nothing | this repository |
+| F12 parts | two parts of one page with the same device and number; an unknown part name; a newer ink part beside a readable main part; a newer main part; an unknown engine and `yjs-doc` in the main part of a `note`; a page of an unknown `kind` with no content; purge while another device holds unsent ink; a device-ID clash in one part while another part has unsent operations; a request without `part`; the same operation sent twice; the same `opId` with another `part`; marks made on a file that another device replaced; a page with an unopenable part copied whole; **a page copied twice, then the first two pages purged**: the third finds its file and shows the marks on its present file | this repository |
+| F13 records | one of each: page with every field and every `documentKind`; unknown values of each open field; `spellLanguage2` equal to the first; the same word added on two devices, removed on one, added again; a word in decomposed form and with `’`; `sourceAttachmentID` moved on two devices, merged by a third: one extra page with its own attachment; then that page deleted and merged again by a fourth: it stays deleted, and purging the first page leaves the file of the second; a task with `sourceDocument`; every attachment kind; a transcript with pauses and gaps, and one with a newer `formatVersion`. Through push, pull, merge, backup, export, restore **and the simulated mobile client**: canonical bytes equal | this repository |
 
 **Gap (CONFIRMED):** the golden folder holds databases, backups, plans, results, shares and imports, but **no merge, HLC or stamper vectors**; those rules are pinned only by Swift and Kotlin unit tests. F3 and F5 need a small generator that calls the public Swift core from outside the mobile repository. It changes no mobile file. Without it, "same merge as mobile" is a claim, not a result.
 

@@ -17,8 +17,9 @@ Status: P1 proposal, nothing implemented. Related: [DATA_MODEL.md](DATA_MODEL.md
 
 | Topic | Design |
 |---|---|
-| Content | the profile database (planner, notes with history, quizzes, reviews and quiz attempts, settings) plus a list of attachment hashes |
+| Content | the profile database (planner, notes with history and **all their parts**, also those this version cannot open, quizzes, reviews and quiz attempts, own spelling words, settings) plus a list of attachment hashes |
 | Method | SQLite online backup to a temporary file → `integrity_check` → compare record counts → flush → rename. An unverified copy never replaces a good one |
+| Lesson recordings | the copy holds the rows `lesson_recording` and `lesson_notes_draft`. **The sound of a waiting recording is not in it**, nor in any export |
 | When | first start of the day; **before** every migration, import, "replace", first-sync choice, clock repair of more than one day and app update |
 | Kept | 7 daily, 4 weekly, 6 monthly; the event-based ones 30 days. At most 2 GB together; the oldest go first, the newest three always stay |
 | Attachments | not copied. Files are named by hash and never change; one is deleted only when no live record, no history and **no kept backup** names it |
@@ -83,17 +84,22 @@ After **any** database file is put back from a backup, the app takes a new devic
 manifest.json            format "tabula.workspace", formatVersion 1, scope, createdAt, versions,
                          counts per type, list of files with byte count and SHA-256
 planner.tabulabackup     mobile format, all record types incl. pages, links, decks, cards, quizzes, tombstones
-notes/<PAGE-ID>.snapshot CRDT document with its coverage; notes/<PAGE-ID>.ops if "Include history" is on,
-                         and always for changes that wait or are quarantined
+notes/<PAGE-ID>.snapshot main part: CRDT document with its coverage; notes/<PAGE-ID>.ops if "Include history"
+                         is on, and always for changes that wait or are quarantined
+notes/<PAGE-ID>/<n>.*    every other part, same two files; the manifest maps n to part name, engine and versions
+                         (part names contain ":", which Windows does not allow in file names)
 reviews.ndjson           full review log; quiz-attempts.ndjson likewise
 attachments/index.json   records incl. kind and generated data (sources, model, signature); attachments/files/<sha256>
 readable/                Markdown by year / subject / page, tasks and exams as CSV, timetable as .ics,
-                         quizzes as lists, transcripts, infographics with their caption
+                         quizzes as lists, transcripts (audio: text; lessons: text and .vtt),
+                         infographics with their caption, the files of each subject under their real names
 ```
 
 - `planner.tabulabackup` follows the mobile layout: header line, manifest line with byte count and SHA-256, JSON (CONFIRMED `Core/Sync/BackupArchive.swift`). Mobile keeps unknown root arrays, so the file stays readable there. Mobile accepts files up to 64 MB; "Export for the Tabula app" leaves out the desktop-only arrays.
 - `readable/` is for people and other programs. It is never read back; CRDT content and JSON are.
 - Pages with changes that wait for a missing part: what goes into each kind of export, and what the student is told, is defined in [SYNC_CONTRACT.md](SYNC_CONTRACT.md) §6.4. Nothing is left out silently.
+- A part this version cannot open is exported with **all its operations and snapshots as stored**, whatever "Include history" says, and named in the report.
+- Waiting lesson recordings are listed by date as "not included".
 - Never included: tokens, the account ID, the sync state (the random device IDs inside note coverage and operations are included, because a restore needs them), cursors, entitlements, the 18+ confirmation, logs.
 - AI-written pages are in `attachments/` as signed files; `readable/` lists them by title only. A copy for a browser is a separate action and always carries the security policy (AI_STUDY_TOOLS §5.1).
 - Written to a temporary file, opened again and checked against the manifest, then renamed. Attachments that are not on this computer are downloaded first or listed as missing by name.
@@ -102,7 +108,7 @@ readable/                Markdown by year / subject / page, tasks and exams as C
 ### 6.2 Notebook export
 
 Same container with `scope: "notebook"`: chosen subjects or pages with subpages, their links, attachments incl. AI artefacts, decks and quizzes, plus the minimum context (subject, timetable name, linked lessons and exams). Default for sharing: **without** absences, grades, tasks, reviews, quiz attempts, history and teacher names; each can be added. Pages with waiting changes: SYNC_CONTRACT §6.4.
-Import asks one question: **"Add as a copy"** (default; new IDs everywhere, references rewritten) or **"Restore my own export"** (same IDs, merge). A copied AI-written page keeps its signature, which covers the bytes, not the IDs.
+Import asks one question: **"Add as a copy"** (default; new IDs everywhere, references rewritten: the list of attributes is in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §4, and attachment IDs in part names are rewritten too). A page with a part this version cannot open is not copied, because the references inside it cannot be rewritten; the report names it and suggests an update or **"Restore my own export"** (same IDs, merge). A copied AI-written page keeps its signature, which covers the bytes, not the IDs.
 
 ## 7. Restore
 
@@ -121,6 +127,8 @@ Import asks one question: **"Add as a copy"** (default; new IDs everywhere, refe
 
 5. Safety backup, one transaction, result report, "Undo restore" until the next sync push. Sync pauses from step 4 until the student confirms the report.
 
+In every mode the table `lesson_recording` of the file is ignored (its sound is gone), so no recording appears that does not exist.
+
 In every mode an AI-written page is **verified again before it is shown** (SYNC_CONTRACT §11.1). One that fails is kept but not displayed. The check works offline.
 
 ### 7.2 Clean installation
@@ -132,7 +140,7 @@ Test: export the typical data set of the release matrix, restore on a clean Wind
 | Compared | Equal |
 |---|---|
 | Records | canonical bytes per ID, incl. archived timetables, tombstones and unknown fields |
-| Notes | document content of every page; with history: number of versions |
+| Notes | content of every page and part, unknown parts byte for byte; with history: number of versions |
 | Links | every page link, `sourceNote`, backlink, card, quiz and artefact source resolves as before |
 | Attachments | every hash present and opens; kind and generated data identical; every AI-written page verifies again and shows, an altered one does not |
 | Reviews, quiz attempts | logs identical; recomputed due dates and scores identical |
@@ -232,6 +240,8 @@ Cutover outline for that project: update the app → final sync of the old cloud
 | `.tabulabackup` golden files in and out, mutated copies refused | M2 |
 | Deletion synced everywhere (7.3); new device ID after restore | M3 |
 | Quizzes, attempts and mind maps through backup, export, restore | M2 |
+| Fixtures `every-block`, F12 and F13 through backup, export, restore and "Add as a copy" | M1 |
+| Recording waiting for its transcript: backup, export, restore. No sound in any of them, no ghost recording | M3 |
 | AI artefacts through backup, export, restore; altered page refused | M3 |
 | Import: twice, interrupted, doubles, rollback before and after push | M3 |
 
