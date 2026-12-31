@@ -7,8 +7,9 @@ const INSPECTOR_DOCKS = 1180;
 const SIDEBAR_DOCKS = 860;
 export const SIDEBAR = { min: 220, max: 360 };
 
-const remembered = (key: string) => localStorage.getItem(`shell.${key}`);
-const remember = (key: string, value: string) => localStorage.setItem(`shell.${key}`, value);
+/** On this computer only, never synced. */
+export const remembered = (key: string) => localStorage.getItem(`shell.${key}`);
+export const remember = (key: string, value: string) => localStorage.setItem(`shell.${key}`, value);
 
 /** What the frame shows: both side panels, the inspector's content and the way back and forward. */
 class Shell {

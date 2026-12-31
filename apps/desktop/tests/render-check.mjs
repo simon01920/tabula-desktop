@@ -522,7 +522,7 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
   const [x, y] = await js(`(() => { const r = document.querySelector('nav a[href="/tasks"]').getBoundingClientRect(); return [r.left + 60, r.top + 14]; })()`);
   for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
   await sleep(60);
-  assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering")]`), ["/tasks", true], "input during the entrance");
+  assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering"), document.querySelector(".outgoing").childElementCount]`), ["/tasks", true, 0], "input during the entrance, and no second movement");
   await sleep(700);
   assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
   // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
@@ -971,9 +971,16 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
   await press("Escape");
   assert(await js(`document.activeElement.matches("nav button.line")`), "Escape gives the focus back");
   await press("Enter");
+  // With None the line moves in steps of 10 %, as when the system asks for less motion.
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  await js(`(() => { window.widths = new Set(); const look = () => { const bar = document.querySelector("nav button.line .bar i"); if (bar) widths.add(parseFloat(bar.style.width)); requestAnimationFrame(look); }; look(); document.querySelector("nav button.line").focus(); })()`);
+  await press("Enter");
   await use("Download");
   assert.match(await foot(), /^Downloading/);
   await until(async () => /^Update ready/.test(await foot()), "ready after the download");
+  const widths = await js("[...widths]");
+  assert(widths.some((width) => width > 0 && width < 100) && widths.every((width) => Math.round(width * 1e6) % 1e7 === 0), `in steps: ${widths}`);
   assert.match(await popover(), /Your notes are saved first/);
   assert(await js(`document.activeElement !== document.body`), "the focus stays in the popover");
   await use("Later");
@@ -1026,49 +1033,146 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
   console.log("ok updates");
 });
 
-// A new page comes in moving after a click, but not from the keyboard, not with less motion, and not in a hurry.
-withApp(at("in-lesson"), async ({ js, size, send, sleep, press }) => {
+// The old page leaves and the new one slides in after a click: at both speeds, not with None or when the system asks for
+// less motion, not from the keyboard, not for a tab, not in a hurry.
+withApp(at("in-lesson"), async ({ js, size, click, shot, start, send, sleep, press }) => {
   await size(1440, 900);
   // Every movement of the page area is counted and held where it starts, so nothing here depends on the clock.
-  await js(`(() => {
+  const hold = () => js(`(() => {
     const real = Element.prototype.animate;
-    window.moved = 0;
+    window.moved = [];
+    window.unheld = () => (Element.prototype.animate = real);
     Element.prototype.animate = function (...how) {
       const movement = real.apply(this, how);
-      if (this.matches("main > .scroll")) moved++, movement.pause();
+      if (this.matches("main > .scroll")) moved.push(how[1] + " " + how[0][0].transform);
+      if (this.matches("main > .scroll, .outgoing > .scroll")) movement.pause();
       return movement;
     };
   })()`);
+  await hold();
   const row = (index) => `document.querySelectorAll('nav a[href^="/subject/"]')[${index}]`;
-  /** How many movements began since the last time, how many are on the page, and how visible it is. */
-  const seen = async (index) => {
+  const SLOW = "500 translateX(56px)";
+  const FAST = "320 translateX(40px)";
+  /** The movements since the last time, how visible the page is, and the heading of the page that leaves. */
+  const seen = async () => {
     await sleep(400);
-    assert.equal(await js("location.pathname"), await js(`${row(index)}.getAttribute("href")`));
-    return js(`(() => { const e = document.querySelector("main > .scroll"); return [moved, e.getAnimations().length, Number(getComputedStyle(e).opacity), (moved = 0)].slice(0, 3); })()`);
+    return js(`[moved.splice(0).join(), Number(getComputedStyle(document.querySelector("main > .scroll")).opacity), document.querySelector(".outgoing h1")?.textContent ?? ""]`);
   };
-  const mouse = async (index) => {
-    const [x, y] = await js(`(() => { const r = ${row(index)}.getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; })()`);
+  const press2 = async (target) => {
+    const [x, y] = await js(`(() => { const r = ${target}.getBoundingClientRect(); return [r.left + Math.min(60, r.width / 2), r.top + r.height / 2]; })()`);
     for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
   };
+  const mouse = (index) => press2(row(index));
+  const heading = () => js(`document.querySelector("main h1").textContent`);
+  const names = await js(`[0, 1, 2].map((index) => [...document.querySelectorAll('nav a[href^="/subject/"]')][index].querySelector(".cut").textContent)`);
+  const today = await heading();
   await mouse(0);
-  assert.deepEqual(await seen(0), [1, 1, 0.35], "a click: one movement, and never an empty page");
+  assert.deepEqual(await seen(), [SLOW, 0, today], "a click: the old page leaves, the new one comes in");
+  assert.equal(await heading(), names[0]);
+  assert.deepEqual(await js(`(() => { const box = document.querySelector(".outgoing"); return [box.inert, box.ariaHidden, getComputedStyle(box).pointerEvents, box.querySelector("dialog")]; })()`), [true, "true", "none", null], "the old page is only a picture");
+  assert.equal(await js(`(() => { const r = document.querySelector("main h1").getBoundingClientRect(); return !!document.elementFromPoint(r.left + 5, r.top + 5).closest("main"); })()`), true, "a click reaches the new page at once");
   await js(`${row(1)}.focus()`);
   await press("Enter");
-  assert.deepEqual(await seen(1), [0, 0, 1], "the keyboard: at once, also while the last page still came in");
+  assert.deepEqual(await seen(), ["", 1, ""], "the keyboard: at once, also while the last page still came in");
+  assert.equal(await js(`document.activeElement === ${row(1)}`), true, "the focus stays in the sidebar");
   await mouse(2);
-  assert.deepEqual(await seen(2), [1, 1, 0.35], "the mouse again");
+  assert.deepEqual(await seen(), [SLOW, 0, names[1]], "the mouse again");
+  // Back is the way back.
+  await press2(`document.querySelectorAll('header [data-bar="history"]')[0]`);
+  assert.deepEqual(await seen(), ["500 translateX(-56px)", 0, names[2]], "Back comes from the other side");
   // The same kind of click, long after the last one: only the wish for less motion can stop it.
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const less = (on) => send("Emulation.setEmulatedMedia", { features: on ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [] });
+  await less(true);
+  assert.deepEqual(await seen(), ["", 1, ""], "less motion ends what moves");
   await mouse(0);
-  assert.deepEqual(await seen(0), [0, 0, 1], "less motion");
-  await send("Emulation.setEmulatedMedia", { features: [] });
-  // Two pages at the same moment: the clock of the page stands still for it.
+  assert.deepEqual(await seen(), ["", 1, ""], "less motion");
+  await less(false);
+  // A tab inside a page.
+  await press2(`document.querySelector('nav a[href="/exams"]')`);
+  assert.equal((await seen())[0], SLOW);
+  await press2(`document.querySelectorAll('main [role=tab]')[1]`);
+  assert.equal((await seen())[0], "", "a tab does not move");
+
+  // A page of 1,500 elements is copied; with one more only the new page moves.
+  const fill = (most) => js(`(() => { const page = document.querySelector("main > .scroll"), box = page.firstElementChild; for (let left = ${most} - page.getElementsByTagName("*").length; left > 0; left--) box.append(document.createElement("i")); return page.getElementsByTagName("*").length; })()`);
+  await mouse(0);
+  await seen();
+  assert.equal(await fill(1500), 1500);
+  await mouse(1);
+  assert.deepEqual(await seen(), [SLOW, 0, names[0]], "at the limit");
+  assert.equal(await fill(1501), 1501);
+  await mouse(2);
+  assert.deepEqual(await seen(), [SLOW, 0, ""], "above it: no copy");
+
+  // The setting counts at once, for everything that moves.
+  const choose = (text) => press2(`[...document.querySelectorAll("main [role=radio]")].find((b) => b.textContent.trim() === "${text}")`);
+  const everything = () => js(`[document.documentElement.dataset.motion, getComputedStyle(document.querySelector("nav a")).transitionDuration, localStorage.getItem("shell.motion")]`);
+  const group = `document.querySelector('[role=radiogroup][aria-label="Animations"]')`;
+  const note = () => js(`document.getElementById(${group}.getAttribute("aria-describedby")).textContent`);
+  const settings = `document.querySelector("#settings")`;
+  await press2(settings);
+  assert.equal((await seen())[0], SLOW);
+  await js("unheld()");
+  await sleep(300);
+  await js(`document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(700);
+  await press2(settings);
+  await sleep(100);
+  assert(await js(`(window.copy = new WeakRef(document.querySelector(".outgoing > .scroll"))) && true`), "a copy leaves");
+  await sleep(600);
+  await send("HeapProfiler.collectGarbage");
+  assert.equal(await js("copy.deref() === undefined"), true, "and is out of memory");
+  assert.deepEqual(await js(`[document.querySelector(".outgoing").childElementCount, document.querySelector("main > .scroll").getAnimations().length]`), [0, 0], "at the end the old page is gone");
+  await hold();
+  await choose("Faster");
+  assert.deepEqual(await everything(), ["faster", "0.12s", "faster"]);
+  await sleep(300);
+  await mouse(0);
+  assert.equal((await seen())[0], FAST);
+  await press2(settings);
+  assert.equal((await seen())[0], FAST);
+  await choose("None");
+  assert.deepEqual(await everything(), ["none", "0s", "none"], "None stops everything");
+  assert.deepEqual(await seen(), ["", 1, ""], "and what moves right now");
+  await mouse(0);
+  assert.deepEqual(await seen(), ["", 1, ""], "None");
+  await press2(settings);
+  assert.equal((await seen())[0], "");
+  // From the keyboard, and with the note when the system asks.
+  await js(`${group}.querySelector("[aria-checked=true]").focus()`);
+  await press("ArrowRight");
+  assert.deepEqual(await js(`[document.activeElement.textContent.trim(), document.activeElement.ariaChecked, document.documentElement.dataset.motion]`), ["Default", "true", "default"]);
+  assert.doesNotMatch(await note(), /Your system/);
+  await less(true);
+  await sleep(100);
+  assert.deepEqual(await everything(), ["none", "0s", "default"], "the system wins over the setting");
+  assert.match(await note(), /Your system asks for less motion, so animations are off\./);
+  await shot("settings-animations-system");
+  await less(false);
+  // Two pages at the same moment: the clock of the page stands still for it. The last one here:
+  // after that time every click is "in a hurry".
   await js("performance.now = () => 1e9");
   await mouse(1);
-  assert.deepEqual(await seen(1), [1, 1, 0.35], "the first of two");
+  assert.deepEqual(await seen(), [SLOW, 0, "Settings"], "the first of two");
   await mouse(2);
-  assert.deepEqual(await seen(2), [0, 0, 1], "in a hurry: the first movement is dropped, the page is whole");
+  assert.deepEqual(await seen(), ["", 1, ""], "in a hurry: the first movement is dropped, one whole page is left");
   await js("delete performance.now");
+  // The scroll position comes back with a page whose data comes a moment later (KI-39).
+  await size(1024, 400);
+  await click(nav("/timetable"));
+  await js(`${row(0)}.click()`);
+  await sleep(700);
+  const left = await js(`(() => { const s = document.querySelector("main > .scroll"); s.scrollTo({ top: 150 }); return s.scrollTop; })()`);
+  assert(left > 100, "the page is long enough for this check");
+  await click(nav("/tasks"));
+  await press("ArrowLeft", 1);
+  await sleep(600);
+  assert.equal(await js(`document.querySelector("main > .scroll").scrollTop`), left, "Back finds the place");
+  // The choice holds from the first moment of the next start.
+  await js(`localStorage.setItem("shell.motion", "none"); location.replace("/")`);
+  await sleep(300);
+  assert.equal(await js("document.documentElement.dataset.motion"), "none");
+  await start("en");
   console.log("ok page transition");
 });
 

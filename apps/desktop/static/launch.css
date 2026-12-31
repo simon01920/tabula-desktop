@@ -43,24 +43,24 @@
 #launch .tile:nth-child(3) { top: calc(550 / 1024 * 100%); opacity: 0.66; }
 #launch .tile:nth-child(4) { top: calc(698 / 1024 * 100%); opacity: 0.36; }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* From its leading edge, along its own tilt. launch.js says when. */
-  :root:not(.launch-go) #launch .swipe { transform: scaleX(0); }
-  .launch-go #launch .swipe { animation: launch-swipe 0.3s cubic-bezier(0, 0, 0.58, 1) backwards; }
-  @keyframes launch-swipe { from { transform: scaleX(0); } }
-  /* A lesson every half second: 0.15 s at rest, 0.35 s to hand the light on. */
-  #launch .tile:nth-child(3) { opacity: 0.36; }
-  #launch .tile:nth-child(3) { opacity: 0.36; }
-  .launch-go #launch .tile { animation: launch-first 1.5s 0.3s ease-in-out infinite backwards; }
-  .launch-go #launch .tile:nth-child(3) { animation-name: launch-second; }
-  .launch-go #launch .tile:nth-child(4) { animation-name: launch-third; }
-  .launch-still #launch .tile { animation: none; }
-  @keyframes launch-first { 0%, 10%, 100% { opacity: 1; } 33.33%, 76.67% { opacity: 0.36; } }
-  @keyframes launch-second { 0%, 10%, 66.67%, 100% { opacity: 0.36; } 33.33%, 43.33% { opacity: 1; } }
-  @keyframes launch-third { 0%, 43.33%, 100% { opacity: 0.36; } 66.67%, 76.67% { opacity: 1; } }
-  #launch .help span { animation: launch-word 0.3s ease-out; }
-  #launch .help .out { transition: opacity 0.3s ease-out; }
-  @keyframes launch-word { from { opacity: 0; } }
-  #launch.leaving { opacity: 0; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
-}
-#launch.leaving { pointer-events: none; }
+/* The one switch for less motion: launch.js and lib/shell/motion.svelte.ts set it from the setting and the system's wish.
+   It holds for the whole app, so no other file asks. */
+[data-motion="none"], [data-motion="none"] *, [data-motion="none"] ::before, [data-motion="none"] ::after, [data-motion="none"] ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+/* From its leading edge, along its own tilt. launch.js says when. */
+:root:not(.launch-go, [data-motion="none"]) #launch .swipe { transform: scaleX(0); }
+.launch-go #launch .swipe { animation: launch-swipe 0.3s cubic-bezier(0, 0, 0.58, 1) backwards; }
+@keyframes launch-swipe { from { transform: scaleX(0); } }
+/* A lesson every half second: 0.15 s at rest, 0.35 s to hand the light on. */
+:root:not([data-motion="none"]) #launch .tile:nth-child(3) { opacity: 0.36; }
+.launch-go #launch .tile { animation: launch-first 1.5s 0.3s ease-in-out infinite backwards; }
+.launch-go #launch .tile:nth-child(3) { animation-name: launch-second; }
+.launch-go #launch .tile:nth-child(4) { animation-name: launch-third; }
+.launch-still #launch .tile { animation: none; }
+@keyframes launch-first { 0%, 10%, 100% { opacity: 1; } 33.33%, 76.67% { opacity: 0.36; } }
+@keyframes launch-second { 0%, 10%, 66.67%, 100% { opacity: 0.36; } 33.33%, 43.33% { opacity: 1; } }
+@keyframes launch-third { 0%, 43.33%, 100% { opacity: 0.36; } 66.67%, 76.67% { opacity: 1; } }
+#launch .help span { animation: launch-word 0.3s ease-out; }
+#launch .help .out { transition: opacity 0.3s ease-out; }
+@keyframes launch-word { from { opacity: 0; } }
+#launch.leaving { opacity: 0; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }

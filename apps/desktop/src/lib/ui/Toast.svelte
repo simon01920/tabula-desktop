@@ -82,8 +82,6 @@
   .problem { color: var(--red); }
   .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .toast:not(.news) :global(.button) { color: var(--ink); }
-  @media (prefers-reduced-motion: no-preference) {
-    .toast { animation: rise 0.16s var(--out); }
-    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-  }
+  .toast { animation: rise 0.16s var(--out); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 </style>

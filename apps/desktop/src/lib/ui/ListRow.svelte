@@ -33,5 +33,5 @@
   .nav.selected > :global(svg) { color: var(--text); }
   .entry { gap: 10px; padding: 6px 9px; margin: 0 -9px; width: calc(100% + 18px); border-radius: 12px; min-height: 36px; }
   .entry :global(small) { display: block; font-size: 12px; color: var(--pencil); }
-  @media (prefers-reduced-motion: no-preference) { .row { transition: background-color 0.12s; } }
+  .row { transition: background-color 0.12s; }
 </style>

@@ -6,6 +6,7 @@ import { errorKey } from "../i18n/core";
 import { langOf, t } from "../i18n/index.svelte";
 import { gradedExams, missedLessons } from "../views/asks";
 import { lessonIdOf } from "../views/logic";
+import { motionNow } from "./motion.svelte";
 import { ahead, essential, warmUp, type Step } from "./preload";
 
 /** static/launch.js: the words under the mark, and a way out when it takes too long. */
@@ -87,7 +88,7 @@ const FADE = 200;
 async function leaveLaunch(): Promise<boolean> {
   const screen = document.getElementById("launch");
   if (!screen) return false;
-  const moves = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moves = motionNow() !== "none";
   if (moves && !document.documentElement.classList.contains("launch-swiped")) {
     await new Promise((done) => {
       document.addEventListener("animationend", done, { once: true });
