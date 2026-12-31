@@ -179,6 +179,8 @@ pub fn run() {
             let handle = app.handle().clone();
             thread::spawn(move || handle.state::<AppState>().maintain());
             let handle = app.handle().clone();
+            thread::spawn(move || handle.state::<AppState>().keep_notes());
+            let handle = app.handle().clone();
             thread::spawn(move || reminders::keep(&handle.state::<AppState>()));
             Ok(())
         })

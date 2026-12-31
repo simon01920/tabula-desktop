@@ -13,17 +13,19 @@ use rusqlite::{
 use sha2::{Digest, Sha256};
 use tabula_core::calendar::Calendar;
 use tabula_core::mutations::validation::Issue;
-use tabula_core::mutations::{Applied, ChangedRecord, EditError, Editing, Skipped, Undo, undo};
+use tabula_core::mutations::{Applied, ChangedRecord, EditError, Editing, Skipped, undo};
 use tabula_core::sync::{HybridLogicalClock, MergeError, merge_records};
 use tabula_core::{
     AppSettings, Database, DecodeError, Entity, EntityMeta, EntityType, Hlc, Json, JsonCodec,
-    Object, Uuid, Weekday,
+    Object, SourceNote, Uuid, Weekday,
 };
 
 use crate::backup::{self, BackupFile, Reason, Retention};
 use crate::error::{Result, StoreError};
 use crate::files::{self, Lock, State};
-use crate::journal::{self, Overwritten};
+use crate::journal::{self, Journaled, Overwritten};
+use crate::notes::pages::{self, Notebook, NotebookEdit, PageError, RecordType, Step};
+use crate::notes::{self, NoteBlock, NoteRefusal};
 use crate::schema::{self, MIGRATIONS};
 use crate::search::{self, SearchResults};
 
@@ -41,7 +43,7 @@ pub struct Device {
 /// One stamped record to store.
 #[derive(Clone, Debug)]
 pub struct Change {
-    pub(crate) entity: EntityType,
+    pub(crate) entity: RecordType,
     pub(crate) id: String,
     pub(crate) record: Json,
     is_deleted: bool,
@@ -51,14 +53,14 @@ impl Change {
     /// `record` comes from `stamp`, `delete`, `restore` or a merge of `tabula_core`.
     pub fn new<E: Entity>(record: &E) -> Self {
         Change {
-            entity: E::TYPE,
+            entity: RecordType::Planner(E::TYPE),
             id: record.id().to_string(),
             record: record.to_json(),
             is_deleted: record.is_deleted(),
         }
     }
 
-    fn from_json(entity: EntityType, record: Json) -> Result<Self> {
+    fn from_json(entity: RecordType, record: Json) -> Result<Self> {
         let id = record.get("id").and_then(Json::as_str).unwrap_or_default();
         let meta = meta(&record)?;
         Ok(Change {
@@ -70,10 +72,21 @@ impl Change {
     }
 }
 
+impl From<&Step> for Change {
+    fn from(step: &Step) -> Self {
+        Change {
+            entity: step.kind,
+            id: step.id.to_string(),
+            is_deleted: pages::is_deleted(&step.after),
+            record: Json::Object(step.after.clone()),
+        }
+    }
+}
+
 impl From<&ChangedRecord> for Change {
     fn from(record: &ChangedRecord) -> Self {
         Change {
-            entity: record.entity_type(),
+            entity: RecordType::Planner(record.entity_type()),
             id: record.id().to_string(),
             record: record.to_json(),
             is_deleted: record.is_deleted(),
@@ -81,13 +94,16 @@ impl From<&ChangedRecord> for Change {
     }
 }
 
-/// The database at one moment, to be changed with [`Session::edit`]. It is good for one edit of the [`Store`] it came from:
-/// saving gives the next session, and any other write makes it out of date.
+/// The database at one moment, to be changed with [`Session::edit`] and [`Session::edit_notebook`]. It is good for one edit of the [`Store`] it came from:
+/// saving gives the next session, and any other write of records makes it out of date. What is written into notes does not.
 #[derive(Clone, Debug)]
 pub struct Session {
+    /// Without the pages and words, which are in `notebook`.
     database: Database,
+    notebook: Notebook,
     clock: HybridLogicalClock,
-    writes: i64,
+    /// `Store::record_writes` when it was read.
+    writes: u64,
     /// Which opened store it was read from.
     store: u64,
 }
@@ -97,8 +113,30 @@ impl Session {
         &self.database
     }
 
+    /// Pages and dictionary words.
+    pub fn notebook(&self) -> &Notebook {
+        &self.notebook
+    }
+
     pub fn clock(&self) -> &HybridLogicalClock {
         &self.clock
+    }
+
+    /// Changes pages or words, as [`Session::edit`] does the planner. Stored with [`Store::save_notebook`].
+    pub fn edit_notebook(
+        &self,
+        now_ms: i64,
+        change: impl FnOnce(&mut NotebookEdit) -> Result<(), PageError>,
+    ) -> Result<EditedNotebook<'_>, PageError> {
+        let mut edit = NotebookEdit::new(&self.notebook, &self.database, &self.clock, now_ms);
+        change(&mut edit)?;
+        let (notebook, clock, steps) = edit.finish();
+        Ok(EditedNotebook {
+            session: self,
+            notebook,
+            clock,
+            steps,
+        })
     }
 
     /// Runs functions of `tabula_core::mutations` as one edit and finishes it. Nothing is stored yet: that is
@@ -128,11 +166,27 @@ pub struct Edited<'a> {
 
 impl Edited<'_> {
     /// Type and ID of the records that differ from before.
-    pub fn changed(&self) -> Vec<(EntityType, Uuid)> {
+    pub fn changed(&self) -> Vec<(RecordType, Uuid)> {
         let changes = self.applied.changes.iter();
         changes
-            .map(|record| (record.entity_type(), record.id()))
+            .map(|record| (RecordType::Planner(record.entity_type()), record.id()))
             .collect()
+    }
+}
+
+/// A finished edit of pages or words, with its session as in [`Edited`].
+#[derive(Clone, Debug)]
+pub struct EditedNotebook<'a> {
+    session: &'a Session,
+    notebook: Notebook,
+    clock: HybridLogicalClock,
+    steps: Vec<Step>,
+}
+
+impl EditedNotebook<'_> {
+    /// Type and ID of the records that differ from before.
+    pub fn changed(&self) -> Vec<(RecordType, Uuid)> {
+        self.steps.iter().map(|step| (step.kind, step.id)).collect()
     }
 }
 
@@ -152,8 +206,10 @@ pub struct Undone {
     pub outcome: Outcome,
     /// What was not taken back, and why. With `Done` the rest was: say that it is only a part.
     pub skipped: Vec<Skipped>,
+    /// The same for pages and words: they have been deleted since, or are gone.
+    pub skipped_pages: Vec<(RecordType, Uuid)>,
     /// Type and ID of the records that differ now.
-    pub changed: Vec<(EntityType, Uuid)>,
+    pub changed: Vec<(RecordType, Uuid)>,
     /// New problems of the result. An error among them came back with a restored record: show it.
     pub warnings: Vec<Issue>,
 }
@@ -179,13 +235,6 @@ pub enum Cleared {
     HeldByReader,
 }
 
-/// The note block that refers to a new task, ready to be stored: its operation with `op_id`, `seen` and bytes.
-///
-/// It has no values yet, because no code writes the note tables. The note storage workstream gives it its fields, and
-/// [`Store::create_linked_task`] then writes them in its transaction.
-#[derive(Clone, Debug)]
-pub enum NoteBlock {}
-
 pub(crate) fn meta(record: &Json) -> Result<EntityMeta, DecodeError> {
     EntityMeta::from_json(record.get("meta").unwrap_or(&Json::Null))
 }
@@ -195,16 +244,19 @@ pub(crate) fn meta(record: &Json) -> Result<EntityMeta, DecodeError> {
 pub struct Store {
     pub(crate) conn: Connection,
     /// Can write only the search tables.
-    index: Connection,
-    dir: PathBuf,
+    pub(crate) index: Connection,
+    pub(crate) dir: PathBuf,
     index_was_repaired: bool,
     check_is_due: bool,
     /// Tells the sessions of this store from those of others.
     token: u64,
+    /// How often the records were written since the start: a session with another number is out of date. No other process
+    /// can write, because of the lock.
+    record_writes: u64,
     /// Deleted text may still be in the WAL.
     wal_has_old_text: bool,
     /// Last, so that the connections are closed before another store may start.
-    lock: Lock,
+    pub(crate) lock: Lock,
 }
 
 impl Store {
@@ -273,6 +325,7 @@ impl Store {
         configure(&index)?;
         // A lost index commit also loses its `search_state`, so the next start notices.
         index.pragma_update(None, "synchronous", "NORMAL")?;
+        index.pragma_update(None, "secure_delete", true)?;
         index.authorizer(Some(search_tables_only))?;
         let mut store = Store {
             conn,
@@ -281,6 +334,7 @@ impl Store {
             index_was_repaired,
             check_is_due,
             token: NEXT_TOKEN.fetch_add(1, Ordering::Relaxed),
+            record_writes: 0,
             wal_has_old_text: true,
             lock,
         };
@@ -289,7 +343,47 @@ impl Store {
             // The records are fine without it; the caller sees `search_is_complete`.
             let _ = store.rebuild_search();
         }
+        store.adopt_own_records()?;
         Ok(store)
+    }
+
+    /// An older version of the app did not know pages and words and kept them as unknown root values. There nothing can be
+    /// written into them, and a purge would not remove them.
+    fn adopt_own_records(&mut self) -> Result<()> {
+        for kind in RecordType::OWN {
+            let key = kind.root_key();
+            let query = "SELECT value FROM root_values WHERE key = ?1";
+            let value = self.conn.query_row(query, [key], |row| row.get(0));
+            let Some(value) = value.optional()? else {
+                continue;
+            };
+            let value: String = value;
+            let (records, rest) = pages::own_records(kind, Some(Json::parse(value.as_bytes())?));
+            if records.is_empty() {
+                continue;
+            }
+            let known = "SELECT EXISTS (SELECT 1 FROM entities WHERE type = ?1 AND id = ?2)
+                         OR EXISTS (SELECT 1 FROM purged_pages WHERE page_id = ?2)";
+            let mut changes: Vec<Change> = Vec::new();
+            for record in records {
+                let change = Change::from_json(kind, record)?;
+                let query = params![kind.as_str(), change.id];
+                let is_known: bool = self.conn.query_row(known, query, |row| row.get(0))?;
+                // `load` never showed a second one.
+                if !is_known && changes.iter().all(|other| other.id != change.id) {
+                    changes.push(change);
+                }
+            }
+            let mut root = Object::new();
+            if let Some(rest) = rest {
+                root.insert(key.to_owned(), rest);
+            }
+            self.write(&changes, &root, Hlc::ZERO, |tx| {
+                tx.execute("DELETE FROM root_values WHERE key = ?1", [key])?;
+                Ok(())
+            })?;
+        }
+        Ok(())
     }
 
     /// Whether this start found the search index damaged and built the database again around the records, all of which
@@ -309,7 +403,8 @@ impl Store {
         self.lock.request_check()
     }
 
-    /// The whole planner. An empty store gives untouched settings and no records.
+    /// The whole document: the planner, and pages and words among its other root keys, where a merge and an export find
+    /// them. An empty store gives untouched settings and no records.
     pub fn load(&self) -> Result<Database> {
         load(&self.conn, false)
     }
@@ -322,11 +417,14 @@ impl Store {
 
     /// The database as it is now, to edit it.
     pub fn session(&self) -> Result<Session> {
-        let database = self.load()?;
+        let mut database = self.load()?;
+        let clock = self.clock(&database)?;
+        let notebook = Notebook::take_from(&mut database);
         Ok(Session {
-            clock: self.clock(&database)?,
+            clock,
             database,
-            writes: writes(&self.conn)?,
+            notebook,
+            writes: self.record_writes,
             store: self.token,
         })
     }
@@ -342,9 +440,24 @@ impl Store {
         })
     }
 
+    /// The same for an edit of pages or words. Without a label it cannot be undone and leaves the journal as it is: for what
+    /// the student does not see as a change, such as `lastEditedAt`.
+    pub fn save_notebook(
+        &mut self,
+        edit: EditedNotebook,
+        label: Option<&str>,
+        now_ms: i64,
+    ) -> Result<Session> {
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.finish_notebook(edit, |tx, undo| match label {
+            Some(label) => journal::add_edit(tx, label, undo, now_ms, age_ms),
+            None => Ok(()),
+        })
+    }
+
     /// Creates a task that was written in a note: the task row, which names the note and the block, and the block,
-    /// which names the task, in one transaction. `edit` is one with `save_task` whose form has a `source_note`.
-    /// For now `block` can only be `None`: see [`NoteBlock`].
+    /// which names the task, in one transaction. `edit` is one with `save_task` whose form has a `source_note`; that has to
+    /// name the page of the block.
     pub fn create_linked_task(
         &mut self,
         edit: Edited,
@@ -362,13 +475,25 @@ impl Store {
             })
             .filter(|task| before.iter().all(|old| old.id != task.id))
             .collect();
-        if !matches!(created[..], [task] if task.source_note.is_some()) {
+        let source = match created[..] {
+            [task] => task.source_note.as_ref(),
+            _ => None,
+        };
+        let is_there = |source: &SourceNote| {
+            let mut pages = block.iter().map(|block| block.page);
+            pages.all(|page| page == source.page_id.uuid())
+        };
+        if !source.is_some_and(is_there) {
             return Err(StoreError::NotALinkedTask);
         }
-        match block {
-            None => self.save_edit(edit, label, now_ms),
-            Some(block) => match block {},
-        }
+        let Some(block) = block else {
+            return self.save_edit(edit, label, now_ms);
+        };
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.finish_edit(edit, |tx, undo| {
+            notes::append_block(tx, &block, now_ms)?;
+            journal::add_edit(tx, label, undo, now_ms, age_ms)
+        })
     }
 
     /// The labels of the edits that [`Store::undo`] and [`Store::redo`] would take next.
@@ -403,22 +528,31 @@ impl Store {
         let Some(entry) = journal::next(&self.conn, is_undone)? else {
             return Ok(None);
         };
+        let steps = match entry.edit {
+            Journaled::Planner(steps) => steps,
+            Journaled::Notebook(steps) => {
+                let turn =
+                    |tx: &Transaction<'_>, undo| journal::turn(tx, entry.number, !is_undone, undo);
+                return self.take_back_pages(session, &steps, label, turn, now_ms);
+            }
+        };
         let mut skipped = Vec::new();
         let edit = session.edit(&no_calendar(), now_ms, |edit| -> Result<(), EditError> {
-            skipped = undo(edit, &entry.undo)?;
+            skipped = undo(edit, &steps)?;
             Ok(())
         });
         let (outcome, warnings) = match edit {
             Ok(edit) if !edit.changes.is_empty() => {
                 let (warnings, changed) = (edit.warnings.clone(), edit.changed());
                 let session = self.finish_edit(edit, |tx, undo| {
-                    journal::turn(tx, entry.number, !is_undone, Some(undo))
+                    journal::turn(tx, entry.number, !is_undone, undo)
                 })?;
                 return Ok(Some(Undone {
                     session,
                     label,
                     outcome: Outcome::Done,
                     skipped,
+                    skipped_pages: Vec::new(),
                     changed,
                     warnings,
                 }));
@@ -432,9 +566,84 @@ impl Store {
             label,
             outcome,
             skipped,
+            skipped_pages: Vec::new(),
             changed: Vec::new(),
             warnings,
         }))
+    }
+
+    /// Unlike the planner's, this can refuse nothing: a page may have a parent or a subject that is deleted.
+    fn take_back_pages(
+        &mut self,
+        session: &Session,
+        steps: &[Step],
+        label: String,
+        turn: impl FnOnce(&Transaction<'_>, Option<String>) -> Result<()>,
+        now_ms: i64,
+    ) -> Result<Option<Undone>> {
+        let mut skipped_pages = Vec::new();
+        let edit = session.edit_notebook(now_ms, |edit| {
+            skipped_pages = edit.take_back(steps)?;
+            Ok(())
+        })?;
+        let changed = edit.changed();
+        let session = if changed.is_empty() {
+            let tx = self.conn.transaction()?;
+            turn(&tx, None)?;
+            tx.commit()?;
+            session.clone()
+        } else {
+            self.finish_notebook(edit, turn)?
+        };
+        let is_done = !changed.is_empty();
+        Ok(Some(Undone {
+            session,
+            label,
+            outcome: if is_done {
+                Outcome::Done
+            } else {
+                Outcome::NothingLeft
+            },
+            skipped: Vec::new(),
+            skipped_pages,
+            changed,
+            warnings: Vec::new(),
+        }))
+    }
+
+    /// Deletes a page in "Recently deleted" for good, with the subpages that were deleted with it: records, content of all
+    /// parts, history, and every other place of the database that has their text. **This cannot be undone.** Older backups
+    /// still have them. Gives the IDs too.
+    pub fn purge_page(
+        &mut self,
+        session: &Session,
+        page: Uuid,
+        now_ms: i64,
+    ) -> Result<(Session, Vec<Uuid>)> {
+        self.require_current(session)?;
+        match session.notebook.page(page) {
+            None => return Err(PageError::NotFound.into()),
+            Some(page) if !page.is_deleted => return Err(PageError::NotDeleted.into()),
+            Some(_) => {}
+        }
+        let family = session.notebook.deleted_family(page);
+        self.wal_has_old_text = true;
+        self.write(&[], &Object::new(), Hlc::ZERO, |tx| {
+            family
+                .iter()
+                .try_for_each(|page| notes::purge(tx, *page, now_ms))
+        })?;
+        let ids: Vec<String> = family.iter().map(Uuid::to_string).collect();
+        let gone = ids.iter().map(|id| (RecordType::Page.as_str(), &**id));
+        let indexed = search::index(&mut self.index, gone);
+        let _ = self.note_index_failure(indexed);
+        let _ = self.empty_wal();
+        let mut session = session.clone();
+        family
+            .iter()
+            .for_each(|page| session.notebook.remove_page(*page));
+        session.writes = self.record_writes;
+        Ok((session, family))
     }
 
     /// Deletes the undo journal and its text from the file. Older backups, freed pages of the search index and the
@@ -462,14 +671,24 @@ impl Store {
         let value = journal::overwritten(&self.conn, Some(number))?
             .pop()
             .ok_or(StoreError::NoSuchEntry(number))?;
-        let edit = session.edit(&no_calendar(), now_ms, |edit| {
-            journal::put_back(edit, &value)
-        })?;
-        let age_ms = self.lock.advance_age(now_ms)?;
-        self.finish_edit(edit, |tx, undo| {
+        let journal = |tx: &Transaction<'_>, undo, age_ms| {
             tx.execute("DELETE FROM overwritten_values WHERE number = ?1", [number])?;
             journal::add_edit(tx, label, undo, now_ms, age_ms)
-        })
+        };
+        let RecordType::Planner(entity) = value.entity else {
+            let id = value.id.parse()?;
+            let field = Some(&*value.field).filter(|field| *field != journal::IS_DELETED);
+            let edit = session.edit_notebook(now_ms, |edit| {
+                edit.put_back(value.entity, id, field, value.lost.as_ref())
+            })?;
+            let age_ms = self.lock.advance_age(now_ms)?;
+            return self.finish_notebook(edit, |tx, undo| journal(tx, undo, age_ms));
+        };
+        let edit = session.edit(&no_calendar(), now_ms, |edit| {
+            journal::put_back(edit, entity, &value)
+        })?;
+        let age_ms = self.lock.advance_age(now_ms)?;
+        self.finish_edit(edit, |tx, undo| journal(tx, undo, age_ms))
     }
 
     /// Deletes the journal of imports with all replaced values and their text from the file. Older backups keep theirs.
@@ -509,7 +728,7 @@ impl Store {
     }
 
     fn require_current(&self, session: &Session) -> Result<()> {
-        if session.store == self.token && writes(&self.conn)? == session.writes {
+        if session.store == self.token && session.writes == self.record_writes {
             Ok(())
         } else {
             Err(StoreError::Changed)
@@ -519,21 +738,42 @@ impl Store {
     fn finish_edit(
         &mut self,
         edit: Edited,
-        journal: impl FnOnce(&Transaction<'_>, &Undo) -> Result<()>,
+        journal: impl FnOnce(&Transaction<'_>, Option<String>) -> Result<()>,
     ) -> Result<Session> {
         let Edited { session, applied } = edit;
         self.require_current(session)?;
-        let mut writes = session.writes;
         if !applied.changes.is_empty() {
             let changes: Vec<Change> = applied.changes.iter().map(Change::from).collect();
-            writes = self.write(&changes, &Object::new(), applied.clock.last(), |tx| {
-                journal(tx, &applied.undo)
+            self.write(&changes, &Object::new(), applied.clock.last(), |tx| {
+                journal(tx, journal::undo_text(&applied.undo))
             })?;
         }
         Ok(Session {
             database: applied.database,
+            notebook: session.notebook.clone(),
             clock: applied.clock,
-            writes,
+            writes: self.record_writes,
+            store: self.token,
+        })
+    }
+
+    fn finish_notebook(
+        &mut self,
+        edit: EditedNotebook,
+        journal: impl FnOnce(&Transaction<'_>, Option<String>) -> Result<()>,
+    ) -> Result<Session> {
+        self.require_current(edit.session)?;
+        if !edit.steps.is_empty() {
+            let changes: Vec<Change> = edit.steps.iter().map(Change::from).collect();
+            self.write(&changes, &Object::new(), edit.clock.last(), |tx| {
+                journal(tx, journal::steps_text(&edit.steps))
+            })?;
+        }
+        Ok(Session {
+            database: edit.session.database.clone(),
+            notebook: edit.notebook,
+            clock: edit.clock,
+            writes: self.record_writes,
             store: self.token,
         })
     }
@@ -541,6 +781,7 @@ impl Store {
     /// Stores every record and unknown root key of `database`, or nothing. Records that are only in the store stay.
     /// To import into a store with data, merge first: `merge_databases(&store.load()?, &file)`. A backup is taken
     /// before anything is replaced, replaced values go to [`Store::overwritten_values`], and the undo journal is emptied.
+    /// Pages that were deleted for good stay away.
     pub fn import(&mut self, database: &Database, now_ms: i64) -> Result<()> {
         if database.schema_version != Database::SCHEMA_VERSION {
             return Err(StoreError::UnsupportedDocument(database.schema_version));
@@ -551,14 +792,27 @@ impl Store {
         root.remove("schemaVersion");
         let mut changes = Vec::new();
         for &entity in EntityType::ALL {
+            let kind = RecordType::Planner(entity);
             match root.remove(entity.root_key()) {
                 Some(Json::Array(records)) => {
                     for record in records {
-                        changes.push(Change::from_json(entity, record)?);
+                        changes.push(Change::from_json(kind, record)?);
                     }
                 }
-                Some(record) => changes.push(Change::from_json(entity, record)?),
+                Some(record) => changes.push(Change::from_json(kind, record)?),
                 None => {}
+            }
+        }
+        for kind in RecordType::OWN {
+            let (records, rest) = pages::own_records(kind, root.remove(kind.root_key()));
+            for record in records {
+                let change = Change::from_json(kind, record)?;
+                if kind != RecordType::Page || !notes::is_purged(&self.conn, &change.id)? {
+                    changes.push(change);
+                }
+            }
+            if let Some(rest) = rest {
+                root.insert(kind.root_key().to_owned(), rest);
             }
         }
         let mut seen = BTreeSet::new();
@@ -585,14 +839,14 @@ impl Store {
         Ok(())
     }
 
-    /// Returns the new number of writes. `journal` runs in the same transaction, before the records change.
+    /// The only way to change the records. `journal` runs in the same transaction, before they change.
     fn write(
         &mut self,
         changes: &[Change],
         root_values: &Object,
         clock: Hlc,
         journal: impl FnOnce(&Transaction<'_>) -> Result<()>,
-    ) -> Result<i64> {
+    ) -> Result<()> {
         self.lock.require_in_place(&self.dir)?;
         let tx = self
             .conn
@@ -619,6 +873,7 @@ impl Store {
             |row| row.get(0),
         )?;
         tx.commit()?;
+        self.record_writes += 1;
         // Not worth failing a finished save: without it an old copy of the file may go unnoticed.
         let _ = self
             .lock
@@ -635,7 +890,7 @@ impl Store {
         if self.wal_has_old_text {
             let _ = self.empty_wal();
         }
-        Ok(writes)
+        Ok(())
     }
 
     /// The clock to stamp with. `database` is what [`Store::load`] returned.
@@ -681,7 +936,7 @@ impl Store {
     }
 
     /// An index that fails may be damaged, so the next start looks at the whole file.
-    fn note_index_failure<T>(&self, result: Result<T>) -> Result<T> {
+    pub(crate) fn note_index_failure<T>(&self, result: Result<T>) -> Result<T> {
         result.map_err(|error| {
             let _ = self.lock.request_check();
             search::index_error(error)
@@ -693,7 +948,8 @@ impl Store {
         search::is_complete(&self.conn)
     }
 
-    /// Indexes one portion of the records that wait for it, in a transaction of its own; true when none is left. Call
+    /// Indexes one portion of the records that wait for it, in a transaction of its own; true when none is left. The
+    /// content of notes is not among them: see [`Reader::stale_notes`]. Call
     /// it until then after every start and import, and release the store in between so that saves get their turn. It
     /// goes on where it stopped, also after a crash.
     pub fn catch_up_search(&mut self) -> Result<bool> {
@@ -725,24 +981,25 @@ impl Store {
 
     /// The backup of the day: does nothing if there is one, else takes it and deletes what `retention` does not keep.
     pub fn daily_backup(&self, retention: &Retention, now_ms: i64) -> Result<Option<BackupFile>> {
-        if backup::has_daily(&self.dir, now_ms)? {
-            return Ok(None);
+        let created = backup::daily(&self.conn, &self.dir, retention, now_ms)?;
+        if let Some((_, true)) = created {
+            self.lock.request_check()?;
         }
-        let created = self.backup(Reason::Daily, now_ms)?;
-        backup::delete_expired(&self.dir, retention, now_ms)?;
-        Ok(Some(created))
+        Ok(created.map(|(backup, _)| backup))
     }
 }
 
 /// A read-only connection. It also opens a database of a newer version, as far as that still has the known tables.
 pub struct Reader {
     pub(crate) conn: Connection,
+    dir: PathBuf,
 }
 
 impl Reader {
     pub fn open(dir: &Path) -> Result<Self> {
         Ok(Reader {
             conn: open_read_only(&dir.join(FILE))?,
+            dir: dir.to_owned(),
         })
     }
 
@@ -754,6 +1011,16 @@ impl Reader {
     /// The whole planner in one consistent state, without records of types this version does not know.
     pub fn load(&self) -> Result<Database> {
         load(&self.conn, true)
+    }
+
+    /// [`Store::daily_backup`] without holding up the writer. The second value: the search index is damaged, so call
+    /// [`Store::repair_at_next_start`].
+    pub fn daily_backup(
+        &self,
+        retention: &Retention,
+        now_ms: i64,
+    ) -> Result<Option<(BackupFile, bool)>> {
+        backup::daily(&self.conn, &self.dir, retention, now_ms)
     }
 
     /// Checks the whole file, which can take a second or more, without holding up the writer. `Damaged`: offer a
@@ -781,7 +1048,7 @@ impl Reader {
             .collect::<rusqlite::Result<Vec<(String, i64)>>>()?;
         Ok(types
             .into_iter()
-            .filter(|(name, _)| EntityType::from_name(name).is_none())
+            .filter(|(name, _)| RecordType::from_name(name).is_none())
             .collect())
     }
 
@@ -868,12 +1135,12 @@ fn writes(conn: &Connection) -> Result<i64> {
 }
 
 /// Whether `new` has every change that is in `stored`: then merging the two gives `new`.
-fn contains(new: &Json, mut stored: Json, entity: EntityType) -> Result<bool> {
+fn contains(new: &Json, mut stored: Json, entity: RecordType) -> Result<bool> {
     let (Json::Object(new), Json::Object(stored)) = (new, &mut stored) else {
         return Ok(false);
     };
     // Settings made before the fixed ID existed.
-    if let (EntityType::Settings, Some(id)) = (entity, new.get("id")) {
+    if let (RecordType::Planner(EntityType::Settings), Some(id)) = (entity, new.get("id")) {
         stored.insert("id".to_owned(), id.clone());
     }
     let merge = |other: &Object| merge_records(other, new, entity.child_collections());
@@ -955,6 +1222,8 @@ fn put(conn: &Connection, change: &Change) -> Result<()> {
                 [kind, &id],
             )?;
         }
+    } else if change.entity == RecordType::Page && notes::is_purged(conn, &change.id)? {
+        return Err(StoreError::Note(NoteRefusal::PageMissing));
     }
     // The sync columns stay: the new hash against the old `acked_sha256` is what makes the record unsent.
     conn.prepare_cached(
@@ -967,6 +1236,11 @@ fn put(conn: &Connection, change: &Change) -> Result<()> {
         change.record.to_canonical(),
         change.is_deleted
     ])?;
+    if change.entity == RecordType::Page {
+        // Its thirty days begin again: brought back, or deleted anew since the last look at the trash.
+        conn.prepare_cached("DELETE FROM page_trash WHERE page_id = ?1")?
+            .execute([&change.id])?;
+    }
     Ok(())
 }
 
@@ -991,7 +1265,7 @@ fn load(conn: &Connection, skip_unknown: bool) -> Result<Database> {
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let kind: String = row.get(0)?;
-        let Some(entity) = EntityType::from_name(&kind) else {
+        let Some(entity) = RecordType::from_name(&kind) else {
             if skip_unknown {
                 continue;
             }
@@ -999,13 +1273,19 @@ fn load(conn: &Connection, skip_unknown: bool) -> Result<Database> {
         };
         let record = Json::parse(row.get_ref(1)?.as_bytes().map_err(rusqlite::Error::from)?)?;
         let key = entity.root_key().to_owned();
-        if entity == EntityType::Settings {
+        if entity == RecordType::Planner(EntityType::Settings) {
             root.insert(key, record);
         } else {
             arrays.entry(key).or_default().push(record);
         }
     }
-    for (key, records) in arrays {
+    for (key, mut records) in arrays {
+        // An older version of the app did not know pages and kept all of them as one root value.
+        if let Some(Json::Array(rest)) = root.remove(&key) {
+            let is_stored = |item: &Json| records.iter().any(|own| own.get("id") == item.get("id"));
+            let rest: Vec<Json> = rest.into_iter().filter(|item| !is_stored(item)).collect();
+            records.extend(rest);
+        }
         root.insert(key, Json::Array(records));
     }
     Ok(Database::from_json(&Json::Object(root))?)

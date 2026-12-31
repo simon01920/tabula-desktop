@@ -77,7 +77,7 @@
   </ListRow>
 {/snippet}
 
-<nav class={{ floats: shell.sidebarFloats }} aria-label={t("nav.workspace")} data-region="sidebar" data-sveltekit-keepfocus onpointerenter={() => (busy = true)} onpointerleave={() => (busy = false)} onfocusin={() => (busy = true)} onfocusout={() => (busy = false)}>
+<nav class={{ floats: shell.sidebarFloats }} aria-label={t("nav.workspace")} data-region="sidebar" data-sveltekit-reset="false" onpointerenter={() => (busy = true)} onpointerleave={() => (busy = false)} onfocusin={() => (busy = true)} onfocusout={() => (busy = false)}>
   <Popover label={t("nav.workspace")} role="menu" width={240}>
     {#snippet trigger(attributes)}
       <button type="button" class="workspace" {...attributes}>
@@ -151,8 +151,6 @@
   .foot { border-top: 1px solid var(--line); margin: 0 12px; padding: 7px 0 9px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pencil); }
   .saved { padding-right: 8px; margin-left: auto; }
   .floats { grid-area: auto; position: fixed; left: 10px; top: var(--top); bottom: 10px; width: 252px; max-width: calc(100vw - 20px); z-index: 30; background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); padding-top: 6px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .floats { animation: enter 0.2s var(--drawer); }
-    @keyframes enter { from { transform: translateX(-100%); } }
-  }
+  .floats { animation: enter 0.2s var(--drawer); }
+  @keyframes enter { from { transform: translateX(-100%); } }
 </style>

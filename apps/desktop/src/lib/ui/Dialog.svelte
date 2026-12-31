@@ -82,8 +82,6 @@
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   @media (max-width: 599px) { form { --side: 18px; } }
   @media (max-height: 420px) { form { padding-block: 14px; } .buttons { margin-top: 10px; } }
-  @media (prefers-reduced-motion: no-preference) {
-    dialog { animation: appear 0.12s var(--out); }
-    @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
-  }
+  dialog { animation: appear 0.12s var(--out); }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
 </style>

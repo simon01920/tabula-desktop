@@ -182,7 +182,8 @@ fn system(version: &str) -> Arc<Fixed> {
 }
 
 const FAST: Limits = Limits {
-    connect: Duration::from_millis(200),
+    // Below the time of a whole attempt: Windows needs 2 s to refuse a port, and only this limit says "offline".
+    connect: Duration::from_millis(500),
     // Generous: a busy computer must not look like a silent server.
     manifest: Duration::from_millis(1500),
     last_look: Duration::from_millis(1000),
@@ -399,8 +400,11 @@ fn a_newer_version_with_right_signatures_becomes_ready_and_survives_a_restart() 
 
     // It went through these states, the download was quiet, and every change has a higher number.
     // The state can be read a moment before it is told.
-    while lock(&bench.told).last().map(|told| told.revision) != Some(status.revision) {
-        thread::sleep(Duration::from_millis(1));
+    for _ in 0..2_000 {
+        if lock(&bench.told).last().map(|told| told.revision) == Some(status.revision) {
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
     }
     let told = lock(&bench.told).clone();
     let mut states: Vec<_> = told.iter().map(|status| status.state).collect();

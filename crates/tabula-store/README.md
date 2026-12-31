@@ -1,6 +1,6 @@
 # tabula-store
 
-The SQLite database of one Tabula profile: records, migrations, backups and search. Nothing above this crate touches SQLite, and nothing in it touches the network or the content of notes. Times, device IDs and clock nodes are passed in.
+The SQLite database of one Tabula profile: records, migrations, backups and search. Nothing above this crate touches SQLite, and nothing in it touches the network or knows what the bytes of a note mean. Times, device IDs and clock nodes are passed in.
 
 Licence: AGPL-3.0-only.
 
@@ -12,7 +12,12 @@ Licence: AGPL-3.0-only.
 | Read everything | `store.load()` gives a `tabula_core::Database` |
 | Edit | `store.session()?` gives `database()` and `clock()`; `session.edit(&calendar, now_ms, \|edit\| save_task(edit, …))` runs the functions of the core; `store.save_edit(edited, label, now_ms)` stores the result and gives the next session. All or nothing, on disk when it returns `Ok` |
 | Undo, redo | `store.undo(&session, now_ms)`, `store.redo(…)`, `undo_labels()`, `clear_undo()`, `expire_journals(now_ms)` once a day |
-| A task written in a note | `store.create_linked_task(edited, None, label, now_ms)` |
+| Pages, own words | `session.notebook()` to read; `session.edit_notebook(now_ms, \|edit\| edit.create_page(…))`, then `store.save_notebook(edited, Some(label), now_ms)`; undone like planner edits |
+| Write into a note | `store.append_note(page, MAIN, NOTE_ENGINE, &operations, now_ms)`, on disk when it returns `Ok` |
+| Read a note | `reader.note(page, MAIN, Bytes::ToOpen)`: the newest sound snapshot and what it does not cover; `gate(NOTE_ENGINE)` first |
+| Snapshot, damage, lost text | `put_note_snapshot`, `quarantine_operation`, `retry_quarantined`, `offer_recovered`, `reader.recovered`, `settle_recovered` |
+| Delete a page for good | `purge_page(&session, page, now_ms)`; `expired_pages(backup_ms, now_ms)` says which are due |
+| A task written in a note | `store.create_linked_task(edited, Some(block), label, now_ms)` |
 | Values that an import replaced | `overwritten_values()`, `restore_overwritten(&session, number, label, now_ms)`, `clear_overwritten_values()` |
 | Store merged records of another device | `store.apply(&[Change::new(&record), …], &clock)`; no undo |
 | The clock to stamp with | `store.clock(&database)` |
@@ -59,11 +64,12 @@ store.apply(&[Change::new(&deleted)], &clock)?;
 - **Drop the `Store` yourself when the app exits and when the system ends the session.** A process that just exits runs no destructors, and the next start then counts as one after a crash.
 - After `open` and `import`, call `catch_up_search()` until it returns `true`, and release the mutex between the calls. Each call is one short transaction. After a crash it goes on where it stopped. Until then `is_complete` is false: say that results may be missing or old.
 - If `check_is_due()`, run `Reader::check()` on another thread once the app is idle; it does not hold up saves. `Damaged`: offer a restore. `SearchIndex`: call `repair_at_next_start()`.
-- Call `daily_backup` once after every start, **when the app is idle**: it holds the store for about 1.4 s with 10,000 texts, and saves wait behind the mutex.
+- Call `daily_backup` of a `Reader` once a day: it takes seconds with many texts, and saves go on meanwhile. The one of the `Store` holds up everything behind the mutex.
+- `catch_up_search` indexes records. The text of notes comes from you: `reader.stale_notes(limit)`, then `put_note_text` for each, also with an empty text.
 - A failing search index never fails a save. The next start repairs it.
 - Windows refuses to delete `tabula.lock` while a store is open. On macOS it can be deleted; the store is then meant to answer `InUse` to every save, so that two writers cannot go on side by side. **That macOS path is not yet verified: it has been neither compiled nor tested, and stays unverified until the macOS job in CI passes.** The check comes just before the write, so a save under way at that moment still finishes.
 - Ranges in a `Hit` are byte offsets in UTF-8. JavaScript counts differently: cut the text in Rust.
-- Search finds every word of the query, in any order, as a whole word or as the beginning of one (from two letters). Accents and case are ignored; at most eight words and 256 characters of a query count; Chinese and Japanese match anywhere in a text. Subjects, tasks and exams are indexed: title, notes, topics.
+- Search finds every word of the query, in any order, as a whole word or as the beginning of one (from two letters). Accents and case are ignored; at most eight words and 256 characters of a query count; Chinese and Japanese match anywhere in a text. Subjects, tasks, exams and pages are indexed: title, notes, topics, text.
 
 ## Journals
 
@@ -86,7 +92,18 @@ Both belong to this device and are never synced.
 - `label` is stored: pass a code such as `task.delete`, never a title.
 - **Limits.** The journal holds the undo of the core as JSON, version 1. Entries of an earlier form were never released and are not read: delete such development databases. Replaced root keys of newer versions are not kept. For sync, only real conflicts belong in the journal (SYNC_CONTRACT §7); that filter and its limit of 1,000 entries come with sync.
 - **Undo of an import** has no function yet, but what it needs is stored: `import_batches`, the replaced values with both clocks, and `import_created` with the hash of each new record, which tells whether it was edited since. `file_sha256` is empty until the importer passes it.
-- **Seam for notes.** `create_linked_task` checks that the edit creates exactly one task and that it names its note and block. Other changes in the same edit are stored with it. The note block itself is a `NoteBlock`, a type without values until the note tables have code. It will then carry the operation, and be written in the same transaction.
+- **Seam for notes.** `create_linked_task` checks that the edit creates exactly one task and that it names its note and block. Other changes in the same edit are stored with it. The operation with the block goes into the note in the same transaction; it must be new, and in the page that the task names. `has_operation` tells a caller whose answer got lost whether that has happened.
+
+## Notes
+
+- **A page is two things.** Its title, place, look and language are a record in `entities` (type `page`), stamped, merged and undone like the planner's. Its content is rows in `note_ops` and `note_snapshots`, per page **and part**; only the main part (`""`) of notes is written so far. Parts and engines that this version does not know are kept, backed up and purged with the page. In a database document, pages and words are the root arrays `pages` and `dictionaryWords`; note content is not in it.
+- **`Ok` from `append_note` means durable.** The batch is one transaction, committed with `synchronous=FULL` (on macOS with `fullfsync`): it survives the end of the process at any moment, and a power cut as far as the drive keeps what it has confirmed. The same operation ID with the same bytes and the same `seen` is answered with its number again, so a lost answer is no problem.
+- **One way in.** All note tables are written by `write_notes` in `src/notes/mod.rs`, except a purge and the block of a linked task, which belong into the transaction of the records. The test `only_these_places_write_notes` fails when a new place appears.
+- **Nothing outside.** `append_note` is for this device's own editor. Content from elsewhere has no `checked_at_ms` and is given to nobody. `restore` takes the mark away, also from the profile's own backups (DATA_MODEL §6.1). **So after a restore every note opens read-only and empty until the helper process of ADR-0003 has checked it. Do not offer a restore before that helper exists.** The bytes are all there.
+- **Every operation is kept**, also after a snapshot. Two snapshots stay for each part, and older ones only while they alone cover something.
+- **A purge** removes the text from the tables, the search index, the undo journal and the WAL; `purged_pages` keeps the ID so that the page cannot return. Backups keep it until they expire.
+- **The thirty days in "Recently deleted"** begin at the first look after the last deletion, and again after a restore: the dates in a backup are old, and the page may be what the student is looking for.
+- **Damage.** `quarantine_operation` gets a reason that names the build. `retry_quarantined` at the start lets another build try again.
 
 ## Files
 
@@ -98,7 +115,7 @@ Both belong to this device and are never synced.
   set-aside/<milliseconds>/tabula.db*        what a restore or repair replaced; 30 days, the newest 10
 ```
 
-`building.tmp` and `backups/partial.tmp` are left-overs of an interrupted copy and are overwritten. `ready.db` is a finished database on its way to `tabula.db`; the next start puts it there. So a process that dies during the first start, a restore or a repair leaves the old state or the new one. Removing an account's data means removing the whole directory, `backups` and `set-aside` included. Nothing is encrypted.
+`building.tmp` and `backups/partial-*.tmp` are left-overs of an interrupted copy and are overwritten. `ready.db` is a finished database on its way to `tabula.db`; the next start puts it there. So a process that dies during the first start, a restore or a repair leaves the old state or the new one. Removing an account's data means removing the whole directory, `backups` and `set-aside` included. Nothing is encrypted.
 
 ## When the file is checked
 
@@ -115,12 +132,13 @@ Damage outside the records (search index, unused pages) loses nothing: the recor
 
 | Tables | Status |
 |---|---|
-| `entities` (canonical mobile JSON), `root_values` (root keys of newer versions), `note_ops`, `note_snapshots` | **authoritative** |
+| `entities` (canonical mobile JSON), `root_values` (root keys of newer versions), `note_ops`, `note_snapshots`, `recovered_texts`, `purged_pages` | **authoritative** |
+| `page_trash` | since when a page is in "Recently deleted"; begins again if it is lost |
 | `edit_journal`, `import_batches`, `overwritten_values`, `import_created` | journals of this device; nothing else depends on them |
 | `sync_state` | device ID and clock are kept; the rest comes from the server |
 | `search_docs`, `search_fts`, `search_pending`, `search_state` | rebuildable at any time |
 
-The indexer has its own connection, which is not allowed to write to any other table. The note tables and the server columns have no code yet.
+The indexer has its own connection, which is not allowed to write to any other table. The server columns have no code yet.
 
 ## Tests
 

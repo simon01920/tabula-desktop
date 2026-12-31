@@ -10,6 +10,7 @@ use rusqlite::{Connection, params};
 
 use crate::error::{Result, StoreError};
 use crate::files::{self, Lock};
+use crate::notes;
 use crate::schema::{self, MIGRATIONS};
 use crate::store::{Device, Store, configure, node_text, open_read_only};
 
@@ -168,6 +169,21 @@ pub fn newest_good_backup(dir: &Path, now_ms: i64) -> Result<Option<BackupFile>>
         .find(|backup| open_verified(&backup.path, MIGRATIONS.len()).is_ok()))
 }
 
+/// The backup of the day: `None` if there is one. Else takes it, and deletes what `retention` does not keep.
+pub(crate) fn daily(
+    conn: &Connection,
+    dir: &Path,
+    retention: &Retention,
+    now_ms: i64,
+) -> Result<Option<(BackupFile, bool)>> {
+    if has_daily(dir, now_ms)? {
+        return Ok(None);
+    }
+    let created = create(conn, dir, Reason::Daily, now_ms, MIGRATIONS)?;
+    delete_expired(dir, retention, now_ms)?;
+    Ok(Some(created))
+}
+
 fn open_verified(path: &Path, supported: usize) -> Result<Connection> {
     let conn = open_read_only(path)?;
     let found = schema::version(&conn)?;
@@ -218,16 +234,22 @@ pub(crate) fn create(
 ) -> Result<(BackupFile, bool)> {
     let folder = dir.join(BACKUPS);
     fs::create_dir_all(&folder)?;
-    let partial = folder.join("partial.tmp");
+    // One name for each reason: the backup of the day can run beside another one.
+    let partial = folder.join(format!("partial-{}.tmp", reason.name()));
     let clear = || match fs::remove_file(&partial) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
         _ => Ok(()),
     };
     clear()?;
     let run = || -> Result<bool> {
-        let Err(error) = copy(conn, &partial) else {
+        // One read transaction, because a store can write meanwhile through its own connection.
+        let moment = conn.unchecked_transaction()?;
+        // It begins with the first read.
+        moment.query_row("SELECT count(*) FROM sqlite_schema", [], |_| Ok(()))?;
+        let Err(error) = copy(&moment, &partial) else {
             return Ok(false);
         };
+        drop(moment);
         let version = schema::version(conn)?;
         if !matches!(error, StoreError::Damaged(_))
             || !schema::content_problems(conn, version, "integrity_check")?.is_empty()
@@ -263,14 +285,14 @@ pub(crate) fn create(
     Ok((backup, index_is_damaged))
 }
 
-pub(crate) fn has_daily(dir: &Path, now_ms: i64) -> Result<bool> {
+fn has_daily(dir: &Path, now_ms: i64) -> Result<bool> {
     let today = now_ms.div_euclid(DAY_MS);
     Ok(backups(dir)?.iter().any(|backup| {
         backup.reason == Reason::Daily && backup.created_at_ms.div_euclid(DAY_MS) == today
     }))
 }
 
-pub(crate) fn delete_expired(dir: &Path, retention: &Retention, now_ms: i64) -> Result<()> {
+fn delete_expired(dir: &Path, retention: &Retention, now_ms: i64) -> Result<()> {
     for expired in retention.expired(&backups(dir)?, now_ms) {
         fs::remove_file(&expired.path)?;
     }
@@ -281,6 +303,10 @@ pub(crate) fn delete_expired(dir: &Path, retention: &Retention, now_ms: i64) -> 
 /// `set-aside`, also when they are damaged. `device` must be new: under the old identity, new changes could repeat
 /// numbers that other devices have already seen. No [`Store`] or [`Reader`](crate::Reader) of `dir` may be open.
 /// A process that dies in here leaves the old database or the restored one.
+///
+/// All notes of the file count as not checked, also those of an own backup (DATA_MODEL §6.1): they are kept, but nobody
+/// gets them to read until the helper process of ADR-0003 has checked them. **It does not exist yet, so do not offer a
+/// restore before it does.** Pages in the trash of the file stay for thirty days from now.
 pub fn restore(dir: &Path, from: &Path, device: Device, now_ms: i64) -> Result<Store> {
     restore_with(dir, from, device, now_ms, MIGRATIONS)
 }
@@ -295,11 +321,12 @@ pub(crate) fn restore_with(
     let lock = Lock::take(dir)?;
     files::replace(dir, &lock, now_ms, |path| {
         copy(&open_verified(from, migrations.len())?, path)?;
-        let conn = Connection::open(path)?;
+        let mut conn = Connection::open(path)?;
         conn.execute(
             "UPDATE sync_state SET device_id = ?1, hlc_node = ?2",
             params![device.id.to_string(), node_text(device)],
         )?;
+        notes::make_restored(&mut conn)?;
         configure(&conn)?;
         files::close(conn, path)
     })?;

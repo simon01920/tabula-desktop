@@ -30,7 +30,8 @@ use tabula_core::mutations::validation::{Issue, IssueCode, Severity};
 use tabula_core::mutations::{EditError, Editing, Problem, SkipReason, Stored};
 use tabula_core::{
     BellSchedule, CalendarBreak, Database, EntityType, Exam, Grade, Id, Lesson, LessonType,
-    LocalDate, ScheduleOverride, Subject, TaskItem, Term, Timetable, Uuid, derived_uuid,
+    LocalDate, ScheduleOverride, SourceNote, Subject, TaskItem, Term, Timetable, Uuid,
+    derived_uuid,
 };
 use tabula_store::Outcome;
 use ts_rs::TS;
@@ -43,6 +44,7 @@ use super::forms::{
 };
 use super::types::{SubjectView, TaskView};
 use super::{CommandError, ErrorCode, views};
+use crate::state::notes::{BlockError, NoteRefusal, RecordType, Refused};
 use crate::state::{AppState, ChangeError, Changed, Step};
 
 macro_rules! answer {
@@ -242,6 +244,8 @@ pub enum UndoOutcome {
 enum Stop {
     Refused(Refusal),
     Changed(Box<ChangedMeanwhile>),
+    /// Only for a task that is made in a note.
+    Note(NoteRefusal),
     Failed(CommandError),
 }
 
@@ -258,6 +262,7 @@ fn answer(done: Result<Saved, Stop>) -> Answer {
         Ok(saved) => Ok(EditAnswer::Saved(saved)),
         Err(Stop::Refused(refusal)) => Ok(EditAnswer::Refused(refusal)),
         Err(Stop::Changed(both)) => Ok(EditAnswer::Changed(both)),
+        Err(Stop::Note(_)) => Err(not_saved()),
         Err(Stop::Failed(error)) => Err(error),
     }
 }
@@ -399,7 +404,7 @@ impl Fields {
     }
 }
 
-fn number(count: usize) -> u32 {
+pub(super) fn number(count: usize) -> u32 {
     u32::try_from(count).unwrap_or(u32::MAX)
 }
 
@@ -430,11 +435,12 @@ fn issue_view(issue: &Issue) -> IssueView {
     }
 }
 
-fn counts(changed: &[(EntityType, Uuid)]) -> Vec<ChangedCount> {
-    let types = EntityType::ALL.iter();
-    let count = |entity: &EntityType| ChangedCount {
+pub(super) fn counts(changed: &[(RecordType, Uuid)]) -> Vec<ChangedCount> {
+    let planner = EntityType::ALL.iter().copied().map(RecordType::Planner);
+    let types = planner.chain([RecordType::Page, RecordType::DictionaryWord]);
+    let count = |entity: RecordType| ChangedCount {
         entity: entity.as_str().to_owned(),
-        count: number(changed.iter().filter(|item| item.0 == *entity).count()),
+        count: number(changed.iter().filter(|item| item.0 == entity).count()),
     };
     types.map(count).filter(|item| item.count > 0).collect()
 }
@@ -445,7 +451,7 @@ pub fn history(state: &AppState) -> Result<UndoHistory, CommandError> {
 }
 
 /// After a change: it is saved, so a history that cannot be read must not look like a failure.
-fn history_after(state: &AppState) -> UndoHistory {
+pub(super) fn history_after(state: &AppState) -> UndoHistory {
     history(state).unwrap_or(UndoHistory {
         undo: None,
         redo: None,
@@ -461,7 +467,11 @@ fn run(
     fields: Fields,
     change: &Change,
 ) -> Result<Saved, Stop> {
-    match state.change(Step::Edit(label, change)) {
+    run_step(state, Step::Edit(label, change), id, fields)
+}
+
+fn run_step(state: &AppState, step: Step<'_>, id: Uuid, fields: Fields) -> Result<Saved, Stop> {
+    match state.change(step) {
         Ok(done) => Ok(Saved {
             id: id.to_string(),
             changed: counts(&done.changed),
@@ -469,6 +479,9 @@ fn run(
             history: history_after(state),
         }),
         Err(ChangeError::Failed(error)) => Err(Stop::Failed(error)),
+        // Only steps of pages answer like this.
+        Err(ChangeError::Page(_)) => Err(Stop::Failed(not_saved())),
+        Err(ChangeError::Note(refusal)) => Err(Stop::Note(refusal)),
         Err(ChangeError::Refused(error)) => {
             let id = Some(id);
             let refusal = Fields { id, ..fields }.refusal(error)?;
@@ -607,6 +620,52 @@ pub fn create_task(state: &AppState, form: &TaskInput) -> Answer {
         TaskForm::of,
         save_task,
     ))
+}
+
+/// Creates a task that was written in a note, together with its block. `id` is of the editor, whose block names it. The outer
+/// error says that the note refused, also when the ID belongs to a task already. The same call again, because its answer
+/// got lost, creates nothing and is answered like the first.
+pub(super) fn create_task_in_note(
+    state: &AppState,
+    session: Uuid,
+    first: u32,
+    operation: (Uuid, Vec<u8>),
+    id: Uuid,
+    source: &SourceNote,
+    form: &TaskInput,
+) -> Result<Result<(u32, EditAnswer), CommandError>, BlockError> {
+    let form = match read(form, None) {
+        Ok(form) => TaskForm {
+            source_note: Some(source.clone()),
+            ..form
+        },
+        // Nothing was stored, so the count does not matter.
+        Err(stop) => return Ok(answer(Err(stop)).map(|refused| (first, refused))),
+    };
+    let change = |edit: &mut Editing| save_task(edit, Id::new(id), None, &form);
+    let page = source.page_id.uuid();
+    let done = state.with_note_block(session, first, page, operation, |block| {
+        let data = state.data()?;
+        if let Some(task) = data.tasks.iter().find(|task| task.id.uuid() == id) {
+            let has_block = task.source_note.as_ref() == Some(source) && state.has_block(block)?;
+            return match has_block {
+                true => Ok(Saved {
+                    id: id.to_string(),
+                    changed: Vec::new(),
+                    warnings: Vec::new(),
+                    history: history_after(state),
+                }),
+                false => Err(Stop::Note(NoteRefusal::IdReused)),
+            };
+        }
+        let step = Step::EditInNote("task.create", &change, block);
+        run_step(state, step, id, Fields::of::<TaskInput>())
+    })?;
+    match done {
+        Ok((stored, saved)) => Ok(Ok((stored, EditAnswer::Saved(saved)))),
+        Err(Stop::Note(refusal)) => Err(BlockError::Refused(Refused::Store(refusal))),
+        Err(stop) => Ok(answer(Err(stop)).map(|refused| (first, refused))),
+    }
 }
 
 pub fn update_task(state: &AppState, id: &str, opened: &TaskInput, form: &TaskInput) -> Answer {
@@ -1318,14 +1377,17 @@ pub fn delete_timetable_command(state: &AppState, id: &str) -> Answer {
     delete(state, "timetable.delete", id, delete_timetable)
 }
 
+fn not_saved() -> CommandError {
+    CommandError::new(ErrorCode::StorageUnavailable, "The change was not saved.")
+}
+
 pub fn take_back(state: &AppState, step: Step<'_>) -> Result<UndoAnswer, CommandError> {
     match state.change(step) {
         Ok(done) => undo_answer(done, history_after(state)),
         Err(ChangeError::Failed(error)) => Err(error),
         // The store keeps a refusal of an undo in the outcome.
-        Err(ChangeError::Refused(_)) => {
-            let message = "The change was not saved.";
-            Err(CommandError::new(ErrorCode::StorageUnavailable, message))
+        Err(ChangeError::Refused(_) | ChangeError::Page(_) | ChangeError::Note(_)) => {
+            Err(not_saved())
         }
     }
 }
@@ -1333,7 +1395,9 @@ pub fn take_back(state: &AppState, step: Step<'_>) -> Result<UndoAnswer, Command
 pub fn undo_answer(done: Changed, history: UndoHistory) -> Result<UndoAnswer, CommandError> {
     let mut refusal = None;
     let outcome = match done.outcome {
-        Outcome::Done if done.skipped.is_empty() => UndoOutcome::Done,
+        Outcome::Done if done.skipped.is_empty() && done.skipped_pages.is_empty() => {
+            UndoOutcome::Done
+        }
         Outcome::Done => UndoOutcome::Partly,
         Outcome::NothingLeft if done.label.is_none() => UndoOutcome::Nothing,
         Outcome::NothingLeft => UndoOutcome::NothingLeft,
@@ -1351,11 +1415,16 @@ pub fn undo_answer(done: Changed, history: UndoHistory) -> Result<UndoAnswer, Co
             SkipReason::Missing => SkippedReason::Missing,
         },
     });
+    let pages = done.skipped_pages.iter().map(|(kind, id)| SkippedView {
+        entity: kind.as_str().to_owned(),
+        id: id.to_string(),
+        reason: SkippedReason::DeletedSince,
+    });
     Ok(UndoAnswer {
         outcome,
         label: done.label,
         changed: counts(&done.changed),
-        skipped: skipped.collect(),
+        skipped: skipped.chain(pages).collect(),
         warnings: issue_views(&done.warnings),
         refusal,
         history,

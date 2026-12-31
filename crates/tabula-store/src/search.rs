@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! Full-text search. The FTS5 table holds folded text; `search_docs` the original with the same row IDs. Both are
-//! derived from `entities` and can be dropped at any time.
+//! derived from `entities` and the notes, and can be dropped at any time.
+//!
+//! The text of a note is not read here: only the editor's format knows it. A note with newer operations waits in
+//! `search_pending` under [`NOTE`] until the app has made its text and calls `put_note_text`.
 
 use std::iter;
 use std::ops::Range;
@@ -9,9 +12,15 @@ use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, 
 use tabula_core::{EntityType, Json};
 
 use crate::error::{Result, StoreError};
+use crate::notes::pages::RecordType;
+use crate::notes::{MAIN, NOTE_ENGINE, StaleNote};
 
 /// Raise it whenever `fold`, `document` or the tables change: every database is then indexed again at its next start.
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
+
+/// In `search_pending`: the content of the page with this ID, not its record.
+pub(crate) const NOTE: &str = "note";
+const PAGE: &str = "page";
 
 /// Titles count ten times as much as text.
 const TABLES: &str = "
@@ -27,6 +36,8 @@ CREATE VIRTUAL TABLE search_fts USING fts5(
     title, body, tokenize = \"unicode61 remove_diacritics 2\", prefix = '2 3'
 );
 INSERT INTO search_fts (search_fts, rank) VALUES ('rank', 'bm25(10.0, 1.0)');
+-- Deleted words are taken out of the index at once, not at some later merge.
+INSERT INTO search_fts (search_fts, rank) VALUES ('secure-delete', 1);
 ";
 
 const START: char = '\u{1}';
@@ -44,7 +55,7 @@ pub struct SearchResults {
 /// One found record. Ranges are byte offsets into the text beside them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hit {
-    /// The name of the [`EntityType`], for example `task`.
+    /// The name of the [`RecordType`], for example `task` or `page`.
     pub kind: String,
     pub id: String,
     pub title: String,
@@ -83,11 +94,12 @@ pub(crate) fn mark(tx: &Transaction<'_>, kind: &str, id: &str) -> Result<()> {
 }
 
 /// Title and text of a live record of a searchable type.
-fn document(entity: EntityType, record: &Json) -> Option<(String, String)> {
-    let (title, body): (_, &[&str]) = match entity {
-        EntityType::Subject => ("name", &["notes"]),
-        EntityType::Task => ("title", &["notes"]),
-        EntityType::Exam => ("title", &["topics", "notes"]),
+fn document(kind: RecordType, record: &Json) -> Option<(String, String)> {
+    let (title, body): (_, &[&str]) = match kind {
+        RecordType::Planner(EntityType::Subject) => ("name", &["notes"]),
+        RecordType::Planner(EntityType::Task) => ("title", &["notes"]),
+        RecordType::Planner(EntityType::Exam) => ("title", &["topics", "notes"]),
+        RecordType::Page => ("title", &[]),
         _ => return None,
     };
     let is_deleted = record.get("meta").and_then(|meta| meta.get("isDeleted"));
@@ -117,7 +129,7 @@ pub(crate) fn index<'a>(
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut bytes = 0;
     for (kind, id) in records.take(PORTION_RECORDS) {
-        bytes += index_one(&tx, kind, id)?;
+        bytes += index_one(&tx, kind, id, None)?;
         if bytes >= PORTION_BYTES {
             break;
         }
@@ -125,12 +137,15 @@ pub(crate) fn index<'a>(
     Ok(tx.commit()?)
 }
 
-/// Returns the size of the text.
-fn index_one(tx: &Transaction<'_>, kind: &str, id: &str) -> Result<usize> {
-    let old: Option<i64> = tx
-        .prepare_cached("DELETE FROM search_docs WHERE kind = ?1 AND id = ?2 RETURNING rowid")?
-        .query_row([kind, id], |row| row.get(0))
+/// Returns the size of the text. `note` is the new text of a page; without it the page keeps the one it has.
+fn index_one(tx: &Transaction<'_>, kind: &str, id: &str, note: Option<&str>) -> Result<usize> {
+    let old: Option<(i64, String)> = tx
+        .prepare_cached(
+            "DELETE FROM search_docs WHERE kind = ?1 AND id = ?2 RETURNING rowid, body",
+        )?
+        .query_row([kind, id], |row| Ok((row.get(0)?, row.get(1)?)))
         .optional()?;
+    let (old, old_body) = old.unzip();
     if let Some(old) = old {
         tx.prepare_cached("DELETE FROM search_fts WHERE rowid = ?1")?
             .execute([old])?;
@@ -141,12 +156,19 @@ fn index_one(tx: &Transaction<'_>, kind: &str, id: &str) -> Result<usize> {
         .prepare_cached("SELECT payload FROM entities WHERE type = ?1 AND id = ?2")?
         .query_row([kind, id], |row| row.get(0))
         .optional()?;
-    let (Some(entity), Some(payload)) = (EntityType::from_name(kind), payload) else {
+    let (Some(record_type), Some(payload)) = (RecordType::from_name(kind), payload) else {
         return Ok(0);
     };
-    let Some((title, body)) = document(entity, &Json::parse(payload.as_bytes())?) else {
+    let Some((title, mut body)) = document(record_type, &Json::parse(payload.as_bytes())?) else {
         return Ok(0);
     };
+    if record_type == RecordType::Page {
+        match note.map(str::to_owned).or(old_body) {
+            Some(text) => body = text,
+            // New here, or back from "Recently deleted".
+            None => mark_note(tx, id)?,
+        }
+    }
     tx.prepare_cached("INSERT INTO search_docs (kind, id, title, body) VALUES (?1, ?2, ?3, ?4)")?
         .execute([kind, id, &title, &body])?;
     tx.prepare_cached("INSERT INTO search_fts (rowid, title, body) VALUES (?1, ?2, ?3)")?
@@ -154,10 +176,56 @@ fn index_one(tx: &Transaction<'_>, kind: &str, id: &str) -> Result<usize> {
     Ok(title.len() + body.len())
 }
 
-/// Indexes one portion of the waiting records; true when none is left.
+/// Lets the text of a page wait for `put_note_text`, if it has any.
+fn mark_note(tx: &Transaction<'_>, page: &str) -> Result<()> {
+    tx.prepare_cached(
+        "INSERT OR IGNORE INTO search_pending
+         SELECT ?1, page_id FROM note_ops WHERE page_id = ?2 AND part = ?3 AND engine = ?4 LIMIT 1",
+    )?
+    .execute([NOTE, page, MAIN, NOTE_ENGINE.name])?;
+    Ok(())
+}
+
+const NEWEST: &str =
+    "SELECT coalesce(max(arrival), 0) FROM note_ops WHERE page_id = ?1 AND part = ''";
+
+/// The pages whose text waits, with their newest operation.
+pub(crate) fn stale_notes(conn: &Connection, limit: usize) -> Result<Vec<StaleNote>> {
+    let tx = conn.unchecked_transaction()?;
+    let mut statement = tx.prepare("SELECT id FROM search_pending WHERE type = ?1 LIMIT ?2")?;
+    let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+    let mut rows = statement.query(params![NOTE, limit])?;
+    let mut newest = tx.prepare(NEWEST)?;
+    let mut found = Vec::new();
+    while let Some(row) = rows.next()? {
+        let id: String = row.get(0)?;
+        found.push(StaleNote {
+            arrival: newest.query_row([&id], |row| row.get(0))?,
+            page: id.parse()?,
+        });
+    }
+    Ok(found)
+}
+
+pub(crate) fn put_note_text(conn: &mut Connection, note: &StaleNote, text: &str) -> Result<()> {
+    let page = note.page.to_string();
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    index_one(&tx, PAGE, &page, Some(text))?;
+    let newest: i64 = tx.query_row(NEWEST, [&page], |row| row.get(0))?;
+    // Written to since the text was made: it stays in the queue.
+    if newest <= note.arrival {
+        tx.execute(
+            "DELETE FROM search_pending WHERE type = ?1 AND id = ?2",
+            [NOTE, &page],
+        )?;
+    }
+    Ok(tx.commit()?)
+}
+
+/// Indexes one portion of the waiting records; true when none is left. Notes can still wait then.
 pub(crate) fn catch_up(conn: &mut Connection) -> Result<bool> {
     let waiting = conn
-        .prepare_cached("SELECT type, id FROM search_pending LIMIT ?1")?
+        .prepare_cached("SELECT type, id FROM search_pending WHERE type <> 'note' LIMIT ?1")?
         .query_map([PORTION_RECORDS as i64], |row| {
             Ok((row.get(0)?, row.get(1)?))
         })?
@@ -165,7 +233,9 @@ pub(crate) fn catch_up(conn: &mut Connection) -> Result<bool> {
     if !waiting.is_empty() {
         index(conn, waiting.iter().map(|(kind, id)| (&**kind, &**id)))?;
     }
-    is_complete(conn)
+    let is_waiting = "SELECT EXISTS (SELECT 1 FROM search_pending WHERE type <> 'note')";
+    let is_waiting: bool = conn.query_row(is_waiting, [], |row| row.get(0))?;
+    Ok(!is_waiting && has_current_rules(conn)?)
 }
 
 /// Empties the index and lets every record wait for `catch_up`.
@@ -188,22 +258,32 @@ pub(crate) fn search(conn: &Connection, query: &str, limit: usize) -> Result<Sea
 }
 
 fn hits(conn: &Connection, query: &str, limit: usize) -> Result<Vec<Hit>> {
-    let Some(query) = match_expression(query) else {
+    let Some(terms) = match_terms(query) else {
         return Ok(Vec::new());
     };
+    let (query, any) = (terms.join(" "), terms.join(" OR "));
     let run = || {
         // CROSS JOIN keeps the index outermost, so that only the best rows are highlighted.
         let mut statement = conn.prepare_cached(
             "SELECT d.kind, d.id, d.title, d.body,
-                    highlight(search_fts, 0, char(1), char(2)), highlight(search_fts, 1, char(1), char(2))
+                    highlight(search_fts, 0, char(1), char(2)),
+                    CASE WHEN octet_length(d.body) <= ?3 THEN highlight(search_fts, 1, char(1), char(2)) END
              FROM search_fts CROSS JOIN search_docs d ON d.rowid = search_fts.rowid
              WHERE search_fts MATCH ?1 ORDER BY search_fts.rank LIMIT ?2",
         )?;
         let limit = i64::try_from(limit).unwrap_or(i64::MAX);
-        let hits = statement.query_map(params![query, limit], |row| {
-            let (title, body): (String, String) = (row.get(2)?, row.get(3)?);
+        let hits = statement.query_map(params![query, limit, LONG as i64], |row| {
+            let (title, mut body): (String, String) = (row.get(2)?, row.get(3)?);
             let title_matches = original_ranges(&title, row.get_ref(4)?.as_str()?, usize::MAX);
-            let body_matches = original_ranges(&body, row.get_ref(5)?.as_str()?, 4 * EXCERPT);
+            let marked = match row.get(5)? {
+                Some(marked) => marked,
+                None => {
+                    let (piece, marked) = first_piece(conn, &body, &any)?;
+                    body = piece;
+                    marked
+                }
+            };
+            let body_matches = original_ranges(&body, &marked, 4 * EXCERPT);
             let (excerpt, excerpt_matches) = excerpt(&body, &body_matches);
             Ok(Hit {
                 kind: row.get(0)?,
@@ -219,14 +299,55 @@ fn hits(conn: &Connection, query: &str, limit: usize) -> Result<Vec<Hit>> {
     run().map_err(|error| index_error(error.into()))
 }
 
+/// A longer text is cut into pieces before the matches are marked: the time of `highlight` grows with the square of the
+/// number of matches, to seconds for a note of a megabyte.
+const LONG: usize = 50_000;
+const PIECE: usize = 4_000;
+
+/// The first piece of a long text with one of the words, or its beginning when the match is in the title; as it is, and
+/// folded with marks.
+fn first_piece(conn: &Connection, text: &str, any: &str) -> rusqlite::Result<(String, String)> {
+    // In the memory of this connection, not in the file.
+    conn.execute_batch(
+        "CREATE VIRTUAL TABLE IF NOT EXISTS temp.search_pieces USING fts5(
+             piece, tokenize = \"unicode61 remove_diacritics 2\");
+         DELETE FROM temp.search_pieces;",
+    )?;
+    let mut pieces = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let end = rest.ceil_char_boundary(PIECE.min(rest.len()));
+        // At the end of a line, or else of a word.
+        let cut = rest[..end].rfind('\n').or_else(|| rest[..end].rfind(' '));
+        let end = cut.filter(|_| end < rest.len()).map_or(end, |cut| cut + 1);
+        pieces.push(&rest[..end]);
+        rest = &rest[end..];
+    }
+    let mut insert =
+        conn.prepare_cached("INSERT INTO temp.search_pieces (rowid, piece) VALUES (?1, ?2)")?;
+    for (number, piece) in pieces.iter().enumerate() {
+        insert.execute(params![number as i64, fold(piece)])?;
+    }
+    let found = conn
+        .prepare_cached(
+            "SELECT rowid, highlight(search_pieces, 0, char(1), char(2)) FROM temp.search_pieces
+             WHERE search_pieces MATCH ?1 ORDER BY rowid LIMIT 1",
+        )?
+        .query_row([any], |row| Ok((row.get::<_, i64>(0)?, row.get(1)?)))
+        .optional()?;
+    let (number, marked) = found.unwrap_or_default();
+    let piece = pieces.get(number as usize).copied().unwrap_or_default();
+    Ok((piece.to_owned(), marked))
+}
+
 /// Longest query, in characters, and most words that are looked for. FTS5 reads the whole list of every word, so
 /// time grows with their number.
 const MAX_QUERY: usize = 256;
 const MAX_WORDS: usize = 8;
 
-/// The FTS5 expression for what a user typed; `None` if there is no word in it. Every term is a quoted string, so
+/// The terms of an FTS5 expression for what a user typed; `None` if there is no word in it. Every term is a quoted string, so
 /// nothing in it is read as an operator. Repeated terms and words beyond the limit are left out.
-fn match_expression(input: &str) -> Option<String> {
+fn match_terms(input: &str) -> Option<Vec<String>> {
     let input: String = input.chars().take(MAX_QUERY).collect();
     let mut terms: Vec<String> = Vec::new();
     let mut left = MAX_WORDS;
@@ -251,7 +372,7 @@ fn match_expression(input: &str) -> Option<String> {
             terms.push(term);
         }
     }
-    (!terms.is_empty()).then(|| terms.join(" "))
+    (!terms.is_empty()).then_some(terms)
 }
 
 /// What the index holds for one character: letters that `unicode61` does not reduce to a base letter are replaced
@@ -439,6 +560,40 @@ mod tests {
     }
 
     #[test]
+    fn a_long_text_is_marked_like_a_short_one_and_as_fast() {
+        let line = "Skalárny súčin dvoch vektorov je číslo; ";
+        let long = format!(
+            "{}\nMoje šťastie\n{}",
+            line.repeat(20_000),
+            line.repeat(20_000)
+        );
+        let conn = indexed(&[&long]);
+        // Only the body of a note can be long.
+        conn.execute("UPDATE search_docs SET title = 'Názov'", [])
+            .unwrap();
+        conn.execute("UPDATE search_fts SET title = 'Nazov'", [])
+            .unwrap();
+        for (query, first) in [
+            ("stastie", "šťastie"),
+            ("skal sucin", "Skalárny"),
+            ("nazov", ""),
+        ] {
+            let start = std::time::Instant::now();
+            let hit = hits(&conn, query, 10).unwrap().pop().unwrap();
+            assert!(
+                start.elapsed().as_secs() < 5,
+                "it took most of a minute before"
+            );
+            let marked = hit
+                .excerpt_matches
+                .first()
+                .map(|range| &hit.excerpt[range.clone()]);
+            assert_eq!(marked.unwrap_or_default(), first);
+            assert!(!hit.excerpt.is_empty());
+        }
+    }
+
+    #[test]
     fn beginnings_of_words() {
         assert_eq!(
             found("Ľudovít Štúr", "ludov"),
@@ -521,7 +676,7 @@ mod tests {
     #[test]
     fn a_query_looks_for_few_words() {
         let words = |query: &str| {
-            let expression = match_expression(query).unwrap();
+            let expression = match_terms(query).unwrap().join(" ");
             expression
                 .replace(['"', '*'], " ")
                 .split_whitespace()
@@ -537,7 +692,7 @@ mod tests {
             assert!(words(&query) <= MAX_WORDS, "{query}");
         }
         assert_eq!(words("a a A a"), 1);
-        assert_eq!(match_expression("ab  AB cd ab").unwrap(), "\"ab\"* \"cd\"*");
+        assert_eq!(match_terms("ab  AB cd ab").unwrap(), ["\"ab\"*", "\"cd\"*"]);
     }
 
     #[test]

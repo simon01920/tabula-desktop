@@ -44,8 +44,6 @@
 <style>
   div { position: fixed; inset: auto; margin: 0; border: 0; padding: 6px 0; background: none; overflow: visible; }
   span { display: block; padding: 5px 9px; border-radius: 10px; max-width: 280px; font-size: 12px; color: var(--text); background: var(--float); backdrop-filter: var(--blur); box-shadow: 0 0 0 1px var(--line), var(--pop); }
-  @media (prefers-reduced-motion: no-preference) {
-    div:popover-open { animation: tip 0.12s var(--out); }
-    @keyframes tip { from { opacity: 0; } }
-  }
+  div:popover-open { animation: tip 0.12s var(--out); }
+  @keyframes tip { from { opacity: 0; } }
 </style>

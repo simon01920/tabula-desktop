@@ -11,6 +11,7 @@
   button[aria-checked="false"] { background: var(--edge); }
   button[aria-checked="false"]::after { left: 3px; }
   button[aria-disabled="true"] { opacity: 0.45; }
-  @media (prefers-reduced-motion: no-preference) { button { transition: background-color 0.12s; } button::after { transition: left 0.12s var(--out); } }
+  button { transition: background-color 0.12s; }
+  button::after { transition: left 0.12s var(--out); }
   @media (forced-colors: active) { button { border: 1px solid; background: Canvas; } button::after { background: ButtonText; } button[aria-checked="true"] { background: Highlight; } }
 </style>

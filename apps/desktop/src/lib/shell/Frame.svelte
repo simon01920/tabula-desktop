@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto, onNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { tick, untrack, type Snippet } from "svelte";
   import { getLocale, region as place, t } from "../i18n/index.svelte";
@@ -18,8 +18,9 @@
   import { updates } from "../updates/updates.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
-  import { Entrance, pageOf } from "./entrance";
+  import { change, Entrance, MOST_COPIED, pageOf } from "./entrance";
   import { loadAhead, start } from "./launch";
+  import { motionNow } from "./motion.svelte";
   import { OwnUndo } from "./ownUndo";
   import ResizeHandle from "./ResizeHandle.svelte";
   import { shell, SIDEBAR } from "./shell.svelte";
@@ -29,6 +30,7 @@
   let { children }: { children: Snippet } = $props();
   const mac = /Mac/.test(navigator.userAgent);
   let scroller = $state<HTMLElement>();
+  let outgoing = $state<HTMLElement>();
 
   const day = load(today, 5_000);
   shell.day = day;
@@ -116,21 +118,71 @@
     const top = shell.arrived(navigation.type === "enter" ? 0 : navigation.type === "popstate" ? navigation.delta : undefined);
     shell.closeOverlay();
     await tick();
-    scroller?.scrollTo({ top });
-    enterPage(navigation.from?.url, navigation.to?.url);
+    cancelAnimationFrame(filling);
+    scrollBack(top);
+    turnPage();
   });
+  /** The kept answers fill the page in the next frames: until it is long enough, or the student scrolls. */
+  let filling = 0;
+  function scrollBack(top: number, frames = 30) {
+    scroller?.scrollTo({ top });
+    const reached = scroller?.scrollTop;
+    if (reached !== undefined && reached < Math.floor(top) && frames) filling = requestAnimationFrame(() => scroller?.scrollTop === reached && scrollBack(top, frames - 1));
+  }
 
-  /** The new page fades in, never from nothing, and rises a little; the old one is gone at once (docs/DESIGN_SYSTEM.md §3.5). */
+  // The old page leaves while the new one comes in (docs/DESIGN_SYSTEM.md §3.5). It is a copy, made just before SvelteKit
+  // replaces the page: lifeless, and beside the page, so that nothing finds it that looks for something in the page.
   const entrance = new Entrance();
   let isKeyboard = false;
   let arriving: Animation | undefined;
-  function enterPage(from?: URL, to?: URL) {
-    const may = entrance.may(from, to, performance.now(), isKeyboard);
-    if (from && to && pageOf(from) !== pageOf(to)) arriving?.cancel();
-    if (!may || launch !== "done" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const easing = getComputedStyle(document.documentElement).getPropertyValue("--out").trim();
-    arriving = scroller?.animate({ opacity: [0.35, 1], transform: ["translateY(6px)", "none"] }, { duration: 160, easing });
+  const stay = () => {};
+  let turnPage = stay;
+  /** Ends what moves. `next`: the copy that leaves from now on. */
+  function rest(...next: Node[]) {
+    arriving?.cancel();
+    arriving = undefined;
+    // eslint-disable-next-line svelte/no-dom-manipulating -- Svelte renders nothing in there
+    outgoing?.replaceChildren(...next);
   }
+  onNavigate((navigation) => {
+    const { from, to } = navigation;
+    turnPage = stay;
+    const may = entrance.may(from?.url, to?.url, performance.now(), isKeyboard);
+    if (!scroller || !from || !to || pageOf(from.url) === pageOf(to.url)) return;
+    const motion = motionNow();
+    if (!may || launch !== "done" || motion === "none") return void (turnPage = () => rest());
+    // Back is a step back in the history, or a link that looks like one.
+    const isBack = navigation.type === "popstate" ? navigation.delta < 0 : navigation.type === "link" && !!(navigation.event.target as Element | null)?.closest(".crumb");
+    const { opacity, transform } = getComputedStyle(scroller);
+    const steps = change(motion, isBack, getComputedStyle(document.documentElement).getPropertyValue("--move").trim(), { opacity, transform });
+    // Counting costs no layout.
+    const [copy, placeIt] = scroller.getElementsByTagName("*").length > MOST_COPIED ? [] : copyOf(scroller);
+    turnPage = () => {
+      turnPage = stay; // or the copy stays in memory
+      rest(...(copy ? [copy] : []));
+      placeIt?.();
+      copy?.animate(steps.out, { duration: steps.duration, fill: "forwards" });
+      arriving = scroller?.animate(steps.in, steps.duration);
+      arriving?.addEventListener("finish", () => rest());
+    };
+  });
+  /** A page as it stands, and what puts its scrolled parts in their place once it is in the document. */
+  function copyOf(page: HTMLElement) {
+    const copy = page.cloneNode(true) as HTMLElement;
+    const all = (node: HTMLElement) => [node, ...node.querySelectorAll("*")];
+    const copies = all(copy);
+    const scrolled: [Element, number, number][] = [];
+    for (const [index, node] of all(page).entries()) {
+      if (node.scrollTop || node.scrollLeft) scrolled.push([copies[index], node.scrollLeft, node.scrollTop]);
+      if (node instanceof HTMLSelectElement) (copies[index] as HTMLSelectElement).selectedIndex = node.selectedIndex; // not copied
+    }
+    for (const node of copy.querySelectorAll("dialog")) node.remove();
+    return [copy, () => scrolled.forEach(([node, left, top]) => node.scrollTo({ left, top, behavior: "instant" }))] as const;
+  }
+  // No motion from now on also ends the one that runs.
+  $effect(() => {
+    if (motionNow() === "none") rest();
+  });
 
   const region = (name: string) => document.querySelector<HTMLElement>(`[data-region="${name}"]`);
   const inside = (name: string) => region(name)?.contains(document.activeElement);
@@ -221,6 +273,7 @@
   <main tabindex="-1" data-region="page">
     <div class="scroll" bind:this={scroller} {@attach keepFocus}>{@render children()}</div>
   </main>
+  <div class="outgoing" bind:this={outgoing} inert aria-hidden="true"></div>
   {#if shell.inspectorOpen}
     <aside class={{ floats: shell.inspectorFloats }} aria-label={t("nav.detailsPanel")} tabindex="-1" data-region="inspector">
       <Panel float={shell.inspectorFloats}><div class="body" {@attach keepFocus}>{@render shell.details?.()}</div></Panel>
@@ -240,6 +293,8 @@
 <style>
   .app { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); grid-template-rows: var(--top) minmax(0, 1fr); position: relative; height: 100vh; overflow: hidden; background: var(--pane); backdrop-filter: var(--blur); }
   main { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
+  .outgoing { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; position: relative; pointer-events: none; }
+  .outgoing:empty { display: none; }
   main:focus-visible { outline-offset: -2px; border-radius: 12px; }
   .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; }
   /* The smallest window at 400 %: too narrow for some words, so they can be reached sideways. */
@@ -252,18 +307,14 @@
   aside:focus-visible { outline: 0; }
   aside:focus-visible > :global(div) { outline: 2px solid var(--ink); outline-offset: -2px; }
   .body { padding: 16px 17px 60px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .entering > :global(*) { animation: rise 0.2s var(--out) backwards; }
-    .entering > :global(header) { animation-delay: 0.04s; }
-    .entering > main { animation-delay: 0.08s; }
-    .entering > aside { animation-delay: 0.12s; }
-    @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-  }
+  .entering > :global(*) { animation: rise 0.2s var(--out) backwards; }
+  .entering > :global(header) { animation-delay: 0.04s; }
+  .entering > main { animation-delay: 0.08s; }
+  .entering > aside { animation-delay: 0.12s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   /* In a grid even a fixed box is placed inside its grid area, so it gives that up. */
   .floats { grid-area: auto; position: fixed; right: 0; top: var(--top); bottom: 0; width: 306px; z-index: 20; }
   @media (max-width: 599px) { .floats { width: 100%; padding-left: 12px; } }
-  @media (prefers-reduced-motion: no-preference) {
-    .floats { animation: enter 0.2s var(--drawer); }
-    @keyframes enter { from { transform: translateX(100%); } }
-  }
+  .floats { animation: enter 0.2s var(--drawer); }
+  @keyframes enter { from { transform: translateX(100%); } }
 </style>

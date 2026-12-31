@@ -12,7 +12,5 @@
 <style>
   .card { display: block; background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--line), var(--lift); }
   a.card:hover { box-shadow: 0 0 0 1px var(--line2), var(--pop); }
-  @media (prefers-reduced-motion: no-preference) {
-    a.card { transition: box-shadow 0.12s; }
-  }
+  a.card { transition: box-shadow 0.12s; }
 </style>

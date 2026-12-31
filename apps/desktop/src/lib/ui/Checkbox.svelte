@@ -27,8 +27,6 @@
   input:checked { background: var(--btn); border-color: var(--btn); }
   input:checked::after { content: ""; width: 9px; height: 5px; border: solid var(--on-btn); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(0.5px, -1px); }
   input:disabled { opacity: 0.45; }
-  @media (prefers-reduced-motion: no-preference) {
-    input { transition: transform 0.16s var(--out); }
-    input:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.95); }
-  }
+  input { transition: transform 0.16s var(--out); }
+  :global(:root:not([data-motion="none"])) input:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.95); }
 </style>

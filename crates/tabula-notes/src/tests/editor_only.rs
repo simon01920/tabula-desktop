@@ -450,31 +450,27 @@ fn a_long_link_on_very_many_runs_is_refused() {
 /// The recording holds every node, mark and attribute of the editor's schema, written by the editor's
 /// own binding; `tests/fixtures/editor-schema.mjs` makes it.
 #[test]
-fn everything_the_editor_schema_knows_is_allowed() {
+fn everything_the_spike_can_write_is_allowed() {
     let recording = include_bytes!("../../tests/fixtures/editor-schema.yjs");
     let (len, rest) = recording.split_first_chunk::<4>().unwrap();
     let (expected, updates) = rest.split_at(u32::from_le_bytes(*len) as usize);
     let expected: Value = serde_json::from_slice(expected).unwrap();
     load(&[updates[4..].to_vec()]);
 
-    let mut listed = Map::new();
-    for (name, attributes) in allowed::ELEMENTS {
-        let mut attributes = attributes.to_vec();
-        attributes.sort_unstable();
-        listed.insert((*name).to_owned(), json!(attributes));
-    }
-    let mut nodes = expected["nodes"].as_object().unwrap().clone();
-    for attributes in nodes.values_mut() {
-        attributes
-            .as_array_mut()
-            .unwrap()
-            .sort_by_key(Value::to_string);
-    }
-    assert_eq!(listed, nodes);
-    for (name, attributes) in expected["marks"].as_object().unwrap() {
-        let mark = allowed::MARKS.iter().find(|mark| mark.0 == name).unwrap();
-        assert_eq!(&json!(mark.1), attributes, "{name}");
-    }
+    // The spike's editor knows a part of the specification.
+    let same = |list: &[(&str, &[&str])], known: &Value| {
+        for (name, attributes) in known.as_object().unwrap() {
+            let (_, listed) = list.iter().find(|entry| entry.0 == name).unwrap();
+            for attribute in attributes.as_array().unwrap() {
+                assert!(
+                    listed.contains(&attribute.as_str().unwrap()),
+                    "{name} {attribute}"
+                );
+            }
+        }
+    };
+    same(allowed::ELEMENTS, &expected["nodes"]);
+    same(allowed::MARKS, &expected["marks"]);
 
     // The spike is disposable; while it is here, the recording must match its schema.
     let spike = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spikes/editor-crdt");

@@ -489,7 +489,7 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 
 ### 6.1 Local SQLite schema (one file per account profile)
 
-**Built** = a table of version 1 in `crates/tabula-store` ([README](../../crates/tabula-store/README.md)). The note tables and the server columns exist, but no code uses them yet. **Planned** = not built.
+**Built** = in `crates/tabula-store` ([README](../../crates/tabula-store/README.md)): a table of version 1, or what is marked with a later schema version. The note tables are in use since M1 N4; the server columns exist, but no code uses them yet. **Planned** = not built.
 
 | Table | Key and main columns | Status |
 |---|---|---|
@@ -501,10 +501,10 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 | `sync_state` | one row: `device_id` (the identity, used in note operations), `hlc_node` (tie-breaker in planner clocks only), `hlc_last`, `writes` (batches stored, compared with the lock file to notice an old copy of the database), `clock_offset_ms`, `account_id`, `epoch`, `record_cursor`, `content_cursor` | device ID, clock and `writes` are kept; the rest comes from the server |
 | `search_docs`, `search_fts` (FTS5) | original and folded text; today subjects, tasks and exams | derived |
 | `search_pending`, `search_state` | records not yet indexed, written together with the record; version of the indexing rules | derived |
+| `note_ops.part`, `note_snapshots.part` | **Built** (M1 N4, schema version 3). TEXT NOT NULL DEFAULT `''`. The unique key becomes (`page_id`, `part`, `device_id`, `device_seq`), "newest two" counts per page and part. SQLite cannot change a UNIQUE rule, so the step builds the table again; no code has written to it so far. Like `seen`, `part` must be in the columns that a backup or migration compares | **authoritative** |
+| `note_ops.seen` | **Built** (M1 N4, schema version 3). TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
+| `note_ops.checked_at_ms` | **Built** (M1 N4, schema version 3). Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | | **Planned** | |
-| `note_ops.part`, `note_snapshots.part` | **M1, not yet built.** TEXT NOT NULL DEFAULT `''`. The unique key becomes (`page_id`, `part`, `device_id`, `device_seq`), "newest two" counts per page and part. SQLite cannot change a UNIQUE rule, so the step builds the table again; no code has written to it so far. Like `seen`, `part` must be in the columns that a backup or migration compares | **authoritative** |
-| `note_ops.seen` | **M1, not yet built.** TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
-| `note_ops.checked_at_ms` | **M1, not yet built.** Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `copyOf`, `generated`, `derived`, `webMark` | **authoritative** |
 | `lesson_recording`, `lesson_notes_draft` | §3.7a | device-local |
 | `deferred_records` | rows from a newer app version, stored raw | kept until understood |

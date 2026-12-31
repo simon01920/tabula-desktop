@@ -23,7 +23,8 @@ export async function settled(limit: number) {
   clearTimeout(timer);
 }
 
-const forms = () => [...document.querySelectorAll<HTMLFormElement>("form[data-draft]")];
+// Not in the picture of a page that leaves (Frame.svelte).
+const forms = () => [...document.querySelectorAll<HTMLFormElement>("form[data-draft]:not(.outgoing form)")];
 const unsaved = () =>
   [...editors].filter((editor) => {
     try {

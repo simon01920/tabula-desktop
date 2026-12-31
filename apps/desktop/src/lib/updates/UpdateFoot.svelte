@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { Snippet } from "svelte";
-  import { prefersReducedMotion } from "svelte/motion";
   import { langOf, t } from "../i18n/index.svelte";
+  import { motionNow } from "../shell/motion.svelte";
   import Button from "../ui/Button.svelte";
   import Icon from "../ui/Icon.svelte";
   import Popover from "../ui/Popover.svelte";
@@ -32,7 +32,7 @@
     {#snippet trigger(attributes)}
       <button type="button" class={["line", foot.sign]} {...attributes} lang={langOf(foot.key)} aria-label={[t(foot.key), version && `Tabula ${version}`].filter(Boolean).join(", ")}>
         <span class="words"><Sign sign={foot.sign} /><span class="cut">{t(foot.key)}</span></span>
-        {#if foot.progress !== undefined}<span class="bar"><i style:width="{steps(foot.progress, prefersReducedMotion.current) * 100}%"></i></span>{/if}
+        {#if foot.progress !== undefined}<span class="bar"><i style:width="{steps(foot.progress, motionNow() === "none") * 100}%"></i></span>{/if}
       </button>
     {/snippet}
     {#snippet children(close)}
@@ -45,7 +45,7 @@
             <ul lang={status.offer.linesLanguage}>{#each status.offer.lines.slice(0, 3) as line, index (index)}<li>{line}</li>{/each}</ul>
           {/if}
           {#if notice.progress !== undefined}
-            <ProgressBar label={t("updates.foot.downloading")} value={steps(notice.progress, prefersReducedMotion.current)} />
+            <ProgressBar label={t("updates.foot.downloading")} value={steps(notice.progress, motionNow() === "none")} />
             <p class="num share"><span class="q" lang={langOf("updates.working")}>{t("updates.working")}</span><b>{Math.floor(notice.progress * 100)} %</b></p>
           {/if}
           {#if notice.link === "means"}

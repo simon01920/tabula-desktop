@@ -14,8 +14,8 @@ use tabula_core::sync::{
 };
 use tabula_core::{Database, EntityType, Hlc, Json, Subject, TaskItem, Uuid};
 use tabula_store::{
-    Change, Device, Reader, Reason, Retention, Store, StoreError, backups, newest_good_backup,
-    restore,
+    Change, Device, Reader, Reason, RecordType, Retention, Store, StoreError, backups,
+    newest_good_backup, restore,
 };
 use tempfile::TempDir;
 
@@ -230,7 +230,7 @@ fn a_refused_change_refuses_the_whole_batch() {
     let good = Change::new(&task(1, "Úloha", &mut clock));
     let error = store.apply(&[good.clone(), old, good], &clock).unwrap_err();
     assert!(
-        matches!(&error, StoreError::Stale { entity: EntityType::Subject, id } if *id == subject.id.to_string())
+        matches!(&error, StoreError::Stale { entity: RecordType::Planner(EntityType::Subject), id } if *id == subject.id.to_string())
     );
     assert_eq!(payloads(dir.path()), after);
     // The same for an import of older data.

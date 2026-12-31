@@ -6,8 +6,9 @@
    * One of a few values. The boxed control is a radio group: the arrows choose. `tabs` is the view switch above a page:
    * the arrows only move, Enter or Space chooses. `icons` shows the icons alone, on a floating plate.
    */
-  let { label, options, value, tabs = false, icons = false, onpick }: {
+  let { label, describedby, options, value, tabs = false, icons = false, onpick }: {
     label: string;
+    describedby?: string;
     options: { value: T; text: string; lang?: string; icon?: IconName; count?: number }[];
     /** None of them is on when it is not in the list. */
     value?: T;
@@ -27,7 +28,7 @@
   }
 </script>
 
-<div class={tabs ? "tabs" : icons ? "icons" : "box"} role={tabs ? "tablist" : "radiogroup"} tabindex="-1" aria-label={label} {onkeydown}>
+<div class={tabs ? "tabs" : icons ? "icons" : "box"} role={tabs ? "tablist" : "radiogroup"} tabindex="-1" aria-label={label} aria-describedby={describedby} {onkeydown}>
   {#each options as option, index (option.value)}
     {const on = $derived(option.value === value)}
     <button type="button" class={{ on }} lang={option.lang} role={tabs ? "tab" : "radio"} aria-selected={tabs ? on : undefined} aria-checked={tabs ? undefined : on} tabindex={on || (index === 0 && !options.some((item) => item.value === value)) ? 0 : -1} aria-label={icons ? option.text : undefined} data-tip={icons ? option.text : undefined} onclick={() => onpick(option.value)}>
