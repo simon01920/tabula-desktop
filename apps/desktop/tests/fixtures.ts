@@ -58,9 +58,14 @@ export const everyBlock = (): Json => {
       node("codeBlock", { language: "python" }, text("def tide(h):\n    return h * 2  # twice a day")),
       node("codeBlock", { language: "language-new" }, text("?")),
       node("blockMath", { latex: "\\int_0^1 x\\,dx" }),
-      node("image", { attachmentId: id(5), alt: "A pier at low tide", width: 60, textAlign: "center" }),
+      node("image", { attachmentId: id(5), alt: "A pier at low tide", caption: "The pier. ".repeat(50), width: 60, textAlign: "center" }),
       node("image", { attachmentId: id(6) }),
       node("fileAttachment", { attachmentId: id(7) }),
+      node("fileAttachment", { attachmentId: id(20), width: 10 }), // a video
+      node("fileAttachment", { attachmentId: id(21), width: 100 }), // a PDF: ignored, kept
+      node("embedBlock", { url: "https://www.youtube.com/watch?v=abcdefghijk&t=90", view: "frame", height: 160, title: "Tides in one minute ".repeat(15) }),
+      node("embedBlock", { url: "https://example.org/tides?year=2026#harbour" }),
+      node("embedBlock", { url: "https://example.org/map", view: "hologram-new", height: 2_000 }),
       node("horizontalRule"),
       node("pageBreak"),
       node("cueBlock", {}, node("cuePrompt", {}, text("Why two tides?")), node("cueNotes", {}, p("The Moon pulls."), node("bulletList", {}, node("listItem", {}, p("and the Sun"))))),

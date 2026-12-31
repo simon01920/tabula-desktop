@@ -19,7 +19,7 @@
   import { updates } from "../updates/updates.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
-  import { change, Entrance, MOST_COPIED, pageOf } from "./entrance";
+  import { change, Entrance, mayCopy, pageOf } from "./entrance";
   import { loadAhead, start } from "./launch";
   import { motionNow } from "./motion.svelte";
   import { OwnUndo } from "./ownUndo";
@@ -157,7 +157,7 @@
     const { opacity, transform } = getComputedStyle(scroller);
     const steps = change(motion, isBack, getComputedStyle(document.documentElement).getPropertyValue("--move").trim(), { opacity, transform });
     // Counting costs no layout.
-    const [copy, placeIt] = scroller.getElementsByTagName("*").length > MOST_COPIED ? [] : copyOf(scroller);
+    const [copy, placeIt] = mayCopy(scroller) ? copyOf(scroller) : [];
     turnPage = () => {
       turnPage = stay; // or the copy stays in memory
       rest(...(copy ? [copy] : []));
@@ -178,6 +178,7 @@
       if (node instanceof HTMLSelectElement) (copies[index] as HTMLSelectElement).selectedIndex = node.selectedIndex; // not copied
     }
     for (const node of copy.querySelectorAll("dialog")) node.remove();
+    for (const form of copy.querySelectorAll("form")) delete form.dataset.draft; // the updater would count it (updates/drafts.ts)
     return [copy, () => scrolled.forEach(([node, left, top]) => node.scrollTo({ left, top, behavior: "instant" }))] as const;
   }
   // No motion from now on also ends the one that runs.

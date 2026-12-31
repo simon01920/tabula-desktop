@@ -132,7 +132,7 @@ test("every block: open, save, reopen and save again changes nothing", async () 
 });
 
 test("reserved blocks are moved, copied and deleted as one, and stay as they were", async () => {
-  for (const name of [...RESERVED, "homeworkBlock", "image", "fileAttachment", "pageBreak"]) {
+  for (const name of [...RESERVED, "homeworkBlock", "image", "fileAttachment", "embedBlock", "pageBreak"]) {
     const block = everyBlock().content!.find((item) => item.type === name)!;
     const { editor, said } = await open(doc(p("before"), block, p("after")));
     const find = () => editor.getJSON().content!.find((item) => item.type === name);
@@ -633,9 +633,9 @@ test("a note with something newer is shown, with a box in its place, and has no 
   assert.equal(foreign(content.slice(1), schema), "hologram");
   assert.equal(foreign([{ type: "paragraph", attrs: { shape: 1 }, content: [] }], schema), "paragraph.shape");
   const holder = document.createElement("div");
-  holder.append(render(content, { ...words, known: (name) => name in schema.nodes }));
+  holder.append(render(content, { ...words, embed: () => document.createElement("div"), known: (name) => name in schema.nodes }));
   assert.match(holder.innerHTML, /<strong>known <\/strong><code>code<\/code>.*editor\.block\.unknown.*inside/);
-  holder.replaceChildren(render(contentOf(whole), { ...words, known: (name) => name in schema.nodes }));
+  holder.replaceChildren(render(contentOf(whole), { ...words, embed: () => document.createElement("div"), known: (name) => name in schema.nodes }));
   editor.state.doc.descendants((node) => void (node.isText && assert.ok(holder.textContent!.includes(node.text!), node.text!)));
   editor.destroy();
 });
@@ -1218,15 +1218,16 @@ test("a page that is left during a paste still gets all of it", async () => {
   again.editor.destroy();
 });
 
-test("too much to paste is refused whole and said: over 20,000 lines, over 6 MB, or one block that is too large", async () => {
+test("too much to paste is refused whole, for its true reason: over 20,000 lines, over 6 MB, or one block that is too large", async () => {
   const { isTooMuch } = await import("../src/lib/editor/large.ts");
   const data = (text: string, html = "") => ({ getData: (kind: string) => (kind === "text/html" ? html : text) }) as DataTransfer;
   assert.deepEqual([many(20_000).join("\n"), many(20_002).join("\n"), "x".repeat(6_000_001)].map((text) => isTooMuch(data(text))), [false, true, true]);
   const { editor, said, leave } = await pastable();
-  const rows = `<table>${many(2_000).map((line) => `<tr><td>${line}</td></tr>`).join("")}</table>`;
-  for (const [index, html] of [rows, `<p>${"x".repeat(4_100_000)}</p>`].entries()) {
+  const lines = (count: number) => many(count).map((line) => `<p>${line}</p>`).join("");
+  for (const [html, reason] of [[lines(20_001), "large"], [`<p>${"x".repeat(4_100_000)}</p>`, "block"]]) {
+    said.length = 0;
     editor.view.pasteHTML(html);
-    assert.deepEqual([texts(editor), said.length, said.at(-1)], [["one"], index + 1, "editor.paste.large"]);
+    assert.deepEqual([texts(editor), said], [["one"], [`editor.paste.${reason}`]]);
   }
   leave();
   await later(20);

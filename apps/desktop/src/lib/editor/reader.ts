@@ -1,10 +1,11 @@
 // A note that must not be edited here (EDITOR §8 H1, ADR-0003): drawn straight from what Rust read. No editor and no Yjs document, so
 // there is nothing that could write.
 import katex from "katex";
+import { captionOf } from "./embed.ts";
 import { mathOptions, nameOf } from "./schema.ts";
 import type { Stored } from "./store.ts";
 
-type Options = { words: (key: string) => string; /** Node names this build knows. */ known: (name: string) => boolean };
+type Options = { /** The card of a website. */ embed: (attrs: Record<string, unknown>) => HTMLElement; words: (key: string) => string; /** Node names this build knows. */ known: (name: string) => boolean };
 const TAGS: Record<string, string> = { paragraph: "p", bulletList: "ul", orderedList: "ol", listItem: "li", blockquote: "blockquote", horizontalRule: "hr", hardBreak: "br", details: "details", detailsSummary: "summary", detailsContent: "div", tableRow: "tr", tableHeader: "th", tableCell: "td" };
 const MARKS: Record<string, string> = { bold: "strong", italic: "em", underline: "u", strike: "s", code: "code", superscript: "sup", subscript: "sub", highlight: "mark", textStyle: "span", link: "span" };
 
@@ -68,7 +69,8 @@ function draw(node: Stored, options: Options, depth: number): Node {
     if (type === "orderedList" && Number.isInteger(attrs.start)) element.setAttribute("start", String(attrs.start));
     return element;
   }
+  if (type === "embedBlock") return options.embed(attrs);
   const isKnown = options.known(type);
   if (type === "lessonChip" || type === "pageChip") return make("span", "note-chip", options.words(`editor.block.${type}`));
-  return make("div", "card", make("div", "words", make("span", "name", options.words(isKnown ? `editor.block.${type}` : "editor.block.unknown")), ...(isKnown ? inside : [plain(node)])));
+  return make("div", "card", make("div", "words", make("span", "name", options.words(isKnown ? `editor.block.${type}` : "editor.block.unknown")), ...(isKnown ? inside : [plain(node)]), ...(type === "image" && captionOf(attrs.caption) ? [make("span", "line", captionOf(attrs.caption))] : [])));
 }

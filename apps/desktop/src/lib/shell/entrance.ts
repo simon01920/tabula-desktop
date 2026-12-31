@@ -19,6 +19,8 @@ export type Motion = "default" | "faster" | "none";
 
 /** Copying a longer page would delay the click it answers: then only the new page moves. In elements. */
 export const MOST_COPIED = 1_500;
+/** Never one with a website, a video or a sound in it: the copy would load it a second time (EDITOR §2.4). */
+export const mayCopy = (page: Element) => page.getElementsByTagName("*").length <= MOST_COPIED && !page.querySelector("iframe, video, audio");
 
 /** docs/research/2026-12-31-page-transitions.md has the reasons. In px and ms. */
 const SPEEDS = { default: { duration: 500, distance: 56, away: 24 }, faster: { duration: 320, distance: 40, away: 12 } };

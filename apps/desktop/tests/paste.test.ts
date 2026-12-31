@@ -249,3 +249,30 @@ test("half an emoji from outside becomes a whole character: two devices would di
   assert.equal(editor.state.doc.textContent, "b\ufffd");
   editor.destroy();
 });
+
+test("no pasted HTML makes a website block, and one that is copied reaches other programs as a link", () => {
+  for (const html of [
+    `<iframe src="https://www.youtube.com/embed/abcdefghijk"></iframe><p>text</p>`,
+    `<div data-type="embedBlock" data-node-type="embedBlock" url="https://evil.example/" view="frame" height="400">text</div>`,
+    `<embedblock url="https://evil.example/">text</embedblock><embed src="https://evil.example/"><object data="https://evil.example/"></object>`,
+    `<p data-pm-slice='1 1 ["embedBlock",{"url":"https://evil.example/"}]'>text</p>`,
+  ]) {
+    const { json } = pasted(html);
+    assert.doesNotMatch(json, /embedBlock|evil|youtube/, html);
+    assert.match(json, /text/);
+  }
+  const editor = open({ type: "embedBlock", attrs: { url: "https://example.org/a", view: "frame", height: 300, title: "<b>Tides</b>" } }, { type: "embedBlock", attrs: { url: "javascript:alert(1)" } });
+  editor.commands.selectAll();
+  const data = clipboard(editor, "copy");
+  const holder = document.createElement("div");
+  holder.innerHTML = data.get("text/html")!;
+  assert.deepEqual([[...holder.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.textContent]), holder.querySelectorAll("iframe, b").length], [[["https://example.org/a", "<b>Tides</b>"]], 0]);
+  assert.doesNotMatch(data.get("text/html")!, /height|frame/);
+  assert.equal(data.get("text/plain"), "https://example.org/a\n\njavascript:alert(1)");
+  // Back into the note it is the same block, whole.
+  const again = open();
+  again.view.pasteHTML(data.get("text/html")!);
+  assert.deepEqual((again.getJSON().content as Json[]).filter((node) => node.type === "embedBlock").map((node) => [node.attrs!.url, node.attrs!.view, node.attrs!.height]), [["https://example.org/a", "frame", 300], ["javascript:alert(1)", null, null]]);
+  editor.destroy();
+  again.destroy();
+});

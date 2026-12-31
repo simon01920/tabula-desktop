@@ -9,8 +9,16 @@ import { blocks, type Options } from "./schema.ts";
 import { blockOf, FIELD } from "./session.ts";
 import type { Stored } from "./store.ts";
 
-/** Undo works on the shared document itself, behind the back of `Locks`. */
+/** On a step of undo: the task whose block it made. */
 const TASK = "task";
+/** Tasks that storage has not answered about: undo and redo tell of them only then. */
+const making = new WeakMap<Editor, Set<string>>();
+const hasTask = (editor: Editor, task: string) => {
+  let isThere = false;
+  editor.state.doc.descendants((node) => !(isThere ||= node.type.name === "homeworkBlock" && node.attrs.taskId === task) && !node.isTextblock);
+  return isThere;
+};
+/** Undo works on the shared document itself, behind the back of `Locks`. */
 const shared = (options: Partial<Hooks>) => Collaboration.extend({
   addCommands() {
     const { undo, redo } = this.parent!();
@@ -23,7 +31,7 @@ const shared = (options: Partial<Hooks>) => Collaboration.extend({
       const isDone = command!()(props);
       if (isDone && dispatch && task) {
         to?.at(-1)?.meta.set(TASK, task);
-        options.retask?.(task, isRedo);
+        if (!making.get(editor)?.has(task)) options.retask?.(task, isRedo);
       }
       return isDone;
     };
@@ -31,7 +39,15 @@ const shared = (options: Partial<Hooks>) => Collaboration.extend({
   },
 });
 /** The last step made a block and its task: undo and redo take both. */
-export const linkStep = (editor: Editor, task: string) => void yUndoPluginKey.getState(editor.state)?.undoManager.undoStack.at(-1)?.meta.set(TASK, task);
+export function linkStep(editor: Editor, task: string) {
+  yUndoPluginKey.getState(editor.state)?.undoManager.undoStack.at(-1)?.meta.set(TASK, task);
+  making.set(editor, (making.get(editor) ?? new Set()).add(task));
+}
+/** Storage has answered. True: the task is there, but undo has taken its block out meanwhile, so it has to go too. */
+export function isOrphan(editor: Editor, task: string, isStored: boolean): boolean {
+  making.get(editor)?.delete(task);
+  return isStored && !editor.isDestroyed && !hasTask(editor, task);
+}
 /** Takes a new block out again, as if it had never been there. `text`: the line that it replaced. */
 export function takeOut(editor: Editor | undefined, doc: Y.Doc, task: string, blockId: string, text?: string) {
   const manager = editor && !editor.isDestroyed ? yUndoPluginKey.getState(editor.state)?.undoManager : undefined;
@@ -40,7 +56,8 @@ export function takeOut(editor: Editor | undefined, doc: Y.Doc, task: string, bl
     manager.redoStack.pop();
     return;
   }
-  // Something was written since, or the page is gone.
+  // Something was written since, or undone, or the page is gone. Redo must not bring back a block without its task.
+  if (manager) manager.redoStack = manager.redoStack.filter((step) => step.meta.get(TASK) !== task);
   const block = blockOf(doc, blockId);
   const parent = block?.parent as Y.XmlFragment | undefined;
   if (!block || !parent) return;
@@ -66,8 +83,8 @@ export async function endComposition({ view }: Editor) {
 }
 
 export function createEditor(doc: Y.Doc, options: Options & Partial<Hooks>, more: Partial<EditorOptions> = {}): Editor {
-  const { page, hint, homework, link, say, quietly, restructured, retask, onpaste } = options;
-  const hooks = Object.fromEntries(Object.entries({ page, hint, homework, link, say, quietly, restructured, retask, onpaste }).filter(([, value]) => value));
+  const { page, hint, homework, link, say, quietly, restructured, retask, open, onpaste } = options;
+  const hooks = Object.fromEntries(Object.entries({ page, hint, homework, link, say, quietly, restructured, retask, open, onpaste }).filter(([, value]) => value));
   const editor = new Editor({
     injectCSS: false, // the CSP refuses it; editor.css has what is needed
     enableContentCheck: true, // content that does not fit is kept and nothing is written (spike, defect 7)

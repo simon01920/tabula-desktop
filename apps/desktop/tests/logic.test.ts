@@ -6,10 +6,11 @@ import type { LessonView } from "../src/lib/bindings/LessonView.ts";
 import type { Today } from "../src/lib/bindings/Today.ts";
 import type { WeekView } from "../src/lib/bindings/WeekView.ts";
 import { readFileSync, readdirSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
 import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
-import { change, Entrance } from "../src/lib/shell/entrance.ts";
+import { change, Entrance, mayCopy, MOST_COPIED } from "../src/lib/shell/entrance.ts";
 import { countdown, subjectsThatFit } from "../src/lib/shell/countdown.ts";
 import { daysBetween, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
 import { arrowTarget, bySeverity, bySubject, columns, dayCells, guessSubject, lanes, lessonIdOf, monthDays, textOn, weeksTo, workspaceMark } from "../src/lib/views/logic.ts";
@@ -146,6 +147,13 @@ test("how a page changes: both pages at once, the way back mirrored, faster is t
   assert.equal(change("default", false, "ease", { opacity: "0.4", transform: "matrix(1, 0, 0, 1, 9, 0)" }).out[0].opacity, "0.4", "a page that still came in leaves from where it stands");
 });
 
+test("a page with a website, a video or a sound in it is not copied when it leaves, nor is a long one", () => {
+  const page = (content: string) => new JSDOM(`<main>${content}</main>`).window.document.querySelector("main")!;
+  assert.equal(mayCopy(page("<p>text</p>")), true);
+  for (const tag of ["iframe", "video", "audio"]) assert.equal(mayCopy(page(`<div><p>text</p><div><${tag}></${tag}></div></div>`)), false, tag);
+  assert.deepEqual([MOST_COPIED, MOST_COPIED + 1].map((count) => mayCopy(page("<i></i>".repeat(count)))), [true, false]);
+});
+
 test("one switch for less motion: only the launch script and motion.svelte.ts ask the system", () => {
   const files = ["src", "static"].flatMap((folder) => readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true, encoding: "utf8" }).filter((name) => /\.(svelte|ts|js|css|html)$/.test(name)).map((name) => `${folder}/${name.replaceAll("\\", "/")}`));
   const having = (what: RegExp) => files.filter((name) => what.test(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))).sort();
@@ -270,6 +278,7 @@ test("the system language picks ours, else English", () => {
 test("every key the views use exists", () => {
   // Built keys: each family and the values it can take. A new family fails until it is listed.
   const families: Record<string, string> = {
+    "editor.paste": "large table block running",
     "editor.save": "saved saving failed over",
     "editor.align": "left center right",
     "editor.mark": "bold italic underline strike code superscript subscript clear",
@@ -282,7 +291,7 @@ test("every key the views use exists", () => {
     "editor.tab": "insert format style info",
     "editor.paper": "plain cream tint dark",
     "editor.locked": "newer damaged unchecked incomplete deleted gone leaving unfit refused",
-    "editor.block": "newer unknown taskItem homeworkBlock image fileAttachment pageBreak cueBlock examLink flashcardBlock quizBlock mindMapBlock aiPageBlock audioBlock recordingBlock documentBlock inkBlock lessonChip pageChip",
+    "editor.block": "newer unknown taskItem homeworkBlock image fileAttachment embedBlock pageBreak cueBlock examLink flashcardBlock quizBlock mindMapBlock aiPageBlock audioBlock recordingBlock documentBlock inkBlock lessonChip pageChip",
     "exams.segment": "upcoming history",
     "grades.period": "term schoolYear all",
     "tasks.kind": "homework assignment todo study",

@@ -6,6 +6,7 @@
   import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
   import { deleteTask } from "../commands";
+  import { openAddress } from "./open.ts";
   import { whyNot } from "./actions.ts";
   import BlockMenu from "./BlockMenu.svelte";
   import { views } from "./cards.ts";
@@ -67,7 +68,8 @@
       session.doc,
       {
         words: t,
-        views: views(note.store),
+        views: views(note.store, openAddress),
+        open: openAddress,
         onformula: note.formula,
         page: note.page.id,
         say,

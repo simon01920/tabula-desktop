@@ -12,6 +12,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import type { Node as Block, NodeSpec, ResolvedPos, Schema } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import type { KatexOptions } from "katex";
+import { embedOf } from "./embed.ts";
 import { safeLink } from "./paste.ts";
 import type { Stored } from "./store.ts";
 
@@ -161,8 +162,16 @@ export function blocks(options: Options): AnyExtension[] {
     Callout.extend({ addNodeView: () => views?.callout ?? null }),
     InlineMath.extend({ addInputRules: () => [], renderHTML: ({ node }) => ["span", `$${node.attrs.latex}$`] }).configure(math),
     BlockMath.extend({ group: "block cell", draggable: true, addInputRules: () => [], renderHTML: ({ node }) => ["p", `$$${node.attrs.latex}$$`] }).configure({ ...math, katexOptions: { ...mathOptions, displayMode: true } }),
-    card("image", ["attachmentId", "alt", "width"], options, { group: "block cell" }),
-    card("fileAttachment", ["attachmentId"], options),
+    card("image", ["attachmentId", "alt", "caption", "width"], options, { group: "block cell" }),
+    card("fileAttachment", ["attachmentId", "width"], options),
+    // No parse rule: only an address and the student's own choice make one, never pasted HTML (H6). Other programs get a link.
+    card("embedBlock", ["url", "view", "height", "title"], options).extend({
+      renderHTML({ node }) {
+        const embed = embedOf(node.attrs);
+        return embed ? ["p", ["a", { href: embed.href }, embed.title]] : ["p", String(node.attrs.url ?? "")];
+      },
+      renderText: ({ node }) => String(node.attrs.url ?? ""),
+    }),
     card("homeworkBlock", ["taskId"], options, { content: "cell*" }),
     card("pageBreak", [], options, { group: "topBlock" }),
     card("cueBlock", [], options, { group: "topBlock", content: "cuePrompt cueNotes" }),

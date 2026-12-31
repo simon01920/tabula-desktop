@@ -1251,6 +1251,9 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
   assert.equal(await edits(every), 1, "opening writes nothing");
   assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  // Websites are cards: nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
+  await click(".ProseMirror .embed button");
+  assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
   // A note of a newer version, by an answer put in the way of the real one.
   const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "This text is known.", marks: { bold: {} } }] }, { type: "hologram", attrs: {}, content: [{ type: "paragraph", attrs: {}, content: [{ text: "This block is not.", marks: {} }] }] }] } };
   await answerWith(js, "open_note", { answer: opened });

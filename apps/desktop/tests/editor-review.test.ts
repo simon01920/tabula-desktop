@@ -153,7 +153,7 @@ test("after leaving, a line that came in above the caret does not move it out of
   editor.destroy();
 });
 
-// Re-review of 2026-12-31. `todo` = fails today; take the mark off with the fix.
+// Re-review of 2026-12-31. Each failed before its fix.
 const { Note } = await import("../src/lib/editor/note.svelte.ts");
 const form = { title: "Read", kind: "homework", subjectId: null, timetableId: null, due: { kind: "none" as const }, priority: "normal", notes: null, subtasks: [], repeat: null };
 async function noteOf(...lines: string[]) {
@@ -168,7 +168,7 @@ async function noteOf(...lines: string[]) {
 }
 const blocksOf = (editor: Editor) => (JSON.stringify(editor.getJSON()).match(/"homeworkBlock"/g) ?? []).length;
 
-test("R4: a table of 60 rows and 8 columns from a spreadsheet can be pasted", { todo: "fails: refused as '20,000 lines or 6 MB'" }, async () => {
+test("R4: a table of 60 rows and 8 columns from a spreadsheet can be pasted", async () => {
   const { note, editor, said, session } = await noteOf("one");
   try {
     editor.view.pasteHTML(`<table>${`<tr>${"<td>1</td>".repeat(8)}</tr>`.repeat(60)}</table>`);
@@ -180,7 +180,7 @@ test("R4: a table of 60 rows and 8 columns from a spreadsheet can be pasted", { 
   }
 });
 
-test("R3: two homeworks that wait when the session has to be renewed are both made", { todo: "fails: the second block is stored without its task" }, async () => {
+test("R3: two homeworks that wait when the session has to be renewed are both made", async () => {
   const { store, session, note, editor } = await noteOf("one", "two");
   const create = store.createNoteTask.bind(store);
   try {
@@ -199,7 +199,7 @@ test("R3: two homeworks that wait when the session has to be renewed are both ma
   }
 });
 
-test("R5: undoing a homework before storage has answered leaves no task behind", { todo: "fails: the task is deleted before it is made" }, async () => {
+test("R5: undoing a homework before storage has answered leaves no task behind", async () => {
   const { store, session, note, editor, retasked } = await noteOf("one");
   const create = store.createNoteTask.bind(store);
   let answer = () => {};
@@ -213,6 +213,96 @@ test("R5: undoing a homework before storage has answered leaves no task behind",
     await session.settle();
     assert.deepEqual([blocksOf(editor), retasked], [0, [true]], "told only once the task is there");
   } finally {
+    await session.close();
+    editor.destroy();
+  }
+});
+
+test("R2: storage that answers after the student chose to stay does not lock the note, and an older question counts for nothing", async () => {
+  const { guard, Leaving } = await import("../src/lib/editor/leaving.ts");
+  const frozen: boolean[] = [];
+  let answer: (isStored: boolean) => void = () => {};
+  const release = guard({ page: { title: "Tides" }, freeze: (is) => void frozen.push(is), settle: () => new Promise((done) => (answer = done)) });
+  const said: string[] = [];
+  const asked: string[][] = [];
+  const leaving = new Leaving({ answer: (what) => said.push(what), ask: (titles) => void asked.push(titles) }, 20);
+  void leaving.begin();
+  await pause(40);
+  assert.deepEqual([said, asked], [["heard", "asking"], [["Tides"]]]);
+  leaving.stay();
+  answer(true); // two seconds later, as the reviewer had it
+  await pause(20);
+  assert.deepEqual([said, frozen], [["heard", "asking", "stay"], []]);
+  // Decided while storage is still asked.
+  void leaving.begin();
+  leaving.stay();
+  answer(true);
+  await pause(40);
+  assert.deepEqual([said.slice(3), frozen], [["heard", "stay"], []]);
+  // All is well: frozen, looked at once more, and only then the answer.
+  void leaving.begin();
+  answer(true);
+  await pause(5);
+  assert.deepEqual([said.slice(5), frozen], [["heard"], [true]]);
+  answer(true);
+  await pause(5);
+  assert.equal(said.at(-1), "quit");
+  leaving.stay();
+  release();
+});
+
+test("R6: a session that ends again and again is begun again, and never given up", async () => {
+  const { store, session, editor, stops } = await open("one");
+  const write = store.writeNote.bind(store);
+  let ends = 5;
+  store.writeNote = async (...all) => {
+    if (ends-- > 0) store.endSessions();
+    return write(...all);
+  };
+  editor.commands.setTextSelection(4);
+  type(editor, "x");
+  for (let i = 0; i < 4 && !(await session.settle()); i++);
+  assert.deepEqual([session.state, session.isOver, stops, (await store.noteHistory("page")).points.length], ["saved", false, [], 1]);
+  await session.close();
+  editor.destroy();
+});
+
+test("a pasted table: up to 5,000 cells whole, with merged cells kept together; more is refused in its own words", async () => {
+  const { note, editor, said, session } = await noteOf("one");
+  const table = (rows: number, first = "") => `<table>${first}${`<tr>${"<td>1</td>".repeat(8)}</tr>`.repeat(rows)}</table>`;
+  editor.view.pasteHTML(table(624, `<tr><td rowspan="3">tall</td>${"<td>a</td>".repeat(7)}</tr>`.replace("</tr>", `</tr><tr>${"<td>b</td>".repeat(7)}</tr><tr>${"<td>c</td>".repeat(7)}</tr>`).repeat(1)).replace("<tr><td>1</td>".repeat(1), "<tr><td>1</td>"));
+  await note.rest;
+  assert.deepEqual(said, ["editor.paste.table"], "5,014 cells");
+  editor.view.pasteHTML(table(600, `<tr><td rowspan="3">tall</td>${"<td>a</td>".repeat(7)}</tr><tr>${"<td>b</td>".repeat(7)}</tr><tr>${"<td>c</td>".repeat(7)}</tr>`));
+  await note.rest;
+  const tables = editor.state.doc.content.content.filter((node) => node.type.name === "table");
+  assert.deepEqual([said.length, tables.length, tables[0].childCount, tables[0].firstChild!.firstChild!.attrs.rowspan, tables[0].child(1).childCount], [1, 1, 603, 3, 7]);
+  editor.state.doc.check();
+  editor.commands.undo();
+  assert.equal(editor.state.doc.childCount, 1, "one step");
+  // One row that reaches over all: it cannot be cut, and the reason is the true one.
+  editor.view.pasteHTML(table(400).replace("<td>1</td>", '<td rowspan="400">1</td>'));
+  assert.equal(said.at(-1), "editor.paste.block");
+  assert.equal(editor.state.doc.textContent, "one");
+  await session.close();
+  editor.destroy();
+});
+
+test("R5: undone and repeated before storage has answered, the homework stays; refused after it was undone, nothing comes back", async () => {
+  for (const isRefused of [false, true]) {
+    const { store, session, note, editor, retasked } = await noteOf("one");
+    const create = store.createNoteTask.bind(store);
+    let answer = () => {};
+    store.createNoteTask = async (...all) => (await new Promise<void>((done) => (answer = done)), isRefused ? { status: "refused", reason: "idReused" } : create(...all));
+    const made = note.makeHomework(form);
+    await pause(5);
+    editor.commands.undo();
+    if (!isRefused) editor.commands.redo();
+    answer();
+    await made;
+    if (isRefused) editor.commands.redo();
+    await session.settle();
+    assert.deepEqual([blocksOf(editor), store.tasks.size, retasked], isRefused ? [0, 0, []] : [1, 1, []]);
     await session.close();
     editor.destroy();
   }

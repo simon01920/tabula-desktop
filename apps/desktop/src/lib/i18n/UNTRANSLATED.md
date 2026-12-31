@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-613 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+621 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 198 texts of the note editor show the English text |
-| de | **untranslated**: all 610 show the English text |
-| fr | **untranslated**: all 610 show the English text |
-| hu | **untranslated**: all 610 show the English text |
-| ja | **untranslated**: all 610 show the English text |
-| pl | **untranslated**: all 610 show the English text |
-| ro | **untranslated**: all 610 show the English text |
-| sr | **untranslated**: all 610 show the English text |
-| sr-Latn | **untranslated**: all 610 show the English text |
-| uk | **untranslated**: all 610 show the English text |
-| zh-Hans | **untranslated**: all 610 show the English text |
+| cs | proposed, awaiting the owner's review; the 206 texts of the note editor show the English text |
+| de | **untranslated**: all 618 show the English text |
+| fr | **untranslated**: all 618 show the English text |
+| hu | **untranslated**: all 618 show the English text |
+| ja | **untranslated**: all 618 show the English text |
+| pl | **untranslated**: all 618 show the English text |
+| ro | **untranslated**: all 618 show the English text |
+| sr | **untranslated**: all 618 show the English text |
+| sr-Latn | **untranslated**: all 618 show the English text |
+| uk | **untranslated**: all 618 show the English text |
+| zh-Hans | **untranslated**: all 618 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -479,7 +479,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link | Odstrániť odkaz |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. | Odkaz môže viesť len na zabezpečenú webovú adresu (https) alebo e-mail. |
 | `editor.link.long` | This address is too long to be stored. | Táto adresa je príliš dlhá na uloženie. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. | Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Vlož to po menších častiach alebo na novú stránku. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. | Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Zostalo to v schránke, takže to môžeš vložiť po menších častiach. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. | Táto tabuľka je na jedno vloženie priveľká: najviac 5 000 buniek. Zostala v schránke, takže môžeš skopírovať jej časť. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. | Jedna časť je na vloženie priveľká alebo tu nemôže byť. Zostalo to v schránke. |
+| `editor.block.embedBlock` | Website | Webová stránka |
+| `editor.embed.video` | Video | Video |
+| `editor.embed.open` | Opens in your browser | Otvorí sa v prehliadači |
+| `editor.embed.broken` | This link can't be shown | Tento odkaz sa nedá zobraziť |
+| `editor.embed.copy` | Copy | Kopírovať |
+| `editor.embed.unopened` | The link could not be opened in your browser. | Odkaz sa nepodarilo otvoriť v prehliadači. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. | Vkladá sa dlhý text. O chvíľu môžeš písať ďalej. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. | Tvoju poslednú zmenu sa nepodarilo uložiť a ďalší pokus nepomôže. Skopíruj si, čo ešte potrebuješ, kým budeš pokračovať. |
 | `editor.locked.discard` | Open the stored version | Otvoriť uloženú verziu |
@@ -1508,7 +1516,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -2123,7 +2139,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -2738,7 +2762,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -3353,7 +3385,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -3968,7 +4008,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -4583,7 +4631,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -5198,7 +5254,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -5813,7 +5877,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -6428,7 +6500,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -7043,7 +7123,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |
@@ -7225,6 +7313,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 |---|---|
 | `editor.kind.text` | Text |
 | `editor.group.text` | Text |
+| `editor.embed.video` | Video |
 | `editor.tab.info` | Info |
 
 ## cs (untranslated)
@@ -7254,7 +7343,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
+| `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
+| `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
+| `editor.block.embedBlock` | Website |
+| `editor.embed.video` | Video |
+| `editor.embed.open` | Opens in your browser |
+| `editor.embed.broken` | This link can't be shown |
+| `editor.embed.copy` | Copy |
+| `editor.embed.unopened` | The link could not be opened in your browser. |
 | `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
 | `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
 | `editor.locked.discard` | Open the stored version |

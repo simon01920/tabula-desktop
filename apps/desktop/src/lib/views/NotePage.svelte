@@ -5,7 +5,9 @@
   import type { Note } from "../editor/note.svelte.ts";
   import NoteEditor from "../editor/NoteEditor.svelte";
   import NotePanel from "../editor/NotePanel.svelte";
+  import { embedCard } from "../editor/cards.ts";
   import { contentOf } from "../editor/editor.ts";
+  import { openAddress } from "../editor/open.ts";
   import { render } from "../editor/reader.ts";
   import { blocks, foreign, schemaOf } from "../editor/schema.ts";
   import { NoteSession, type Listener } from "../editor/session.ts";
@@ -109,7 +111,7 @@
   });
   const told = $derived(shown === "failed" && note.session?.isOver && note.stopped ? "editor.save.over" : `editor.save.${shown}`);
   const paper = $derived(["cream", "tint", "dark"].includes(note.page.paper ?? "") ? note.page.paper! : "plain");
-  const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, known: (name) => name in nodes })));
+  const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, embed: (attrs) => embedCard(attrs, openAddress), known: (name) => name in nodes })));
   const title = $derived(note.page.title.trim() || t("editor.untitled"));
 </script>
 

@@ -162,18 +162,20 @@ export class NoteSession {
         giveUp();
         continue;
       }
-      const isApart = !!reason && /^(sessionEnded|gap|idReused|malformed)$/.test(reason);
-      // Rust has begun anew, or the two disagree about what was sent. Once: a second time it would not help either. Not while held: the
-      // document would take in what the editor must not show yet.
+      // Rust has begun anew: that can always happen again. Or the two disagree about what was sent: then trying a second time does not help.
+      const isEnded = reason === "sessionEnded" || reason === "gap";
+      const isApart = isEnded || reason === "idReused" || reason === "malformed";
+      // Not while held: the document would take in what the editor must not show yet.
       if (isApart && !isRenewed && !this.#held) {
-        const stop = await this.#renew().catch(() => "again" as const);
+        const stop = await this.#renew(isEnded).catch(() => "again" as const);
         if (!stop) {
           isRenewed = true;
           continue;
         }
         reason = stop === "again" ? undefined : stop;
       }
-      this.isOver = !!reason && reason !== "pageDeleted" && !(isApart && this.#held);
+      const mayChange = reason === "pageDeleted" || reason === "sessionEnded" || reason === "gap" || (isApart && !!this.#held);
+      this.isOver = !!reason && !mayChange;
       this.#set("failed");
       if (this.isOver) for (const item of this.#waiting) item.task?.done({ status: "refused" });
       if (this.isOver || reason === "pageDeleted") this.listener.onstop?.(reason!);
@@ -183,27 +185,32 @@ export class NoteSession {
     // Typed while it was being stored: that has its own timer.
     this.#set(this.#batch.length ? "saving" : "saved");
   }
-  /** A new session: the document takes in what is stored, and one operation holds all that is not. */
-  async #renew(): Promise<WriteRefusal | undefined> {
+  /**
+   * A new session: the document takes in what is stored. `asTheyAre`: what waits goes again under its own IDs, by which storage knows what
+   * it has already. Else one operation holds all that is not stored, and a homework among it is taken out: it has to go by itself.
+   */
+  async #renew(asTheyAre: boolean): Promise<WriteRefusal | undefined> {
     const opened = await this.#store.openNote(this.#page);
     if (opened.status !== "editor") return opened.status === "notFound" ? "pageMissing" : "readOnly";
-    const there = new Y.Doc();
-    for (const update of opened.updates) Y.applyUpdate(there, fromBase64(update));
     this.#take(opened.updates);
-    // The batch that has begun since is in the document too, so it is in here.
-    [this.#batch, this.#size] = [[], 0];
-    clearTimeout(this.#timer);
-    this.#timer = undefined;
-    const isEdit = this.#isEdit || this.#waiting.some((item) => item.isEdit);
-    let task = this.#waiting.find((item) => item.task)?.task;
-    if (task && blockOf(there, task.blockId)) {
-      // Stored before, and so was the task; only the answer got lost.
-      task.done({ status: "stored" });
-      task = undefined;
+    if (!asTheyAre) {
+      const there = new Y.Doc();
+      for (const update of opened.updates) Y.applyUpdate(there, fromBase64(update));
+      for (const { task } of this.#waiting) {
+        if (!task) continue;
+        const isThere = !!blockOf(there, task.blockId); // then its task is too, and only the answer got lost
+        if (!isThere) task.takeOut();
+        task.done(isThere ? { status: "stored" } : { status: "refused" });
+      }
+      // The batch that has begun since is in the document too, so it is in here.
+      const isEdit = this.#isEdit || this.#waiting.some((item) => item.isEdit);
+      [this.#batch, this.#size, this.#isEdit] = [[], 0, false];
+      clearTimeout(this.#timer);
+      this.#timer = undefined;
+      this.#waiting = [{ id: crypto.randomUUID(), update: toBase64(Y.encodeStateAsUpdate(this.doc, Y.encodeStateVector(there))), isEdit }];
+      there.destroy();
     }
-    this.#isEdit = false;
-    this.#waiting = [{ id: crypto.randomUUID(), update: toBase64(Y.encodeStateAsUpdate(this.doc, Y.encodeStateVector(there))), isEdit, task }];
-    there.destroy();
+    this.#store.closeNote(this.#id).catch(() => {});
     [this.#id, this.#stored] = [opened.session, 0];
   }
   /** The batch is closed first: what is typed later was written with this in sight. */

@@ -4,7 +4,7 @@ import type { Node } from "@tiptap/pm/model";
 import type { EditAnswer } from "../bindings/EditAnswer";
 import type { TaskInput } from "../bindings/TaskInput";
 import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
-import { endComposition, freeze, history, linkStep, lock, takeOut } from "./editor.ts";
+import { endComposition, freeze, history, isOrphan, linkStep, lock, takeOut } from "./editor.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
@@ -258,6 +258,7 @@ export class Note {
       return isIn;
     };
     const answer = await session.createTask({ taskId, pageId: this.page.id, blockId, form }, insert, () => takeOut(this.editor, session.doc, taskId, blockId, text));
+    if (isOrphan(editor, taskId, answer?.status === "stored")) editor.storage.noteKeys.retask(taskId, false);
     const nothing: EditAnswer = { status: "saved", id: taskId, changed: [], warnings: [], history: { undo: null, redo: null } };
     return answer?.status === "stored" ? (answer.answer ?? nothing) : answer?.answer;
   }

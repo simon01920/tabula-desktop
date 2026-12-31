@@ -148,6 +148,13 @@ commands! {
     reopen_store(state) -> () {
         state.reopen()
     }
+    open_link(_state, address: String) -> bool {
+        let Some(url) = crate::links::checked(&address) else {
+            return Err(CommandError::new(ErrorCode::InvalidArgument, "That address is not opened."));
+        };
+        // A test copy brings nothing to the screen of the person who works beside it.
+        Ok(crate::is_test_window() || crate::links::open(&url))
+    }
     answer_quit(state, answer: QuitAnswer) -> () {
         state.quit().answer(answer);
         Ok(())

@@ -195,3 +195,87 @@ Date: 2026-12-31. Same reviewer. Reviewed: the uncommitted work on top of c2ebb4
 | App | 2 of 6 starts. The first was killed by the tooling, which is finding R1; the second closed normally |
 
 Not repeated: the typing and paste measurements, the licence, secret and full render checks (the author's logs show them passed). Not checked: tray Quit, macOS, screen readers, real input methods.
+
+---
+
+# Re-review 2: R1 to R8, the merge of the slide transition, the embed card
+
+Date: 2026-12-31. Same reviewer. Reviewed: d023eb8 and the uncommitted work on top of it.
+
+## Verdict: PASS
+
+**The lead may commit this now.** After the next merge and the connection below it may go into `feature/shell`, when N1 is steady, N2 is done, and the checks at the end of "The next merge" pass. The connection has one trap that loses text; it is written out here so that it can be done in one round.
+
+## The findings of the last review
+
+| # | Result |
+|---|---|
+| R1 | **closed.** In the app: note that cannot be stored, close, question, page loaded again, close: ended in 1 s |
+| R2 | **closed.** In the app with storage that answers after 10 s: the note stays open for writing |
+| R3 | **closed.** What waits is sent again under its own ID. That cannot double anything: storage knows an operation by ID, page, part and content and only counts it; a task that is there with exactly this block is answered as made; another content under the same ID is `idReused`, and then the block is taken out |
+| R4 | **closed.** Merged rows stay together; three reasons, all true |
+| R5, R6, R7 | **closed** |
+| R8 | **closed.** In the app the moving copy held one inert editor and no draft; afterwards nothing was left |
+
+Every fix has a test that can fail: I undid 14 things in a copy, and all 14 were noticed. Kill check: 200 kills, 172 while something was being sent, nothing lost or doubled. (It ends with one task more than blocks. That is the check's own undo of a homework, which has no planner connected.)
+
+**5,000 cells:** sane. 97 ms per key at the 95th percentile can be felt, but it is the edge, and refusing a real spreadsheet is worse. Note it for N6 with the target: typing in a cell must not cost by the size of the table.
+
+## To do
+
+| # | Where | Finding |
+|---|---|---|
+| **N1** | `quit.rs`, test `it_quits_when_all_is_stored_or_nobody_hears` | **Unsteady: it failed in one of my two gate runs** while the computer was busy, and in none of 60 runs alone. "Deaf" is 10 ms there, and the thread that answers can start later than that. Use a second or more. The code itself is right |
+| **N2** | `links.rs:12`, `checked` | Two things pass that should not. **User name and password:** `https://bank.example@evil.example/` is opened as it is; the schema wants them removed. **`mailto:` with any parameter:** `attach`, `attachment` and `bcc` go through to the mail program. Refuse or remove the first; of the second keep `subject` and `body`. Everything else held: other schemes, control characters, line breaks, look-alike letters (opened and shown as `xn--…`), length |
+| N3 | `updates/system.rs:122` | A second way out: the updater starts `explorer.exe` with its own fixed addresses. No danger, but one is enough: use `links::open` |
+| N4 | `NoteEditor.svelte:113` | An ordinary link in the text still cannot be opened at all; the click is only stopped. The command exists now. Ctrl+click and the menu of the link, in N5 or N7 |
+| N5 | `links.rs:28` | Nobody has seen a browser open: every test copy stops before that. The owner should click one card once |
+
+**`open_link`:** allowed for the window `main` only, by the one capability file, with no remote address in it; there are no frames today (`frame-src 'none'`). When embeds get frames, the review of that step must show that a frame cannot call it. Homework and exam links stay inside the app. A test copy checks the address and opens nothing.
+
+**The embed card:** as EDITOR §2.4 says of a card. Our own sign, title in at most two lines, host read from the address each time; click and Enter open the browser; Tab goes past it; read as "Website: …" or "Video: …". No frame and no request in the app. A title cannot turn the direction of the text or show markup. A broken address is shown as text with "Copy". The row equals EDITOR_SCHEMA; `caption`, `width` and all four attributes come back unchanged through the editor, Rust and the copy. Pasted `iframe`, `embed` and forged blocks make none. **There is no way to make an embed yet**; that, the frame, its bar and the check by Rust are still to be built.
+
+**The merge:** both sides of the notes tests are there; `mayCopy` works; nothing in the note asks the system for less motion any more.
+
+## The next merge (`feature/shell` with c4e9eba)
+
+Changed on both sides: `Cargo.toml`, `lib.rs`, `state.rs`, `tray.rs`, `commands.ts`, `Frame.svelte`, `desktop.json`, `UNTRANSLATED.md`, `logic.test.ts`, `render-check.mjs`.
+
+**1. The trap.** The updater first locks (`Hold.take` leaves the field, `isLeaving` becomes true) and only then asks the editors to settle. The last word of an input method reaches the document about 20 ms after the field is left. If the notes are frozen as soon as `isLeaving` is true, that word is thrown away and `settle` still says "stored". I tried it: "oneに" became "one", with nothing to store. So **freeze inside `settle`, never from an effect on `isLeaving`**.
+
+**2. The connection**, in one place that lives as long as the app, for example `Quit.svelte`:
+
+```ts
+// The page is inert already. The last word of an input method comes 20 ms after the field was left.
+$effect(() => register({
+  settle: async () => {
+    await new Promise((done) => setTimeout(done, 60));
+    if (!(await settleNotes()) || !updates.isLeaving) return; // late, or given up meanwhile: nobody would thaw it
+    freezeNotes(true);
+    await settleNotes();
+  },
+  isUnsaved: () => false, // a note reports itself: its form has `data-draft`
+}));
+$effect(() => { if (!updates.isLeaving) freezeNotes(false); });
+```
+
+- `isUnsaved` must not repeat what the form says, or one note counts twice.
+- The check of `updates.isLeaving` after waiting is what R2 was about: `settled(limit)` gives up, but the promise goes on.
+- `Leaving.stay` and the last lines of `again` also call `freezeNotes(false)`. They must not do so while `updates.isLeaving`.
+- `leaving.ts` says in its first lines that `freezeNotes` follows `isLeaving`. Correct that with the change.
+
+**3. Quitting has two owners now.** On `feature/shell` the tray's "Quit" and a close with an update waiting call `updates().quit()`, which ends the app with `exit(0)` when nothing waits. That goes past the open notes. The order for both: `if updates.holds_quit() { updates.quit() }` (its preparation asks the notes through the connection above) `else if !quit(app) { exit }`. `tray::create` has another argument on each side, and `HANDS.tray` calls it too.
+
+**4. R8 is solved on both sides.** `drafts.ts` leaves out `.outgoing form`; the line in `copyOf` that deletes `data-draft` can go.
+
+**5. Then check:** a test with a composition as in point 1; a test that a late `settle` after "given up" does not freeze; both gates; the full render check; the kill check; in the app an update with text on its way (`TABULA_UPDATE_FAKE`), and close with a note that cannot be stored while an update waits.
+
+## Evidence
+
+| Run | Result |
+|---|---|
+| Frontend gate | passed: 143 of 143, none skipped or todo |
+| Rust gate, `tabula-desktop` and `tabula-notes` | first run failed (N1), second passed: 209 tests, 4 ignored |
+| App | 2 of 4 starts; one of them ended early by a mistake in my script. Both closed normally |
+
+Not checked: a browser really opening, tray Quit, macOS, screen readers, real input methods, captions with a real picture. Not repeated: typing and paste measurements, licence and secret gates, the full render check.

@@ -6,17 +6,46 @@ import { Selection } from "@tiptap/pm/state";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { isFrozen, PART, setPasting } from "./locks.ts";
 
-/** More than this is refused, and said. */
+/** More than this is refused, and said: text keys `editor.paste.*` name the same numbers. */
 export const MOST_BLOCKS = 20_000;
 export const MOST_BYTES = 6_000_000;
+/** 625 rows of 8. Beyond it every later key in the table would be felt. */
+export const MOST_CELLS = 5_000;
 /** Up to here a paste is one change, in its place in the line. */
 const SMALL_BLOCKS = 500;
 const SMALL_BYTES = 500_000;
 /** Of one part. One operation holds a part, and storage takes at most 8 MiB in one. */
 const BLOCKS = 250;
 const BYTES = 1_000_000;
-/** Between their children they can be cut without anything being lost or changed. */
-const CUT = new Set(["bulletList", "orderedList", "taskList", "blockquote", "callout"]);
+/** Between their children they can be cut without anything being lost or changed; a table only where no cell reaches over. */
+const CUT = new Set(["bulletList", "orderedList", "taskList", "blockquote", "callout", "table"]);
+export type Refused = { refused: "large" | "table" | "block" };
+
+/** The children that have to stay together. */
+function groupsOf(node: Node): Node[][] {
+  if (node.type.name !== "table") return node.content.content.map((child) => [child]);
+  const groups: Node[][] = [];
+  let reach = 0;
+  node.forEach((row) => {
+    if (reach > 0) groups.at(-1)!.push(row);
+    else groups.push([row]);
+    let own = 1;
+    row.forEach((cell) => void (own = Math.max(own, Number(cell.attrs.rowspan) || 1)));
+    reach = Math.max(reach, own) - 1;
+  });
+  return groups;
+}
+function mostCells(content: Fragment): number {
+  let most = 0;
+  content.descendants((node) => {
+    if (node.type.name !== "table") return !node.isTextblock;
+    let cells = 0;
+    node.forEach((row) => void (cells += row.childCount));
+    most = Math.max(most, cells);
+    return false;
+  });
+  return most;
+}
 
 type Size = { blocks: number; bytes: number };
 function sizeOf(content: Fragment): Size {
@@ -35,26 +64,27 @@ function partsOf(content: Fragment): Part[] | undefined {
   const parts: Part[] = [];
   let now: Part | undefined;
   let size: Size = { blocks: 0, bytes: 0 };
-  const add = (node: Node, isMore?: boolean) => {
-    const own = sizeOf(Fragment.from(node));
+  const add = (nodes: Node[], isMore?: boolean) => {
+    const own = sizeOf(Fragment.from(nodes));
     if (!now || now.isMore !== isMore || size.blocks + own.blocks > BLOCKS || size.bytes + own.bytes > BYTES) {
       parts.push((now = { nodes: [], isMore }));
       size = { blocks: 0, bytes: 0 };
     }
-    now.nodes.push(node);
+    now.nodes.push(...nodes);
     size = { blocks: size.blocks + own.blocks, bytes: size.bytes + own.bytes };
     return own.blocks <= 4 * BLOCKS && own.bytes <= 4 * BYTES;
   };
   for (const node of content.content) {
     const isCut = CUT.has(node.type.name) && sizeOf(Fragment.from(node)).blocks > BLOCKS;
     if (!isCut) {
-      if (!add(node)) return;
+      if (!add([node])) return;
       continue;
     }
     now = undefined;
-    if (!add(node.copy(Fragment.from(node.firstChild!)))) return;
+    const [first, ...others] = groupsOf(node);
+    if (!add([node.copy(Fragment.from(first))])) return;
     now = undefined;
-    for (const child of node.content.content.slice(1)) if (!add(child, true)) return;
+    for (const group of others) if (!add(group, true)) return;
     now = undefined;
   }
   return parts;
@@ -76,18 +106,20 @@ export function isTooMuch(data: DataTransfer | null): boolean {
 }
 
 /**
- * Puts a large slice under the block with the caret, as one step for undo. `small`: nothing done, it can go in as usual. `refused`: too much,
- * or a single block that is too large. `onpart`: how much is done, 0 to 1.
+ * Puts a large slice under the block with the caret, as one step for undo. `small`: nothing done, it can go in as usual. `refused`: too much
+ * (`large`), a table with too many cells, or a single block that is too large. `onpart`: how much is done, 0 to 1.
  */
-export function pasteLarge(editor: Editor, { content }: Slice, onpart?: (done: number) => void): "small" | "refused" | Promise<void> {
+export function pasteLarge(editor: Editor, { content }: Slice, onpart?: (done: number) => void): "small" | Refused | Promise<void> {
   if (content.size < SMALL_BLOCKS * 2) return "small";
   const { blocks, bytes } = sizeOf(content);
   if (blocks <= SMALL_BLOCKS && bytes <= SMALL_BYTES) return "small";
   const { doc, selection } = editor.state;
   const at = selection.$to.depth ? selection.$to.after(1) : selection.to;
   const index = doc.resolve(at).index();
-  const parts = blocks > MOST_BLOCKS || bytes > MOST_BYTES ? undefined : partsOf(content);
-  if (!parts || !content.content.every((node) => doc.canReplaceWith(index, index, node.type))) return "refused";
+  if (mostCells(content) > MOST_CELLS) return { refused: "table" };
+  if (blocks > MOST_BLOCKS || bytes > MOST_BYTES) return { refused: "large" };
+  const parts = partsOf(content);
+  if (!parts || !content.content.every((node) => doc.canReplaceWith(index, index, node.type))) return { refused: "block" };
   return run(editor, parts, at, onpart);
 }
 

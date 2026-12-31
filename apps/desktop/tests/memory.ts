@@ -38,7 +38,9 @@ export class MemoryStore implements NoteStore {
     if (first > open.stored) return { status: "refused", reason: "gap" };
     if (operations.length > 32) return { status: "refused", reason: "tooLarge" };
     for (const { id, update } of operations.slice(open.stored - first)) {
-      note.operations.push({ id, update, at: Date.now() });
+      const same = note.operations.find((item) => item.id === id);
+      if (same && same.update !== update) return { status: "refused", reason: "idReused" };
+      if (!same) note.operations.push({ id, update, at: Date.now() });
       open.stored++;
     }
     return { status: "stored", stored: open.stored };

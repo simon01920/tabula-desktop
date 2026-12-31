@@ -1,5 +1,11 @@
 // What the editor does by itself: block IDs, keys, Markdown shortcuts, the hint on an empty line, code colours and the clipboard.
 import { Extension, InputRule, type Editor } from "@tiptap/core";
+
+declare module "@tiptap/core" {
+  interface Storage {
+    noteKeys: Pick<Hooks, "retask">;
+  }
+}
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import { Fragment, Slice, type Node } from "@tiptap/pm/model";
 import { AllSelection, NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
@@ -8,6 +14,7 @@ import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { apply, dropItems, fold, move, newId, openList, toggleKind, touched, turnInto, unitOfSelection, withIds, type Lifted } from "./actions.ts";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { colours } from "./code.ts";
+import { embedOf } from "./embed.ts";
 import { isTooMuch, pasteLarge } from "./large.ts";
 import { sanitise } from "./paste.ts";
 import { CALLOUTS, LONGEST, startsItem } from "./schema.ts";
@@ -108,6 +115,8 @@ export type Hooks = {
   link: () => void;
   /** Undo took out the block of a homework that was made here, or redo put it back: its task goes along. */
   retask: (task: string, isBack: boolean) => void;
+  /** An address of the web goes to the system's browser. */
+  open: (address: string) => void;
   /** A large paste has begun, and how much of it is done. */
   onpaste: (paste: { all: Promise<void> } | { done: number }) => void;
 };
@@ -118,7 +127,11 @@ const isMac = () => /Mac/.test(navigator.userAgent);
 export const Keys = Extension.create<Hooks>({
   name: "noteKeys",
   priority: 1_100,
-  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, retask: () => {}, onpaste: () => {} }),
+  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, retask: () => {}, open: () => {}, onpaste: () => {} }),
+  // For note.svelte.ts, which has the editor but not its options.
+  addStorage() {
+    return { retask: this.options.retask };
+  },
   addKeyboardShortcuts() {
     const { editor, options } = this;
     const mac = isMac();
@@ -138,10 +151,16 @@ export const Keys = Extension.create<Hooks>({
       [mac ? "Ctrl-Meta-ArrowUp" : "Alt-Shift-ArrowUp"]: () => apply(editor, move(-1)) || true,
       [mac ? "Ctrl-Meta-ArrowDown" : "Alt-Shift-ArrowDown"]: () => apply(editor, move(1)) || true,
       Delete: () => apply(editor, openList),
-      // Into an open toggle that has nothing in it: Tiptap looks for its first line, finds none, and goes below.
+      // On a selected website: opens it (SHORTCUTS §2).
+      // In the title of an open toggle that has nothing in it: into it. Tiptap looks for its first line, finds none, and goes below.
       Enter() {
         const { state, view } = editor;
         const { $from, empty } = state.selection;
+        if (state.selection instanceof NodeSelection && state.selection.node.type.name === "embedBlock") {
+          const embed = embedOf(state.selection.node.attrs);
+          if (embed) options.open(embed.href);
+          return true;
+        }
         if (!empty || $from.parent.type.name !== "detailsSummary" || !isHollow($from.node(-1).child(1)) || !(view.nodeDOM($from.after()) as HTMLElement | null)?.offsetParent) return false;
         const at = $from.after() + 1;
         const tr = state.tr.insert(at, state.schema.nodes.paragraph.create({ blockId: newId() }));
@@ -275,7 +294,7 @@ const LONG_ADDRESS = new RegExp(`<a\\s[^>]*href\\s*=\\s*(["']?)https?:[^"'\\s>]{
 /** False: it can go in as usual. */
 function takeLarge(editor: Editor, slice: Slice, { say, onpaste }: Pick<Hooks, "say" | "onpaste">): boolean {
   const answer = pasteLarge(editor, slice, (done) => onpaste({ done }));
-  if (answer === "refused") say("editor.paste.large");
+  if (typeof answer === "object" && "refused" in answer) say(`editor.paste.${answer.refused}`);
   else if (answer !== "small") onpaste({ all: answer });
   return answer !== "small";
 }
