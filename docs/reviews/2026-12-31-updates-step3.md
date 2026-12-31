@@ -215,3 +215,70 @@ A real installation has never run.
 | `licences`, `secrets` | not run again |
 
 Tests added by this review: the one in `review3.rs`, and two at the end of `apps/desktop/tests/updates.test.ts`.
+
+# Re-review 3 (merge), 2026-12-31
+
+Reviewed: `03f08a8` (step 3), the merge `47e3509` with `feature/shell` at `8135bd1`, and two uncommitted files on top (`updates/tests.rs`, `render-check.mjs`). The app was started three times, only through `scripts/test-copy.mjs`; no installer and no workflow was run; nothing was staged.
+
+## Verdict: PASS. The branch may be merged into `feature/shell`
+
+Commit the two files first. **One condition, M1, before the next render check anywhere:** it is one line, and without it test runs go on filling the temporary folder. D1 and D2 of the last review are repaired. "Must still be proven before any real release" stays in force; of its list only the render check (point 2) has now run, not with a real input method.
+
+## The merge
+
+Compared with what Git makes by itself: three files had conflicts, and nothing was changed beside them but one comment. `feature/shell` has nothing newer, so merging back brings no conflict.
+
+| Instruction (tray review, section 6, item 5) | Result |
+|---|---|
+| `tray_wanted` in both places | yes, `lib.rs` lines 30 and 168; no other call of `tray::create`; the old `is_enabled` of the tray is gone |
+| `is_apart`, conditional single-instance plugin | in, with the test |
+| `tray.rs` | the version of step 3 plus `tray_wanted` and its test |
+| `watch.rs` | the version of step 3, `remove` before `exit(1)`, on its own thread |
+| `HANDS.tray` with `false` on the main thread | cannot happen while an icon exists. The installation runs as a task of its own; the two occasions on the main thread (next start, recovery) come before there is an `AppState`, and then `close` and `reopen` do nothing |
+| No icon in a test copy | right on every path. Menu items only exist with an icon; the icon after a failed installation asks `tray_wanted`; the recovery mode and the guard make none. A development build has no update site, so it has no marks, no recovery and no hidden start |
+| Icon deleted on every orderly exit | Quit, also through a waiting update: Tauri's own clean-up, since nobody else holds the icon. Installation: removed before the installer starts, because the plugin ends the process without the exit event. The guard never had one. By reading: test copies have no icon, so **the deletion itself is still to be seen once in a normal build** (tray review, section 5, point 5) |
+
+Nothing that is registered with Windows accumulates.
+
+## M1. Folders left in the temporary folder: reproduced, cause found
+
+Every copy that is closed while an update waits leaves its web view folder: 3 of 3 starts here, 33 to 80 MB each.
+
+*Why there:* without an update the window is destroyed first, and its web view lets go. With one, `CloseRequested` is held back, and the app ends through `exit(0)` with the window still there. The web view's processes then end only after the app, so the app's own two seconds of trying cannot help. A killed copy is the same.
+
+*Why the script does not clean up:* `end()` (`scripts/test-copy.mjs`, line 92) asks for 20 attempts, but **`rmSync` of this Node (24.4.0) does not wait between them**. On a folder with a file held for 3 seconds it gave up after 1 ms. `rm` of `node:fs/promises` with the same options waited and succeeded. For a real copy, right after `end()` had failed, it needed 0.6 seconds.
+
+*Fix:* in `end()`, `await rm(…)` from `node:fs/promises`, same options. The same in `render-check.mjs` (last line, folder `tabula-recovered-…`, which nothing else ever clears) and `perf.mjs` line 182. The app needs no change: a real profile keeps its web view folder.
+
+*Does it accumulate?* Yes, within a day: a later debug start with sample data removes only what is older than 24 hours.
+
+## The two parts of the render check
+
+Both were run here once more, alone: passed, code 0.
+
+- **"updates hold the page": proves the lock.** After the attempts the page is still held, the value is unchanged, the dialog is still open although its Cancel button was clicked, and paste and drop came back as refused. After the failure the same field has the focus and takes text. Not covered: a real input method, a field outside a dialog, an editor.
+- **"updates": proves the focus after "Don't save"**, with the real page, so the `flushSync` works. It also shows that the question stays open for more than ten seconds.
+- The added reload is right: the draft belongs to the test and must not be asked about at the end.
+
+**The kill:** acceptable as the last resort. That copy asked "not saved" in a window nobody answers, which is the right behaviour of the app. No icon can be left, only the folders of M1. But a kill should make the check fail: today it is a line that is easily missed, and it meant a mistake in the check.
+
+## The flaky tests
+
+- `a_newer_version_with_right_signatures…`: **the fix is right.** It waits for the announcement with exactly the revision that was read; it does not just sleep. It has no time limit, though: were the announcement ever lost, the test would hang instead of failing. Give it one, as `wait` has.
+- `leaving_beta_keeps…`: did not fail again.
+- **A third one of the same kind:** `nothing_unsaved_is_lost_and_the_update_waits` failed once in its first step (`Idle` instead of `Ready`), so the check itself did not get through. That was with 24 busy programs beside it. Probably a limit in `FAST`; `connect` is still 200 ms while `manifest` was raised to 1500. Raise it too. The app is not at fault.
+
+All 84 updater tests, 45 times: 29 quiet runs and 12 runs three at a time passed; of 4 runs under the heavy load one failed, as described.
+
+## Small
+
+**M2.** `updates.svelte.ts`, `onUpdateChanged`: `#show` ignores a status that is older than the last one, `preparation.now` does not. The back-end tells a status after it has released its lock, so two threads can tell theirs in the wrong order; a late old one would free the page while the installation goes on. Microseconds, never seen. *Fix:* ignore older revisions there too.
+
+## Gates
+
+| Gate | Result |
+|---|---|
+| Rust: format, Clippy and tests of the app (`tabula-desktop`) | passed |
+| Rust: the other crates | not run again; the merge does not touch them. Claimed: 474 passed in all, 7 ignored |
+| Frontend: lint, tests | passed, 57 tests |
+| Full render check, `licences`, `secrets` | not run again |

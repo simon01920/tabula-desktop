@@ -398,6 +398,10 @@ fn a_newer_version_with_right_signatures_becomes_ready_and_survives_a_restart() 
     assert_eq!(status.newest_manifest_at, Some((NOW - 3600) * 1000));
 
     // It went through these states, the download was quiet, and every change has a higher number.
+    // The state can be read a moment before it is told.
+    while lock(&bench.told).last().map(|told| told.revision) != Some(status.revision) {
+        thread::sleep(Duration::from_millis(1));
+    }
     let told = lock(&bench.told).clone();
     let mut states: Vec<_> = told.iter().map(|status| status.state).collect();
     states.dedup();

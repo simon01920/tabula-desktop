@@ -1065,6 +1065,10 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, 
   await send("Input.insertText", { text: "Znova píšem" });
   await sleep(200);
   assert.match((await read()).value, /Znova píšem/);
+  // Unsaved, it would be asked about when this copy is closed, and rightly so.
+  await js("location.reload()");
+  await sleep(1000);
+  assert.equal(await js(`!!document.querySelector("form[data-draft]")`), false);
   console.log("ok updates hold the page");
 });
 
