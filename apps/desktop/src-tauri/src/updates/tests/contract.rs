@@ -42,7 +42,7 @@ fn the_fake_shows_every_state_and_error() {
         "installer" => (Failed, Some(Installer)),
         "blocked" => (Failed, Some(Blocked)),
         "internal" => (Failed, Some(Internal)),
-        "not-writable" | "repeated-failure" | "keys" => (Manual, None),
+        "not-writable" | "repeated-failure" | "keys" | "administrator" => (Manual, None),
         "updated" | "updated-while-closed" | "no-news" | "daily-off" => (Idle, None),
         name => {
             let state = UpdateState::ALL
@@ -98,7 +98,12 @@ fn the_fake_goes_all_the_way_and_installs_nothing() {
             }
         })
     };
-    let updates = Updates::with(Kind::Fake(Duration::from_millis(1)), core("idle"), tell);
+    let updates = Updates::with(
+        Kind::Fake(Duration::from_millis(1)),
+        core("idle"),
+        tell,
+        None,
+    );
     let wait = |state| {
         for _ in 0..2_000 {
             if updates.status().state == state {
@@ -207,6 +212,10 @@ fn every_command_in_every_state() {
                     PreparedResult::Unsaved => assert_eq!(code(&after.status), Some(Unsaved)),
                     PreparedResult::Cancelled => {
                         assert_eq!((after.status.state, code(&after.status)), (Ready, None))
+                    }
+                    PreparedResult::Asking => {
+                        assert_eq!(work, Some(Work::Wait(1)));
+                        assert_eq!(after.status.state, Preparing);
                     }
                 }
             } else {
@@ -342,7 +351,7 @@ fn the_question_before_an_installation_has_one_answer_or_a_time_limit() {
         };
         assert_eq!((question.reason, question.deadline), (reason, AT + PREPARE));
         assert_eq!(core.prepare(reason, AT), None);
-        core.unanswered(question.token);
+        core.unanswered(question.token, false);
         assert_eq!(
             (core.status.state, code(&core.status)),
             (before, Some(Busy))
@@ -361,7 +370,7 @@ fn the_question_before_an_installation_has_one_answer_or_a_time_limit() {
                 .is_some()
         );
         assert_eq!(core.prepared(question.token, PreparedResult::Unsaved), None);
-        core.unanswered(question.token);
+        core.unanswered(question.token, false);
         assert_eq!(core.status.state, Preparing);
     }
     assert_eq!(core("idle").prepare(PrepareReason::Quit, AT), None);
@@ -409,4 +418,133 @@ fn the_two_switches() {
         None
     );
     assert_eq!(failed.tick(AT + 100 * DAY, &never), None);
+}
+
+/// `asking`: the ten seconds no longer count, and the student has ten minutes.
+#[test]
+fn a_question_to_the_student_stops_the_short_limit() {
+    use PreparedResult::*;
+    for reason in [PrepareReason::Restart, PrepareReason::Quit] {
+        for (answer, expected) in [
+            (Some(Ready), (Preparing, None)),
+            (
+                Some(Unsaved),
+                (UpdateState::Ready, Some(UpdateError::Unsaved)),
+            ),
+            (Some(Cancelled), (UpdateState::Ready, None)),
+            (None, (UpdateState::Ready, Some(UpdateError::Unsaved))),
+        ] {
+            let mut core = core("ready");
+            core.prepare(reason, AT);
+            assert_eq!(core.prepared(1, Asking), Some(Work::Wait(1)));
+            assert_eq!(core.prepared(1, Asking), None, "said twice");
+            assert_eq!(core.unanswered(1, false), None);
+            assert_eq!(core.status.state, Preparing, "the short limit is off");
+            let work = match answer {
+                Some(answer) => core.prepared(1, answer),
+                None => core.unanswered(1, true),
+            };
+            assert_eq!((core.status.state, code(&core.status)), expected);
+            // With something unsaved the app never ends, also not when nobody answers at all.
+            assert_ne!(work, Some(Work::End));
+            assert_eq!(work.is_some(), answer == Some(Ready));
+        }
+    }
+    // Nobody is there to be asked.
+    let mut core = core("scheduled");
+    core.prepare(PrepareReason::Tray, AT);
+    assert_eq!(core.prepared(1, Asking), None);
+    assert_eq!(
+        (core.status.state, code(&core.status)),
+        (Scheduled, Some(UpdateError::Unsaved))
+    );
+}
+
+/// The wish to quit is kept until it is fulfilled or taken back by an unsaved form.
+#[test]
+fn quitting_installs_what_waits_and_ends_the_app() {
+    for name in STATES {
+        let mut core = core(name);
+        let state = core.status.state;
+        let work = core.quit(AT);
+        match state {
+            Ready | Scheduled => {
+                let Some(Work::Prepare(question)) = work else {
+                    panic!("{name}")
+                };
+                assert_eq!(question.reason, PrepareReason::Quit);
+            }
+            // The question that is already open decides, now for quitting.
+            Preparing => {
+                assert_eq!(work, None);
+                let ready = core.prepared(1, PreparedResult::Ready);
+                assert!(matches!(ready, Some(Work::Install(_, Occasion::Quit))));
+            }
+            _ => assert_eq!(work, Some(Work::End), "{name}"),
+        }
+    }
+    // A page that says nothing must not hold the app.
+    let mut core = core("ready");
+    core.quit(AT);
+    assert_eq!(core.unanswered(1, false), Some(Work::End));
+    // Neither must an installation that does not take place.
+    for error in [Busy, Backup, Installer, Blocked, Verification, Offline] {
+        let mut core = super::contract::core("ready");
+        core.quit(AT);
+        core.prepared(1, PreparedResult::Ready);
+        assert_eq!(
+            core.install_failed(core.run, error, AT),
+            Some(Work::End),
+            "{error:?}"
+        );
+        let mut core = super::contract::core("ready");
+        core.restart(AT);
+        core.prepared(1, PreparedResult::Ready);
+        assert_eq!(core.install_failed(core.run, error, AT), None, "{error:?}");
+        assert_eq!(code(&core.status), Some(error));
+        let problem = core.status.error.expect("problem");
+        assert_eq!(
+            (problem.during, problem.by_hand),
+            (UpdateStep::Installation, true)
+        );
+    }
+    // Quit while an installation from the tray is being prepared: a question of its own.
+    let mut core = super::contract::core("ready");
+    core.rest_in_tray(AT);
+    assert!(
+        matches!(core.quit(AT), Some(Work::Prepare(question)) if question.reason == PrepareReason::Quit)
+    );
+}
+
+#[test]
+fn update_now_takes_over_a_quiet_security_download() {
+    let mut core = core("security");
+    core.record.automatic = true;
+    core.show_record();
+    let Some(Work::Download(_)) = core.tick(AT, &never) else {
+        panic!("no download");
+    };
+    let run = core.run;
+    assert!(core.status.quiet);
+    assert_eq!(core.restart(AT), None, "the download goes on");
+    assert!(!core.status.quiet && core.status.then_restart && core.run == run);
+    assert!(matches!(core.downloaded(run, AT), Some(Work::Prepare(_))));
+}
+
+#[test]
+fn a_problem_says_what_failed_and_who_had_asked() {
+    let of = |core: &Core| {
+        let problem = core.status.error.clone().expect("problem");
+        (problem.during, problem.by_hand)
+    };
+    assert_eq!(of(&core("server")), (UpdateStep::Check, true));
+    assert_eq!(of(&core("download")), (UpdateStep::Download, false));
+    let mut asked = core("metered");
+    asked.download();
+    asked.download_failed(asked.run, UpdateProblem::new(Download), AT);
+    assert_eq!(of(&asked), (UpdateStep::Download, true));
+    let mut silent = core("idle");
+    silent.tick(AT + 2 * DAY, &never);
+    silent.missed(silent.run, Clock, AT);
+    assert_eq!(of(&silent), (UpdateStep::Check, false));
 }

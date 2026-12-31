@@ -24,14 +24,17 @@ pub enum Reason {
     Migration,
     Import,
     Manual,
+    /// Before an installation of another version of the app.
+    Update,
 }
 
 impl Reason {
-    const ALL: [Reason; 4] = [
+    const ALL: [Reason; 5] = [
         Reason::Daily,
         Reason::Migration,
         Reason::Import,
         Reason::Manual,
+        Reason::Update,
     ];
 
     fn name(self) -> &'static str {
@@ -40,6 +43,7 @@ impl Reason {
             Reason::Migration => "migration",
             Reason::Import => "import",
             Reason::Manual => "manual",
+            Reason::Update => "update",
         }
     }
 }

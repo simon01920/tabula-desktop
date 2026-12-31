@@ -1,0 +1,28 @@
+# Started by hand only. Installs, updates and breaks test builds of Tabula on a throw-away runner (docs/specs/UPDATES.md §8,
+# tests 9 to 13 and 15). The keys are made in the job and end with it; nothing is uploaded or published. Has not run yet.
+name: update-install
+on: workflow_dispatch
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      # No build cache: what is built here with the test switches must never reach another workflow.
+      - run: pnpm install --frozen-lockfile
+      - name: Keys and three versions
+        run: node apps/desktop/tests/installed-update.mjs build
+      - name: Install, update, break, repair
+        run: node apps/desktop/tests/installed-update.mjs run

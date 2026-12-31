@@ -329,6 +329,20 @@ fn development_switches_cannot_ship_by_accident() {
     for path in configs.chain(workflows).chain([package]) {
         let text = std::fs::read_to_string(&path).expect("file");
         assert!(!text.contains("dev-switches"), "{}", path.display());
+        // The one job that builds with them hands nothing out.
+        if text.contains("installed-update") {
+            assert!(path.ends_with("update-install.yml"), "{}", path.display());
+            for word in [
+                "secrets.",
+                "upload-artifact",
+                ": write",
+                "gh ",
+                "push:",
+                "schedule:",
+            ] {
+                assert!(!text.contains(word), "{word}");
+            }
+        }
         assert!(!text.contains("all-features"), "{}", path.display());
     }
 }

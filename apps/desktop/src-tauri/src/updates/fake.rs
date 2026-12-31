@@ -38,6 +38,7 @@ pub const STATES: &[&str] = &[
     "not-writable",
     "repeated-failure",
     "keys",
+    "administrator",
     "security",
     "security-offline",
     "updated",
@@ -161,7 +162,7 @@ pub fn core(name: &str, now: i64) -> Option<Core> {
                 "busy" => Busy,
                 _ => Backup,
             };
-            core.install_failed(core.run, code, now);
+            drop(core.install_failed(core.run, code, now));
         }
         "installer" | "blocked" | "internal" => {
             ready(&mut core);
@@ -171,7 +172,7 @@ pub fn core(name: &str, now: i64) -> Option<Core> {
                 "blocked" => Blocked,
                 _ => Internal,
             };
-            core.install_failed(core.run, code, now);
+            drop(core.install_failed(core.run, code, now));
         }
         "server" | "clock" => {
             core.check();
@@ -190,6 +191,7 @@ pub fn core(name: &str, now: i64) -> Option<Core> {
         ),
         "not-writable" => drop(core.by_hand(Some(found), ManualReason::NotWritable)),
         "repeated-failure" => drop(core.by_hand(Some(found), ManualReason::RepeatedFailure)),
+        "administrator" => drop(core.by_hand(Some(found), ManualReason::Administrator)),
         "keys" => drop(core.by_hand(Some(found), ManualReason::Keys)),
         _ => return None,
     }
@@ -214,13 +216,10 @@ pub fn perform(updates: &Updates, work: Work, run: u64, step: Duration) {
             }
             updates.step(|core, now| core.downloaded(run, now));
         }
-        Work::Prepare(_) => {}
+        Work::Prepare(_) | Work::Wait(_) | Work::End => {}
         Work::Install(..) => {
             thread::sleep(step * 5);
-            updates.step(|core, now| {
-                core.install_failed(run, UpdateError::Busy, now);
-                None
-            });
+            updates.step(|core, now| core.install_failed(run, UpdateError::Busy, now));
         }
     });
 }

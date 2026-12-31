@@ -280,7 +280,7 @@ test("every key the views use exists", () => {
     "updates.channel": "stable beta",
     "updates.link": "all fixed means",
     "updates.foot": "available downloading ready scheduled preparing offline failed verification diskSpace manual needed",
-    "updates.text": "metered notWritable repeatedFailure keys",
+    "updates.text": "metered notWritable repeatedFailure keys administrator",
     "updates.text.offline": "daily hand",
     "updates.do": "tryNow tryAgain retry downloadAgain",
     "updates.daily": "on off",

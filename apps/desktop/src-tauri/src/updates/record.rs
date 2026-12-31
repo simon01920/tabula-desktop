@@ -11,6 +11,7 @@ use std::path::Path;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 
+use super::start::{Crashes, Installing, Place, Started};
 use super::status::Channel;
 
 const FILE: &str = "state.json";
@@ -42,6 +43,13 @@ pub struct Record {
     /// Set by the first healthy start after an installation, cleared by `update_seen`.
     pub updated_from: Option<String>,
     pub updated_while_closed: bool,
+    /// The marks of `start`.
+    pub installing: Option<Installing>,
+    pub start: Option<Started>,
+    pub crashes: Option<Crashes>,
+    /// The last attempt to install from the tray.
+    pub tray_at: Option<i64>,
+    pub place: Option<Place>,
 }
 
 /// The newer version this computer knows of.
@@ -52,6 +60,21 @@ pub struct Known {
     /// Whether its file lies in the folder. The name follows from the version.
     pub downloaded: bool,
     pub scheduled: bool,
+    /// When the file came.
+    #[serde(default)]
+    pub since: i64,
+}
+
+impl Known {
+    /// Known, and not downloaded.
+    pub fn only(envelope: &str) -> Self {
+        Known {
+            envelope: envelope.to_owned(),
+            downloaded: false,
+            scheduled: false,
+            since: 0,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -78,6 +101,11 @@ impl Default for Record {
             held: BTreeMap::new(),
             updated_from: None,
             updated_while_closed: false,
+            installing: None,
+            start: None,
+            crashes: None,
+            tray_at: None,
+            place: None,
         }
     }
 }

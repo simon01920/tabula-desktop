@@ -6,6 +6,8 @@ import type { UpdateError } from "../src/lib/bindings/UpdateError.ts";
 import type { UpdateStatus } from "../src/lib/bindings/UpdateStatus.ts";
 import { texts, translate } from "../src/lib/i18n/core.ts";
 import { OwnUndo } from "../src/lib/shell/ownUndo.ts";
+import { drafts, register, settled } from "../src/lib/updates/drafts.ts";
+import { Hold } from "../src/lib/updates/hold.ts";
 import { Preparation, type Question } from "../src/lib/updates/prepare.ts";
 import { footOf, lineOf, noticeOf, spokenOf, steps, switchesOf, urgentAct, type Words } from "../src/lib/updates/logic.ts";
 
@@ -104,68 +106,167 @@ test("a costly connection says why it waits, a security update has one button ev
   for (const state of ["available", "failed", "ready", "scheduled"] as const) assert.equal(say([lineOf(with_({ state, offer, security }), NOW, size, String).choice.text]), "Update now", state);
 });
 
-const prepared = (state = "preparing") => {
-  const seen = { answers: [] as string[], question: undefined as Question | undefined, restarts: 0, quits: 0, forms: [] as object[] };
+const prepared = () => {
+  const seen = { log: [] as string[], question: undefined as Question | undefined, isLocked: false, forms: [] as object[], limit: 0, wait: undefined as (() => Promise<unknown>) | undefined };
   const preparation = new Preparation({
-    drafts: () => seen.forms,
-    answer: (token, result) => seen.answers.push(`${token} ${result}`),
-    restart: async () => (seen.restarts++, state as UpdateStatus["state"]),
-    quit: () => seen.quits++,
+    drafts: () => (seen.log.push("drafts"), seen.forms),
+    settled: async (limit) => {
+      seen.limit = limit;
+      await seen.wait?.();
+    },
+    answer: (token, result) => seen.log.push(`${token} ${result}`),
     ask: (question) => (seen.question = question),
+    lock: async (isLocked) => {
+      if (isLocked !== seen.isLocked) seen.log.push(isLocked ? "lock" : "unlock");
+      seen.isLocked = isLocked;
+    },
   });
-  return { seen, preparation };
+  const take = () => seen.log.splice(0).join(", ");
+  return { seen, preparation, take };
 };
 
-test("before an installation: ready at once, asked when something is unsaved, never asked from the tray", async () => {
-  const { seen, preparation } = prepared();
-  preparation.asked({ token: 1, reason: "restart" }, 10_000);
-  assert.deepEqual([seen.answers, seen.question], [["1 ready"], undefined]);
-  seen.forms = [{}];
-  preparation.asked({ token: 2, reason: "tray" }, 10_000);
-  assert.deepEqual([seen.answers.at(-1), seen.question], ["2 unsaved", undefined]);
-  preparation.asked({ token: 3, reason: "restart" }, 10_000);
-  assert.equal(seen.question?.token, 3);
-  await preparation.choose("keep");
-  assert.deepEqual([seen.answers.at(-1), seen.question], ["3 cancelled", undefined]);
-  preparation.asked({ token: 4, reason: "quit" }, 10_000);
-  await preparation.choose("drop");
-  assert.deepEqual([seen.answers.at(-1), seen.restarts, seen.quits], ["4 ready", 0, 0], "in time, the back-end goes on by itself");
+test("before an installation: input stops, then it is known what is unsaved, then ready", async () => {
+  for (const reason of ["restart", "quit", "tray"] as const) {
+    const { seen, preparation, take } = prepared();
+    preparation.now("preparing");
+    await preparation.asked({ token: 1, reason }, 10_000);
+    assert.deepEqual([take(), seen.question], ["lock, drafts, 1 ready", undefined]);
+    preparation.now("preparing");
+    assert.equal(seen.isLocked, true);
+    // It did not take place after all.
+    preparation.now("ready");
+    assert.equal(take(), "unlock");
+  }
 });
 
-test("“Don’t save” after the deadline counts for one request and for the forms that were open", async (context) => {
+test("something unsaved: the student is asked without a hurry, nobody is asked from the tray", async () => {
+  const { seen, preparation, take } = prepared();
+  seen.forms = [{}];
+  await preparation.asked({ token: 2, reason: "tray" });
+  assert.deepEqual([take(), seen.question], ["lock, drafts, unlock, 2 unsaved", undefined]);
+  const ends = { keep: "3 cancelled", drop: "drafts, lock, drafts, 3 ready", saved: "lock, drafts, 3 ready" } as const;
+  for (const reason of ["restart", "quit"] as const) {
+    for (const choice of ["keep", "drop", "saved"] as const) {
+      const { seen, preparation, take } = prepared();
+      seen.forms = [{}];
+      await preparation.asked({ token: 3, reason });
+      // At once, or a quit from the tray would ask in a window that stays closed.
+      assert.deepEqual([take(), seen.question?.token], ["lock, drafts, unlock, 3 asking", 3]);
+      if (choice === "saved") seen.forms = [];
+      await preparation.choose(choice);
+      assert.deepEqual([take(), seen.question], [ends[choice], undefined]);
+      await preparation.choose("drop");
+      assert.equal(take(), "", "one answer");
+    }
+  }
+});
+
+test("what was not given up, or is unsaved only now, stops the installation", async () => {
+  const { seen, preparation, take } = prepared();
+  seen.forms = [{}];
+  await preparation.asked({ token: 4, reason: "restart" });
+  await preparation.choose("saved");
+  assert.equal(take(), "lock, drafts, unlock, 4 asking, lock, drafts, unlock, 4 cancelled", "“Save” with another form still unsaved");
+  await preparation.asked({ token: 5, reason: "restart" });
+  take();
+  // The last word of an input method, in a second form, when the fields are left.
+  seen.wait = async () => (seen.forms = [...seen.forms, {}]);
+  await preparation.choose("drop");
+  assert.equal(take(), "drafts, lock, drafts, unlock, 5 cancelled");
+});
+
+test("the back-end gives up waiting: the question goes, and an old choice counts for nothing", async () => {
+  const { seen, preparation, take } = prepared();
+  seen.forms = [{}];
+  await preparation.asked({ token: 5, reason: "quit" });
+  preparation.now("ready");
+  assert.equal(seen.question, undefined);
+  take();
+  await preparation.choose("drop");
+  assert.equal(take(), "");
+  await preparation.asked({ token: 6, reason: "tray" });
+  assert.match(take(), /6 unsaved$/, "the same form is not given up");
+  // While the editors still save.
+  seen.wait = async () => preparation.now("ready");
+  await preparation.asked({ token: 7, reason: "restart" });
+  assert.equal(take(), "lock, unlock", "no answer to a question that is over");
+});
+
+test("only a state that is newer than the preparation ends it", async () => {
+  const { seen, preparation, take } = prepared();
+  preparation.now("preparing", 8);
+  await preparation.asked({ token: 9, reason: "restart" });
+  assert.equal(take(), "lock, drafts, 9 ready");
+  preparation.now("ready", 7);
+  assert.equal(seen.isLocked, true, "told late, from before the preparation");
+  preparation.now("ready", 9);
+  assert.equal(take(), "unlock");
+  // The next one, and the end of the one before it told late.
+  preparation.now("preparing", 10);
+  await preparation.asked({ token: 10, reason: "restart" });
+  preparation.now("ready", 9);
+  assert.equal(seen.isLocked, true);
+  // The answer could not be delivered.
+  preparation.now("failed");
+  assert.equal(seen.isLocked, false);
+});
+
+/** An editor that needs so long to save, or fails. */
+const editor = (needs: number, fails = false) => {
+  const it = { unsaved: true, asked: 0, isUnsaved: () => it.unsaved, settle: () => (it.asked++, new Promise<void>((done, fail) => setTimeout(() => (fails ? fail(new Error("disk full")) : ((it.unsaved = false), done())), needs))) };
+  return it;
+};
+
+test("an editor that is still saving is waited for, as long as the back-end waits", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
-  const late = async (reason: "restart" | "quit", state?: string) => {
-    const it = prepared(state);
-    it.seen.forms = [{}];
-    it.preparation.asked({ token: 1, reason }, 10_000);
-    context.mock.timers.tick(9_000);
-    assert.deepEqual([it.seen.answers, it.seen.question?.isLate], [["1 unsaved"], true]);
-    await it.preparation.choose("drop");
-    return it;
+  const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+  const run = async (needs: number, fails: boolean, passes: number) => {
+    const it = editor(needs, fails);
+    const take = register(it);
+    const answers: string[] = [];
+    const real = new Preparation({ drafts: () => (it.isUnsaved() ? [it] : []), settled, answer: (token, result) => answers.push(`${token} ${result}`), ask: () => {}, lock: async () => {} });
+    void real.asked({ token: 1, reason: "restart" }, 10_000);
+    await flush();
+    assert.deepEqual([it.asked, answers], [1, []], "asked to finish, nothing decided yet");
+    context.mock.timers.tick(passes);
+    await flush();
+    take();
+    return answers;
   };
-  const { seen, preparation } = await late("restart");
-  assert.equal(seen.restarts, 1);
-  preparation.asked({ token: 2, reason: "restart" }, 10_000);
-  assert.equal(seen.answers.at(-1), "2 ready");
-  preparation.asked({ token: 3, reason: "tray" }, 10_000);
-  assert.equal(seen.answers.at(-1), "3 unsaved", "the same form again, after it was used");
+  assert.deepEqual(await run(3_000, false, 2_999), [], "it still saves");
+  assert.deepEqual(await run(3_000, false, 3_000), ["1 ready"]);
+  assert.deepEqual(await run(500, true, 500), ["1 asking"], "it could not save");
+  assert.deepEqual(await run(60_000, false, 8_999), []);
+  assert.deepEqual(await run(60_000, false, 9_000), ["1 asking"], "a second before the back-end stops waiting");
+  await settled(10_000); // with nobody registered nothing is waited for
+});
 
-  const refused = await late("restart", "ready");
-  refused.preparation.asked({ token: 2, reason: "tray" }, 10_000);
-  assert.equal(refused.seen.answers.at(-1), "2 unsaved", "no restart followed: a task typed since is not given up");
-
-  const other = await late("restart");
-  other.seen.forms = [{}];
-  other.preparation.asked({ token: 2, reason: "tray" }, 10_000);
-  assert.equal(other.seen.answers.at(-1), "2 unsaved", "another form");
-
-  const slow = await late("restart");
-  context.mock.timers.tick(2_000);
-  slow.preparation.asked({ token: 2, reason: "tray" }, 10_000);
-  assert.equal(slow.seen.answers.at(-1), "2 unsaved", "not the request it was meant for");
-
-  const quit = await late("quit");
-  assert.deepEqual([quit.seen.quits, quit.seen.restarts], [1, 0], "who wanted to quit does not get a restart");
+test("the page is held and given back as it was", () => {
+  const log: string[] = [];
+  const body = {};
+  const field = { isConnected: true, blur: () => (log.push("blur"), (page.activeElement = body)), focus: () => (log.push("focus"), (page.activeElement = field)) };
+  const dialogs = [{ inert: false }];
+  const page: { activeElement: unknown; body: unknown; querySelectorAll: () => typeof dialogs } = { activeElement: field, body, querySelectorAll: () => (log.push("dialogs"), dialogs) };
+  const hold = new Hold(page);
+  hold.take();
+  hold.take();
+  assert.deepEqual([log.splice(0), dialogs[0].inert, hold.isHeld], [["blur", "dialogs"], true, true], "left first, which ends a composition");
+  // One that opens meanwhile.
+  dialogs.push({ inert: false });
+  hold.cover();
+  assert.deepEqual([log.splice(0), dialogs.map((dialog) => dialog.inert)], [["dialogs"], [true, true]]);
+  hold.give();
+  assert.deepEqual([log.splice(0), dialogs.map((dialog) => dialog.inert), hold.isHeld], [["focus"], [false, false], false]);
+  hold.cover();
+  assert.deepEqual([log.splice(0), dialogs[1].inert], [[], false], "only while it is held");
+  // The student is somewhere else by now, or the field is gone.
+  hold.take();
+  page.activeElement = {};
+  hold.give();
+  hold.take();
+  field.isConnected = false;
+  hold.give();
+  assert(!log.includes("focus"));
 });
 
 test("Ctrl+Z is a field's own only while it holds what was typed last", () => {
@@ -213,5 +314,42 @@ test("with reduced motion the line moves in steps of 10 %", () => {
 
 test("every fake state of the back-end is one this file knows", () => {
   const code = readFileSync(new URL("../src-tauri/src/updates/fake.rs", import.meta.url), "utf8");
-  assert.equal(code.split("STATES: &[&str] = &[")[1].split("];")[0].match(/"/g)!.length / 2, 31);
+  assert.equal(code.split("STATES: &[&str] = &[")[1].split("];")[0].match(/"/g)!.length / 2, 32);
+});
+
+// Written by the second re-review of step 3 (docs/reviews/2026-12-31-updates-step3.md).
+test("a hook that throws or never settles still leads to the question", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const hooks = { throws: () => { throw new Error("broken"); }, never: () => new Promise<void>(() => {}) };
+  for (const [name, settle] of Object.entries(hooks)) {
+    const it = { settle, isUnsaved: () => true };
+    const take = register(it);
+    const answers: string[] = [];
+    const real = new Preparation({ drafts: () => (it.isUnsaved() ? [it] : []), settled, answer: (token, result) => answers.push(`${token} ${result}`), ask: () => {}, lock: async () => {} });
+    void real.asked({ token: 1, reason: "quit" }, 10_000);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    context.mock.timers.tick(9_000);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    // "Don't save" lets the app go all the same.
+    void real.choose("drop");
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    context.mock.timers.tick(10_000);
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    take();
+    assert.deepEqual(answers, ["1 asking", "1 ready"], name);
+  }
+});
+
+// Otherwise the question would be lost, and after ten seconds a quit would end the app.
+test("an editor that cannot say whether it is unsaved counts as unsaved", () => {
+  const page = globalThis as { document?: unknown };
+  page.document = { querySelectorAll: () => [] };
+  const it = { settle: async () => {}, isUnsaved: () => { throw new Error("broken"); } };
+  const take = register(it);
+  try {
+    assert.deepEqual(drafts(), [it]);
+  } finally {
+    take();
+    delete page.document;
+  }
 });

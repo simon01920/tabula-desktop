@@ -8,7 +8,7 @@ use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -18,13 +18,13 @@ use tabula_core::mutations::validation::Issue;
 use tabula_core::mutations::{EditError, Editing, Skipped};
 use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
 use tabula_store::{
-    Device, NoteBlock, NoteRefusal, Notebook, NotebookEdit, Outcome, PageError, RecordType,
+    Device, NoteBlock, NoteRefusal, Notebook, NotebookEdit, Outcome, PageError, Reason, RecordType,
     Retention, SearchResults, Session, Store, StoreError,
 };
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
-use crate::updates::Updates;
+use crate::updates::{UpdateError, Updates};
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -478,9 +478,14 @@ impl AppState {
         thread::sleep(Duration::from_secs(60));
         self.check_if_due();
         // The app can stay in the tray for weeks.
-        while self.keep_a_day() {
+        while self.keep_a_day_or_wait() {
             thread::sleep(Duration::from_secs(60 * 60));
         }
+    }
+
+    /// False: closed for good. Closed for an update that may not take place is not.
+    fn keep_a_day_or_wait(&self) -> bool {
+        self.keep_a_day() || self.data().is_err()
     }
 
     /// The backup of the day, and what is thrown away after it. False: the store is closed.
@@ -599,15 +604,40 @@ impl AppState {
     }
 
     /// How long no window has been visible. `None`: one is, or the first is still being made.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "for updates in the tray, docs/specs/UPDATES.md §5.3"
-        )
-    )]
     pub fn hidden_for(&self) -> Option<Duration> {
         lock(&self.hidden).map(|since| since.elapsed())
+    }
+
+    /// Before an update, once no save is under way: the verified backup. `false`: no data is open.
+    pub fn back_up(&self, patience: Duration) -> Result<bool, UpdateError> {
+        let start = Instant::now();
+        let store = loop {
+            match self.store.try_lock() {
+                Ok(store) => break store,
+                Err(TryLockError::Poisoned(store)) => break store.into_inner(),
+                Err(TryLockError::WouldBlock) if start.elapsed() >= patience => {
+                    return Err(UpdateError::Busy);
+                }
+                Err(TryLockError::WouldBlock) => thread::sleep(Duration::from_millis(20)),
+            }
+        };
+        let Some(store) = store.as_ref() else {
+            return Ok(false);
+        };
+        store.backup(Reason::Update, self.now()).map_err(|error| {
+            log(&error);
+            UpdateError::Backup
+        })?;
+        Ok(true)
+    }
+
+    /// Closes everything as at the end, while the app still runs. [`AppState::reopen`] takes it back.
+    pub fn pause(&self) {
+        self.reminders.finish(self);
+        let mut store = self.store();
+        let closed = CommandError::new(ErrorCode::StorageUnavailable, "Tabula is being updated.");
+        *lock(&self.records) = Err(closed);
+        drop(store.take());
     }
 
     /// Closes the store, so that the next start does not count as one after a crash.
@@ -909,6 +939,33 @@ mod tests {
         state.close();
         other.reopen().expect("free again");
         other.close();
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
+
+    #[test]
+    fn the_backup_of_the_day_goes_on_after_an_installation_that_failed() {
+        const DAY: i64 = 24 * 60 * 60 * 1000;
+        let dir = std::env::temp_dir().join(format!("tabula-daily-{}", std::process::id()));
+        let mut state = AppState::open(&dir, Dev::default());
+        let count = |state: &AppState| state.backup_times().len();
+        let start = 1_800_000_000_000;
+        state.fixed_now = Some(start);
+        assert!(state.keep_a_day_or_wait());
+        assert_eq!(state.back_up(Duration::ZERO), Ok(true));
+        let before = state.backup_times();
+        assert_eq!(before.len(), 2, "of the day and before the update");
+        state.pause();
+        // The hourly look falls into the installation, on the next day.
+        state.fixed_now = Some(start + DAY);
+        assert!(state.keep_a_day_or_wait(), "it must look again later");
+        assert_eq!(count(&state), 2);
+        state.reopen().expect("the installer did not start");
+        assert!(state.keep_a_day_or_wait());
+        let after = state.backup_times();
+        assert_eq!(after.len(), 3);
+        assert!(before.iter().all(|time| after.contains(time)));
+        state.close();
+        assert!(!state.keep_a_day_or_wait(), "closed for good");
         std::fs::remove_dir_all(&dir).expect("clear");
     }
 

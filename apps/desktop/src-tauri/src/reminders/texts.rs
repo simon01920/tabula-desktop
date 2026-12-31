@@ -264,6 +264,7 @@ mod tests {
             "tasksCount",
             "homework",
             "check",
+            "restart",
             "quit",
             "stays",
             "staysHow",

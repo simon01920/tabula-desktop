@@ -13,12 +13,39 @@ use state::{AppState, Dev, WindowAt};
 use tauri::webview::{Color, PageLoadEvent};
 use tauri::{
     App, AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, RunEvent, Theme,
-    WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
+use updates::site;
 
 const MAIN: &str = "main";
 
+/// What the updates may do to window and tray.
+const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
+    show: focus_main,
+    tray: |app, is_there| {
+        // Never on the main thread while an icon exists: `remove` waits for that thread. The updates call this from their
+        // own task; what they do on the main thread comes before there is an `AppState`, and then they do not call it.
+        if !is_there {
+            tray::remove(app);
+        } else if tray::tray_wanted(is_test_window())
+            && let Err(error) = tray::create(app, open)
+        {
+            eprintln!("tray: {error}");
+        }
+    },
+};
+
+fn context() -> tauri::Context {
+    tauri::generate_context!()
+}
+
 pub fn run() {
+    if updates::guard::is_one() {
+        return;
+    }
+    let context = context();
+    // The marks of the last run, before anything that could fail again. It may not return.
+    let begun = updates::begin(&context);
     let dev = Dev::from_env();
     let window_at = dev.window_at.as_ref().map(|value| {
         WindowAt::parse(value)
@@ -46,7 +73,12 @@ pub fn run() {
                 Err(error) => fail_to_start(&error),
             };
             let profile = directory.join("profile");
-            let updates = updates::open(app.handle(), &directory, &profile, &dev);
+            let mut begun = updates::begin_late(begun, app.handle());
+            let (is_hidden, old_place) = (begun.is_hidden, begun.place.take());
+            // It may install what waits, and then does not return.
+            let updates = updates::open(app.handle(), &directory, &profile, &dev, begun, HANDS);
+            let version = app.package_info().version.clone();
+            site::break_at(site::Point::Migration, &directory, &version);
             let state = AppState::open(&profile, dev);
             app.manage(state.with_updates(updates));
             // Before the window: creating a web view whose process dies can hang for good.
@@ -62,13 +94,30 @@ pub fn run() {
                 .ok_or("no main window in tauri.conf.json")?;
             // Hidden until the launch screen is there. Shown at once it would stand empty for most of a second, and white
             // for its first frames: Windows shows it before it can be given a colour.
-            let mut window = WebviewWindowBuilder::from_config(app, config)?
+            let mut config = config.clone();
+            let seen = old_place.filter(|place| is_on_a_screen(app, place));
+            if let Some(place) = &seen {
+                config.url = WebviewUrl::App(place.path.trim_start_matches('/').into());
+            }
+            if is_hidden {
+                // Installed from the tray: nobody sees it. The page is there when the window is opened.
+                APPEARED.store(true, Ordering::Relaxed);
+                app.state::<AppState>().set_hidden(true);
+            }
+            let mut window = WebviewWindowBuilder::from_config(app, &config)?
                 .visible(false)
-                .on_page_load(|window, load| {
+                .on_page_load(move |window, load| {
                     if load.event() == PageLoadEvent::Finished {
+                        site::break_at(site::Point::Interface, &directory, &version);
                         appear(&window);
                     }
                 });
+            if let Some(place) = &seen {
+                window = window.maximized(place.is_maximized && !is_hidden);
+            }
+            if is_hidden {
+                window = window.focused(false);
+            }
             if let Some(dir) = app.state::<AppState>().webview_dir() {
                 window = window.data_directory(dir.to_path_buf());
             }
@@ -82,6 +131,12 @@ pub fn run() {
                     // Behind the page, should a frame of it be late. Best effort.
                     let light = window.theme().is_ok_and(|theme| theme == Theme::Light);
                     let _ = window.set_background_color(Some(launch_colour(light)));
+                    if let Some(place) = &seen
+                        && !place.is_maximized
+                    {
+                        let _ = window.set_size(PhysicalSize::new(place.width, place.height));
+                        let _ = window.set_position(PhysicalPosition::new(place.x, place.y));
+                    }
                     let late = window.clone();
                     thread::spawn(move || {
                         thread::sleep(LATEST_WINDOW);
@@ -116,6 +171,11 @@ pub fn run() {
                 // The app works without it.
                 eprintln!("tray: {error}");
             }
+            if is_hidden && !tray::is_shown(app.handle()) {
+                // Without an icon a hidden window would be lost.
+                focus_main(app.handle());
+            }
+            prove(app.handle(), is_hidden);
             let handle = app.handle().clone();
             thread::spawn(move || handle.state::<AppState>().maintain());
             let handle = app.handle().clone();
@@ -125,7 +185,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(commands::handler())
-        .build(tauri::generate_context!());
+        .build(context);
     match result {
         Ok(app) => app.run(|app, event| match event {
             RunEvent::WindowEvent {
@@ -135,14 +195,20 @@ pub fn run() {
                 // Without its data it is of no use in the tray, and only a new process or "Try again" helps.
                 let state = app.state::<AppState>();
                 let keeps_running = state.keeps_running() && state.data().is_ok();
+                let updates = state.updates().clone();
                 // Otherwise the only window goes, and with it the app. Quit in the tray does not come through here.
                 if hides(is_test_window(), tray::is_shown(app), keeps_running) {
                     api.prevent_close();
                     hide(app);
+                } else if updates.holds_quit() {
+                    // It ends by itself, once the update is under way or cannot be installed.
+                    api.prevent_close();
+                    thread::spawn(move || updates.quit());
                 }
             }
             RunEvent::Exit => {
                 if let Some(state) = app.try_state::<AppState>() {
+                    state.updates().ended();
                     state.reminders().finish(&state);
                     state.close();
                 }
@@ -151,6 +217,39 @@ pub fn run() {
         }),
         Err(error) => fail_to_start(&error),
     }
+}
+
+/// Whether today's page is drawn and the launch screen has left (`lib/shell/launch.ts`).
+const USABLE: &str = "(() => { const launch = document.getElementById('launch'); \
+    return !!document.querySelector('.app') && (!launch || launch.classList.contains('leaving')); })()";
+
+/// Its page was usable at least once.
+static PROVED: AtomicBool = AtomicBool::new(false);
+
+/// Tells the updates when this start has worked, so that it does not count as a crash (UPDATES §5.7).
+fn prove(app: &AppHandle, is_hidden: bool) {
+    if !app.state::<AppState>().updates().has_marks() {
+        return;
+    }
+    let app = app.clone();
+    thread::spawn(move || {
+        if is_hidden {
+            // No window is needed: the data, the icon, the reminders, and one minute.
+            thread::sleep(Duration::from_secs(60));
+            let state = app.state::<AppState>();
+            if state.data().is_ok() && tray::is_shown(&app) {
+                state.updates().healthy();
+            }
+            return;
+        }
+        while !PROVED.load(Ordering::Relaxed) {
+            thread::sleep(Duration::from_secs(1));
+            if watch::says(&app, USABLE) {
+                PROVED.store(true, Ordering::Relaxed);
+                app.state::<AppState>().updates().healthy();
+            }
+        }
+    });
 }
 
 /// A window of an automated run (`TABULA_WINDOW_AT`): it must never come forward or open a dialog.
@@ -217,6 +316,20 @@ fn place(at: WindowAt, screens: &[Screen]) -> Option<(f64, f64)> {
     }
 }
 
+/// Whether the window can be opened again where it was: a screen may be gone.
+fn is_on_a_screen(app: &App, place: &updates::Place) -> bool {
+    let is_inside = |at: i32, from: i32, length: u32| {
+        (0..i64::from(length)).contains(&(i64::from(at) - i64::from(from)))
+    };
+    // The middle of the title bar.
+    let x = place.x.saturating_add_unsigned(place.width / 2);
+    let y = place.y.saturating_add(20);
+    screens(app).iter().any(|screen| {
+        is_inside(x, screen.position.x, screen.size.width)
+            && is_inside(y, screen.position.y, screen.size.height)
+    })
+}
+
 /// Whether closing the window only hides it. Never in a test run: a hidden copy would stay behind.
 fn hides(is_test: bool, has_tray: bool, keeps_running: bool) -> bool {
     !is_test && has_tray && keeps_running
@@ -276,6 +389,18 @@ fn open(app: &AppHandle, view: Option<&str>) {
 }
 
 fn focus_main(app: &AppHandle) {
+    let updates = app
+        .try_state::<AppState>()
+        .map(|state| state.updates().clone());
+    if let Some(updates) = updates {
+        updates.window_opened();
+        let was_closed = app.state::<AppState>().hidden_for().is_some();
+        if updates.has_marks() && was_closed && !PROVED.load(Ordering::Relaxed) {
+            // After a start without a window its page proves itself only now.
+            updates.opening();
+            prove(app, false);
+        }
+    }
     if !is_test_window()
         && let Some(window) = app.get_webview_window(MAIN)
     {

@@ -3,71 +3,86 @@ import type { PreparedResult } from "../bindings/PreparedResult";
 import type { UpdatePrepare } from "../bindings/UpdatePrepare";
 import type { UpdateState } from "../bindings/UpdateState";
 
-/** `isLate`: the back-end was told "unsaved" already, because it does not wait longer. */
-export type Question = { token: number; reason: "restart" | "quit"; isLate: boolean };
+export type Question = Pick<UpdatePrepare, "token" | "reason">;
 type Ways = {
-  /** The forms that hold something unsaved. */
+  /** What is not saved: forms, and editors that could not save. */
   drafts: () => object[];
+  /** Resolves when the editors have saved, at the latest after so many milliseconds. */
+  settled: (limit: number) => Promise<unknown>;
   answer: (token: number, result: PreparedResult) => void;
-  restart: () => Promise<UpdateState | undefined>;
-  quit: () => void;
-  /** The question opens, changes, or goes. */
+  /** The question opens or goes. */
   ask: (question?: Question) => void;
+  /** Nothing more can be written, or it can again. Resolves when the page shows it. */
+  lock: (isLocked: boolean) => Promise<unknown>;
 };
 
-/** How long a choice to give up a form waits for the request it was made for. */
-const FORGET = 2_000;
+/** For the editors when nobody else sets a limit. */
+const SAVES = 10_000;
 
 export class Preparation {
   #ways: Ways;
   #question?: Question;
-  /** "Don't save": these forms, for the one request that follows at once. */
-  #givenUp?: Set<object>;
-  #forgets?: ReturnType<typeof setTimeout>;
+  /** The request that is being worked on. Undefined: the back-end no longer waits. */
+  #token?: number;
+  /** Of the newest state that was heard. */
+  #revision = 0;
 
   constructor(ways: Ways) {
     this.#ways = ways;
-  }
-  get isAsking() {
-    return !!this.#question;
   }
   #ask(question?: Question) {
     this.#question = question;
     this.#ways.ask(question);
   }
-  #forget() {
-    clearTimeout(this.#forgets);
-    this.#givenUp = undefined;
+  /**
+   * Input stops first, which also ends what an input method is composing; then the editors save; only then it is known what is
+   * unsaved. From "ready" on the back-end closes everything, which takes some seconds: what was typed then would go with the window.
+   * Gives whether that was the answer. Otherwise the page is in the student's hands again.
+   */
+  async #close(token: number, limit: number, givenUp: object[] = []) {
+    this.#token = token;
+    await this.#ways.lock(true);
+    await this.#ways.settled(limit);
+    if (this.#token !== token) return true; // given up meanwhile, and unlocked by `now`
+    if (this.#ways.drafts().every((draft) => givenUp.includes(draft))) {
+      this.#ways.answer(token, "ready");
+      return true;
+    }
+    await this.#ways.lock(false);
+    return this.#token !== token;
   }
 
-  /** `left`: milliseconds until the back-end stops waiting. */
-  asked({ token, reason }: Pick<UpdatePrepare, "token" | "reason">, left: number) {
-    const givenUp = this.#givenUp;
-    this.#forget();
-    if (this.#ways.drafts().every((form) => givenUp?.has(form))) return this.#ways.answer(token, "ready");
+  /** `left`: milliseconds until the back-end stops waiting for an answer. */
+  async asked({ token, reason }: Question, left = SAVES) {
+    if (this.#question) this.#ask();
+    // One second for the way of the answer.
+    if (await this.#close(token, left - 1_000)) return;
     // Nobody is at the window to answer.
     if (reason === "tray") return this.#ways.answer(token, "unsaved");
-    this.#ask({ token, reason, isLate: false });
-    setTimeout(() => {
-      if (this.#question?.token !== token || this.#question.isLate) return;
-      this.#ask({ token, reason, isLate: true });
-      this.#ways.answer(token, "unsaved");
-    }, Math.max(0, left - 1_000));
+    this.#ask({ token, reason });
+    // The back-end now waits for the student, and brings the window if it is closed.
+    this.#ways.answer(token, "asking");
   }
 
   /** "keep": go on writing. "drop": give up what is open now. "saved": nothing is unsaved any more. */
   async choose(choice: "keep" | "drop" | "saved") {
     const question = this.#question;
     if (!question) return;
+    const givenUp = choice === "drop" ? this.#ways.drafts() : [];
     this.#ask();
-    if (!question.isLate) return this.#ways.answer(question.token, choice === "keep" ? "cancelled" : "ready");
-    if (choice === "keep") return;
-    if (choice === "drop") {
-      this.#givenUp = new Set(this.#ways.drafts());
-      this.#forgets = setTimeout(() => this.#forget(), FORGET);
-    }
-    // What the student wanted: an app that starts again, or one that is closed.
-    if (question.reason === "quit") return this.#ways.quit();
-    if ((await this.#ways.restart()) !== "preparing") this.#forget();
+    if (choice === "keep" || !(await this.#close(question.token, SAVES, givenUp))) this.#ways.answer(question.token, "cancelled");
+  }
+
+  /**
+   * The state of the back-end, as soon as it is known: any other than "preparing" ends the preparation. States can arrive in the
+   * wrong order, and one from before the preparation must not end it. Without `revision` it is a failure of our own.
+   */
+  now(state: UpdateState, revision = this.#revision) {
+    if (revision < this.#revision) return;
+    this.#revision = revision;
+    if (state === "preparing") return;
+    this.#token = undefined;
+    if (this.#question) this.#ask();
+    void this.#ways.lock(false);
   }
 }

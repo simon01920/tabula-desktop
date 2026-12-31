@@ -279,16 +279,18 @@ Reminders already handed to the system appear also in the few seconds without th
 | 3 Come to rest | no new writes; wait up to 10 s for a running save, sync round, import, export or backup. If it does not end: stop, error `busy`, the update keeps waiting |
 | 4 Look once more | manifest with the 3 s limit; offline is no obstacle, except for a version from a channel the student has left (V, built in step 1). Withdrawn → delete and stop. Verify the file again |
 | 5 Back up | the verified backup "before update to X" of RECOVERY §2. If it fails: no update |
-| 6 Remember the place | window position, open page, scroll position |
+| 6 Remember the place | window position and size, whether it was maximised, and the open page. The scroll position is not restored |
 | 7 Close | tray and reminders finish as on a normal quit, then the store closes. **On Windows the app does this itself before calling the installer**, because the plugin ends the process at once and the normal exit events do not run (V [3]) |
 | 8 Mark and install | write the mark "installing" (from, to, time, occasion). On Windows, for Restart and tray: start the guard (below) and wait until it answers. Start the installer. If Windows refuses, the call returns with an error (V [3]): open the store again, error `installer` |
 | 9 macOS | swap the bundle, then `request_restart`, not `restart`: only the first is sure to deliver the exit events (V [17]) |
+
+**The page while Tabula closes** (V, built in step 3). Input stops first: the field is left, which ends a composition, and the page and every open dialog are `inert`. Then registered editors are waited for, at most until one second before the deadline. Only then the page asks what is unsaved and answers `ready`. If the installation does not take place, the page and the focus come back. An editor joins with `register` in `updates/drafts.ts`. Contract for the notes editor: When the preparation begins, and before `drafts()` is asked, the editor ends a running composition, closes its batch and waits for Rust to acknowledge every batch; until then, or if one fails, it reports itself in `drafts()`, so that `ready` is never sent. From the moment `updates.isLeaving` becomes true until it is false again the editor is not editable and accepts no change from any source (keys, input method, paste, drop, timers, remote changes), and afterwards it is editable again with the same selection.
 
 **The guard: Tabula must come back (P, Windows).** The installer starts the app again only when it succeeds (V [18]). After a failure Tabula would stay closed, and reminders would end with the last ones handed to the system. So before the installer starts, the app copies its own program file to `updates/` and runs it as a guard. The installer does not touch that copy, because it closes only the program in the installation folder (V [18]).
 
 1. The guard waits until a running Tabula holds the instance lock (5.7). Then it ends. Its file is deleted at the next healthy start.
 2. Nobody holds it after 3 minutes, **and the installer is no longer running** (a slow one would close the program by force; the guard waits for its end, at most 10 minutes): it starts the installed program itself, which is normally the old version, hidden if the occasion was the tray. The mark then leads to error `installer`.
-3. That program does not start either: a system notice, "Tabula could not be updated. Please install it again.", which opens the download page.
+3. That program does not start either: a system dialog, "Tabula could not be updated. Please install it again.", whose button opens the download page. A dialog and not a notice, because nothing of Tabula runs any more and a notice could be missed.
 
 If the guard cannot be started, for example because security software stops it, a tray installation **does not take place**, and "Restart to update" says `blocked`. After a failure the tray tries again the next day; after two failures of one version it stops (state `manual`). On macOS no guard is needed for the swap: the app runs until it has succeeded, and goes on running if it fails.
 
@@ -305,6 +307,7 @@ If the guard cannot be started, for example because security software stops it, 
 | Silent or with progress | the updater mode is set to `basicUi`, which adds nothing by itself (V [3]). The app adds `/S` (silent) or `/P` (progress window), and `/R` to start again. `restart_after_install(false)` always, so old command-line arguments are **not** passed on | P, test 9 |
 | Program still running | the silent installer closes a running copy **by force** (V [18]). Step 7 makes sure nothing is left to lose | V, rule P |
 | App started during the installation | a copy that finds a mark "installing" younger than 3 minutes **and whose own version is not the mark's `to`** opens no store, sends the system notice "Tabula is being updated. Open it again in a moment." and ends at once. It counts as no failure. **The updated version itself (own version = `to`) is exempt:** it starts normally, whatever the age of the mark, and clears it when healthy. The old version started by the guard is exempt too | P |
+| Started as administrator | a Tabula with administrator rights **never downloads an update or starts an installer**, on no occasion, the recovery mode included. State `manual`, reason `administrator`: "Start Tabula normally to update.", with the download page. Reasons: the installer's file lies in a folder that ordinary programs of that user can write to, so one of them could gain these rights; and with another person's password the update would land in that person's folders. What was downloaded before waits for the next ordinary start. The app finds out by asking to open `HKLM\SOFTWARE` for writing; nothing is written. A test build may look away, because a hosted runner works as administrator (V, built in step 3). Where every program has these rights (user account control switched off, or Windows' built-in administrator account) the sentence cannot be followed: there the download page is the way, and the help must say so |
 | WebView2 | not touched by an update. `minimumWebview2Version` **must not be set**: it would start an update of the web view that asks for administrator rights (V, review) | V, rule P |
 | ARM64 | the installer runs in emulation, the app is native | V [15a] |
 
@@ -358,7 +361,7 @@ interface UpdateStatus {
   waitReason: null | "askFirst" | "metered";
   error: null | { code: UpdateError; retryAt: number | null;
                   neededBytes: number | null; freeBytes: number | null };
-  manualReason: null | "notWritable" | "repeatedFailure" | "keys";
+  manualReason: null | "notWritable" | "repeatedFailure" | "keys" | "administrator";
   lastCheckedAt: number | null;        // last manifest with a valid signature
   newestManifestAt: number | null;     // its sequence as a time
   checkedByHand: boolean;
@@ -400,7 +403,7 @@ A command in a state where it is not allowed changes nothing and answers with th
 | checking | downloading | R | newer, automatic on; `quiet` = true |
 | checking, available, downloading, failed, manual | idle, then checking | S | a change of channel (V, built in step 1) |
 | checking | failed / the state before | R | failure of a check by hand (`offline`, `server`, `clock`) / of a silent check |
-| checking | manual | R | `manualOnly`, no write access, two failed installations |
+| checking | manual | R | `manualOnly`, no write access, two failed installations, administrator rights (also at the start) |
 | available | downloading | S, R | `update_download`, `quiet` = false; or connection no longer metered, or automatic switched on |
 | downloading | ready | R | verified and stored |
 | downloading | failed | R | `offline` (tries again by itself, within the limits of the next row; a TLS error is not "offline"), `download` after three tries, `verification`, `diskSpace`. **With a verified version waiting: back to `ready` or `scheduled`**; an error is shown only if the student had asked (V, built in step 1) |
@@ -489,7 +492,7 @@ This code is kept small, uses nothing of the planner, and is covered by test 13 
 - **Popover** above the countdown, opened by a click on the foot line. Not a dialog: the page behind stays usable.
 - **Settings → Updates.**
 - **Banner** under the title bar, for security updates only.
-- **Never:** a window that opens by itself, a dialog, a system notification while the app runs, a sound, a taskbar badge. Exceptions: the small progress window of an installation at the next start (5.3), the notices of 5.3 and 5.4, and the recovery dialog (5.7).
+- **Never:** a window that opens by itself, a dialog, a system notification while the app runs, a sound, a taskbar badge. Exceptions: the small progress window of an installation at the next start (5.3), the notice of 5.4, the guard's dialog when Tabula cannot be brought back (5.3), and the recovery dialog (5.7).
 
 | State (5.6) | Foot | Popover | Buttons |
 |---|---|---|---|
@@ -534,7 +537,7 @@ After the update: a toast, once, 10 seconds, with the one action "What's new": "
 |---|---|
 | Foot line | a button with its full text as name ("Update ready, Tabula 1.4.0"); F6 to the sidebar, Tab, Enter; never colour or the dot alone |
 | Popover | focus starts on the popover itself, **not** on "Restart to update"; Tab moves inside; Esc closes and returns to the line |
-| Announcements | once, politely, when typing pauses: available, ready, scheduled, failed (offline only if the student started it), updated. Progress: start and end, never each percent |
+| Announcements | once, politely, when typing pauses: available, ready, scheduled, failed (offline only if the student started it), updated. Progress: start and end, never each percent. "Preparing the update" at once, when the page stops taking input |
 | Progress | `role="progressbar"` with values; with reduced motion the line moves in steps of 10 % |
 | Banner | reached first with F6; announced once, before other messages |
 | Toast | `role="status"`, F6 reaches it, Esc closes; longer while the pointer or focus is on it |
@@ -655,11 +658,11 @@ gh secret set MANIFEST_SIGNING_PRIVATE_KEY_PASSWORD --env release --repo simon01
 - macOS: prompts after an update of an ad-hoc signed app; its flag for metered connections.
 - Whether re-signing an artefact built with another key works in every case. The signature is a separate file, so it should (test 18).
 - SignPath's answer on the logo and the paid plans. **Apple's price (US$99 a year) was not confirmed by the review**; check it on Apple's page before deciding.
-- That security software leaves the guard of 5.3 alone.
+- That security software leaves the guard of 5.3 alone. **Open point:** a one-time task of the Windows task scheduler, under a fixed name, could start the **installed** program after four minutes and be deleted at the next healthy start. It needs no copied program and no waiting process, but creating tasks is watched too. The guard stays until both have been measured (review of step 3).
 - The time limit per download attempt (5.1) on real HTTPS, with and without antivirus web scanning.
 - The Windows ARM64 and macOS builds of step 1.
-- **Not yet built:** the test client for `http://127.0.0.1` under `dev-switches`. The code has it only under `cfg(test)`, so installed test builds cannot reach the local server yet (step 3).
-- Steps 2 to 5 of section 10 are not built.
+- **Built, never run:** installed test builds that talk to the server on `http://127.0.0.1`. With the feature `dev-switches` they read its address and keys from `update-site.json` in the app's data folder; a published build does not contain this. Only the workflow `update-install.yml` uses it, and it has not run yet.
+- Steps 4 and 5 of section 10 are not built.
 
 ## Sources (read 2026-12-30)
 
