@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
 import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
+import { Entrance } from "../src/lib/shell/entrance.ts";
 import { countdown, subjectsThatFit } from "../src/lib/shell/countdown.ts";
 import { daysBetween, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
 import { arrowTarget, bySeverity, bySubject, columns, dayCells, guessSubject, lanes, lessonIdOf, monthDays, textOn, weeksTo, workspaceMark } from "../src/lib/views/logic.ts";
@@ -118,6 +119,20 @@ test("absences counted overall: a subject once, without a limit, the most missed
   const course = (id: string, lessonType: string | null, count: number) => ({ subject: { id } as SubjectView, lessonType, count, allowance: 2, level: "exceeded" as const, difference: 1 });
   const all = bySubject([course("a", "lecture", 1), course("b", null, 2), course("a", "lab", 3)]);
   assert.deepEqual(all.map((item) => [item.subject?.id, item.lessonType, item.count, item.allowance, item.level]), [["a", null, 4, null, "noAllowance"], ["b", null, 2, null, "noAllowance"]]);
+});
+
+test("a new page comes in moving, but not in a hurry, not from the keyboard, and not for a tab", () => {
+  const url = (path: string) => new URL(path, "http://tauri.localhost");
+  const [a, b] = [url("/subject/a"), url("/subject/b")];
+  const entrance = new Entrance();
+  assert.equal(entrance.may(undefined, a, 0, false), false, "the start");
+  assert.equal(entrance.may(a, b, 1000, false), true);
+  assert.equal(entrance.may(b, a, 1249, false), false, "too soon");
+  assert.equal(entrance.may(a, b, 1498, false), false, "still in a hurry: counted from the last one, moving or not");
+  assert.equal(entrance.may(b, a, 1748, false), true, "after a pause");
+  assert.equal(entrance.may(a, b, 3000, true), false, "the keyboard");
+  assert.equal(entrance.may(url("/exams"), url("/exams?view=past"), 4000, false), false, "a tab");
+  assert.equal(entrance.may(url("/exams?view=past"), url("/exams?exam=1"), 5000, false), true, "an exam is a page");
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {
