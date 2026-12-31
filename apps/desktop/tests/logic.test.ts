@@ -235,6 +235,19 @@ test("the system language picks ours, else English", () => {
 test("every key the views use exists", () => {
   // Built keys: each family and the values it can take. A new family fails until it is listed.
   const families: Record<string, string> = {
+    "editor.save": "saved saving failed",
+    "editor.align": "left center right",
+    "editor.mark": "bold italic underline strike code superscript subscript clear",
+    "editor.colour": "text highlight none red orange yellow green blue purple gray",
+    "editor.kind": "homework exam flashcards text heading1 heading2 heading3 bullets numbers checklist quote callout toggle code table formula image file divider",
+    "editor.hint": "homework exam flashcards text heading1 heading2 heading3 bullets numbers checklist quote callout toggle code table formula image file divider",
+    "editor.slash": "none move insert close",
+    "editor.menu": "turnInto colour callout language flashcard above below up down link duplicate page delete",
+    "editor.callout": "note definition formula exam-tip warning",
+    "editor.tab": "insert format style info",
+    "editor.paper": "plain cream tint dark",
+    "editor.locked": "newer damaged unchecked incomplete deleted gone leaving unfit",
+    "editor.block": "newer unknown taskItem homeworkBlock image fileAttachment pageBreak cueBlock examLink flashcardBlock quizBlock mindMapBlock aiPageBlock audioBlock recordingBlock documentBlock inkBlock lessonChip pageChip",
     "exams.segment": "upcoming history",
     "grades.period": "term schoolYear all",
     "tasks.kind": "homework assignment todo study",

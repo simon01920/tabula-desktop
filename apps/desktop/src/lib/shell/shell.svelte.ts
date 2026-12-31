@@ -19,6 +19,8 @@ class Shell {
   day = $state.raw<{ readonly data?: Today; readonly error?: CommandError }>({});
   /** What the page puts into the inspector (see Details.svelte). Without it there is no inspector. */
   details = $state.raw<Snippet>();
+  /** What a page puts into the title bar (PageBar.svelte): where it is, in place of the search field, and its state at the right. */
+  bar = $state.raw<{ place: Snippet; state: Snippet }>();
   #sidebarDocked = $state(remembered("sidebar") !== "no");
   #inspectorDocked = $state(remembered("inspector") !== "no");
   /** An overlay belongs to a narrow window only, and starts closed. */

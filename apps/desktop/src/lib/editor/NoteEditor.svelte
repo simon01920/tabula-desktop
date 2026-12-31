@@ -1,0 +1,121 @@
+<script lang="ts">
+  import "katex/dist/katex.min.css";
+  import { Extension } from "@tiptap/core";
+  import Suggestion, { exitSuggestion } from "@tiptap/suggestion";
+  import { untrack } from "svelte";
+  import { langOf, t } from "../i18n/index.svelte";
+  import { planner } from "../views/planner.svelte";
+  import { whyNot } from "./actions.ts";
+  import BlockMenu from "./BlockMenu.svelte";
+  import { views } from "./cards.ts";
+  import "./editor.css";
+  import { createEditor } from "./editor.ts";
+  import FieldForm from "./FieldForm.svelte";
+  import Handle from "./Handle.svelte";
+  import HomeworkForm from "./HomeworkForm.svelte";
+  import type { Item } from "./insert.ts";
+  import type { Note } from "./note.svelte.ts";
+  import type { NoteSession } from "./session.ts";
+  import SlashMenu, { type Slash } from "./SlashMenu.svelte";
+
+  /** The text of the note, with its menus. The session is there before the editor: nothing is ever written into an empty document. */
+  let { note, session }: { note: Note; session: NoteSession } = $props();
+  let host = $state<HTMLElement>();
+  let handle = $state<Handle>();
+  let slash = $state.raw<Slash>();
+  let menu = $state<SlashMenu>();
+
+  const say = (key: string) => (planner.toast = { text: t(key), lang: langOf(key), isLong: true });
+  /** "/" at the start of a line or after a space (EDITOR §2.1); never while a word is being composed. */
+  const slashes = Extension.create({
+    name: "slash",
+    addProseMirrorPlugins() {
+      const { editor } = this;
+      return [
+        Suggestion<Item, Item>({
+          editor,
+          char: "/",
+          allow: ({ state }) => !editor.view.composing && !whyNot(state, "insert"),
+          command: ({ range, props }) => {
+            editor.chain().focus().deleteRange(range).run();
+            note.insert(props, true);
+          },
+          render: () => ({
+            onStart: ({ query, command, clientRect }) => (slash = { query, command, clientRect }),
+            onUpdate: ({ query, command, clientRect }) => (slash = { query, command, clientRect }),
+            onKeyDown: ({ event }) => !event.isComposing && (menu?.press(event.key) ?? false),
+            onExit: () => (slash = undefined),
+          }),
+        }),
+      ];
+    },
+  });
+
+  // Untracked: a changed title or star must not make a new editor, which would forget the caret and the history.
+  const mount = (element: HTMLElement) => untrack(() => {
+    const editor = createEditor(
+      session.doc,
+      {
+        words: t,
+        views: views(note.store),
+        onformula: note.formula,
+        page: note.page.id,
+        say,
+        quietly: session.quietly,
+        restructured: () => void session.flush(),
+        hint: () => t("editor.hint"),
+        homework: note.homework,
+        link: note.link,
+        // The student's last edit was not in this note: the planner has its own history.
+        undone: (isRedo) => void (isRedo ? planner.redo() : planner.undo()),
+      },
+      {
+        element,
+        extensions: [slashes],
+        editorProps: { attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
+        onTransaction: note.touch,
+        onFocus: note.touch,
+        onBlur: () => void session.flush(),
+        onContentError: ({ editor }) => note.stop({ isUnfit: true }, editor),
+      },
+    );
+    note.editor = editor;
+    if (note.stopped) note.stop({});
+    if (note.isFrozen) note.freeze(true);
+    return () => {
+      note.editor = undefined;
+      note.ask = undefined;
+      editor.destroy();
+    };
+  });
+  function contextMenu(event: MouseEvent) {
+    const { editor } = note;
+    if (!editor || note.locked || (event.target as Element).closest("input, textarea")) return;
+    event.preventDefault();
+    // From the keyboard it is about the caret.
+    const at = event.button === 2 ? editor.view.posAtCoords({ left: event.clientX, top: event.clientY }) : null;
+    handle?.open(at?.pos ?? editor.state.selection.from);
+  }
+  /** A link is opened by a command of the app, which does not exist yet; the web view must not go there itself. */
+  function guard(event: MouseEvent) {
+    if ((event.target as Element).closest("a[href]:not(.link)")) event.preventDefault();
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (the text inside has the keys) -->
+<div class="host" bind:this={host} oncontextmenu={contextMenu} onclick={guard} onauxclick={guard}>
+  <div {@attach mount}></div>
+  {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} />{/if}
+</div>
+{#if slash && note.editor}<SlashMenu bind:this={menu} {note} {slash} onclose={() => note.editor && exitSuggestion(note.editor.view)} />{/if}
+{#if note.ask}
+  {#key note.ask}
+    {#if note.ask.kind === "block"}<BlockMenu {note} ask={note.ask} />
+    {:else if note.ask.kind === "homework"}<HomeworkForm {note} ask={note.ask} />
+    {:else}<FieldForm {note} ask={note.ask} />{/if}
+  {/key}
+{/if}
+
+<style>
+  .host { position: relative; }
+</style>

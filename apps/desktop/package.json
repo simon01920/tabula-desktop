@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "repository": { "type": "git", "url": "https://github.com/simon01920/tabula-desktop.git", "directory": "apps/desktop" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simon01920/tabula-desktop.git",
+    "directory": "apps/desktop"
+  },
   "homepage": "https://github.com/simon01920/tabula-desktop",
   "type": "module",
   "scripts": {
@@ -14,7 +18,27 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.13.0"
+    "@tauri-apps/api": "2.13.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-code": "3.35.3",
+    "@tiptap/extension-code-block": "3.35.3",
+    "@tiptap/extension-collaboration": "3.35.3",
+    "@tiptap/extension-details": "3.35.3",
+    "@tiptap/extension-highlight": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-mathematics": "3.35.3",
+    "@tiptap/extension-subscript": "3.35.3",
+    "@tiptap/extension-superscript": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extension-text-align": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@tiptap/suggestion": "3.35.3",
+    "@tiptap/y-tiptap": "3.3.3",
+    "highlight.js": "11.11.1",
+    "katex": "0.18.10",
+    "lowlight": "3.3.0",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -25,6 +49,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-svelte": "3.24.1",
     "globals": "17.15.1",
+    "jsdom": "26.1.0",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "typescript": "6.0.3",

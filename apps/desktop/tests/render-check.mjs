@@ -219,6 +219,88 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, start, sleep }) => {
   console.log("ok languages");
 });
 
+// The note page, on the invented pages of lib/editor/trial.ts: it opens, is written in and says "Saved" only then; no size cuts it.
+withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, start, sleep }) => {
+  const type = async (text) => {
+    for (const key of text) {
+      const code = /^[a-z0-9]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0;
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key, windowsVirtualKeyCode: code });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key, windowsVirtualKeyCode: code });
+    }
+    await sleep(200);
+  };
+  const saved = async () => {
+    for (let i = 0; (await js(`document.querySelector("[data-saved]").dataset.saved`)) !== "saved" && i < 40; i++) await sleep(100);
+    return js(`document.querySelector("[data-saved]").dataset.saved`);
+  };
+  const text = `document.querySelector(".ProseMirror")`;
+  const focused = `document.activeElement === ${text}`;
+  for (const [width, height] of [[1440, 900], [1024, 640], [800, 600], [560, 640], [320, 480]]) {
+    await size(width, height);
+    await visit("/page/trial");
+    await shot(`note-${width}`);
+    const bar = await js(`(() => { const bar = document.querySelector("[role=toolbar]").getBoundingClientRect(), sheet = document.querySelector(".paper").getBoundingClientRect(); return bar.left >= sheet.left && bar.right <= sheet.right; })()`);
+    assert(bar, `the toolbar fits at ${width}`);
+  }
+  await size(1024, 640);
+  await visit("/page/every-block");
+  assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
+  assert.equal(await js(`trialNotes.noteHistory("every-block").then((all) => all.points.length)`), 0, "opening writes nothing");
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  await visit("/page/newer");
+  assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror, [contenteditable]").length, document.querySelectorAll("main [role=toolbar] button:not([aria-disabled])").length, document.querySelector(".note-text .card").innerText.split("\\n")]`), [0, 1, ["This block needs a newer version of Tabula", "This block is not."]]);
+  // From the title into the text, a block by its command, its menu, and out again: all by keyboard.
+  await visit("/page/empty");
+  await js(`document.querySelector("h1 textarea").focus()`);
+  await type("Tides");
+  await press("Enter");
+  assert(await js(focused), "Enter in the title leads into the text");
+  await type("/todo");
+  assert.equal(await js(`document.getElementById(${text}.getAttribute("aria-activedescendant"))?.innerText.split("\\n")[0]`), "Checklist");
+  await press("Enter");
+  await type("read");
+  assert.equal(await js(`${text}.querySelector("ul[data-type=taskList] p").textContent`), "read");
+  assert.equal(await saved(), "saved");
+  await js(`${text}.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
+  await sleep(300);
+  assert.equal(await js(`document.activeElement.innerText.trim()`), "Turn into");
+  await shot("note-menu");
+  await press("Escape");
+  assert(await js(focused), "Escape gives the focus back to the text");
+  await press("Escape");
+  await press("Tab");
+  assert(!(await js(focused)), "Escape, then Tab leaves the text");
+  // Text that could not be stored survives leaving the page, and the updater hears of it.
+  const drafts = `document.querySelectorAll("form[data-draft]").length`;
+  await js(`trialNotes.writeNote = async () => { throw {}; }; ${text}.focus()`);
+  await type("x");
+  await js(`document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(400);
+  assert.deepEqual(await js(`trialLeaving.settleNotes().then((isStored) => [isStored, ${drafts}])`), [false, 1]);
+  await js("history.back()");
+  await sleep(700);
+  assert.match(await js(`${text}.textContent`), /x/);
+  await js("delete trialNotes.writeNote");
+  assert.deepEqual(await js(`trialLeaving.settleNotes().then((isStored) => [isStored, ${drafts}])`), [true, 0]);
+  // The title bar belongs to the page: gone with it.
+  await js(`document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(400);
+  assert.equal(await js(`document.querySelectorAll("header .crumbs, header [data-saved]").length`), 0);
+  const failures = [];
+  for (const locale of ["sk", "de", "ja"]) {
+    await start(locale);
+    for (const width of [1440, 1024, 560]) {
+      await size(width, 640);
+      await visit("/page/trial");
+      const cut = await js(`[...document.querySelectorAll("header button, [role=toolbar] button, .chips > *, aside button")].filter((e) => e.clientWidth && !e.closest("[popover]") && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText.trim())`);
+      if (cut.length || (await js(sideways)) > 0) failures.push(`${locale} ${width}: ${cut.join(" | ")}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+  await start("en");
+  console.log("ok notes");
+});
+
 // What Today says at every instant, against tests/fixtures/scenarios.json; then every other view.
 for (const { name } of instants) {
   withApp(at(name), async ({ js, size, click, shot, button, more }) => {

@@ -1,0 +1,200 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { untrack } from "svelte";
+  import { exams, library, timetableWeek } from "../commands";
+  import type { Note } from "../editor/note.svelte.ts";
+  import NoteEditor from "../editor/NoteEditor.svelte";
+  import NotePanel from "../editor/NotePanel.svelte";
+  import { contentOf } from "../editor/editor.ts";
+  import { render } from "../editor/reader.ts";
+  import { blocks, foreign, schemaOf } from "../editor/schema.ts";
+  import { NoteSession, type Listener } from "../editor/session.ts";
+  import type { OpenedNote, Stored } from "../editor/store.ts";
+  import Toolbar from "../editor/Toolbar.svelte";
+  import { langOf, t } from "../i18n/index.svelte";
+  import Details from "../shell/Details.svelte";
+  import PageBar from "../shell/PageBar.svelte";
+  import { because } from "../ui/because";
+  import Button from "../ui/Button.svelte";
+  import Icon from "../ui/Icon.svelte";
+  import SubjectTile from "../ui/SubjectTile.svelte";
+  import { load } from "./load.svelte";
+  import { lessonIdOf } from "./logic";
+  import { dayText, periodText } from "./texts";
+
+  /**
+   * One note. `opened`: what storage said, unless the note has a session from before, with text that is not stored yet.
+   * `onreopen`: something came in that this build cannot edit, so the page has to be asked for again.
+   */
+  let { note, opened, onreopen }: { note: Note; opened?: Exclude<OpenedNote, { status: "notFound" }>; onreopen: () => void } = $props();
+  const { nodes, marks } = schemaOf(blocks({ words: t }));
+  // svelte-ignore state_referenced_locally (the page starts anew for another note)
+  const { store } = note;
+  const { session, content, reason } = begin();
+  function begin(): { session?: NoteSession; content?: Stored[]; reason?: string } {
+    const listener: Listener = {
+      onstate: (state) => {
+        note.text = state;
+        if (state === "saved" && note.stopped) note.stop({ stopped: undefined }); // the page was restored
+      },
+      onnews: async (news) => {
+        if (news.isRecovered) void note.lookForRecovered();
+        if (news.isReadOnly && (await note.session?.close())) onreopen();
+      },
+      onstop: (stopped) => note.stop({ stopped }),
+    };
+    if (note.session) {
+      note.session.listener = listener;
+      return { session: note.session };
+    }
+    if (!opened || opened.status === "closed") return { reason: "newer" };
+    if (opened.status === "readOnly") return { reason: opened.reason, content: (opened.note?.content as Stored[] | undefined) ?? [] };
+    const session = new NoteSession(store, note.page.id, opened, listener);
+    // Rust looks at the numbers of the format. Should it let something pass, an editor would delete it for everybody (EDITOR §8 H1).
+    const all = contentOf(session.doc);
+    if (!foreign(all, { nodes, marks })) return { session };
+    void session.close();
+    return { reason: "newer", content: all };
+  }
+  // svelte-ignore state_referenced_locally
+  [note.session, note.reason] = [session, reason];
+  // svelte-ignore state_referenced_locally
+  if (opened && opened.status !== "closed" && opened.recovered) void note.lookForRecovered();
+  const locked = $derived(note.locked);
+  const show = () => untrack(() => note.show());
+
+  const all = load(library, 60_000);
+  const subject = $derived(all.data?.subjects.find((item) => item.subject.id === note.page.subjectId)?.subject);
+  const day = $derived(note.page.lesson?.date);
+  const week = load(async () => (day ? (await timetableWeek(day)).week?.days.find((item) => item.date === day)?.lessons : undefined), 60_000);
+  const lesson = $derived(week.data?.find((item) => lessonIdOf(item.id) === note.page.lesson?.lessonId));
+  const coming = load(() => exams(), 60_000);
+  const exam = $derived(note.page.examId && coming.data ? [coming.data.next, ...[...coming.data.periods, ...coming.data.weeks].flatMap((group) => group.exams), ...coming.data.history].find((item) => item?.id === note.page.examId) ?? undefined : undefined);
+  const soon = $derived(t("editor.soon"));
+
+  const rename = (event: Event & { currentTarget: HTMLTextAreaElement }) => note.rename(event.currentTarget.value.replace(/\s*\n\s*/g, " "));
+  function fromTitle(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
+    if (event.isComposing) return;
+    const isLast = event.currentTarget.selectionStart === event.currentTarget.value.length;
+    if (event.key !== "Enter" && !(event.key === "ArrowDown" && isLast)) return;
+    event.preventDefault();
+    note.editor?.commands.focus("start");
+  }
+
+  // How wide the text runs is a matter of this computer, not of the note (EDITOR §6).
+  let wide = $state(localStorage.getItem("note.wide") === "yes");
+  function widen(value: boolean) {
+    wide = value;
+    localStorage.setItem("note.wide", value ? "yes" : "no");
+  }
+  /** "Saving" at once, "Saved" when it has been quiet for a moment: between two words nothing flickers. */
+  let shown = $state<typeof note.saved>("saved");
+  $effect(() => {
+    const now = note.saved;
+    if (now !== "saved") return void (shown = now);
+    const quiet = setTimeout(() => (shown = "saved"), 500);
+    return () => clearTimeout(quiet);
+  });
+  const paper = $derived(["cream", "tint", "dark"].includes(note.page.paper ?? "") ? note.page.paper! : "plain");
+  const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, known: (name) => name in nodes })));
+  const title = $derived(note.page.title.trim() || t("editor.untitled"));
+</script>
+
+<svelte:head><title>{title} – Tabula</title></svelte:head>
+
+<PageBar>
+  {#snippet place()}
+    <nav class="crumbs" aria-label={t("editor.location")}>
+      {#if subject}<a href={resolve("/subject/[id]", { id: subject.id })}><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span></a><span class="slash" aria-hidden="true">/</span>{/if}
+      <span aria-current="page"><span class="cut">{title}</span></span>
+    </nav>
+  {/snippet}
+  {#snippet state()}
+    {#if session}
+      <span class={["state", { failed: shown === "failed" }]} data-saved={shown} role={shown === "failed" ? "alert" : undefined} data-tip={t(`editor.save.${shown}`)}><Icon name={shown === "failed" ? "warning" : shown === "saving" ? "change" : "check"} /><span lang={langOf(`editor.save.${shown}`)}>{t(`editor.save.${shown}`)}</span></span>
+      <Button kind="icon" icon="star" label={t(note.page.isStarred ? "editor.unstar" : "editor.star")} lang={langOf("editor.star")} aria-pressed={note.page.isStarred} reason={locked && t(locked)} onclick={() => note.change({ isStarred: !note.page.isStarred })} />
+    {/if}
+  {/snippet}
+</PageBar>
+
+<div {@attach show} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
+  <div class="scroll">
+    <Toolbar {note} {locked} />
+    <article class={{ wide }}>
+      <!-- svelte-ignore a11y_missing_content (the field in it is the heading's text) -->
+      <h1 lang={note.page.spellLanguage ?? undefined}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
+      <div class="chips">
+        {#if subject}<button type="button" {...because(soon)} aria-label="{t('tasks.filter.title')}: {subject.name}"><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span><Icon name="down" size={14} /></button>{/if}
+        {#if note.page.lesson}<a href="{resolve('/timetable')}?date={note.page.lesson.date}{lesson ? `&lesson=${encodeURIComponent(lesson.id)}` : ''}"><Icon name="clock" /><span class="cut">{[dayText(note.page.lesson.date, undefined, { weekday: "short", day: "numeric", month: "short" }), lesson && periodText(lesson)].filter(Boolean).join(", ")}</span></a>{/if}
+        {#if exam}<a href="{resolve('/exams')}?exam={exam.id}"><Icon name="exams" /><span class="cut">{exam.title}, {dayText(exam.date, undefined, { day: "numeric", month: "short" })}</span></a>{/if}
+        <button type="button" class="add" {...because(soon)} lang={langOf("editor.link")}><Icon name="plus" />{t("editor.link")}</button>
+      </div>
+      {#if locked}<p class="notice" role="status" lang={langOf(locked)}><Icon name="info" /><span>{t(locked)}</span></p>{/if}
+      {#if note.recovered.length}
+        <section class="notice lost" aria-label={t("editor.recovered")}>
+          <Icon name="info" />
+          <div class="grow">
+            <strong lang={langOf("editor.recovered")}>{t("editor.recovered")}</strong>
+            <p lang={langOf("editor.recovered.text")}>{t("editor.recovered.text")}</p>
+            {#each note.recovered as item (item.number)}
+              <div class="found">
+                <span class="grow">{item.text || (nodes[item.block] ? t(`editor.block.${item.block}`) : item.context)}{#if item.isIncomplete}<small lang={langOf("editor.recovered.incomplete")}>{t("editor.recovered.incomplete")}</small>{/if}</span>
+                {#if !locked}<Button lang={langOf("editor.recovered.insert")} onclick={() => note.bringBack(item)}>{t("editor.recovered.insert")}</Button>
+                <Button kind="quiet" lang={langOf("editor.recovered.dismiss")} onclick={() => note.settleText(item, false)}>{t("editor.recovered.dismiss")}</Button>{/if}
+              </div>
+            {/each}
+          </div>
+        </section>
+      {/if}
+      {#if session}<NoteEditor {note} {session} />{:else}<div class="note-text read" lang={note.page.spellLanguage ?? undefined} {@attach read}></div>{/if}
+    </article>
+  </div>
+</div>
+
+<Details><NotePanel {note} {subject} {exam} {wide} onwide={widen} {locked} /></Details>
+
+<style>
+  .crumbs { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; width: 100%; }
+  .crumbs a, .crumbs [aria-current] { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border-radius: 14px; min-width: 0; }
+  .crumbs a:hover { background: var(--hover); }
+  .slash { color: var(--pencil); }
+  .state { display: flex; align-items: center; gap: 5px; margin-right: 8px; font-size: 13px; color: var(--pencil); white-space: nowrap; }
+  .failed { color: var(--red); font-weight: 600; }
+  @media (max-width: 1179px) { .state:not(.failed) span { display: none; } }
+  @media (max-width: 599px) { .crumbs a span, .slash { display: none; } }
+
+  /* The frame's own scroller keeps 8 px free at the right. */
+  .paper { height: calc(100% - 12px); margin: 0 6px 12px 4px; border-radius: 26px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), var(--panel); overflow: hidden; color: var(--text); }
+  .cream { background: var(--cream); }
+  .tint { background: color-mix(in srgb, var(--s) 17%, var(--card)); }
+  .dark { background: color-mix(in srgb, var(--s) 26%, #0c0c10); }
+  /* As much at the left as the scrollbar takes at the right. */
+  .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding-left: 8px; }
+  .scroll::-webkit-scrollbar { width: 8px; }
+  .scroll::-webkit-scrollbar-thumb { border-radius: 4px; background: transparent; }
+  .scroll:hover::-webkit-scrollbar-thumb { background: var(--line2); }
+  article { max-width: 704px; margin: 0 auto; padding: 24px 32px 0; }
+  .wide { max-width: none; padding-inline: 64px; }
+  h1 { padding-bottom: 12px; }
+  textarea { display: block; width: 100%; padding: 0; border: 0; outline: 0; background: none; color: inherit; resize: none; overflow: hidden; field-sizing: content; font: 700 36px/1.2 var(--sans); letter-spacing: -0.035em; caret-color: var(--ink); }
+  textarea::placeholder { color: var(--pencil); opacity: 1; }
+  textarea:focus-visible { outline: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding: 10px 0; border: solid var(--line); border-width: 1px 0; }
+  .chips > * { display: inline-flex; align-items: center; gap: 7px; height: 30px; max-width: 100%; padding: 0 12px 0 7px; border-radius: 9px; background: var(--nested); font-size: 13px; white-space: nowrap; }
+  .chips > :hover { background: var(--sel); }
+  .chips :global(svg) { color: var(--pencil); }
+  .chips .add { background: none; border: 1px dashed var(--line2); color: var(--pencil); }
+  .notice { display: flex; gap: 11px; margin-bottom: 14px; padding: 11px 15px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line2); }
+  .notice > :global(svg) { color: var(--ink); margin-top: 2px; }
+  .lost p { color: var(--pencil); font-size: 13px; }
+  .found { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  small { display: block; font-size: 12px; color: var(--pencil); }
+  @media (max-width: 1179px) {
+    .paper { height: calc(100% - 10px); margin: 0 2px 10px 2px; }
+    article, .wide { padding: 12px 54px 0; }
+    h1 { padding-bottom: 8px; }
+    textarea { font-size: 29px; }
+    .chips { margin-bottom: 8px; padding: 7px 0; }
+  }
+  @media (max-width: 599px) { article, .wide { padding: 12px 16px 0 28px; } .paper { border-radius: 18px; } }
+</style>

@@ -1,21 +1,22 @@
 # Desktop-only interface texts
 
-409 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+599 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
-| sk, cs | proposed, awaiting the owner's review |
-| de | **untranslated**: all 406 show the English text |
-| fr | **untranslated**: all 406 show the English text |
-| hu | **untranslated**: all 406 show the English text |
-| ja | **untranslated**: all 406 show the English text |
-| pl | **untranslated**: all 406 show the English text |
-| ro | **untranslated**: all 406 show the English text |
-| sr | **untranslated**: all 406 show the English text |
-| sr-Latn | **untranslated**: all 406 show the English text |
-| uk | **untranslated**: all 406 show the English text |
-| zh-Hans | **untranslated**: all 406 show the English text |
+| sk | proposed, awaiting the owner's review |
+| cs | proposed, awaiting the owner's review; the 185 texts of the note editor show the English text |
+| de | **untranslated**: all 596 show the English text |
+| fr | **untranslated**: all 596 show the English text |
+| hu | **untranslated**: all 596 show the English text |
+| ja | **untranslated**: all 596 show the English text |
+| pl | **untranslated**: all 596 show the English text |
+| ro | **untranslated**: all 596 show the English text |
+| sr | **untranslated**: all 596 show the English text |
+| sr-Latn | **untranslated**: all 596 show the English text |
+| uk | **untranslated**: all 596 show the English text |
+| zh-Hans | **untranslated**: all 596 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -449,6 +450,193 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update | Pripravuje sa aktualizácia |
 | `updates.head.manual` | Update by hand | Aktualizujte ručne |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. | Toto pripojenie môže byť spoplatnené, preto Tabula čaká na vás. |
+| `editor.toolbar` | Formatting | Formátovanie |
+| `editor.text` | Text of the page | Text stránky |
+| `editor.title` | Title | Názov |
+| `editor.untitled` | Untitled | Bez názvu |
+| `editor.location` | Location | Umiestnenie |
+| `editor.hint` | Type / for homework, tables and more | Napíš / pre úlohu, tabuľku a ďalšie |
+| `editor.soon` | Not in this version yet | V tejto verzii ešte nie je |
+| `editor.save.saved` | Saved | Uložené |
+| `editor.save.saving` | Saving… | Ukladá sa… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. | Neuložené. Tabula to skúša znova. |
+| `editor.star` | Add star | Pridať hviezdičku |
+| `editor.unstar` | Remove star | Odobrať hviezdičku |
+| `editor.homework` | Make homework | Vytvoriť úlohu |
+| `editor.homework.line` | %1$@, due %2$@ | %1$@, termín: %2$@ |
+| `editor.homework.open` | Open task | Otvoriť úlohu |
+| `editor.homework.gone` | Deleted task | Vymazaná úloha |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. | Blok je vymazaný. Úloha zostáva v Úlohách. |
+| `editor.link` | Link | Odkaz |
+| `editor.link.address` | Web or email address | Webová alebo e-mailová adresa |
+| `editor.link.remove` | Remove link | Odstrániť odkaz |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. | Odkaz môže viesť len na zabezpečenú webovú adresu (https) alebo e-mail. |
+| `editor.link.long` | This address is too long to be stored. | Táto adresa je príliš dlhá na uloženie. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. | Toto je na jedno vloženie priveľa. Vlož to po menších častiach alebo na novú stránku. |
+| `editor.formula.source` | Formula in LaTeX | Vzorec v zápise LaTeX |
+| `editor.formula.inline` | In the line of text | V riadku textu |
+| `editor.formula.empty` | Write a formula first. | Najprv napíš vzorec. |
+| `editor.style` | Text style | Štýl textu |
+| `editor.style.mixed` | Mixed | Rôzne |
+| `editor.lists` | List | Zoznam |
+| `editor.indent` | Indent | Zväčšiť odsadenie |
+| `editor.outdent` | Outdent | Zmenšiť odsadenie |
+| `editor.align.left` | Align left | Zarovnať vľavo |
+| `editor.align.center` | Centre | Zarovnať na stred |
+| `editor.align.right` | Align right | Zarovnať vpravo |
+| `editor.mark.bold` | Bold | Tučné |
+| `editor.mark.italic` | Italic | Kurzíva |
+| `editor.mark.underline` | Underline | Podčiarknuté |
+| `editor.mark.strike` | Strikethrough | Prečiarknuté |
+| `editor.mark.code` | Inline code | Kód v riadku |
+| `editor.mark.superscript` | Superscript | Horný index |
+| `editor.mark.subscript` | Subscript | Dolný index |
+| `editor.mark.clear` | Clear formatting | Vymazať formátovanie |
+| `editor.colour.text` | Text colour | Farba textu |
+| `editor.colour.highlight` | Highlight | Zvýraznenie |
+| `editor.colour.none` | None | Žiadna |
+| `editor.colour.red` | Red | Červená |
+| `editor.colour.orange` | Orange | Oranžová |
+| `editor.colour.yellow` | Yellow | Žltá |
+| `editor.colour.green` | Green | Zelená |
+| `editor.colour.blue` | Blue | Modrá |
+| `editor.colour.purple` | Purple | Fialová |
+| `editor.colour.gray` | Grey | Sivá |
+| `editor.kind.homework` | Homework | Domáca úloha |
+| `editor.kind.exam` | Exam | Skúška |
+| `editor.kind.flashcards` | Flashcards | Kartičky |
+| `editor.kind.heading1` | Heading 1 | Nadpis 1 |
+| `editor.kind.heading2` | Heading 2 | Nadpis 2 |
+| `editor.kind.heading3` | Heading 3 | Nadpis 3 |
+| `editor.kind.bullets` | Bulleted list | Odrážky |
+| `editor.kind.numbers` | Numbered list | Číslovaný zoznam |
+| `editor.kind.checklist` | Checklist | Kontrolný zoznam |
+| `editor.kind.quote` | Quote | Citát |
+| `editor.kind.callout` | Callout | Poznámka v rámčeku |
+| `editor.kind.toggle` | Toggle | Rozbaľovací text |
+| `editor.kind.code` | Code | Kód |
+| `editor.kind.table` | Table | Tabuľka |
+| `editor.kind.formula` | Formula | Vzorec |
+| `editor.kind.image` | Image | Obrázok |
+| `editor.kind.file` | File | Súbor |
+| `editor.kind.divider` | Divider | Oddeľovač |
+| `editor.hint.homework` | A task due next lesson | Úloha na ďalšiu hodinu |
+| `editor.hint.exam` | Link this page to an exam | Prepojiť stránku so skúškou |
+| `editor.hint.flashcards` | Questions to revise from | Otázky na opakovanie |
+| `editor.hint.text` | A plain paragraph | Obyčajný odsek |
+| `editor.hint.heading1` | Large section title | Veľký nadpis časti |
+| `editor.hint.heading2` | Smaller section title | Menší nadpis časti |
+| `editor.hint.heading3` | Smallest section title | Najmenší nadpis časti |
+| `editor.hint.bullets` | Simple points | Jednoduché body |
+| `editor.hint.numbers` | Steps in order | Kroky v poradí |
+| `editor.hint.checklist` | Points to tick off | Body na odškrtnutie |
+| `editor.hint.quote` | Somebody else's words | Cudzie slová |
+| `editor.hint.callout` | A note that stands out | Poznámka, ktorá vynikne |
+| `editor.hint.toggle` | Text that folds away | Text, ktorý sa dá zbaliť |
+| `editor.hint.code` | Lines of a program | Riadky programu |
+| `editor.hint.table` | Rows and columns | Riadky a stĺpce |
+| `editor.hint.formula` | Maths or chemistry in LaTeX | Matematika alebo chémia v zápise LaTeX |
+| `editor.hint.image` | A picture from this computer | Obrázok z tohto počítača |
+| `editor.hint.file` | Any file from this computer | Ľubovoľný súbor z tohto počítača |
+| `editor.hint.divider` | A line between parts | Čiara medzi časťami |
+| `editor.group.school` | School | Škola |
+| `editor.group.blocks` | Blocks | Bloky |
+| `editor.group.media` | Media and data | Médiá a dáta |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. | Zobrazí sa aj v Úlohách a pri hodine. |
+| `editor.slash` | Insert a block | Vložiť blok |
+| `editor.slash.none` | No block called “%@” | Žiadny blok „%@“ |
+| `editor.slash.move` | ↑↓ Move | ↑↓ Pohyb |
+| `editor.slash.insert` | Enter Insert | Enter Vložiť |
+| `editor.slash.close` | Esc Close | Esc Zavrieť |
+| `editor.handle.add` | Add a block below | Pridať blok pod |
+| `editor.handle.menu` | Move the block or open its menu | Presunúť blok alebo otvoriť jeho ponuku |
+| `editor.menu` | Block | Blok |
+| `editor.menu.turnInto` | Turn into | Zmeniť na |
+| `editor.menu.colour` | Colour | Farba |
+| `editor.menu.callout` | Kind of callout | Druh poznámky |
+| `editor.menu.language` | Language | Jazyk |
+| `editor.menu.flashcard` | Make flashcard | Vytvoriť kartičku |
+| `editor.menu.above` | Insert block above | Vložiť blok nad |
+| `editor.menu.below` | Insert block below | Vložiť blok pod |
+| `editor.menu.up` | Move up | Posunúť vyššie |
+| `editor.menu.down` | Move down | Posunúť nižšie |
+| `editor.menu.link` | Copy link to block | Kopírovať odkaz na blok |
+| `editor.menu.duplicate` | Duplicate | Duplikovať |
+| `editor.menu.page` | Move to another page | Presunúť na inú stránku |
+| `editor.menu.delete` | Delete | Vymazať |
+| `editor.language.none` | Plain text | Obyčajný text |
+| `editor.callout.note` | Note | Poznámka |
+| `editor.callout.definition` | Definition | Definícia |
+| `editor.callout.formula` | Formula | Vzorec |
+| `editor.callout.exam-tip` | Exam tip | Tip na skúšku |
+| `editor.callout.warning` | Warning | Pozor |
+| `editor.toggle.open` | Unfold | Rozbaliť |
+| `editor.toggle.close` | Fold | Zbaliť |
+| `editor.tab.insert` | Insert | Vložiť |
+| `editor.tab.format` | Format | Formát |
+| `editor.tab.style` | Style | Štýl |
+| `editor.insert.hint` | Click an item, or press Enter on it | Klikni na položku alebo na nej stlač Enter |
+| `editor.paper` | Paper | Papier |
+| `editor.paper.plain` | Plain | Obyčajný |
+| `editor.paper.cream` | Cream | Krémový |
+| `editor.paper.tint` | Subject tint | Farba predmetu |
+| `editor.paper.dark` | Dark | Tmavý |
+| `editor.width` | Page width | Šírka stránky |
+| `editor.width.reading` | Reading width | Šírka na čítanie |
+| `editor.width.full` | Full width | Celá šírka |
+| `editor.info.lesson` | Lesson | Hodina |
+| `editor.info.homework` | Homework from this page | Úlohy z tejto stránky |
+| `editor.info.outline` | On this page | Na tejto stránke |
+| `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
+| `editor.info.linked` | Linked from | Odkazujú sem |
+| `editor.focus` | Focus mode | Režim sústredenia |
+| `editor.why.code` | Not in a code block. | V bloku kódu sa to nedá. |
+| `editor.why.toggle` | Not in the title of a toggle. | V nadpise rozbaľovacieho textu sa to nedá. |
+| `editor.why.table` | Not inside a table. | V tabuľke sa to nedá. |
+| `editor.why.cells` | Not on several cells at once. | Na viacerých bunkách naraz sa to nedá. |
+| `editor.why.block` | Not on this block. | Na tomto bloku sa to nedá. |
+| `editor.why.list` | Only in a list, when there is a level to go to. | Len v zozname, keď je kam posunúť. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. | Obrázky a súbory sa do poznámky zatiaľ nedajú uložiť. |
+| `editor.why.undo` | Nothing to undo in this note. | V tejto poznámke nie je čo vrátiť. |
+| `editor.why.redo` | Nothing to redo in this note. | V tejto poznámke nie je čo zopakovať. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. | Táto stránka bola upravená v novšej verzii. Aktualizuj Tabulu, aby sa tu dala upravovať. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. | Časť tejto stránky sa nedala prečítať. Zobrazuje sa, čo sa dá; nič sa nedá zmeniť. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. | Táto stránka prišla zvonka a ešte nie je skontrolovaná. Dá sa čítať. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. | Časť tejto stránky ešte neprišla. Bude sa dať upravovať, keď dorazí. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. | Táto stránka je medzi nedávno vymazanými. Obnov ju, ak ju chceš upravovať. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. | Táto stránka sa už nedá meniť. Skopíruj si, čo si napísal naposledy, kým ju opustíš. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. | Tabula sa o chvíľu reštartuje kvôli aktualizácii. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. | Obsah tejto stránky do seba nezapadá, preto sa teraz nedá meniť. Nič sa nestratilo. |
+| `editor.recovered` | Recovered text | Obnovený text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. | Toto bolo napísané na jednom zariadení, kým sa blok na druhom presúval alebo spájal. |
+| `editor.recovered.incomplete` | May be incomplete | Môže byť neúplné |
+| `editor.recovered.insert` | Insert | Vložiť |
+| `editor.recovered.dismiss` | Dismiss | Zahodiť |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. | Vložilo sa všetko okrem kresby. Táto verzia Tabuly kresby kopírovať nevie. Originál zostal nezmenený. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. | Vložilo sa všetko okrem kresby. Táto verzia Tabuly nevie presunúť kresbu do inej poznámky. Ak ju chceš späť, vráť zmenu v prvej poznámke alebo otvor jej históriu. |
+| `editor.file.missing` | This file is not here yet. | Tento súbor tu zatiaľ nie je. |
+| `editor.file.elsewhere` | The file is not on this computer. | Súbor nie je v tomto počítači. |
+| `editor.file.failed` | The file could not be read. | Súbor sa nedal prečítať. |
+| `editor.file.again` | Try again | Skúsiť znova |
+| `editor.block.newer` | Made with a newer version | Vytvorené v novšej verzii |
+| `editor.block.unknown` | This block needs a newer version of Tabula | Tento blok potrebuje novšiu verziu Tabuly |
+| `editor.block.taskItem` | To-do | Úloha na odškrtnutie |
+| `editor.block.homeworkBlock` | Homework | Domáca úloha |
+| `editor.block.image` | Image | Obrázok |
+| `editor.block.fileAttachment` | File | Súbor |
+| `editor.block.pageBreak` | Page break | Zlom strany |
+| `editor.block.cueBlock` | Question and notes | Otázka a poznámky |
+| `editor.block.examLink` | Exam | Skúška |
+| `editor.block.flashcardBlock` | Flashcard | Kartička |
+| `editor.block.quizBlock` | Quiz | Kvíz |
+| `editor.block.mindMapBlock` | Mind map | Myšlienková mapa |
+| `editor.block.aiPageBlock` | Learning page | Učebná stránka |
+| `editor.block.audioBlock` | Audio | Zvuk |
+| `editor.block.recordingBlock` | Lesson recording | Záznam hodiny |
+| `editor.block.documentBlock` | Document | Dokument |
+| `editor.block.inkBlock` | Drawing | Kresba |
+| `editor.block.lessonChip` | Lesson | Hodina |
+| `editor.block.pageChip` | Page link | Odkaz na stránku |
 
 ## cs (awaiting review)
 
@@ -1271,6 +1459,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## fr (untranslated)
 
@@ -1682,6 +2060,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## hu (untranslated)
 
@@ -2093,6 +2661,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## ja (untranslated)
 
@@ -2504,6 +3262,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## pl (untranslated)
 
@@ -2915,6 +3863,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## ro (untranslated)
 
@@ -3326,6 +4464,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## sr (untranslated)
 
@@ -3737,6 +5065,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## sr-Latn (untranslated)
 
@@ -4148,6 +5666,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## uk (untranslated)
 
@@ -4559,6 +6267,196 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
 
 ## zh-Hans (untranslated)
 
@@ -4970,3 +6868,396 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
+
+## sk (untranslated)
+
+| Key | English |
+|---|---|
+| `editor.kind.text` | Text |
+| `editor.group.text` | Text |
+| `editor.tab.info` | Info |
+
+## cs (untranslated)
+
+| Key | English |
+|---|---|
+| `editor.toolbar` | Formatting |
+| `editor.text` | Text of the page |
+| `editor.title` | Title |
+| `editor.untitled` | Untitled |
+| `editor.location` | Location |
+| `editor.hint` | Type / for homework, tables and more |
+| `editor.soon` | Not in this version yet |
+| `editor.save.saved` | Saved |
+| `editor.save.saving` | Saving… |
+| `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.star` | Add star |
+| `editor.unstar` | Remove star |
+| `editor.homework` | Make homework |
+| `editor.homework.line` | %1$@, due %2$@ |
+| `editor.homework.open` | Open task |
+| `editor.homework.gone` | Deleted task |
+| `editor.homework.kept` | Block deleted. The task stays in Tasks. |
+| `editor.link` | Link |
+| `editor.link.address` | Web or email address |
+| `editor.link.remove` | Remove link |
+| `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
+| `editor.link.long` | This address is too long to be stored. |
+| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.formula.source` | Formula in LaTeX |
+| `editor.formula.inline` | In the line of text |
+| `editor.formula.empty` | Write a formula first. |
+| `editor.style` | Text style |
+| `editor.style.mixed` | Mixed |
+| `editor.lists` | List |
+| `editor.indent` | Indent |
+| `editor.outdent` | Outdent |
+| `editor.align.left` | Align left |
+| `editor.align.center` | Centre |
+| `editor.align.right` | Align right |
+| `editor.mark.bold` | Bold |
+| `editor.mark.italic` | Italic |
+| `editor.mark.underline` | Underline |
+| `editor.mark.strike` | Strikethrough |
+| `editor.mark.code` | Inline code |
+| `editor.mark.superscript` | Superscript |
+| `editor.mark.subscript` | Subscript |
+| `editor.mark.clear` | Clear formatting |
+| `editor.colour.text` | Text colour |
+| `editor.colour.highlight` | Highlight |
+| `editor.colour.none` | None |
+| `editor.colour.red` | Red |
+| `editor.colour.orange` | Orange |
+| `editor.colour.yellow` | Yellow |
+| `editor.colour.green` | Green |
+| `editor.colour.blue` | Blue |
+| `editor.colour.purple` | Purple |
+| `editor.colour.gray` | Grey |
+| `editor.kind.homework` | Homework |
+| `editor.kind.exam` | Exam |
+| `editor.kind.flashcards` | Flashcards |
+| `editor.kind.text` | Text |
+| `editor.kind.heading1` | Heading 1 |
+| `editor.kind.heading2` | Heading 2 |
+| `editor.kind.heading3` | Heading 3 |
+| `editor.kind.bullets` | Bulleted list |
+| `editor.kind.numbers` | Numbered list |
+| `editor.kind.checklist` | Checklist |
+| `editor.kind.quote` | Quote |
+| `editor.kind.callout` | Callout |
+| `editor.kind.toggle` | Toggle |
+| `editor.kind.code` | Code |
+| `editor.kind.table` | Table |
+| `editor.kind.formula` | Formula |
+| `editor.kind.image` | Image |
+| `editor.kind.file` | File |
+| `editor.kind.divider` | Divider |
+| `editor.hint.homework` | A task due next lesson |
+| `editor.hint.exam` | Link this page to an exam |
+| `editor.hint.flashcards` | Questions to revise from |
+| `editor.hint.text` | A plain paragraph |
+| `editor.hint.heading1` | Large section title |
+| `editor.hint.heading2` | Smaller section title |
+| `editor.hint.heading3` | Smallest section title |
+| `editor.hint.bullets` | Simple points |
+| `editor.hint.numbers` | Steps in order |
+| `editor.hint.checklist` | Points to tick off |
+| `editor.hint.quote` | Somebody else's words |
+| `editor.hint.callout` | A note that stands out |
+| `editor.hint.toggle` | Text that folds away |
+| `editor.hint.code` | Lines of a program |
+| `editor.hint.table` | Rows and columns |
+| `editor.hint.formula` | Maths or chemistry in LaTeX |
+| `editor.hint.image` | A picture from this computer |
+| `editor.hint.file` | Any file from this computer |
+| `editor.hint.divider` | A line between parts |
+| `editor.group.school` | School |
+| `editor.group.blocks` | Blocks |
+| `editor.group.text` | Text |
+| `editor.group.media` | Media and data |
+| `editor.preview.homework` | Also shows in Tasks and on the lesson. |
+| `editor.slash` | Insert a block |
+| `editor.slash.none` | No block called “%@” |
+| `editor.slash.move` | ↑↓ Move |
+| `editor.slash.insert` | Enter Insert |
+| `editor.slash.close` | Esc Close |
+| `editor.handle.add` | Add a block below |
+| `editor.handle.menu` | Move the block or open its menu |
+| `editor.menu` | Block |
+| `editor.menu.turnInto` | Turn into |
+| `editor.menu.colour` | Colour |
+| `editor.menu.callout` | Kind of callout |
+| `editor.menu.language` | Language |
+| `editor.menu.flashcard` | Make flashcard |
+| `editor.menu.above` | Insert block above |
+| `editor.menu.below` | Insert block below |
+| `editor.menu.up` | Move up |
+| `editor.menu.down` | Move down |
+| `editor.menu.link` | Copy link to block |
+| `editor.menu.duplicate` | Duplicate |
+| `editor.menu.page` | Move to another page |
+| `editor.menu.delete` | Delete |
+| `editor.language.none` | Plain text |
+| `editor.callout.note` | Note |
+| `editor.callout.definition` | Definition |
+| `editor.callout.formula` | Formula |
+| `editor.callout.exam-tip` | Exam tip |
+| `editor.callout.warning` | Warning |
+| `editor.toggle.open` | Unfold |
+| `editor.toggle.close` | Fold |
+| `editor.tab.insert` | Insert |
+| `editor.tab.format` | Format |
+| `editor.tab.style` | Style |
+| `editor.tab.info` | Info |
+| `editor.insert.hint` | Click an item, or press Enter on it |
+| `editor.paper` | Paper |
+| `editor.paper.plain` | Plain |
+| `editor.paper.cream` | Cream |
+| `editor.paper.tint` | Subject tint |
+| `editor.paper.dark` | Dark |
+| `editor.width` | Page width |
+| `editor.width.reading` | Reading width |
+| `editor.width.full` | Full width |
+| `editor.info.lesson` | Lesson |
+| `editor.info.homework` | Homework from this page |
+| `editor.info.outline` | On this page |
+| `editor.info.outline.none` | No headings yet. |
+| `editor.info.linked` | Linked from |
+| `editor.focus` | Focus mode |
+| `editor.why.code` | Not in a code block. |
+| `editor.why.toggle` | Not in the title of a toggle. |
+| `editor.why.table` | Not inside a table. |
+| `editor.why.cells` | Not on several cells at once. |
+| `editor.why.block` | Not on this block. |
+| `editor.why.list` | Only in a list, when there is a level to go to. |
+| `editor.why.files` | Pictures and files cannot be kept in a note yet. |
+| `editor.why.undo` | Nothing to undo in this note. |
+| `editor.why.redo` | Nothing to redo in this note. |
+| `editor.locked.newer` | This page was edited in a newer version. Update Tabula to edit it here. |
+| `editor.locked.damaged` | Part of this page could not be read. What can be read is shown; nothing can be changed. |
+| `editor.locked.unchecked` | This page came from outside and has not been checked yet. It can be read. |
+| `editor.locked.incomplete` | A part of this page has not arrived yet. It can be edited as soon as it is here. |
+| `editor.locked.deleted` | This page is in Recently deleted. Restore it to edit it. |
+| `editor.locked.gone` | This page can no longer be changed. Copy what you wrote last before you leave it. |
+| `editor.locked.leaving` | Tabula is about to restart for an update. |
+| `editor.locked.unfit` | This page has content that does not fit together, so it cannot be changed now. Nothing is lost. |
+| `editor.recovered` | Recovered text |
+| `editor.recovered.text` | This was written on one device while the block was moved or joined on another. |
+| `editor.recovered.incomplete` | May be incomplete |
+| `editor.recovered.insert` | Insert |
+| `editor.recovered.dismiss` | Dismiss |
+| `editor.ink.copy` | Everything was pasted except the drawing. This version of Tabula can't copy drawings. The original is unchanged. |
+| `editor.ink.cut` | Everything was pasted except the drawing. This version of Tabula can't move a drawing to another note. To get it back, undo in the first note or open its history. |
+| `editor.file.missing` | This file is not here yet. |
+| `editor.file.elsewhere` | The file is not on this computer. |
+| `editor.file.failed` | The file could not be read. |
+| `editor.file.again` | Try again |
+| `editor.block.newer` | Made with a newer version |
+| `editor.block.unknown` | This block needs a newer version of Tabula |
+| `editor.block.taskItem` | To-do |
+| `editor.block.homeworkBlock` | Homework |
+| `editor.block.image` | Image |
+| `editor.block.fileAttachment` | File |
+| `editor.block.pageBreak` | Page break |
+| `editor.block.cueBlock` | Question and notes |
+| `editor.block.examLink` | Exam |
+| `editor.block.flashcardBlock` | Flashcard |
+| `editor.block.quizBlock` | Quiz |
+| `editor.block.mindMapBlock` | Mind map |
+| `editor.block.aiPageBlock` | Learning page |
+| `editor.block.audioBlock` | Audio |
+| `editor.block.recordingBlock` | Lesson recording |
+| `editor.block.documentBlock` | Document |
+| `editor.block.inkBlock` | Drawing |
+| `editor.block.lessonChip` | Lesson |
+| `editor.block.pageChip` | Page link |
