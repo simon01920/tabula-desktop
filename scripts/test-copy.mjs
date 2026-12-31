@@ -3,7 +3,8 @@
 // nothing of it left behind. Why: docs/DEVELOPMENT.md, "Automated runs".
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { readFileSync, rmSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -82,6 +83,7 @@ export async function end(app) {
   }
   if (!isOver()) {
     console.log(`test copy ${app.pid} did not close within 10 s: killed`);
+    process.exitCode = 1; // a copy that had to be killed fails the run
     app.kill();
     assert(await over(5000), `test copy ${app.pid} is still running`);
   } else if (app.exitCode !== 0) console.log(`test copy ${app.pid} ended with code ${app.exitCode}`);
@@ -89,7 +91,8 @@ export async function end(app) {
   // The web view's processes hold their files a moment longer.
   for (const kind of ["fixture", "webview"]) {
     try {
-      rmSync(join(temporary, `tabula-${kind}-${app.pid}`), { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+      // Not rmSync: in Node 24.4 it gives up at once on a busy folder, whatever its retry options say.
+      await rm(join(temporary, `tabula-${kind}-${app.pid}`), { recursive: true, force: true, maxRetries: 30, retryDelay: 200 });
     } catch (error) {
       console.log(`left behind: ${error.message}`);
     }
