@@ -26,8 +26,8 @@ use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
-use crate::MAIN;
 use crate::state::AppState;
+use crate::{MAIN, tray};
 
 /// Between looks while all is well. Each one wakes the web view: at 5 s it doubled the app's idle CPU time.
 const LOOK: Duration = Duration::from_secs(30);
@@ -66,19 +66,27 @@ fn is_dead(look: Look, created: bool) -> bool {
 
 /// Asks the web view to run a script. The answer comes through the main loop.
 fn look(app: &AppHandle, wait: Duration) -> Look {
-    let Some(window) = app.get_webview_window(MAIN) else {
-        return Look::Failed;
-    };
+    match ask(app, "1", wait) {
+        Ok(value) if value == "1" => Look::Alive,
+        Err(Some(RecvTimeoutError::Timeout)) => Look::Silent,
+        _ => Look::Failed,
+    }
+}
+
+/// Whether the page answers `true`.
+pub fn says(app: &AppHandle, script: &str) -> bool {
+    ask(app, script, PAUSE).is_ok_and(|value| value == "true")
+}
+
+fn ask(app: &AppHandle, script: &str, wait: Duration) -> Result<String, Option<RecvTimeoutError>> {
+    let window = app.get_webview_window(MAIN).ok_or(None)?;
     let (answer, answered) = mpsc::channel();
-    let asked = window.eval_with_callback("1", move |value| {
+    let asked = window.eval_with_callback(script, move |value| {
         // Nobody listens after `wait`.
         let _ = answer.send(value);
     });
-    match (asked, answered.recv_timeout(wait)) {
-        (Ok(()), Ok(value)) if value == "1" => Look::Alive,
-        (Ok(()), Err(RecvTimeoutError::Timeout)) => Look::Silent,
-        _ => Look::Failed,
-    }
+    asked.map_err(|_| None)?;
+    answered.recv_timeout(wait).map_err(Some)
 }
 
 pub fn start(app: AppHandle) {
@@ -93,6 +101,7 @@ pub fn start(app: AppHandle) {
         let state = app.state::<AppState>();
         state.leave_note("the window stopped responding, leaving");
         state.close();
+        tray::remove(&app);
         std::process::exit(1);
     });
 }

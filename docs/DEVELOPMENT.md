@@ -67,6 +67,8 @@ The five scripted instants of the school day are in `tests/fixtures/scenarios.js
 
 **Checking the interface in the running app (Windows):** `node apps/desktop/tests/render-check.mjs` after a debug build. It is not part of `scripts/gates.sh`.
 
+**Updating an installed app:** only in CI, never on a developer's PC. `.github/workflows/update-install.yml` (started by hand; has not run yet) makes throw-away keys, builds three versions with the `dev-switches` feature and runs `apps/desktop/tests/installed-update.mjs`, which refuses to run anywhere else. Such a build reads `update-site.json` in its data folder: keys, addresses on `127.0.0.1`, shorter waiting times, and where a version is to break. No other build contains that code. Rust tests cover the rest without an app: `cargo test -p tabula-desktop updates`.
+
 **Before changing schedule, task, exam or reminder logic in `crates/tabula-core`:** run `tools/core-compare` (see its README). It compares the Rust core with the mobile core on random school data and never runs automatically.
 
 **App identifier:** `sk.simondev.tabula.desktop`. The owner must confirm it, **and the product name**, before the first installer: the identifier fixes the data folder, the name the installation folder and the uninstall entry ([specs/UPDATES.md](specs/UPDATES.md) §9).

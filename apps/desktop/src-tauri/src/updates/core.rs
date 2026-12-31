@@ -9,13 +9,15 @@
 //! 4. Nothing is downloaded unasked while `automatic` is off, on a metered connection, or for a version that is held.
 //!    A retry counts as unasked, except that of a download the student asked for, and that one still waits for an
 //!    unmetered connection. With `daily_check` off nothing at all happens unasked.
-//! 5. A verified file stays installable when something newer cannot be fetched.
+//! 5. With administrator rights nothing is downloaded or installed: no candidate gets past `manual`.
+//! 6. A verified file stays installable when something newer cannot be fetched.
 
 use semver::Version;
 
 use super::manifest::{Manifest, Notes, notes_in};
 use super::net::Transport;
 use super::record::{Hidden, Known, Record};
+use super::start::{Installing, Occasion, Place, Started, mark_start};
 use super::status::*;
 
 pub const MINUTE: i64 = 60_000;
@@ -36,6 +38,8 @@ const LARGEST: u64 = 200 * 1024 * 1024;
 const FAILURES: u32 = 2;
 /// For the interface to close what is open.
 pub const PREPARE: i64 = 10_000;
+/// For the student to answer, once the interface says that it is asking.
+pub const ASKING: i64 = 10 * MINUTE;
 
 /// A version that could be installed here.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,7 +64,34 @@ pub enum Work {
     Download(Candidate),
     /// Ask the interface; answered by `prepared` or `unanswered`.
     Prepare(UpdatePrepare),
-    Install(Candidate, PrepareReason),
+    /// The student is being asked: `unanswered` after [`ASKING`].
+    Wait(i64),
+    Install(Candidate, Occasion),
+    /// The student had wanted to quit.
+    End,
+}
+
+/// Why an installation did not take place. The interface sees only the code.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stop {
+    /// Before anything was touched: `Busy`, `Backup`, `Offline` and so on.
+    Early(UpdateError),
+    /// The waiting file is gone or is not the one that was downloaded.
+    File(UpdateError),
+    /// The file is good, but the guard does not start.
+    Guard,
+    /// The file is good, but the system does not start it.
+    Refused(UpdateError),
+}
+
+impl From<UpdateError> for Stop {
+    fn from(code: UpdateError) -> Self {
+        match code {
+            UpdateError::Verification | UpdateError::Blocked => Stop::File(code),
+            UpdateError::Installer => Stop::Refused(code),
+            _ => Stop::Early(code),
+        }
+    }
 }
 
 /// About this build and computer.
@@ -72,6 +103,8 @@ pub struct Facts {
     pub built_at: i64,
     /// Whether the app may replace itself without asking for a password.
     pub is_writable: bool,
+    /// Whether this program runs with administrator rights.
+    pub is_administrator: bool,
     pub languages: Vec<String>,
     pub transport: Transport,
 }
@@ -104,6 +137,13 @@ pub struct Core {
     token: i64,
     reason: PrepareReason,
     is_answered: bool,
+    is_asking: bool,
+    /// The installer is about to start: nothing stops it any more.
+    is_marked: bool,
+    /// The mark of this start, while that of the installation is in its place.
+    unproved: Option<Started>,
+    /// From the first facts on: a process does not lose its rights.
+    is_administrator: bool,
 }
 
 impl Core {
@@ -126,6 +166,10 @@ impl Core {
             token: 0,
             reason: PrepareReason::Restart,
             is_answered: false,
+            is_asking: false,
+            is_marked: false,
+            unproved: None,
+            is_administrator: false,
         };
         core.show_record();
         core
@@ -163,6 +207,7 @@ impl Core {
         is_there: bool,
         now: i64,
     ) {
+        self.is_administrator = facts.is_administrator;
         let current = self.current.clone();
         self.record.failures.retain(|version, _| *version > current);
         self.record
@@ -230,7 +275,7 @@ impl Core {
                 .is_some_and(|error| again(error.code)),
             _ => false,
         };
-        if !may {
+        if !may || (self.is_administrator && self.candidate.is_some()) {
             return None;
         }
         self.retries = 0;
@@ -265,9 +310,24 @@ impl Core {
 
     /// "Restart to update"; for a security update also "Update now".
     pub fn restart(&mut self, now: i64) -> Option<Work> {
+        if self.is_administrator {
+            return None;
+        }
         match self.status.state {
             UpdateState::Ready | UpdateState::Scheduled => {
                 self.prepare(PrepareReason::Restart, now)
+            }
+            UpdateState::Downloading
+                if !self.status.then_restart
+                    && self
+                        .candidate
+                        .as_ref()
+                        .is_some_and(|found| found.offer.security) =>
+            {
+                // It goes on, now for the student.
+                self.status.quiet = false;
+                self.status.then_restart = true;
+                None
             }
             UpdateState::Available | UpdateState::Failed => {
                 let urgent = self
@@ -337,20 +397,43 @@ impl Core {
         None
     }
 
-    /// The interface has closed what was open, or has not.
+    /// The student wants to quit. What waits is installed on the way out; every other end of it is just the end.
+    pub fn quit(&mut self, now: i64) -> Option<Work> {
+        if self.status.state == UpdateState::Preparing {
+            if self.is_answered {
+                return None; // It ends in a moment.
+            }
+            if self.reason != PrepareReason::Tray {
+                self.reason = PrepareReason::Quit;
+                return None; // The question that is open decides.
+            }
+            self.back(None);
+        }
+        self.prepare(PrepareReason::Quit, now).or(Some(Work::End))
+    }
+
+    /// The interface has closed what was open, or has not, or asks the student.
     pub fn prepared(&mut self, token: i64, result: PreparedResult) -> Option<Work> {
         let is_asked = self.status.state == UpdateState::Preparing && !self.is_answered;
         if !is_asked || token != self.token {
             return None;
         }
-        self.is_answered = true;
         match result {
             PreparedResult::Ready => {
+                self.is_answered = true;
                 let stored = self.stored.clone()?;
                 self.run += 1;
-                return Some(Work::Install(stored, self.reason));
+                return Some(Work::Install(stored, self.reason.into()));
             }
-            PreparedResult::Unsaved => self.back(Some(UpdateError::Unsaved)),
+            PreparedResult::Asking if self.reason != PrepareReason::Tray => {
+                let is_first = !self.is_asking;
+                self.is_asking = true;
+                return is_first.then_some(Work::Wait(token));
+            }
+            // The student goes on writing: with an unsaved form the app must not end, whatever was wished.
+            PreparedResult::Unsaved | PreparedResult::Asking => {
+                self.back(Some(UpdateError::Unsaved))
+            }
             PreparedResult::Cancelled => self.back(None),
         }
         None
@@ -557,6 +640,8 @@ impl Core {
         let retry_at = is_offline.then(|| self.next_retry(now)).flatten();
         let problem = UpdateProblem {
             retry_at,
+            during: UpdateStep::Check,
+            by_hand: self.status.checked_by_hand,
             ..UpdateProblem::new(code)
         };
         if self.status.checked_by_hand {
@@ -587,12 +672,7 @@ impl Core {
         }
         self.retries = 0;
         let candidate = self.candidate.clone()?;
-        self.record.known = Some(Known {
-            envelope: candidate.envelope.clone(),
-            downloaded: true,
-            scheduled: false,
-        });
-        self.stored = Some(candidate);
+        self.keep(candidate, now);
         let is_urgent = self.status.then_restart;
         self.rest();
         is_urgent
@@ -606,6 +686,8 @@ impl Core {
         }
         self.is_download = true;
         self.was_quiet = self.status.quiet;
+        problem.during = UpdateStep::Download;
+        problem.by_hand = !self.was_quiet;
         if self.stored.is_some() {
             // The verified file still waits. The newer one is found again by the next check.
             self.hold_refused(&problem, now);
@@ -654,6 +736,8 @@ impl Core {
         self.token += 1;
         self.is_looking = false;
         self.is_answered = false;
+        self.is_asking = false;
+        self.is_marked = false;
         self.reason = reason;
         self.before = (self.status.state, None);
         self.status.state = Preparing;
@@ -665,17 +749,177 @@ impl Core {
         }))
     }
 
-    /// No answer in time counts as "not ready".
-    pub fn unanswered(&mut self, token: i64) {
-        if self.status.state == UpdateState::Preparing && !self.is_answered && token == self.token {
-            self.back(Some(UpdateError::Busy));
+    /// No answer in time counts as "not ready". `was_asking`: whose time is over, the interface's or the student's.
+    pub fn unanswered(&mut self, token: i64, was_asking: bool) -> Option<Work> {
+        let is_open = self.status.state == UpdateState::Preparing && !self.is_answered;
+        if !is_open || token != self.token || was_asking != self.is_asking {
+            return None;
         }
+        if was_asking {
+            self.back(Some(UpdateError::Unsaved));
+            return None;
+        }
+        // A page that says nothing at all must not keep the app from being closed.
+        self.back(Some(UpdateError::Busy));
+        self.wish()
+    }
+
+    /// Whether this question is open because the student wants to quit.
+    pub fn is_quitting(&self, token: i64) -> bool {
+        let is_open = self.status.state == UpdateState::Preparing && !self.is_answered;
+        is_open && token == self.token && self.reason == PrepareReason::Quit
+    }
+
+    fn wish(&self) -> Option<Work> {
+        (self.reason == PrepareReason::Quit).then_some(Work::End)
+    }
+
+    /// The student opened the window: an installation from the tray that has not begun does not take place.
+    pub fn window_opened(&mut self) {
+        let is_from_tray = self.reason == PrepareReason::Tray && !self.is_marked;
+        if self.status.state == UpdateState::Preparing && is_from_tray {
+            self.back(None);
+        }
+    }
+
+    /// Nobody has used the app for a while. At most once a day.
+    pub fn rest_in_tray(&mut self, now: i64) -> Option<Work> {
+        if !self.may_rest(now) {
+            return None;
+        }
+        self.record.tray_at = Some(now);
+        self.prepare(PrepareReason::Tray, now)
+    }
+
+    pub fn may_rest(&self, now: i64) -> bool {
+        let is_waiting = matches!(
+            self.status.state,
+            UpdateState::Ready | UpdateState::Scheduled
+        );
+        // A clock that was set back does not count as a day.
+        let tried = self
+            .record
+            .tray_at
+            .is_some_and(|at| (0..DAY).contains(&(now - at)));
+        is_waiting && !self.is_looking && !tried
+    }
+
+    /// Without asking: before anything is open. `None`: nothing waits.
+    pub fn prepare_at_once(&mut self) -> Option<Candidate> {
+        let stored = self.stored.clone()?;
+        // Nobody asked for it.
+        self.prepare(PrepareReason::Tray, 0)?;
+        self.is_answered = true;
+        Some(stored)
+    }
+
+    /// For the recovery: a newer version, whatever its stage. The rest of the rules hold.
+    pub fn repair(&mut self, manifest: &Manifest, facts: &Facts, now: i64) -> Option<Candidate> {
+        self.record.last_success = Some(now);
+        self.remember(manifest, facts);
+        self.candidate(manifest, facts)
+    }
+
+    /// For the recovery: its file is in the folder.
+    pub fn repaired(&mut self, candidate: Candidate, now: i64) {
+        self.keep(candidate, now);
+        self.rest();
+    }
+
+    fn keep(&mut self, candidate: Candidate, now: i64) {
+        self.record.known = Some(Known {
+            envelope: candidate.envelope.clone(),
+            downloaded: true,
+            scheduled: false,
+            since: now,
+        });
+        self.stored = Some(candidate);
+    }
+
+    /// The last moment to stop. Afterwards the installer starts. `false`: the work was given up.
+    pub fn mark_installing(
+        &mut self,
+        run: u64,
+        to: &Version,
+        occasion: Occasion,
+        place: Option<Place>,
+        now: i64,
+    ) -> bool {
+        if run != self.run || self.status.state != UpdateState::Preparing {
+            return false;
+        }
+        self.is_marked = true;
+        self.record.installing = Some(Installing {
+            from: self.current.clone(),
+            to: to.clone(),
+            at: now,
+            occasion,
+        });
+        self.record.place = place;
+        // This run ends in an orderly way.
+        self.unproved = self.record.start.take();
+        true
+    }
+
+    /// The installer did not start after all.
+    pub fn unmark(&mut self) {
+        self.is_marked = false;
+        self.record.installing = None;
+        self.record.place = None;
+        self.record.start = self.unproved.take();
+    }
+
+    /// The marks of the last run say that its installation failed; `start` has counted it.
+    pub fn failed_before(&mut self, version: &Version, now: i64) {
+        self.count_failure(version, UpdateError::Installer, now);
+    }
+
+    fn count_failure(&mut self, version: &Version, code: UpdateError, now: i64) {
+        let count = self.record.failures.get(version).copied().unwrap_or(0);
+        if count >= FAILURES {
+            let stored = self.stored.take();
+            self.record.known = None;
+            self.by_hand(stored, ManualReason::RepeatedFailure);
+        } else {
+            self.keep_waiting(code, now);
+        }
+    }
+
+    fn installation_problem(&self, code: UpdateError) -> UpdateProblem {
+        UpdateProblem {
+            during: UpdateStep::Installation,
+            by_hand: self.reason == PrepareReason::Restart,
+            ..UpdateProblem::new(code)
+        }
+    }
+
+    /// This start has proved itself.
+    pub fn healthy(&mut self) {
+        if let Some(mark) = self.record.installing.take()
+            && mark.to == self.current
+        {
+            self.record.updated_from = Some(mark.from.to_string());
+            self.record.updated_while_closed = mark.occasion == Occasion::Tray;
+        }
+        self.record.start = None;
+        self.record.crashes = None;
+        self.show_record();
+    }
+
+    /// The window opens for the first time after a start without one: its page has yet to prove itself.
+    pub fn opening(&mut self, now: i64) {
+        mark_start(&mut self.record, &self.current, now, false);
+    }
+
+    /// An orderly end.
+    pub fn ended(&mut self) {
+        self.record.start = None;
     }
 
     fn back(&mut self, code: Option<UpdateError>) {
         self.run += 1;
         self.status.state = self.before.0;
-        self.status.error = code.map(UpdateProblem::new);
+        self.status.error = code.map(|code| self.installation_problem(code));
     }
 
     /// The last look before the installation. `false`: the version was withdrawn and must not be installed.
@@ -694,32 +938,44 @@ impl Core {
     }
 
     /// Before the installer took over. (Afterwards this program has ended.)
-    pub fn install_failed(&mut self, run: u64, code: UpdateError, now: i64) {
+    pub fn install_failed(&mut self, run: u64, stop: impl Into<Stop>, now: i64) -> Option<Work> {
         use UpdateError::*;
         if run != self.run || self.status.state != UpdateState::Preparing {
-            return;
+            return None;
         }
-        match code {
-            Offline | Unsaved | Busy | Backup => return self.back(Some(code)),
-            Installer => {
-                let version = self.stored_version().cloned();
-                if let Some(version) = version {
-                    let count = self.record.failures.entry(version).or_default();
+        match stop.into() {
+            Stop::Early(code @ (Offline | Unsaved | Busy | Backup)) => self.back(Some(code)),
+            Stop::Early(code) => self.keep_waiting(code, now),
+            Stop::Guard => self.keep_waiting(Blocked, now),
+            Stop::File(code) => {
+                self.stored = None;
+                self.refuse(self.installation_problem(code), now);
+            }
+            Stop::Refused(code) => {
+                if let Some(version) = self.stored_version().cloned() {
+                    let count = self.record.failures.entry(version.clone()).or_default();
                     // From a file, so it may be anything.
                     *count = count.saturating_add(1);
-                    if *count >= FAILURES {
-                        let stored = self.stored.take();
-                        self.record.known = None;
-                        self.by_hand(stored, ManualReason::RepeatedFailure);
-                        return;
-                    }
+                    self.count_failure(&version, code, now);
                 }
             }
-            // The file is gone or is not the one that was downloaded.
-            Verification | Blocked => self.stored = None,
-            _ => {}
         }
-        self.refuse(UpdateProblem::new(code), now);
+        self.wish()
+    }
+
+    /// `failed`, though the file is good and stays. The next start does not try at once again.
+    fn keep_waiting(&mut self, code: UpdateError, now: i64) {
+        if let Some(known) = &mut self.record.known {
+            known.since = now;
+        }
+        self.clear();
+        self.status.state = UpdateState::Failed;
+        self.status.error = Some(self.installation_problem(code));
+    }
+
+    /// The version was withdrawn at the last moment.
+    pub fn nothing_to_install(&mut self) -> Option<Work> {
+        self.wish()
     }
 
     // Steps of the above.
@@ -821,6 +1077,11 @@ impl Core {
         let Some(stored) = self.stored.clone() else {
             return self.nothing();
         };
+        if self.is_administrator {
+            // The file stays for a Tabula with ordinary rights.
+            self.by_hand(Some(stored), ManualReason::Administrator);
+            return;
+        }
         self.clear();
         let known = self.record.known.as_mut();
         let is_scheduled = known.is_some_and(|known| {
@@ -842,13 +1103,13 @@ impl Core {
 
     /// `available`. A file of an older version makes room.
     fn offer(&mut self, candidate: Candidate, now: i64) {
+        if self.is_administrator {
+            self.by_hand(Some(candidate), ManualReason::Administrator);
+            return;
+        }
         self.clear();
         self.stored = None;
-        self.record.known = Some(Known {
-            envelope: candidate.envelope.clone(),
-            downloaded: false,
-            scheduled: false,
-        });
+        self.record.known = Some(Known::only(&candidate.envelope));
         let hidden = self.record.hidden.as_ref();
         self.status.hidden =
             hidden.is_some_and(|hidden| hidden.version == candidate.version && hidden.until > now);
@@ -872,6 +1133,12 @@ impl Core {
         now: i64,
         is_metered: &dyn Fn() -> bool,
     ) -> Option<Work> {
+        if self.is_administrator {
+            if self.stored.is_none() {
+                self.record.known = Some(Known::only(&candidate.envelope));
+            }
+            return self.by_hand(Some(candidate), ManualReason::Administrator);
+        }
         let may = self.status.options.automatic && !self.is_held(&candidate.version, now);
         if may && !is_metered() {
             return Some(self.fetch(candidate, true));
@@ -903,11 +1170,7 @@ impl Core {
             total: candidate.offer.bytes,
         });
         if self.stored.is_none() {
-            self.record.known = Some(Known {
-                envelope: candidate.envelope.clone(),
-                downloaded: false,
-                scheduled: false,
-            });
+            self.record.known = Some(Known::only(&candidate.envelope));
         }
         self.show(candidate.clone());
         Work::Download(candidate)

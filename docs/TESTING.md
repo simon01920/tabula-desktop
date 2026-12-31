@@ -43,7 +43,7 @@ A missing tool fails the gate. `check-deps.mjs` rejects `@tiptap-pro/*`, anythin
 
 ## CI gates
 
-`.github/workflows/ci.yml` and `secrets.yml` have not run yet as of the M0 scaffold. Rows marked PLANNED have no job yet.
+`.github/workflows/update-install.yml` (installed updates, started by hand, not a gate) has not run yet either. `.github/workflows/ci.yml` and `secrets.yml` have not run yet as of the M0 scaffold. Rows marked PLANNED have no job yet.
 
 | Gate | Runners | Blocks merge |
 |---|---|---|

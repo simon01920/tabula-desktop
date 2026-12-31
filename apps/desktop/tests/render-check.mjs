@@ -985,21 +985,22 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
   await use("Later");
   assert.match(await foot(), /^Installs later/);
   await click(nav("/tasks"));
-  await js(`(() => { const i = document.querySelector("main form input"); i.value = "Návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await js(`(() => { const i = document.querySelector("main form input"); i.focus(); i.value = "Návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
   await sleep(400);
   assert.match(await js(`document.querySelector("dialog[open]").innerText`), /Save what you were writing/, "an open form is asked about");
   await shot("update-unsaved");
   await use("Don’t save", "dialog[open]");
   await until(() => js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => s.error?.code === "busy")`), "the fake installation comes back");
-  // "Don't save" counted for that request only: what is typed since is asked about again, and after nine seconds it is "unsaved".
+  await until(() => js(`document.activeElement === document.querySelector("main form input")`), "the focus is in the form again");
+  // "Don't save" counted for that request only: what is typed since is asked about again, and nobody has to hurry.
   await js(`(() => { const i = document.querySelector("main form input"); i.value = "Druhý návrh"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
-  await sleep(9500);
-  const later = await js(`window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" }).then((s) => [s.error?.code, !!document.querySelector("dialog[open]"), document.querySelector("[data-spoken=updates]").textContent])`);
-  assert.deepEqual(later.slice(0, 2), ["unsaved", true], "asked again");
-  assert(!/finishing something/.test(later[2]), "and not called “busy” while the question is open");
+  await sleep(10_500);
+  const updateNow = `window.__TAURI_INTERNALS__.invoke("update_status", { language: "en" })`;
+  assert.deepEqual(await js(`${updateNow}.then((s) => [s.state, s.error, !!document.querySelector("dialog[open]")])`), ["preparing", null, true], "asked again, and waited for longer than ten seconds");
   await use("Keep editing", "dialog[open]");
+  assert.deepEqual(await js(`${updateNow}.then((s) => [s.state, s.error])`), ["scheduled", null], "it goes on waiting");
   for (const locale of ["en", "sk"]) {
     await start(locale);
     for (const what of ["", "/updates", "/changes"]) {
@@ -1030,6 +1031,47 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "available" }, async ({ js, si
   await sleep(400);
   assert.equal(await js("location.pathname"), "/settings/updates");
   console.log("ok updates");
+});
+
+// From "ready" on nothing can be written, not even into an open dialog; when the installation does not take place, all is as before.
+withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, click, send, press, sleep }) => {
+  await size(1440, 900);
+  await click(nav("/tasks"));
+  await click("[data-task]");
+  await js(`[...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Edit task").click()`);
+  await sleep(400);
+  const field = `document.querySelector("dialog[open] input:not([type=checkbox])")`;
+  // Only entered, not changed: no question is asked.
+  await js(`(() => { ${field}.focus(); ${field}.select(); })()`);
+  const read = () => js(`(() => { const d = document.querySelector("dialog[open]"); return { value: ${field}?.value, isHeld: !!d?.inert && !!document.querySelector(".app")?.inert, hasFocus: document.activeElement === ${field}, spoken: document.querySelector("[data-spoken=updates]").textContent }; })()`);
+  const before = await read();
+  assert(before.hasFocus && !before.isHeld);
+  await js(`(() => { const p = document.querySelector("[data-spoken=updates]"); window.__said = []; new MutationObserver(() => window.__said.push(p.textContent)).observe(p, { childList: true, characterData: true, subtree: true }); })()`);
+  await js(`window.__TAURI_INTERNALS__.invoke("update_restart")`);
+  for (let i = 0; !(await read()).isHeld; i++) { assert(i < 300, "the page is held"); await sleep(10); }
+  // The fake installation fails after a second; all of this comes before.
+  await press("x");
+  await send("Input.insertText", { text: "input method" });
+  const got = await js(`(() => {
+    const data = new DataTransfer(); data.setData("text/plain", "pasted");
+    return [${field}.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })),
+      ${field}.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }))];
+  })()`);
+  // Made by a script they never insert anything: what counts is that the page refused them.
+  assert.deepEqual(got, [false, false], "paste and drop are refused");
+  const { x, y } = await js(`(() => { const b = [...document.querySelectorAll("dialog[open] button")].find((b) => b.textContent.trim() === "Cancel").getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  const held = await read();
+  assert(held.isHeld, "still held, so the attempts counted");
+  assert.deepEqual([held.value, held.hasFocus, held.spoken], [before.value, false, "Preparing the update"], "nothing arrived");
+  assert.equal(await js(`window.__said.filter((text) => text === "Preparing the update").length`), 1, "said once");
+  for (let i = 0; (await read()).isHeld; i++) { assert(i < 100, "given back"); await sleep(100); }
+  await sleep(200);
+  assert((await read()).hasFocus, "in the same field again");
+  await send("Input.insertText", { text: "Znova píšem" });
+  await sleep(200);
+  assert.match((await read()).value, /Znova píšem/);
+  console.log("ok updates hold the page");
 });
 
 // The focus never falls out of the window: after every action that takes away its own button.

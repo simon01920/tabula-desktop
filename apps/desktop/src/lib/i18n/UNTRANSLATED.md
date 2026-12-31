@@ -1,21 +1,21 @@
 # Desktop-only interface texts
 
-409 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+410 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk, cs | proposed, awaiting the owner's review |
-| de | **untranslated**: all 406 show the English text |
-| fr | **untranslated**: all 406 show the English text |
-| hu | **untranslated**: all 406 show the English text |
-| ja | **untranslated**: all 406 show the English text |
-| pl | **untranslated**: all 406 show the English text |
-| ro | **untranslated**: all 406 show the English text |
-| sr | **untranslated**: all 406 show the English text |
-| sr-Latn | **untranslated**: all 406 show the English text |
-| uk | **untranslated**: all 406 show the English text |
-| zh-Hans | **untranslated**: all 406 show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 405 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -391,6 +391,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.text.busy` | Tabula is still finishing something. Try again in a moment. | Tabula ešte niečo dokončuje. Skúste to o chvíľu znova. |
 | `updates.text.needed` | %@. Your notes stay open and are saved first. | %@. Vaše poznámky zostanú otvorené a najprv sa uložia. |
 | `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. | Tabula nemôže zapisovať do priečinka, v ktorom je nainštalovaná. |
+| `updates.text.administrator` | Start Tabula normally to update. | Ak chcete aktualizovať, spustite Tabulu bežným spôsobom. |
 | `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. | Aktualizácia zlyhala dvakrát, preto to Tabula už neskúša. |
 | `updates.text.keys` | This version can no longer confirm that an update is genuine. | Táto verzia už nevie potvrdiť, že aktualizácia je pravá. |
 | `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. | Každá aktualizácia má podpis, ktorý vieme vytvoriť iba my. Podpis tohto súboru nesedel: cestou sa poškodil alebo ho niekto zmenil. Súbor bol odstránený. |
@@ -802,6 +803,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.text.busy` | Tabula is still finishing something. Try again in a moment. | Tabula ještě něco dokončuje. Zkuste to za chvíli znovu. |
 | `updates.text.needed` | %@. Your notes stay open and are saved first. | %@. Vaše poznámky zůstanou otevřené a nejdřív se uloží. |
 | `updates.text.notWritable` | Tabula cannot write to the folder it is installed in. | Tabula nemůže zapisovat do složky, ve které je nainstalovaná. |
+| `updates.text.administrator` | Start Tabula normally to update. | Chcete-li aktualizovat, spusťte Tabulu běžným způsobem. |
 | `updates.text.repeatedFailure` | The update failed twice, so Tabula stopped trying. | Aktualizace selhala dvakrát, proto to Tabula už nezkouší. |
 | `updates.text.keys` | This version can no longer confirm that an update is genuine. | Tato verze už neumí potvrdit, že je aktualizace pravá. |
 | `updates.text.means` | Every update carries a signature that only we can make. The one on this file did not match: it was damaged on the way, or changed. The file was deleted. | Každá aktualizace má podpis, který umíme vytvořit jen my. Podpis tohoto souboru neseděl: cestou se poškodil, nebo ho někdo změnil. Soubor byl odstraněn. |
@@ -1268,7 +1270,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -1679,7 +1680,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -2090,7 +2090,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -2501,7 +2500,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -2912,7 +2910,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -3323,7 +3320,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -3734,7 +3730,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -4145,7 +4140,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -4556,7 +4550,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
 
@@ -4967,6 +4960,5 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.text` | Tabula has to close for a moment to update. |
 | `updates.unsaved.discard` | Don’t save |
 | `updates.unsaved.keep` | Keep editing |
-| `updates.head.preparing` | Preparing the update |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |

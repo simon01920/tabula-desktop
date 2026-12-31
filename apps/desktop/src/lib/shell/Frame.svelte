@@ -197,7 +197,7 @@
 <svelte:window bind:innerWidth={shell.width} {onkeydown} {onpointerdown} oninput={(event) => ownUndo.typed(event.target as HTMLInputElement)} ondragover={refuseFiles} ondrop={refuseFiles} />
 
 <Backdrop />
-<div class={["app", { entering: launch === "entering" }]} inert={launch === "loading"} style:--top="{banner ? 60 + banner : 50}px" style:--side-w="{shell.sidebarWidth}px" style:--left={shell.sidebarOpen && !shell.sidebarFloats ? "var(--side-w)" : "0px"} style:--right={shell.inspectorOpen && !shell.inspectorFloats ? "306px" : "0px"}>
+<div class={["app", { entering: launch === "entering" }]} inert={launch === "loading" || updates.isLeaving} style:--top="{banner ? 60 + banner : 50}px" style:--side-w="{shell.sidebarWidth}px" style:--left={shell.sidebarOpen && !shell.sidebarFloats ? "var(--side-w)" : "0px"} style:--right={shell.inspectorOpen && !shell.inspectorFloats ? "306px" : "0px"}>
   {#if shell.sidebarOpen}
     <Sidebar today={day.data} countdown={now} />
     {#if !shell.sidebarFloats}<ResizeHandle label={t("nav.resize")} width={shell.sidebarWidth} {...SIDEBAR} onresize={(width) => shell.resizeSidebar(width)} />{/if}
@@ -213,11 +213,12 @@
   <TitleBar {mac} countdown={now} />
   {#if updates.status?.security}<SecurityBanner status={updates.status} security={updates.status.security} bind:height={banner} />{/if}
   <p class="hidden" role="status">{spoken}</p>
-  <p class="hidden" role="status" data-spoken="updates">{launch === "loading" ? "" : updates.spoken}</p>
   <Unsaved />
   <!-- After the launch screen: its time to be read must not run out beneath it. -->
   {#if launch !== "loading"}<Toast />{/if}
 </div>
+<!-- Outside: it also speaks while the app is inert. -->
+<p class="hidden" role="status" data-spoken="updates">{launch === "loading" ? "" : updates.spoken}</p>
 <Tooltip />
 
 <style>

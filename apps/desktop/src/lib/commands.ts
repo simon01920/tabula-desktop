@@ -157,8 +157,11 @@ export const updateStatus = (language: string) => invoke<UpdateStatus>("update_s
 export const updateCheck = () => invoke<UpdateStatus>("update_check");
 export const updateDownload = () => invoke<UpdateStatus>("update_download");
 export const updateLater = () => invoke<UpdateStatus>("update_later");
+// Also during a quiet download of a security update: that goes on, and is installed at its end.
 export const updateRestart = () => invoke<UpdateStatus>("update_restart");
-// The answer to `onUpdatePrepare`, with its token.
+// The answer to `onUpdatePrepare`, with its token. "asking": the student is being asked; the deadline then no longer counts, and
+// one of the other answers must follow within ten minutes. Never for the reason "tray": answer "unsaved" there. For "quit" no more
+// is needed: after "ready" Rust ends the app, after "unsaved" and "cancelled" it stays open.
 export const updatePrepared = (token: number, result: PreparedResult) =>
   invoke<null>("update_prepared", { token, result });
 // While `dailyCheck` is off or being switched, `automatic` keeps what the student chose before.

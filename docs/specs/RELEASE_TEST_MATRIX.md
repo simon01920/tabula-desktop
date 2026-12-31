@@ -221,6 +221,16 @@ The executable test plan is [UPDATES.md](UPDATES.md) §8, run with a local serve
 | Interrupted download / install (kill, power off, disk full) | old or new version starts; database intact |
 | Update with schema change | pre-migration backup made; failed migration restores; older app on newer data is read-only |
 
+**What the CI run cannot prove** (`update-install.yml`; [review of step 3](../reviews/2026-12-31-updates-step3.md)). None of it is done; all of it is needed before a real release:
+
+| Check | Needs |
+|---|---|
+| No administrator prompt | a virtual machine with an **ordinary Windows account** and default settings. The hosted runner works as administrator, without prompts |
+| Security software leaves the guard and the installer alone, or the app copes | a virtual machine with Microsoft Defender at its defaults, and one with the antivirus product that removed builds on 2026-12-30 |
+| Sign-out and shutdown in the first minute of a hidden start | by hand, in a virtual machine: the next start must be an ordinary one |
+| Windows ARM64 | **untested:** nothing of the installation has run there |
+| macOS | **untested:** the exchange of the program and the restart have never run |
+
 ### Production credentials and items still needed (all owner)
 
 GitHub repository; updater signing key; Windows signing identity; Apple Developer membership, Developer ID, notarisation API key; Sign in with Apple key (rotate every 6 months); Google OAuth client; domain; SMTP account and DNS records; Supabase production project and keys; Stripe live account, keys and webhook secret; AI provider keys (Mistral, Anthropic, OpenAI; speech and image providers once chosen); page-signing key; App Store Server API key; Google Play service account; hosting for update manifests and success pages.

@@ -6,7 +6,7 @@ use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -15,11 +15,11 @@ use tabula_core::calendar::Calendar;
 use tabula_core::mutations::validation::Issue;
 use tabula_core::mutations::{EditError, Editing, Skipped};
 use tabula_core::{Database, EntityType, TimeZoneMode, Uuid, Weekday};
-use tabula_store::{Device, Outcome, Retention, SearchResults, Session, Store, StoreError};
+use tabula_store::{Device, Outcome, Reason, Retention, SearchResults, Session, Store, StoreError};
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
-use crate::updates::Updates;
+use crate::updates::{UpdateError, Updates};
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -520,15 +520,40 @@ impl AppState {
     }
 
     /// How long no window has been visible. `None`: one is, or the first is still being made.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "for updates in the tray, docs/specs/UPDATES.md §5.3"
-        )
-    )]
     pub fn hidden_for(&self) -> Option<Duration> {
         lock(&self.hidden).map(|since| since.elapsed())
+    }
+
+    /// Before an update, once no save is under way: the verified backup. `false`: no data is open.
+    pub fn back_up(&self, patience: Duration) -> Result<bool, UpdateError> {
+        let start = Instant::now();
+        let store = loop {
+            match self.store.try_lock() {
+                Ok(store) => break store,
+                Err(TryLockError::Poisoned(store)) => break store.into_inner(),
+                Err(TryLockError::WouldBlock) if start.elapsed() >= patience => {
+                    return Err(UpdateError::Busy);
+                }
+                Err(TryLockError::WouldBlock) => thread::sleep(Duration::from_millis(20)),
+            }
+        };
+        let Some(store) = store.as_ref() else {
+            return Ok(false);
+        };
+        store.backup(Reason::Update, self.now()).map_err(|error| {
+            log(&error);
+            UpdateError::Backup
+        })?;
+        Ok(true)
+    }
+
+    /// Closes everything as at the end, while the app still runs. [`AppState::reopen`] takes it back.
+    pub fn pause(&self) {
+        self.reminders.finish(self);
+        let mut store = self.store();
+        let closed = CommandError::new(ErrorCode::StorageUnavailable, "Tabula is being updated.");
+        *lock(&self.records) = Err(closed);
+        drop(store.take());
     }
 
     /// Closes the store, so that the next start does not count as one after a crash.

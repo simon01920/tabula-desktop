@@ -696,6 +696,17 @@ fn day_starts(calendar: &Calendar, now: i64) -> Vec<i64> {
         .collect()
 }
 
+/// One visible message, for a start that opens nothing else. Best effort.
+pub fn say(lines: &[String]) {
+    #[cfg(windows)]
+    if !cfg!(test) {
+        let toasts = toasts::Toasts::new(toasts::IDENTITY);
+        report(toasts.prepare());
+        report(toasts.introduce(lines, true));
+    }
+    let _ = lines;
+}
+
 /// Keeps the system's list right for as long as the app runs. For a thread of its own.
 pub fn keep(state: &AppState) {
     let scheduler = state.reminders();

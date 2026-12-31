@@ -1,14 +1,19 @@
 // The one place that hears the updater. Everything it decides is Rust's; here is only when the student sees it.
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { flushSync, tick } from "svelte";
 import type { CommandError } from "../bindings/CommandError";
 import type { UpdateStatus } from "../bindings/UpdateStatus";
 import { onUpdateChanged, onUpdatePrepare, updateCheck, updateDownload, updateLater, updateOpenPage, updatePrepared, updateRestart, updateStatus } from "../commands";
 import { t } from "../i18n/index.svelte";
-import { drafts } from "./drafts";
+import { drafts, settled } from "./drafts";
+import { Hold } from "./hold";
 import { footOf, spokenOf, type Act } from "./logic";
 import { Preparation, type Question } from "./prepare";
 
 const PAUSE = 2_000;
+const refuse = (event: Event) => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+};
 const isField = (target: EventTarget | null) => target instanceof Element && target.matches("input:not([type=checkbox]), textarea, [contenteditable]");
 
 class Updates {
@@ -19,12 +24,29 @@ class Updates {
   error = $state.raw<CommandError>();
   /** An installation waits, and something is not saved. */
   question = $state.raw<Question>();
+  /** The app is about to close for the installation: it takes no more input. */
+  isLeaving = $state(false);
+  #hold = new Hold(document);
   preparation = new Preparation({
     drafts,
-    answer: (token, result) => void updatePrepared(token, result).catch(() => {}),
-    restart: async () => (await this.act("restart"))?.state,
-    quit: () => void getCurrentWindow().close(),
-    ask: (question) => (this.question = question),
+    settled,
+    answer: (token, result) => {
+      if (result === "ready") this.spoken = t("updates.head.preparing");
+      updatePrepared(token, result).catch(() => this.preparation.now("failed"));
+    },
+    ask: (question) => {
+      this.question = question;
+      flushSync(); // its dialog is gone, and the focus back in the form, before `lock` remembers the field
+    },
+    lock: async (isLocked) => {
+      if (isLocked === this.#hold.isHeld) return;
+      if (isLocked) this.#hold.take();
+      else this.spoken = ""; // or the same words would not be spoken the next time
+      this.isLeaving = isLocked;
+      // Also what the fields still had to say when they were left.
+      await tick();
+      if (!isLocked) this.#hold.give();
+    },
   });
   #typedAt = 0;
   #waiting?: ReturnType<typeof setTimeout>;
@@ -34,7 +56,13 @@ class Updates {
 
   constructor() {
     addEventListener("input", (event) => isField(event.target) && (this.#typedAt = Date.now()), true);
-    onUpdateChanged((status) => this.#hear(status)).catch(() => {});
+    // `inert` does not reach the shortcuts of the window.
+    for (const type of ["keydown", "beforeinput", "pointerdown", "click", "paste", "drop"]) addEventListener(type, (event) => this.isLeaving && refuse(event), true);
+    new MutationObserver(() => this.#hold.cover()).observe(document, { subtree: true, attributeFilter: ["open"] });
+    onUpdateChanged((status) => {
+      this.preparation.now(status.state); // not delayed by typing
+      this.#hear(status);
+    }).catch(() => {});
     onUpdatePrepare((request) => this.preparation.asked(request, request.deadline - Date.now())).catch(() => {});
   }
   /** At the start, and again in another language: the notes come in it. */
@@ -54,8 +82,6 @@ class Updates {
     else this.#waiting = setTimeout(() => this.#next && this.#hear(this.#next), wait);
   }
   #show(status: UpdateStatus) {
-    // It was this window that said "unsaved", and the question about it is still open.
-    if (status.error?.code === "unsaved" && this.preparation.isAsking) status = { ...status, error: null };
     if (this.status && status.revision < this.status.revision) return;
     const words = spokenOf(this.status, status, this.#isAsked);
     if (words.length) this.spoken = words.map(([key, ...args]) => t(key, ...args)).join(". ");
