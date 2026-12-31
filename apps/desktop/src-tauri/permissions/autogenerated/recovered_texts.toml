@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recovered-texts"
+description = "Enables the recovered_texts command without any pre-configured scope."
+commands.allow = ["recovered_texts"]
+
+[[permission]]
+identifier = "deny-recovered-texts"
+description = "Denies the recovered_texts command without any pre-configured scope."
+commands.deny = ["recovered_texts"]

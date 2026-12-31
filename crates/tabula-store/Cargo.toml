@@ -9,6 +9,8 @@ license = "AGPL-3.0-only"
 publish = false
 
 [dependencies]
+# Composed characters (NFC) in the ID of a dictionary word. Already in every build: Tauri brings it with `url`.
+icu_normalizer = "2.4"
 tabula-core = { path = "../tabula-core" }
 # Exact pin: it also fixes the SQLite version, whose tokenizer the search index depends on.
 rusqlite = { version = "=0.44.0", default-features = false, features = ["backup", "bundled", "cache", "hooks"] }

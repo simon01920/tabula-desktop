@@ -12,6 +12,7 @@ use tabula_core::{
 };
 
 use crate::error::{Result, StoreError};
+use crate::notes::pages::{RecordType, Step};
 use crate::store::{Change, meta};
 
 const DAY_MS: i64 = 86_400_000;
@@ -25,7 +26,7 @@ pub(crate) const EDIT_DAYS: i64 = 30;
 pub(crate) const OVERWRITTEN_DAYS: i64 = 90;
 
 /// A field of deleted-or-live. No record has a field with this name.
-const IS_DELETED: &str = "meta.isDeleted";
+pub(crate) const IS_DELETED: &str = "meta.isDeleted";
 
 /// A value that an import replaced.
 #[derive(Clone, Debug, PartialEq)]
@@ -34,7 +35,7 @@ pub struct Overwritten {
     pub number: i64,
     /// The import that replaced it.
     pub batch: i64,
-    pub entity: EntityType,
+    pub entity: RecordType,
     pub id: String,
     /// The child record that had the value: its collection and ID, for example `subtasks`.
     pub child: Option<(String, String)>,
@@ -111,7 +112,66 @@ fn set_deleted(record: &mut Object, is_deleted: bool) {
 /// An edit in the journal.
 pub(crate) struct Entry {
     pub number: i64,
-    pub undo: Undo,
+    pub edit: Journaled,
+}
+
+/// The way back of an edit.
+pub(crate) enum Journaled {
+    Planner(Undo),
+    Notebook(Vec<Step>),
+}
+
+/// The key that tells a journaled edit of pages from an `Undo` of the core. Its value is the version.
+const NOTEBOOK: &str = "notebook";
+
+/// As it is stored; `None` when there is nothing to take back.
+pub(crate) fn undo_text(undo: &Undo) -> Option<String> {
+    (!undo.is_empty()).then(|| undo.to_json().to_canonical())
+}
+
+pub(crate) fn steps_text(steps: &[Step]) -> Option<String> {
+    let step = |step: &Step| {
+        let before = step.before.clone().map_or(Json::Null, Json::Object);
+        Json::Object(Object::from([
+            ("type".to_owned(), Json::from(step.kind.as_str())),
+            ("before".to_owned(), before),
+            ("after".to_owned(), Json::Object(step.after.clone())),
+        ]))
+    };
+    let json = Json::Object(Object::from([
+        (NOTEBOOK.to_owned(), Json::Int(1)),
+        (
+            "steps".to_owned(),
+            Json::Array(steps.iter().map(step).collect()),
+        ),
+    ]));
+    (!steps.is_empty()).then(|| json.to_canonical())
+}
+
+fn read(text: &str) -> Result<Journaled> {
+    let json = Json::parse(text.as_bytes())?;
+    if json.get(NOTEBOOK).is_none() {
+        return Ok(Journaled::Planner(Undo::from_json(&json)?));
+    }
+    let step = |step: &Json| {
+        let object = |key| match step.get(key) {
+            Some(Json::Object(record)) => Some(record.clone()),
+            _ => None,
+        };
+        let after = object("after")?;
+        Some(Step {
+            kind: RecordType::from_name(step.get("type")?.as_str()?)?,
+            id: after.get("id")?.as_str()?.parse().ok()?,
+            before: object("before"),
+            after,
+        })
+    };
+    let steps = match (json.get(NOTEBOOK), json.get("steps")) {
+        (Some(Json::Int(1)), Some(Json::Array(steps))) => steps.iter().map(step).collect(),
+        _ => None,
+    };
+    let damaged = || StoreError::Damaged(vec!["edit_journal.undo".to_owned()]);
+    steps.map(Journaled::Notebook).ok_or_else(damaged)
 }
 
 const NEXT_UNDO: &str = "WHERE is_undone = 0 ORDER BY number DESC LIMIT 1";
@@ -133,22 +193,25 @@ pub(crate) fn next(conn: &Connection, is_undone: bool) -> Result<Option<Entry>> 
     let Some((number, undo)) = row else {
         return Ok(None);
     };
-    let undo = Undo::from_json(&Json::parse(undo.as_bytes())?)?;
-    Ok(Some(Entry { number, undo }))
+    let edit = read(&undo)?;
+    Ok(Some(Entry { number, edit }))
 }
 
 /// Writes down an edit. What was undone before it cannot be repeated any more.
 pub(crate) fn add_edit(
     tx: &Transaction<'_>,
     label: &str,
-    undo: &Undo,
+    undo: Option<String>,
     now_ms: i64,
     age_ms: i64,
 ) -> Result<()> {
+    let Some(undo) = undo else {
+        return Ok(());
+    };
     tx.execute("DELETE FROM edit_journal WHERE is_undone = 1", [])?;
     tx.execute(
         "INSERT INTO edit_journal (label, edited_at_ms, age_ms, is_undone, undo) VALUES (?1, ?2, ?3, 0, ?4)",
-        params![label, now_ms, age_ms, undo.to_json().to_canonical()],
+        params![label, now_ms, age_ms, undo],
     )?;
     prune(tx, age_ms)
 }
@@ -159,13 +222,13 @@ pub(crate) fn turn(
     conn: &Connection,
     number: i64,
     is_undone: bool,
-    undo: Option<&Undo>,
+    undo: Option<String>,
 ) -> Result<()> {
-    match undo.filter(|undo| !undo.is_empty()) {
+    match undo {
         None => conn.execute("DELETE FROM edit_journal WHERE number = ?1", [number])?,
         Some(undo) => conn.execute(
             "UPDATE edit_journal SET is_undone = ?2, undo = ?3 WHERE number = ?1",
-            params![number, is_undone, undo.to_json().to_canonical()],
+            params![number, is_undone, undo],
         )?,
     };
     Ok(())
@@ -227,7 +290,7 @@ pub(crate) fn add_import(
             .optional()?;
         let Some(stored) = stored else {
             // Settings are never created or deleted, only stored for the first time.
-            if change.entity == EntityType::Settings {
+            if change.entity == RecordType::Planner(EntityType::Settings) {
                 continue;
             }
             let hash = Sha256::digest(change.record.to_canonical());
@@ -333,7 +396,7 @@ pub(crate) fn overwritten(conn: &Connection, number: Option<i64>) -> Result<Vec<
         found.push(Overwritten {
             number: row.get(0)?,
             batch: row.get(8)?,
-            entity: EntityType::from_name(&kind).ok_or(StoreError::UnknownRecordType(kind))?,
+            entity: RecordType::from_name(&kind).ok_or(StoreError::UnknownRecordType(kind))?,
             id: row.get(2)?,
             child: collection.zip(child),
             field: row.get(5)?,
@@ -345,12 +408,12 @@ pub(crate) fn overwritten(conn: &Connection, number: Option<i64>) -> Result<Vec<
 }
 
 /// Gives the field its lost value again, as an edit.
-pub(crate) fn put_back(edit: &mut Editing, value: &Overwritten) -> Result<()> {
-    let mut record = find(edit.database(), value.entity, value.id.parse()?)
+pub(crate) fn put_back(edit: &mut Editing, entity: EntityType, value: &Overwritten) -> Result<()> {
+    let mut record = find(edit.database(), entity, value.id.parse()?)
         .ok_or(StoreError::NoSuchEntry(value.number))?;
     if value.field != IS_DELETED && is_deleted(&record) {
         return Err(StoreError::Edit(EditError::Deleted {
-            entity: value.entity,
+            entity,
             id: value.id.parse()?,
         }));
     }
@@ -378,5 +441,5 @@ pub(crate) fn put_back(edit: &mut Editing, value: &Overwritten) -> Result<()> {
             target.remove(&value.field);
         }
     }
-    put(edit, value.entity, record)
+    put(edit, entity, record)
 }

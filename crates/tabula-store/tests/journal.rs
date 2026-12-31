@@ -22,7 +22,8 @@ use tabula_core::{
     Uuid, Weekday,
 };
 use tabula_store::{
-    Change, Cleared, Device, Edited, Outcome, Reason, Session, Store, StoreError, restore,
+    Change, Cleared, Device, Edited, Outcome, Reason, RecordType, Session, Store, StoreError,
+    restore,
 };
 use tempfile::TempDir;
 
@@ -498,7 +499,10 @@ fn an_undo_names_what_it_skipped_and_passes_warnings_on() {
     };
     assert_eq!(undone.skipped, [left]);
     let second: Id<TaskItem> = id(2);
-    assert_eq!(undone.changed, [(EntityType::Task, second.uuid())]);
+    assert_eq!(
+        undone.changed,
+        [(RecordType::Planner(EntityType::Task), second.uuid())]
+    );
     assert!(undone.warnings.is_empty());
     assert_eq!(stored(&store, id(1)), tombstone);
     assert_eq!(stored(&store, id(2)).title, "Názov");

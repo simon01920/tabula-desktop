@@ -6,9 +6,13 @@
 //! behind `guard`. That needs `panic = "unwind"`; with `abort` a library bug would end the process.
 
 mod check;
+mod recovery;
 mod replica;
 
-pub use replica::{MAX_DEVICES, Operation, Replica, Seen, Snapshot};
+pub use recovery::{LostBlock, lost_content};
+pub use replica::{MAX_DEVICES, Operation, Replica, Seen, Snapshot, news};
+
+use check::Names;
 
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -98,6 +102,7 @@ fn guard<T>(call: impl FnOnce() -> Result<T, NoteError>) -> Result<T, NoteError>
 /// Whether an *operation* is absent is not visible in the bytes. Stored and received operations
 /// therefore go through [`Replica`], which also makes the snapshots.
 pub struct Note {
+    names: Names,
     doc: Doc,
     /// The full state as one update, already reopened once.
     state: Vec<u8>,
@@ -112,8 +117,27 @@ impl Default for Note {
 impl Note {
     pub fn new() -> Self {
         Self {
+            names: Names::Known,
             doc: new_doc(),
             state: vec![0, 0],
+        }
+    }
+
+    /// For the read-only view of a note that a newer app wrote: blocks, attributes and marks with unknown names are let
+    /// through. Never make a snapshot of it or give it to an editor. The same limits on where the updates come from hold
+    /// as for [`Note::load`].
+    pub fn load_to_read<'a>(
+        updates: impl IntoIterator<Item = &'a [u8]>,
+    ) -> Result<Self, NoteError> {
+        let mut note = Self::to_read();
+        note.apply(updates)?;
+        Ok(note)
+    }
+
+    fn to_read() -> Self {
+        Self {
+            names: Names::Any,
+            ..Self::new()
         }
     }
 
@@ -148,15 +172,17 @@ impl Note {
         if size > MAX_BYTES {
             return Err(NoteError::TooLarge(size));
         }
-        check::check(all.iter().copied())?;
+        let names = self.names;
+        check::check(all.iter().copied(), names)?;
         let next = guard(|| {
             let doc = open(&all)?;
             let state = doc
                 .transact()
                 .encode_state_as_update_v1(&StateVector::default());
-            check::check([state.as_slice()])?;
-            let next = Self { doc, state };
+            check::check([state.as_slice()], names)?;
+            let next = Self { names, doc, state };
             let reopened = Self {
+                names,
                 doc: open(&[&next.state])?,
                 state: Vec::new(),
             };
@@ -212,6 +238,28 @@ impl Note {
             .collect();
         Ok(lines.join("\n"))
     }
+}
+
+/// Whether these bytes can be an update at all. For the bytes of this device's own editor, before they are stored: the
+/// full check is far too slow for every key press (ADR-0003).
+pub fn is_update(bytes: &[u8]) -> bool {
+    bytes.len() <= MAX_OPERATION_BYTES
+        && guard(|| Update::decode_v1(bytes).map_err(|e| NoteError::Decode(e.to_string()))).is_ok()
+}
+
+/// Whether an operation of the own editor only puts empty paragraphs into other blocks, for the caret. It is stored like any
+/// other, but is not work on the note. True is certain; what is in doubt is an edit.
+pub fn is_filling(bytes: &[u8]) -> bool {
+    check::is_filling(bytes)
+}
+
+/// The text that is in operations which cannot be applied, in the order they arrived. One piece for each place where text
+/// was written, a paragraph for example, as it read in the end: corrected and with what was deleted left out. Operations
+/// whose bytes cannot be read are passed over.
+pub fn text_of_operations<'a>(operations: impl IntoIterator<Item = &'a [u8]>) -> Vec<String> {
+    let mut texts = check::outline(operations);
+    texts.retain(|text| !text.trim().is_empty());
+    texts
 }
 
 fn new_doc() -> Doc {

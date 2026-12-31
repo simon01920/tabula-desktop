@@ -2,6 +2,8 @@
 //! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
 //! them, [`AppState::change`].
 
+pub mod notes;
+
 use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
@@ -14,8 +16,11 @@ use jiff::{Timestamp, tz::TimeZone};
 use tabula_core::calendar::Calendar;
 use tabula_core::mutations::validation::Issue;
 use tabula_core::mutations::{EditError, Editing, Skipped};
-use tabula_core::{Database, EntityType, TimeZoneMode, Uuid, Weekday};
-use tabula_store::{Device, Outcome, Retention, SearchResults, Session, Store, StoreError};
+use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
+use tabula_store::{
+    Device, NoteBlock, NoteRefusal, Notebook, NotebookEdit, Outcome, PageError, RecordType,
+    Retention, SearchResults, Session, Store, StoreError,
+};
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::reminders::Scheduler;
@@ -109,6 +114,13 @@ impl Dev {
 #[derive(Clone)]
 pub struct Records(Arc<Session>);
 
+impl Records {
+    /// Pages and dictionary words.
+    pub fn notebook(&self) -> &Notebook {
+        self.0.notebook()
+    }
+}
+
 impl Deref for Records {
     type Target = Database;
     fn deref(&self) -> &Database {
@@ -123,6 +135,19 @@ pub enum Step<'a> {
         &'static str,
         &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
     ),
+    /// The same, together with the block in a note that refers to the new task.
+    EditInNote(
+        &'static str,
+        &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
+        &'a NoteBlock,
+    ),
+    /// Changes pages or words. Without a label it is nothing that the student could undo.
+    Notebook(
+        Option<&'static str>,
+        &'a dyn Fn(&mut NotebookEdit) -> Result<(), PageError>,
+    ),
+    /// Deletes a page in "Recently deleted" for good.
+    Purge(Uuid),
     Undo,
     Redo,
 }
@@ -134,8 +159,10 @@ pub struct Changed {
     pub label: Option<String>,
     pub outcome: Outcome,
     /// The records that differ now. Empty: nothing was written.
-    pub changed: Vec<(EntityType, Uuid)>,
+    pub changed: Vec<(RecordType, Uuid)>,
     pub skipped: Vec<Skipped>,
+    /// Pages and words that an undo left alone, because they have been deleted since.
+    pub skipped_pages: Vec<(RecordType, Uuid)>,
     pub warnings: Vec<Issue>,
 }
 
@@ -143,6 +170,10 @@ pub struct Changed {
 pub enum ChangeError {
     /// By the rules of the planner.
     Refused(EditError),
+    /// The same for pages and words.
+    Page(PageError),
+    /// By the note that gets the block of a new task.
+    Note(NoteRefusal),
     /// The store or the app is not able to.
     Failed(CommandError),
 }
@@ -151,6 +182,8 @@ impl From<StoreError> for ChangeError {
     fn from(error: StoreError) -> Self {
         match error {
             StoreError::Edit(error) => ChangeError::Refused(error),
+            StoreError::Page(error) => ChangeError::Page(error),
+            StoreError::Note(refusal) => ChangeError::Note(refusal),
             error => ChangeError::Failed(save_error(error)),
         }
     }
@@ -184,6 +217,7 @@ pub struct AppState {
     launch_fail: AtomicBool,
     reminders: Scheduler,
     updates: Updates,
+    editors: notes::Editors,
 }
 
 impl AppState {
@@ -220,6 +254,7 @@ impl AppState {
             hidden: Mutex::new(None),
             reminders,
             updates: Updates::off(),
+            editors: notes::Editors::default(),
             store: Mutex::new(store),
             records: Mutex::new(records),
             fixed_now: dev.now,
@@ -309,14 +344,7 @@ impl AppState {
     pub fn change(&self, step: Step<'_>) -> Result<Changed, ChangeError> {
         let mut store = self.store();
         let before = self.data().map_err(ChangeError::Failed)?;
-        let closed = CommandError::new(ErrorCode::StorageUnavailable, "The data is closed.");
-        let store = store.as_mut().ok_or(ChangeError::Failed(closed))?;
-        if self.fixed_now.is_some() && self.temporary.is_empty() {
-            // Its clock would stay in the student's records and win against later edits.
-            let message = "Nothing is saved while TABULA_NOW is set without a fixture.";
-            let error = CommandError::new(ErrorCode::StorageUnavailable, message);
-            return Err(ChangeError::Failed(error));
-        }
+        let store = self.writable(&mut store).map_err(ChangeError::Failed)?;
         let done = write(store, &before.0, &self.calendar(), self.now(), step);
         let (session, changed) = match done {
             Ok(done) => done,
@@ -336,10 +364,23 @@ impl AppState {
         Ok(changed)
     }
 
+    /// The store, if anything may be written now.
+    fn writable<'a>(&self, store: &'a mut Option<Store>) -> Result<&'a mut Store, CommandError> {
+        let refuse = |message| CommandError::new(ErrorCode::StorageUnavailable, message);
+        if self.fixed_now.is_some() && self.temporary.is_empty() {
+            // Its clock would stay in the student's records and win against later edits.
+            return Err(refuse(
+                "Nothing is saved while TABULA_NOW is set without a fixture.",
+            ));
+        }
+        store.as_mut().ok_or_else(|| refuse("The data is closed."))
+    }
+
     /// Newer records for everybody who reads them, and the only place that tells the reminders.
     fn replace(&self, session: Session) {
         *lock(&self.records) = Ok(Records(Arc::new(session)));
         self.reminders.data_changed();
+        self.editors.tend_soon();
     }
 
     /// The labels of the edits that an undo and a redo would take next.
@@ -422,7 +463,10 @@ impl AppState {
                 continue;
             };
             match done {
-                Ok(true) => break,
+                Ok(true) => {
+                    self.editors.tend_soon();
+                    break;
+                }
                 Ok(false) => thread::yield_now(),
                 Err(error) => return log(&error),
             }
@@ -432,23 +476,58 @@ impl AppState {
         }
         // shortcut: "idle" is one minute after the start; watch for input when the app can write.
         thread::sleep(Duration::from_secs(60));
+        self.check_if_due();
+        // The app can stay in the tray for weeks.
+        while self.keep_a_day() {
+            thread::sleep(Duration::from_secs(60 * 60));
+        }
+    }
+
+    /// The backup of the day, and what is thrown away after it. False: the store is closed.
+    fn keep_a_day(&self) -> bool {
+        let Some(reader) = self.store().as_ref().map(Store::reader) else {
+            return false;
+        };
+        // Not through the store: a note is written to meanwhile.
+        let backup =
+            reader.and_then(|reader| reader.daily_backup(&Retention::default(), self.now()));
+        let is_new = matches!(backup, Ok(Some(_)));
+        if let Some(store) = self.store().as_mut() {
+            let kept = match backup {
+                Ok(Some((_, true))) => store.repair_at_next_start(),
+                Ok(_) => Ok(()),
+                Err(error) => Err(error),
+            };
+            let expired = kept.and_then(|()| match is_new {
+                true => store.expire_journals(self.now()).map(|_| ()),
+                false => Ok(()),
+            });
+            if let Err(error) = expired {
+                log(&error);
+            }
+        }
+        if is_new && let Err(error) = self.empty_trash() {
+            log(&error);
+        }
+        true
+    }
+
+    /// The check of the whole file after a crash.
+    fn check_if_due(&self) {
         let reader = match self.store().as_ref() {
             Some(store) if store.check_is_due() => store.reader().ok(),
             _ => None,
         };
         let checked = reader.map(|reader| reader.check());
-        if let Some(store) = self.store().as_ref() {
-            if let Some(Err(error)) = checked {
-                log(&error);
-                if matches!(error, StoreError::SearchIndex(_))
-                    && let Err(error) = store.repair_at_next_start()
-                {
-                    log(&error);
-                }
-            }
-            if let Err(error) = store.daily_backup(&Retention::default(), self.now()) {
-                log(&error);
-            }
+        let Some(Err(error)) = checked else {
+            return;
+        };
+        log(&error);
+        if matches!(error, StoreError::SearchIndex(_))
+            && let Some(store) = self.store().as_ref()
+            && let Err(error) = store.repair_at_next_start()
+        {
+            log(&error);
         }
     }
 
@@ -559,17 +638,35 @@ fn write(
     now: i64,
     step: Step<'_>,
 ) -> Result<(Session, Changed), StoreError> {
+    let done = |label: Option<&str>, changed, warnings| Changed {
+        label: label.map(str::to_owned),
+        outcome: Outcome::Done,
+        changed,
+        skipped: Vec::new(),
+        skipped_pages: Vec::new(),
+        warnings,
+    };
     let undone = match step {
         Step::Edit(label, change) => {
             let edit = before.edit(calendar, now, change)?;
-            let changed = Changed {
-                label: Some(label.to_owned()),
-                outcome: Outcome::Done,
-                changed: edit.changed(),
-                skipped: Vec::new(),
-                warnings: edit.warnings.clone(),
-            };
+            let changed = done(Some(label), edit.changed(), edit.warnings.clone());
             return Ok((store.save_edit(edit, label, now)?, changed));
+        }
+        Step::EditInNote(label, change, block) => {
+            let edit = before.edit(calendar, now, change)?;
+            let changed = done(Some(label), edit.changed(), edit.warnings.clone());
+            let session = store.create_linked_task(edit, Some(block.clone()), label, now)?;
+            return Ok((session, changed));
+        }
+        Step::Notebook(label, change) => {
+            let edit = before.edit_notebook(now, change)?;
+            let changed = done(label, edit.changed(), Vec::new());
+            return Ok((store.save_notebook(edit, label, now)?, changed));
+        }
+        Step::Purge(page) => {
+            let (session, gone) = store.purge_page(before, page, now)?;
+            let gone = gone.into_iter().map(|page| (RecordType::Page, page));
+            return Ok((session, done(None, gone.collect(), Vec::new())));
         }
         Step::Undo => store.undo(before, now)?,
         Step::Redo => store.redo(before, now)?,
@@ -580,6 +677,7 @@ fn write(
             outcome: Outcome::NothingLeft,
             changed: Vec::new(),
             skipped: Vec::new(),
+            skipped_pages: Vec::new(),
             warnings: Vec::new(),
         };
         return Ok((before.clone(), nothing));
@@ -589,6 +687,7 @@ fn write(
         outcome: undone.outcome,
         changed: undone.changed,
         skipped: undone.skipped,
+        skipped_pages: undone.skipped_pages,
         warnings: undone.warnings,
     };
     Ok((undone.session, changed))
@@ -669,7 +768,10 @@ fn remove_stale(directory: &Path, age: Duration) {
 }
 
 fn open_session(dir: &Path, fixture: Option<&str>) -> Result<(Store, Records), CommandError> {
-    let store = open_store(dir, fixture)?;
+    let mut store = open_store(dir, fixture)?;
+    if let Err(error) = store.retry_quarantined(notes::UNREADABLE) {
+        log(&error); // those notes stay read-only
+    }
     let session = store.session().map_err(store_error)?;
     Ok((store, Records(Arc::new(session))))
 }
