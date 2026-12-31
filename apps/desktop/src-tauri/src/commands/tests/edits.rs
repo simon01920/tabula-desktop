@@ -39,6 +39,7 @@ use super::super::forms::*;
 use super::super::views::{absence_view, library_view, week_view};
 use super::{NOW, id};
 use crate::commands::{CommandError, ErrorCode};
+use crate::state::notes::RecordType;
 use crate::state::{AppState, ChangeError, Changed, Dev, Step};
 
 /// Fixture runs of one process share a folder.
@@ -47,8 +48,8 @@ pub fn one_at_a_time() -> MutexGuard<'static, ()> {
     RUNS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-struct Run {
-    state: AppState,
+pub struct Run {
+    pub state: AppState,
     _alone: MutexGuard<'static, ()>,
 }
 
@@ -66,7 +67,7 @@ impl Drop for Run {
 }
 
 impl Run {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Run::with_profile(Path::new("unused"))
     }
 
@@ -149,7 +150,7 @@ impl Run {
     }
 }
 
-fn task(title: &str) -> TaskInput {
+pub fn task(title: &str) -> TaskInput {
     TaskInput {
         title: title.to_owned(),
         kind: "todo".to_owned(),
@@ -1346,7 +1347,8 @@ fn a_half_undo_is_not_called_done() {
     let done = |outcome, skipped| Changed {
         label: Some("exam.complete".to_owned()),
         outcome,
-        changed: vec![(EntityType::Task, exam)],
+        changed: vec![(RecordType::Planner(EntityType::Task), exam)],
+        skipped_pages: Vec::new(),
         skipped,
         warnings: Vec::new(),
     };
@@ -1423,13 +1425,23 @@ fn a_fixture_run_never_writes_to_the_real_profile() {
     std::fs::remove_dir_all(&profile).expect("clear");
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Source {
+    State,
+    Notes,
+    Other,
+}
+
 /// How a source file could write past [`AppState::change`]. The compiler guarantees KI-26 for the store that the app holds:
 /// it is a private field of `AppState`, and outside `state.rs` nothing can name it. Two things the compiler allows are
 /// looked for here: another use of `tabula_store` elsewhere, and a second way to write inside `state.rs`.
-fn bypasses(is_state: bool, text: &str) -> Vec<String> {
+///
+/// The notes have the second and last way: `AppState::write_note` in `state/notes.rs`, and the store's own test
+/// `only_these_places_write_notes` behind it.
+fn bypasses(file: Source, text: &str) -> Vec<String> {
     let code = text.split("#[cfg(test)]\nmod tests").next().expect("code");
     let mut found = Vec::new();
-    if !is_state {
+    if file == Source::Other {
         for (position, _) in code.match_indices("tabula_store") {
             let line = code[position..].lines().next().expect("a line");
             if !["tabula_store::Outcome;", "tabula_store::SearchResults;"].contains(&line) {
@@ -1442,27 +1454,51 @@ fn bypasses(is_state: bool, text: &str) -> Vec<String> {
     let words: Vec<_> = code
         .split(|c: char| !c.is_alphanumeric() && c != '_')
         .collect();
+    let calls: &[(&str, usize)] = match file {
+        Source::Notes => &[
+            ("tabula_store::", 5),
+            // One definition, and what is told to it.
+            (".write_note(|store|", 6),
+            ("fn write_note<", 1),
+            ("self.store()", 3),
+            ("&mut Store", 1),
+            ("append_note(page", 2),
+            ("put_note_snapshot(", 1),
+            ("quarantine_operation(", 1),
+            ("offer_recovered(", 1),
+            ("settle_recovered(page, number", 1),
+            ("put_note_text(", 1),
+            ("expired_pages(", 1),
+        ],
+        _ => &[
+            ("undo(", 1),
+            ("redo(", 1),
+            ("write(store,", 1),
+            ("&mut Store", 1),
+        ],
+    };
+    let in_state = usize::from(file == Source::State);
     for (word, times) in [
-        ("tabula_store", 1),
-        ("save_edit", 1),
+        ("save_edit", in_state),
+        ("save_notebook", in_state),
+        ("purge_page", in_state),
+        ("create_linked_task", in_state),
         // A fixture's records, into its own store.
-        ("import", 1),
+        ("import", in_state),
         ("apply", 0),
         ("restore", 0),
+        // At the start, before anybody has the store.
+        ("retry_quarantined", in_state),
         ("restore_overwritten", 0),
-        ("create_linked_task", 0),
+        ("clear_undo", 0),
+        ("clear_overwritten_values", 0),
     ] {
         let count = words.iter().filter(|other| **other == word).count();
         if count != times {
             found.push(format!("{word}: {count}"));
         }
     }
-    for (call, times) in [
-        ("undo(", 1),
-        ("redo(", 1),
-        ("write(store,", 1),
-        ("&mut Store", 1),
-    ] {
+    for &(call, times) in calls {
         let count = code.matches(call).count();
         if count != times {
             found.push(format!("{call}: {count}"));
@@ -1480,19 +1516,45 @@ fn nothing_but_change_writes() {
             continue;
         }
         let text = String::from_utf8(text).expect("text");
-        let is_state = path.ends_with("src/state.rs");
-        assert_eq!(bypasses(is_state, &text), [""; 0], "{}", path.display());
+        let file = if path.ends_with("src/state.rs") {
+            Source::State
+        } else if path.ends_with("src/state/notes.rs") {
+            Source::Notes
+        } else {
+            Source::Other
+        };
+        assert_eq!(bypasses(file, &text), [""; 0], "{}", path.display());
         // The four of the review, each in this file.
-        let added: &[&str] = match is_state {
-            true => &["s.apply(&c, &k)", "Store::apply(s, &c, &k)"],
-            false => &[
+        let added: &[&str] = match file {
+            Source::State => &[
+                "s.apply(&c, &k)",
+                "Store::apply(s, &c, &k)",
+                "s.save_notebook(e, l, 0)",
+            ],
+            Source::Notes => &[
+                "s.append_note(page, p, e, &o, 0)",
+                "self.write_note(|store| store.put_note_text(&n, t))",
+                "s.save_edit(e, l, 0)",
+                "s.purge_page(&b, p, 0)",
+            ],
+            Source::Other => &[
                 "tabula_store::Store::open(d, e, 0)",
                 "tabula_store::restore(d, b, e, 0)",
             ],
         };
+        // Nothing takes notes from outside before the helper process exists (KI-9, KI-23).
+        for call in ["receive(", "merge_snapshot(", "lost_content("] {
+            assert!(!text.contains(call), "{}: {call}", path.display());
+        }
+        let reads_notes = text.contains("tabula_notes::");
+        assert!(
+            !reads_notes || path.ends_with("state/notes.rs") || path.ends_with("commands/notes.rs"),
+            "{}",
+            path.display()
+        );
         for code in added {
             let text = format!("fn bypass() {{ {code}; }}\n{text}");
-            assert!(!bypasses(is_state, &text).is_empty(), "{code}");
+            assert!(!bypasses(file, &text).is_empty(), "{code}");
         }
     }
 }

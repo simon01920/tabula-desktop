@@ -3,6 +3,6 @@ import type { Segment } from "./Segment";
 
 export type SearchHit = { 
 /**
- * `subject`, `task` or `exam`.
+ * `subject`, `task`, `exam` or `page`.
  */
 kind: string, id: string, title: Array<Segment>, excerpt: Array<Segment>, };

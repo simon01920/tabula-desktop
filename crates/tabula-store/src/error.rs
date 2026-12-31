@@ -3,8 +3,11 @@ use std::path::PathBuf;
 use std::{fmt, io};
 
 use rusqlite::ErrorCode;
+use tabula_core::DecodeError;
 use tabula_core::mutations::EditError;
-use tabula_core::{DecodeError, EntityType};
+
+use crate::notes::NoteRefusal;
+use crate::notes::pages::{PageError, RecordType};
 
 pub type Result<T, E = StoreError> = std::result::Result<T, E>;
 
@@ -39,20 +42,24 @@ pub enum StoreError {
     /// A change was made from an old copy and lacks something that is stored: merge it with the stored record first
     /// (`merge_entities`). The whole batch was refused.
     Stale {
-        entity: EntityType,
+        entity: RecordType,
         id: String,
     },
     /// The database has changed since the session was read. Nothing was stored: read a new session and edit again.
     Changed,
     /// The edit itself is refused: see the error of the core.
     Edit(EditError),
+    /// The same for pages and words.
+    Page(PageError),
+    /// The content of a page is not changed, and why.
+    Note(NoteRefusal),
     /// `create_linked_task` got an edit that does not create one task with a `source_note`.
     NotALinkedTask,
     /// A journal has no entry with this number any more, or its record is gone.
     NoSuchEntry(i64),
     /// An imported database holds two records with one ID. Nothing was imported.
     Duplicate {
-        entity: EntityType,
+        entity: RecordType,
         id: String,
     },
     /// The document to import has another domain schema version.
@@ -96,6 +103,12 @@ impl From<EditError> for StoreError {
     }
 }
 
+impl From<PageError> for StoreError {
+    fn from(error: PageError) -> Self {
+        StoreError::Page(error)
+    }
+}
+
 impl From<DecodeError> for StoreError {
     fn from(error: DecodeError) -> Self {
         StoreError::Decode(error)
@@ -131,6 +144,8 @@ impl fmt::Display for StoreError {
             }
             Self::Changed => f.write_str("the database has changed since it was read"),
             Self::Edit(error) => error.fmt(f),
+            Self::Page(error) => error.fmt(f),
+            Self::Note(refusal) => write!(f, "the note was not changed: {refusal:?}"),
             Self::NotALinkedTask => f.write_str("the edit does not create one linked task"),
             Self::NoSuchEntry(number) => write!(f, "no journal entry {number}"),
             Self::Duplicate { entity, id } => {

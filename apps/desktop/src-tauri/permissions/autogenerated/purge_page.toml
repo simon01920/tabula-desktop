@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-purge-page"
+description = "Enables the purge_page command without any pre-configured scope."
+commands.allow = ["purge_page"]
+
+[[permission]]
+identifier = "deny-purge-page"
+description = "Denies the purge_page command without any pre-configured scope."
+commands.deny = ["purge_page"]

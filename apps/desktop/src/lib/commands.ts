@@ -181,3 +181,76 @@ import type { WindowSettings } from "./bindings/WindowSettings";
 // "When I close the window"; the settings screen for it is not built yet.
 export const windowSettings = () => invoke<WindowSettings>("window_settings");
 export const updateWindowSettings = (form: WindowSettings) => invoke<WindowSettings>("update_window_settings", { form });
+
+// Pages, notes and the student's own words. Edits of pages answer as those of the planner do, and Undo takes them back too.
+import type { DeletedPageList } from "./bindings/DeletedPageList";
+import type { DictionaryWords } from "./bindings/DictionaryWords";
+import type { NoteContent } from "./bindings/NoteContent";
+import type { NoteHistory } from "./bindings/NoteHistory";
+import type { NoteOperationInput } from "./bindings/NoteOperationInput";
+import type { NoteTaskAnswer } from "./bindings/NoteTaskAnswer";
+import type { OpenedNote } from "./bindings/OpenedNote";
+import type { PageAnswer } from "./bindings/PageAnswer";
+import type { PageInput } from "./bindings/PageInput";
+import type { PageList } from "./bindings/PageList";
+import type { PageScope } from "./bindings/PageScope";
+import type { RecoveredTexts } from "./bindings/RecoveredTexts";
+import type { SinglePage } from "./bindings/SinglePage";
+import type { WriteAnswer } from "./bindings/WriteAnswer";
+
+export const pages = (scope: PageScope) =>
+  ask<PageList>("pages", { scope });
+// Also one in "Recently deleted". Read it before `openNote`, which has the content.
+export const page = (id: string) =>
+  invoke<SinglePage>("page", { id });
+export const deletedPages = () =>
+  invoke<DeletedPageList>("deleted_pages");
+export const createPage = (form: PageInput) =>
+  invoke<PageAnswer>("create_page", { form });
+export const renamePage = (id: string, title: string) =>
+  invoke<PageAnswer>("rename_page", { id, title });
+// Before `beforePageId`, else to the end. With a parent the subject is that of the parent.
+export const movePage = (id: string, subjectId?: string, parentPageId?: string, beforePageId?: string) =>
+  invoke<PageAnswer>("move_page", { id, subjectId, parentPageId, beforePageId });
+export const starPage = (id: string, isStarred: boolean) =>
+  invoke<PageAnswer>("star_page", { id, isStarred });
+export const decoratePage = (id: string, icon?: string, paper?: string) =>
+  invoke<PageAnswer>("decorate_page", { id, icon, paper });
+export const setPageLanguages = (id: string, first: string, second?: string) =>
+  invoke<PageAnswer>("set_page_languages", { id, first, second });
+export const deletePage = (id: string) =>
+  invoke<PageAnswer>("delete_page", { id });
+export const restorePage = (id: string) =>
+  invoke<PageAnswer>("restore_page", { id });
+// For good, with its subpages. Ask first; `backups` of the deleted page says how many backups still have it.
+export const purgePage = (id: string) =>
+  invoke<PageAnswer>("purge_page", { id });
+// Every `editor` answer is a new session: end it with `closeNote`.
+export const openNote = (id: string) =>
+  invoke<OpenedNote>("open_note", { id });
+// After `stored`, that many operations of this session are on the disk; until then keep them, and send them again with the same IDs.
+// `first` = how many operations of the session came before these. One call at a time. `isEdit` is false only for the empty paragraph
+// that our own extension writes for the caret.
+export const writeNote = (session: string, first: number, operations: Array<NoteOperationInput>) =>
+  invoke<WriteAnswer>("write_note", { session, first, operations });
+// The task and its block, both or neither. `operation` is the edit of the editor that inserted the block; it counts like one of
+// `writeNote`. `taskId` is a new random UUID in upper case, which the block names. The page has to be the one of the session.
+// Without an answer send all of it again: the task is created once. `idReused`: the ID belongs to another task.
+export const createNoteTask = (session: string, first: number, operation: NoteOperationInput, taskId: string, pageId: string, blockId: string, form: TaskInput) =>
+  invoke<NoteTaskAnswer>("create_note_task", { session, first, operation, taskId, pageId, blockId, form });
+export const closeNote = (session: string) =>
+  invoke<null>("close_note", { session });
+export const noteHistory = (id: string) =>
+  invoke<NoteHistory>("note_history", { id });
+export const noteVersion = (id: string, number: number) =>
+  invoke<NoteContent>("note_version", { id, number });
+export const recoveredTexts = (id: string) =>
+  invoke<RecoveredTexts>("recovered_texts", { id });
+export const settleRecoveredText = (id: string, number: number, isInserted: boolean) =>
+  invoke<boolean>("settle_recovered_text", { id, number, isInserted });
+export const dictionaryWords = () =>
+  invoke<DictionaryWords>("dictionary_words");
+export const addDictionaryWord = (word: string, language: string) =>
+  invoke<PageAnswer>("add_dictionary_word", { word, language });
+export const removeDictionaryWord = (id: string) =>
+  invoke<PageAnswer>("remove_dictionary_word", { id });

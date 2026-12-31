@@ -23,12 +23,18 @@ The guarantee will come from the operating system: outside operations are to be 
 
 - `Note`: the readable content of one note. `apply` takes everything or nothing: check, apply to a scratch copy, write out, check again, reopen, compare.
 - `Replica`: decides which operations may be used yet. The app uses this one.
+- `lost_content`: what a merge and its repair swallowed although nobody deleted it, to be offered back (ADR-0003). It compares the two sides before the merge with the repaired result. Nothing calls it yet, because nothing is merged before there is sync. `tests/fixtures/recovery.mjs` makes its cases with the editor's own binding.
+- `text_of_operations`: the text in operations that cannot be applied, put together as it was written. Corrections are followed; text of the missing operation itself is not there.
+- `is_filling`: whether an operation only puts empty paragraphs into other blocks, for the caret.
+- `is_update`: a quick look at what the own editor sends. Not a check.
 
 ## The check (`src/check.rs`)
 
 Updates will one day come from outside, and `yrs` can be made to crash or to claim gigabytes by a few bytes. So every update, together with the stored state, is read here first, without recursion. Refusals are typed (`NoteError`) and change nothing.
 
-**It is an allow-list.** Only what the editor's schema can write passes. The list is data, in one place: `mod allowed`. A new block, attribute or mark is added there in the same change that adds it to the editor. A test compares the list with a recording of the whole schema (`tests/fixtures/editor-schema.yjs`, made by `editor-schema.mjs` next to it) and fails when the editor's source has changed since.
+**It is an allow-list.** Only what the editor's schema can write passes. The list is data, in one place: `mod allowed`. It is the tables of [EDITOR_SCHEMA.md](../../docs/specs/EDITOR_SCHEMA.md): a new block, attribute or mark goes into that file first, and a test fails while the two differ. Another test replays a recording of the spike's editor (`tests/fixtures/editor-schema.yjs`).
+
+`Note::load_to_read` and `Replica::open_to_read` let unknown names through, for the read-only view of a note that a newer app wrote. Everything else is checked the same.
 
 | Content | Allowed |
 |---|---|
@@ -37,6 +43,7 @@ Updates will one day come from outside, and `yrs` can be made to crash or to cla
 | Attributes | the names listed for that element; one string, number or boolean |
 | `colwidth` | also a list of numbers |
 | `sourceBlockIds` | a list of block ids, on any element that has a `blockId` |
+| `aiMade`, `sourceSegments` | the same elements; one value |
 | Marks | the names in `MARKS`, with the attributes listed there, or `null` where the mark ends |
 | Everything else | refused: binary values, objects, `null` attributes, embedded content, subdocuments, other roots |
 
@@ -64,7 +71,7 @@ The bytes of an update do not show that something is missing. Each `Operation` t
 - `device` and `seq`: the writer's device and its own count for this note, from 1.
 - `seen`: for each other device, the highest `seq` that was applied to the writer's live document when it closed the batch (at most 64 devices). Its own previous operation is implied by `seq`.
 
-An operation is ready when its predecessor and everything in `seen` is ready. `receive` returns the operations that became ready, in the order an open editor must apply them; the others wait and are visible to nobody. `snapshot` is refused while anything waits, and names what it covers.
+An operation is ready when its predecessor and everything in `seen` is ready. `receive` returns the operations that became ready, in the order an open editor must apply them; the others wait and are visible to nobody. `snapshot` is refused while anything waits, and names what it covers. `merge_snapshot` takes a snapshot into a loaded note. `news` gives what the next own operation has to list as `seen`, in portions of 64 devices.
 
 ## Tests
 

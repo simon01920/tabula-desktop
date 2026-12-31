@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use super::*;
 use yrs::updates::encoder::Encode;
-use yrs::{TransactionMut, XmlElementPrelim, XmlTextPrelim};
+use yrs::{GetString, TransactionMut, XmlElementPrelim, XmlTextPrelim};
 
 #[global_allocator]
 static MEMORY: cap::Cap<std::alloc::System> = cap::Cap::new(std::alloc::System, usize::MAX);
@@ -987,7 +987,8 @@ fn content_near_the_memory_limit_stays_below_it() {
         &names,
         |i| {
             MEMORY.set_limit(usize::MAX).unwrap();
-            let accepted = |n| check::check(shapes[i].1(n).iter().map(Vec::as_slice)).is_ok();
+            let accepted =
+                |n| check::check(shapes[i].1(n).iter().map(Vec::as_slice), Names::Known).is_ok();
             let mut low = 1_000;
             while low < 20_000_000 && accepted(low * 2) {
                 low *= 2;
@@ -1411,7 +1412,7 @@ fn the_deepest_allowed_note_can_be_used_and_deleted() {
 fn arbitrary_well_formed_updates_never_end_the_process() {
     let test = "arbitrary_well_formed_updates_never_end_the_process";
     in_children(test, &["seed 1", "seed 2"], |case| {
-        let rounds = std::env::var("TABULA_NOTES_ROUNDS").map_or(5_000, |n| n.parse().unwrap());
+        let rounds = std::env::var("TABULA_NOTES_ROUNDS").map_or(20_000, |n| n.parse().unwrap());
         let mut seed = 0x9e37_79b9_u32 ^ (case as u32 + 1);
         let mut random = move |n: u64| {
             seed ^= seed << 13;
@@ -1502,10 +1503,13 @@ fn arbitrary_well_formed_updates_never_end_the_process() {
                 Ok(mut note) => {
                     accepted += 1;
                     note.blocks().unwrap();
-                    // May be refused (KI-7), but must not crash, and neither may the drop.
-                    let _ = note.apply([[0, 0].as_slice()]);
-                    let _ = note.apply([small.as_slice()]);
-                    note.blocks().unwrap();
+                    // An accepted note takes later edits, also after it was closed (KI-7).
+                    let mut reopened = load(&[note.state().to_vec()]);
+                    for note in [&mut note, &mut reopened] {
+                        note.apply([[0, 0].as_slice()]).expect("an empty edit");
+                        note.apply([small.as_slice()]).expect("an edit");
+                        assert!(text_of(note).contains("kept"));
+                    }
                 }
                 Err(NoteError::Panicked) => panicked += 1,
                 Err(error) => {
@@ -1518,7 +1522,7 @@ fn arbitrary_well_formed_updates_never_end_the_process() {
             "peak - accepted {accepted}, refused {refused} ({twice} with a repeated client), panicked {panicked}"
         );
         assert_eq!(panicked, 0);
-        assert!(accepted > rounds / 200 && twice > 0);
+        assert!(accepted >= rounds / 200 && twice > 0);
     });
 }
 
@@ -1602,5 +1606,573 @@ fn damaged_and_random_updates_never_crash() {
     assert!(
         counts["accepted"] > 100 && counts["refused"] > 1_000,
         "{counts:?}"
+    );
+}
+
+/// The text of the block at this place.
+fn text_at(root: &yrs::XmlFragmentRef, txn: &TransactionMut, index: u32) -> yrs::XmlTextRef {
+    match root.get(txn, index) {
+        Some(XmlOut::Element(block)) => match block.get(txn, 0) {
+            Some(XmlOut::Text(text)) => text,
+            _ => panic!("no text"),
+        },
+        _ => panic!("no block"),
+    }
+}
+
+#[test]
+fn text_typed_into_a_block_that_the_other_side_moved_is_offered_back() {
+    let (a, b) = (Writer::new(1), Writer::new(2));
+    let base = [
+        a.paragraph(0, "P-1", "alpha"),
+        a.paragraph(1, "P-2", "bravo"),
+    ];
+    base.iter().for_each(|update| b.receive(update));
+    // A moves the first block to the end: it deletes it and writes a copy.
+    let mut of_a = base.to_vec();
+    of_a.push(a.edit(|root, txn| root.remove(txn, 0)));
+    of_a.push(a.paragraph(1, "P-1", "alpha"));
+    let mut of_b = base.to_vec();
+    of_b.push(b.edit(|root, txn| text_at(root, txn, 0).insert(txn, 2, " SÚSTRAST 🙂 ")));
+    let (note_a, note_b) = (load(&of_a), load(&of_b));
+    let after = load(&[of_a, of_b].concat());
+    assert_eq!(text_of(&after), "bravo\nalpha");
+    let lost = lost_content(&note_a, &note_b, &after).unwrap();
+    assert_eq!(lost.len(), 1, "{lost:?}");
+    assert_eq!(lost[0].text, " SÚSTRAST 🙂 ");
+    assert_eq!(lost[0].block_text, "al SÚSTRAST 🙂 pha");
+    // The same whichever side asks.
+    assert_eq!(lost_content(&note_b, &note_a, &after).unwrap(), lost);
+}
+
+#[test]
+fn what_was_deleted_on_purpose_is_not_offered() {
+    let (a, b) = (Writer::new(1), Writer::new(2));
+    let base = a.paragraph(0, "P-1", "wrong sentence");
+    b.receive(&base);
+    let delete = a.edit(|root, txn| root.remove(txn, 0));
+    let other = b.paragraph(1, "P-2", "more");
+    let note_a = load(&[base.clone(), delete.clone()]);
+    let note_b = load(&[base.clone(), other.clone()]);
+    let after = load(&[base, delete, other]);
+    assert_eq!(lost_content(&note_a, &note_b, &after).unwrap(), []);
+}
+
+#[test]
+fn homework_inside_a_moved_block_is_offered_back() {
+    let (a, b) = (Writer::new(1), Writer::new(2));
+    let base = a.edit(|root, txn| {
+        let callout = root.push_back(txn, XmlElementPrelim::empty("callout"));
+        let inside = callout.push_back(txn, XmlElementPrelim::empty("paragraph"));
+        inside.push_back(txn, XmlTextPrelim::new("inside"));
+    });
+    b.receive(&base);
+    let delete = a.edit(|root, txn| root.remove(txn, 0));
+    let homework = b.edit(|root, txn| {
+        let Some(XmlOut::Element(callout)) = root.get(txn, 0) else {
+            panic!("callout")
+        };
+        let block = callout.push_back(txn, XmlElementPrelim::empty("homeworkBlock"));
+        block.insert_attribute(txn, "taskId", "T-1");
+    });
+    let note_a = load(&[base.clone(), delete.clone()]);
+    let note_b = load(&[base.clone(), homework.clone()]);
+    let after = load(&[base, delete, homework]);
+    let lost = lost_content(&note_a, &note_b, &after).unwrap();
+    assert_eq!(lost.len(), 1);
+    assert_eq!(
+        (lost[0].kind.as_str(), &lost[0].attrs["taskId"]),
+        ("homeworkBlock", &json!("T-1"))
+    );
+}
+
+#[test]
+fn a_snapshot_closes_a_gap_in_a_loaded_note() {
+    let (a, b) = (Writer::new(1), Writer::new(2));
+    let ops: Vec<_> = (0..3)
+        .map(|i| a.paragraph(i, "x", &format!("a{i}")))
+        .collect();
+    ops.iter().for_each(|update| b.receive(update));
+    let late = b.paragraph(3, "y", "late");
+    let (none, saw) = (Seen::new(), seen(&[("A", 3)]));
+    // The second operation of A is missing, so what builds on it waits.
+    let mut replica = Replica::open(
+        None,
+        [
+            op("A", 1, &none, &ops[0]),
+            op("A", 3, &none, &ops[2]),
+            op("B", 1, &saw, &late),
+        ],
+    )
+    .unwrap();
+    assert_eq!(replica.waiting(), 2);
+    assert_eq!(text_of(replica.note()), "a0");
+    let whole = Replica::open(
+        None,
+        (1..)
+            .zip(&ops[..2])
+            .map(|(n, bytes)| op("A", n, &none, bytes)),
+    )
+    .unwrap();
+    let snapshot = whole.snapshot().unwrap();
+    let ready = replica.merge_snapshot(&snapshot).unwrap();
+    assert_eq!(ready, [("A".to_owned(), 3), ("B".to_owned(), 1)]);
+    assert!(replica.is_complete());
+    assert_eq!(text_of(replica.note()), "a0\na1\na2\nlate");
+    assert_eq!(replica.covers(), &seen(&[("A", 3), ("B", 1)]));
+    // Again: nothing new.
+    assert_eq!(replica.merge_snapshot(&snapshot).unwrap(), []);
+    assert_eq!(replica.covers(), &seen(&[("A", 3), ("B", 1)]));
+}
+
+#[test]
+fn an_operation_that_lists_its_own_device_is_refused_and_an_empty_one_taken() {
+    let own = seen(&[("A", 1)]);
+    let mut replica = Replica::default();
+    assert!(replica.receive([op("A", 2, &own, &[0, 0])]).is_err());
+    let none = Seen::new();
+    let ready = replica.receive([op("A", 1, &none, &[0, 0])]).unwrap();
+    assert_eq!(ready.len(), 1);
+}
+
+#[test]
+fn news_is_what_was_not_listed_yet_in_portions() {
+    let covers = seen(&[("A", 9), ("B", 4), ("C", 2)]);
+    assert_eq!(news("A", &covers, []), [seen(&[("B", 4), ("C", 2)])]);
+    let first = seen(&[("B", 3), ("C", 2)]);
+    assert_eq!(news("A", &covers, [&first]), [seen(&[("B", 4)])]);
+    let second = seen(&[("B", 4)]);
+    assert_eq!(news("A", &covers, [&first, &second]), [Seen::new()]);
+    // 300 devices: every restore makes a new one (KI-12).
+    let many: Seen = (0..300).map(|n| (format!("D{n}"), 1)).collect();
+    let portions = news("A", &many, []);
+    assert_eq!(portions.len(), 5);
+    assert!(portions.iter().all(|portion| portion.len() <= MAX_DEVICES));
+    assert_eq!(portions.into_iter().flatten().collect::<Seen>(), many);
+}
+
+/// Each new device has seen all before it and says so through the short lists only (KI-12).
+#[test]
+fn a_note_with_hundreds_of_devices_takes_every_edit() {
+    let writer = Writer::new(1);
+    let mut stored: Vec<(String, u64, Seen, Vec<u8>)> = Vec::new();
+    let mut covers = Seen::new();
+    for n in 0..300_u32 {
+        let device = format!("D{n:03}");
+        let portions = news(&device, &covers, []);
+        let last = portions.len();
+        for (i, portion) in portions.into_iter().enumerate() {
+            let bytes = if i + 1 == last {
+                writer.paragraph(n, "x", "t")
+            } else {
+                vec![0, 0]
+            };
+            stored.push((device.clone(), i as u64 + 1, portion, bytes));
+        }
+        covers.insert(device, last as u64);
+    }
+    // In the worst order.
+    let ops = stored.iter().rev().map(|(d, n, s, b)| op(d, *n, s, b));
+    let replica = Replica::open(None, ops).unwrap();
+    assert!(replica.is_complete());
+    assert_eq!(replica.note().blocks().unwrap().len(), 300);
+}
+
+#[test]
+fn a_newer_note_can_be_read_but_not_loaded() {
+    let w = Writer::new(1);
+    let ops = [
+        w.paragraph(0, "A", "known"),
+        w.edit(|root, txn| {
+            let node = root.push_back(txn, XmlElementPrelim::empty("hologram"));
+            node.insert_attribute(txn, "depth", "3");
+            node.push_back(txn, XmlTextPrelim::new("from the future"));
+        }),
+    ];
+    let updates = || ops.iter().map(Vec::as_slice);
+    assert!(matches!(
+        Note::load(updates()),
+        Err(NoteError::Unsupported(_))
+    ));
+    let note = Note::load_to_read(updates()).unwrap();
+    assert_eq!(note.blocks().unwrap()[1].kind, "hologram");
+    assert_eq!(text_of(&note), "known\nfrom the future");
+    // What protects the library is checked all the same.
+    assert!(Note::load_to_read([&[1_u8, 2, 3][..]]).is_err());
+}
+
+#[test]
+fn every_block_and_mark_of_the_specification_is_accepted() {
+    let w = Writer::new(1);
+    let mut ops: Vec<_> = check::allowed::ELEMENTS
+        .iter()
+        .map(|(kind, attributes)| {
+            w.edit(|root, txn| {
+                let node = root.push_back(txn, XmlElementPrelim::empty(*kind));
+                let common = check::allowed::ANY.iter();
+                let common = common.filter(|_| attributes.contains(&"blockId"));
+                for name in attributes.iter().chain(common) {
+                    node.insert_attribute(txn, *name, "x");
+                }
+            })
+        })
+        .collect();
+    ops.push(w.edit(|root, txn| {
+        let node = root.push_back(txn, XmlElementPrelim::empty("paragraph"));
+        let text = node.push_back(txn, XmlTextPrelim::new("marked"));
+        for (name, attributes) in check::allowed::MARKS {
+            let value = attributes
+                .iter()
+                .map(|name| ((*name).to_owned(), Any::from("x")));
+            let value = Any::from(value.collect::<std::collections::HashMap<_, _>>());
+            text.format(txn, 0, 3, [((*name).into(), value)].into());
+        }
+    }));
+    let count = check::allowed::ELEMENTS.len() + 1;
+    assert_eq!(load(&ops).blocks().unwrap().len(), count);
+}
+
+/// Reads the tables of docs/specs/EDITOR_SCHEMA.md.
+#[test]
+fn the_list_is_the_specification() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/specs/EDITOR_SCHEMA.md"
+    );
+    let file = std::fs::read_to_string(path).unwrap();
+    let table = |name: &str| -> Vec<Vec<String>> {
+        let (_, rest) = file.split_once(&format!("<!-- schema:{name} -->")).unwrap();
+        let (table, _) = rest
+            .split_once(&format!("<!-- /schema:{name} -->"))
+            .unwrap();
+        let rows = table.trim().lines().skip(2);
+        rows.map(|row| {
+            let row = row.replace("\\|", " ");
+            row.split('|').map(|cell| cell.trim().to_owned()).collect()
+        })
+        .collect()
+    };
+    // `name:type?` between backticks
+    let names = |cell: &str| -> Vec<String> {
+        let quoted = cell.split('`').skip(1).step_by(2);
+        quoted
+            .map(|name| name.split(':').next().unwrap().to_owned())
+            .collect()
+    };
+    let sorted = |mut list: Vec<(String, Vec<String>)>| {
+        list.iter_mut()
+            .for_each(|(_, attributes)| attributes.sort());
+        list.sort();
+        list
+    };
+    let listed = |list: &[(&str, &[&str])]| {
+        let entry = |(name, attributes): &(&str, &[&str])| {
+            let attributes = attributes.iter().map(|name| (*name).to_owned()).collect();
+            ((*name).to_owned(), attributes)
+        };
+        sorted(list.iter().map(entry).collect())
+    };
+    let nodes = table("nodes").into_iter().map(|row| {
+        let mut attributes = names(&row[4]);
+        if row[4].contains("+B") {
+            attributes.push("blockId".to_owned());
+        }
+        (names(&row[1]).remove(0), attributes)
+    });
+    let nodes = nodes
+        .filter(|(name, _)| name != "doc" && name != "text")
+        .collect();
+    assert_eq!(listed(check::allowed::ELEMENTS), sorted(nodes));
+    let marks = table("marks").into_iter();
+    let marks = marks
+        .map(|row| (names(&row[1]).remove(0), names(&row[2])))
+        .collect();
+    assert_eq!(listed(check::allowed::MARKS), sorted(marks));
+    // The four attributes of every block.
+    let common = file.split_once("**`+B`** in the column").unwrap().1;
+    let mut common = names(common.lines().next().unwrap().split_once(':').unwrap().1);
+    common.sort();
+    let mut own = [&["blockId", check::allowed::SOURCES], check::allowed::ANY].concat();
+    own.sort_unstable();
+    assert_eq!(own, common);
+}
+
+#[test]
+fn the_text_of_operations_that_cannot_be_applied() {
+    fn texts(operations: &[&[u8]]) -> Vec<String> {
+        text_of_operations(operations.iter().copied())
+    }
+    let w = Writer::new(1);
+    w.paragraph(0, "A", "first");
+    let second = w.paragraph(1, "B", "druhá veta 🙂");
+    assert!(is_update(&second));
+    assert_eq!(texts(&[&second]), ["druhá veta 🙂"]);
+    let more = w.edit(|root, txn| {
+        let text = text_at(root, txn, 1);
+        text.insert(txn, 0, "ab");
+        text.insert(txn, 2, "cd");
+        text.insert(txn, 0, "X");
+    });
+    assert_eq!(texts(&[&more]), ["Xabcd"], "as it reads");
+    assert_eq!(texts(&[&[9, 9, 9]]), [""; 0]);
+    assert!(!is_update(&[9, 9, 9]) && is_update(&[0, 0]));
+    // One that cannot be read lies between two that can. Two equal paragraphs are two.
+    let third = w.paragraph(2, "C", "áno");
+    let fourth = w.paragraph(3, "D", "áno");
+    assert_eq!(texts(&[&third, &[9, 9, 9], &fourth]), ["áno", "áno"]);
+    // In two places in turn, with bold letters, and one paragraph deleted again.
+    let mut turns = vec![w.paragraph(4, "E", "x"), w.paragraph(5, "F", "y")];
+    for letter in ["1", "2", "2"] {
+        for block in [4, 5] {
+            turns.push(w.edit(|root, txn| {
+                let text = text_at(root, txn, block);
+                let end = text.len(txn);
+                let bold = [("bold".into(), Any::from(true))].into();
+                text.insert_with_attributes(txn, end, letter, bold);
+            }));
+        }
+    }
+    turns.push(w.edit(|root, txn| root.remove(txn, 5)));
+    let turns: Vec<_> = turns.iter().map(Vec::as_slice).collect();
+    assert_eq!(texts(&turns), ["x122"]);
+}
+
+/// Whatever one writer types, inserts and corrects in a paragraph, every edit an operation of its own: together they read
+/// as the paragraph does.
+#[test]
+fn the_text_of_lost_operations_reads_as_it_was_written() {
+    let mut seed = 0x9e37_79b9_u32;
+    let mut random = move |n: u32| {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        seed % n
+    };
+    let letters = ["a", "a", "á", "🙂", " ", "slovo", "mama 🙂 má"];
+    for round in 0..300 {
+        let w = Writer::new(1 + u64::from(random(9)));
+        // Not among the lost ones.
+        w.paragraph(0, "A", "");
+        let mut operations = Vec::new();
+        for _ in 0..60 {
+            let operation = w.edit(|root, txn| {
+                let node = text_at(root, txn, 0);
+                // Places between whole characters.
+                let whole = node.get_string(txn);
+                let mut places = vec![0];
+                for character in whole.chars() {
+                    places.push(places[places.len() - 1] + character.len_utf16() as u32);
+                }
+                let last = places.len() as u32 - 1;
+                if random(4) == 0 && last > 0 {
+                    let from = random(last);
+                    let to = (from + 1 + random(3)).min(last);
+                    let (from, to) = (places[from as usize], places[to as usize]);
+                    node.remove_range(txn, from, to - from);
+                } else {
+                    let place = if random(3) == 0 {
+                        random(last + 1)
+                    } else {
+                        last
+                    };
+                    let what = letters[random(letters.len() as u32) as usize];
+                    node.insert(txn, places[place as usize], what);
+                }
+            });
+            operations.push(operation);
+        }
+        let root = w.0.get_or_insert_xml_fragment(FIELD);
+        let txn = w.0.transact_mut();
+        let expected = text_at(&root, &txn, 0).get_string(&txn);
+        let found = text_of_operations(operations.iter().map(Vec::as_slice));
+        if expected.trim().is_empty() {
+            assert_eq!(found, [""; 0]);
+        } else {
+            assert_eq!(found, [expected], "round {round}");
+        }
+    }
+}
+
+/// Merged and repaired by the editor's own binding: `tests/fixtures/recovery.mjs`.
+#[test]
+fn what_the_editor_loses_in_a_merge_is_offered_back() {
+    let cases: Value =
+        serde_json::from_str(include_str!("../tests/fixtures/recovery.json")).unwrap();
+    for case in cases.as_array().unwrap() {
+        let updates = |key: &str| -> Vec<Vec<u8>> {
+            let list = case[key].as_array().unwrap().iter();
+            let byte = |text: &[u8], at: usize| {
+                u8::from_str_radix(std::str::from_utf8(&text[at..at + 2]).unwrap(), 16).unwrap()
+            };
+            list.map(|hex| {
+                let text = hex.as_str().unwrap().as_bytes();
+                (0..text.len())
+                    .step_by(2)
+                    .map(|at| byte(text, at))
+                    .collect()
+            })
+            .collect()
+        };
+        let (a, b) = (updates("a"), updates("b"));
+        let after = load(&[a.clone(), b.clone(), updates("repair")].concat());
+        let lost = lost_content(&load(&a), &load(&b), &after).unwrap();
+        let expected = case["lost"].as_array().unwrap();
+        assert_eq!(
+            lost.is_empty(),
+            expected.is_empty(),
+            "{}: {lost:?}",
+            case["name"]
+        );
+        for mark in expected {
+            let mark = mark.as_str().unwrap();
+            let has = |item: &LostBlock| {
+                item.text.contains(mark) || item.attrs.get("taskId") == Some(&json!(mark))
+            };
+            assert!(lost.iter().any(has), "{}: {lost:?}", case["name"]);
+        }
+    }
+}
+
+/// Review 2026-12-31, T6: every block that is nothing but a reference is offered back, also a drawing.
+#[test]
+fn every_reference_inside_a_moved_block_is_offered_back() {
+    let mut missed = Vec::new();
+    for (kind, attributes) in check::allowed::ELEMENTS {
+        // Those whose only content is what an attribute names.
+        let Some(name) = attributes
+            .iter()
+            .find(|name| (name.ends_with("Id") && **name != "blockId") || **name == "latex")
+        else {
+            continue;
+        };
+        let (a, b) = (Writer::new(1), Writer::new(2));
+        let base = a.edit(|root, txn| {
+            root.push_back(txn, XmlElementPrelim::empty("callout"));
+        });
+        b.receive(&base);
+        let delete = a.edit(|root, txn| root.remove(txn, 0));
+        let add = b.edit(|root, txn| {
+            let Some(XmlOut::Element(callout)) = root.get(txn, 0) else {
+                panic!("callout")
+            };
+            let block = callout.push_back(txn, XmlElementPrelim::empty(*kind));
+            block.insert_attribute(txn, *name, "X-1");
+        });
+        let after = load(&[base.clone(), delete.clone(), add.clone()]);
+        let lost = lost_content(&load(&[base.clone(), delete]), &load(&[base, add]), &after);
+        if lost.unwrap().is_empty() {
+            missed.push(*kind);
+        }
+    }
+    assert!(missed.is_empty(), "not offered: {missed:?}");
+}
+
+/// The editor says of an operation that it is no edit; that is believed only when it cannot be one.
+#[test]
+fn only_an_empty_paragraph_inside_a_block_is_filling() {
+    let w = Writer::new(1);
+    let table = w.edit(|root, txn| {
+        let row = root.push_back(txn, XmlElementPrelim::empty("tableRow"));
+        row.push_back(txn, XmlElementPrelim::empty("tableCell"));
+        row.push_back(txn, XmlElementPrelim::empty("tableCell"));
+    });
+    assert!(!is_filling(&table), "a structural edit");
+    let cell = |root: &yrs::XmlFragmentRef, txn: &TransactionMut, at: u32| {
+        let Some(XmlOut::Element(row)) = root.get(txn, 0) else {
+            panic!("no row")
+        };
+        let Some(XmlOut::Element(cell)) = row.get(txn, at) else {
+            panic!("no cell")
+        };
+        cell
+    };
+    let fill = |at: u32, id: &str, text: Option<&str>| {
+        w.edit(|root, txn| {
+            let new = cell(root, txn, at).push_back(txn, XmlElementPrelim::empty("paragraph"));
+            new.insert_attribute(txn, "blockId", id);
+            if let Some(text) = text {
+                new.push_back(txn, XmlTextPrelim::new(text));
+            }
+        })
+    };
+    assert!(is_filling(&fill(0, "A", None)));
+    assert!(is_filling(&fill(1, "B", Some(""))));
+    // In a cell that has one already it is an Enter of the student.
+    assert!(!is_filling(&fill(1, "C", None)));
+    let edits = [
+        fill(0, "D", Some("x")),
+        w.edit(|root, txn| cell(root, txn, 0).remove_range(txn, 1, 1)),
+        w.edit(|root, txn| {
+            let Some(XmlOut::Element(old)) = cell(root, txn, 0).get(txn, 0) else {
+                panic!("no paragraph")
+            };
+            old.insert_attribute(txn, "blockId", "E");
+        }),
+        w.edit(|root, txn| {
+            cell(root, txn, 0).insert_attribute(txn, "background", "red");
+        }),
+        w.edit(|root, txn| {
+            root.push_back(txn, XmlElementPrelim::empty("paragraph"));
+        }),
+        w.edit(|root, txn| {
+            cell(root, txn, 0).push_back(txn, XmlElementPrelim::empty("homeworkBlock"));
+        }),
+        vec![0, 0],
+        vec![9, 9, 9],
+    ];
+    for (n, edit) in edits.iter().enumerate() {
+        assert!(!is_filling(edit), "{n}");
+    }
+}
+
+/// Re-review 2026-12-31, T11: what else an operation could hide behind "no edit".
+#[test]
+fn nothing_with_content_passes_as_filling() {
+    let w = Writer::new(1);
+    w.paragraph(0, "A", "first");
+    w.edit(|root, txn| {
+        root.push_back(txn, XmlElementPrelim::empty("heading"));
+    });
+    let block = |root: &yrs::XmlFragmentRef, txn: &TransactionMut, at: u32| {
+        let Some(XmlOut::Element(block)) = root.get(txn, at) else {
+            panic!("no block")
+        };
+        block
+    };
+    let edits = [
+        // A move: the text is written again and the old block deleted.
+        w.edit(|root, txn| {
+            root.remove(txn, 0);
+            let copy = root.push_back(txn, XmlElementPrelim::empty("paragraph"));
+            copy.push_back(txn, XmlTextPrelim::new("first"));
+        }),
+        // An empty paragraph together with something else.
+        w.edit(|root, txn| {
+            block(root, txn, 0).push_back(txn, XmlElementPrelim::empty("paragraph"));
+            block(root, txn, 1).push_back(txn, XmlTextPrelim::new("x"));
+        }),
+        w.edit(|root, txn| {
+            let new = block(root, txn, 0).push_back(txn, XmlElementPrelim::empty("paragraph"));
+            new.insert_attribute(txn, "textAlign", "right");
+        }),
+        w.edit(|root, txn| {
+            let new = block(root, txn, 0).push_back(txn, XmlElementPrelim::empty("paragraph"));
+            new.push_back(txn, XmlElementPrelim::empty("homeworkBlock"));
+        }),
+        w.edit(|root, txn| {
+            block(root, txn, 1).insert_attribute(txn, "level", "2");
+        }),
+        // Only a deletion.
+        w.edit(|root, txn| root.remove(txn, 0)),
+    ];
+    for (n, edit) in edits.iter().enumerate() {
+        assert!(!is_filling(edit), "{n}");
+    }
+    let front = w.edit(|root, txn| {
+        root.insert(txn, 0, XmlElementPrelim::empty("paragraph"));
+    });
+    println!(
+        "an empty paragraph before the first block of the note: {}",
+        is_filling(&front)
     );
 }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-deleted-pages"
+description = "Enables the deleted_pages command without any pre-configured scope."
+commands.allow = ["deleted_pages"]
+
+[[permission]]
+identifier = "deny-deleted-pages"
+description = "Denies the deleted_pages command without any pre-configured scope."
+commands.deny = ["deleted_pages"]

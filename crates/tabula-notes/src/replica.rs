@@ -59,9 +59,28 @@ impl Replica {
         snapshot: Option<&Snapshot>,
         operations: impl IntoIterator<Item = Operation<'a>>,
     ) -> Result<Self, NoteError> {
-        let mut replica = Self::default();
+        Self::open_with(Note::new(), snapshot, operations)
+    }
+
+    /// The same for a view that only reads, with the names of a newer app: see [`Note::load_to_read`].
+    pub fn open_to_read<'a>(
+        snapshot: Option<&Snapshot>,
+        operations: impl IntoIterator<Item = Operation<'a>>,
+    ) -> Result<Self, NoteError> {
+        Self::open_with(Note::to_read(), snapshot, operations)
+    }
+
+    fn open_with<'a>(
+        note: Note,
+        snapshot: Option<&Snapshot>,
+        operations: impl IntoIterator<Item = Operation<'a>>,
+    ) -> Result<Self, NoteError> {
+        let mut replica = Self {
+            note,
+            ..Self::default()
+        };
         if let Some(snapshot) = snapshot {
-            replica.note = Note::load([snapshot.bytes.as_slice()])?;
+            replica.note.apply([snapshot.bytes.as_slice()])?;
             replica.covers = snapshot.covers.clone();
         }
         replica.receive(operations)?;
@@ -80,10 +99,8 @@ impl Replica {
     ) -> Result<Vec<(String, u64)>, NoteError> {
         let mut held = self.held.clone();
         for op in operations {
-            if op.seq == 0
-                || op.seen.len() > MAX_DEVICES
-                || op.seen.get(op.device).is_some_and(|own| *own >= op.seq)
-            {
+            // Its own previous operation is implied, so a list that names the writer is wrong (KI-18).
+            if op.seq == 0 || op.seen.len() > MAX_DEVICES || op.seen.contains_key(op.device) {
                 return Err(NoteError::Decode("operation header".to_owned()));
             }
             if op.bytes.len() > MAX_OPERATION_BYTES {
@@ -103,33 +120,35 @@ impl Replica {
         }
 
         let mut covers = self.covers.clone();
-        let mut ready: Vec<(String, u64)> = Vec::new();
         let mut updates: Vec<Vec<u8>> = Vec::new();
-        loop {
-            let before = ready.len();
-            for (device, slots) in &mut held {
-                while let Some(entry) = slots.first_entry() {
-                    let has = |other: &str| covers.get(other).copied().unwrap_or(0);
-                    let seq = *entry.key();
-                    if seq != has(device) + 1
-                        || entry.get().seen.iter().any(|(d, upto)| *upto > has(d))
-                    {
-                        break;
-                    }
-                    updates.push(entry.remove().bytes);
-                    covers.insert(device.clone(), seq);
-                    ready.push((device.clone(), seq));
-                }
-            }
-            if ready.len() == before {
-                break;
-            }
-        }
-        held.retain(|_, slots| !slots.is_empty());
-
+        let ready = release(&mut held, &mut covers, &mut updates);
         if !updates.is_empty() {
             self.note.apply(updates.iter().map(Vec::as_slice))?;
         }
+        self.covers = covers;
+        self.held = held;
+        Ok(ready)
+    }
+
+    /// Takes a snapshot into the loaded note: a predecessor that exists nowhere else, or a newer base. Returns the
+    /// operations that waited and are now ready; an open editor must get the snapshot and these as one step. On an error
+    /// nothing has changed.
+    ///
+    /// **Not for input from outside**, as [`Replica::receive`].
+    pub fn merge_snapshot(&mut self, snapshot: &Snapshot) -> Result<Vec<(String, u64)>, NoteError> {
+        let mut covers = self.covers.clone();
+        for (device, seq) in &snapshot.covers {
+            let own = covers.entry(device.clone()).or_default();
+            *own = (*own).max(*seq);
+        }
+        let mut held = self.held.clone();
+        for (device, slots) in &mut held {
+            let covered = covers.get(device).copied().unwrap_or(0);
+            slots.retain(|seq, _| *seq > covered);
+        }
+        let mut updates = vec![snapshot.bytes.clone()];
+        let ready = release(&mut held, &mut covers, &mut updates);
+        self.note.apply(updates.iter().map(Vec::as_slice))?;
         self.covers = covers;
         self.held = held;
         Ok(ready)
@@ -142,6 +161,10 @@ impl Replica {
     /// The content of every ready operation.
     pub fn note(&self) -> &Note {
         &self.note
+    }
+
+    pub fn into_note(self) -> Note {
+        self.note
     }
 
     /// What [`Replica::note`] contains.
@@ -170,4 +193,64 @@ impl Replica {
             covers: self.covers.clone(),
         })
     }
+}
+
+/// Moves what is ready from `held` to `updates`, in an order in which it can be applied.
+fn release(
+    held: &mut BTreeMap<String, BTreeMap<u64, Held>>,
+    covers: &mut Seen,
+    updates: &mut Vec<Vec<u8>>,
+) -> Vec<(String, u64)> {
+    let mut ready: Vec<(String, u64)> = Vec::new();
+    loop {
+        let before = ready.len();
+        for (device, slots) in held.iter_mut() {
+            while let Some(entry) = slots.first_entry() {
+                let has = |other: &str| covers.get(other).copied().unwrap_or(0);
+                let seq = *entry.key();
+                if seq != has(device) + 1 || entry.get().seen.iter().any(|(d, upto)| *upto > has(d))
+                {
+                    break;
+                }
+                updates.push(entry.remove().bytes);
+                covers.insert(device.clone(), seq);
+                ready.push((device.clone(), seq));
+            }
+        }
+        if ready.len() == before {
+            break;
+        }
+    }
+    held.retain(|_, slots| !slots.is_empty());
+    ready
+}
+
+/// What the next own operation of `device` has to list as seen (DATA_MODEL §3.6): everything the live document contains
+/// from other devices (`covers`), minus everything that `device` has listed in its stored operations (`listed`). In
+/// portions of [`MAX_DEVICES`]: all but the last go with empty operations of their own, put before the edit. Never empty:
+/// without news there is one empty portion.
+pub fn news<'a>(
+    device: &str,
+    covers: &Seen,
+    listed: impl IntoIterator<Item = &'a Seen>,
+) -> Vec<Seen> {
+    let mut news = covers.clone();
+    news.remove(device);
+    for seen in listed {
+        for (other, seq) in seen {
+            if news.get(other).is_some_and(|has| has <= seq) {
+                news.remove(other);
+            }
+        }
+    }
+    let mut portions = vec![Seen::new()];
+    for (other, seq) in news {
+        if portions.last().is_none_or(|last| last.len() == MAX_DEVICES) {
+            portions.push(Seen::new());
+        }
+        if let Some(last) = portions.last_mut() {
+            last.insert(other, seq);
+        }
+    }
+    portions
 }

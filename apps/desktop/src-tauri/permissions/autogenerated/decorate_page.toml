@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-decorate-page"
+description = "Enables the decorate_page command without any pre-configured scope."
+commands.allow = ["decorate_page"]
+
+[[permission]]
+identifier = "deny-decorate-page"
+description = "Denies the decorate_page command without any pre-configured scope."
+commands.deny = ["decorate_page"]
