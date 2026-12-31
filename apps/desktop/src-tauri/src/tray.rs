@@ -2,6 +2,7 @@
 //! The tray icon: a tooltip that names the next lesson and a native menu. Created from Rust, so the web view needs no
 //! permission for it.
 
+use std::sync::Once;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
@@ -41,13 +42,15 @@ struct Labels {
     now: Option<String>,
     next: Option<String>,
     tasks: String,
+    /// A verified update waits.
+    update: bool,
 }
 
 fn word(style: Style, key: &str, args: Vec<TextArg>) -> String {
     texts::own(style, &format!("desktop.tray.{key}"), args).concat()
 }
 
-fn labels(style: Style, today: &Today) -> Labels {
+fn labels(style: Style, today: &Today, update: bool) -> Labels {
     let name = |lesson: &LessonView| TextArg::String(lesson.subject.name.clone());
     let time = |time: &str| match time.parse() {
         Ok(time) => TextArg::Time(time),
@@ -94,6 +97,7 @@ fn labels(style: Style, today: &Today) -> Labels {
         now,
         next,
         tasks,
+        update,
     }
 }
 
@@ -133,6 +137,8 @@ struct Items {
     tasks: MenuItem<Wry>,
     /// From "Open Tabula" to the end; `None` is the place of `tasks`.
     fixed: Vec<Option<MenuItemKind<Wry>>>,
+    /// Instead of "Check for updates".
+    update: MenuItemKind<Wry>,
 }
 
 impl Items {
@@ -147,7 +153,7 @@ impl Items {
             return Ok(()); // removed
         };
         icon.set_tooltip(Some(&labels.tooltip))?;
-        let lines = |labels: &Labels| (labels.now.is_some(), labels.next.is_some());
+        let lines = |labels: &Labels| (labels.now.is_some(), labels.next.is_some(), labels.update);
         // A new menu closes an open one, so only when a line comes or goes.
         if before.map(lines) != Some(lines(labels)) {
             icon.set_menu(Some(self.menu(lines(labels))?))?;
@@ -158,7 +164,7 @@ impl Items {
         Ok(())
     }
 
-    fn menu(&self, (now, next): (bool, bool)) -> tauri::Result<Menu<Wry>> {
+    fn menu(&self, (now, next, update): (bool, bool, bool)) -> tauri::Result<Menu<Wry>> {
         let menu = Menu::new(&self.app)?;
         if now {
             menu.append(&self.now)?;
@@ -171,6 +177,9 @@ impl Items {
         }
         for item in &self.fixed {
             match item {
+                Some(item) if update && item.id().as_ref() == "check" => {
+                    menu.append(&self.update)?
+                }
                 Some(item) => menu.append(item)?,
                 None => menu.append(&self.tasks)?,
             }
@@ -180,11 +189,11 @@ impl Items {
 }
 
 /// `open` shows the window, on a view if one is named (see `Frame.svelte`). Nothing else here takes the focus.
-/// `quit` says whether the app has to wait for something first.
+/// `leave` says whether something comes before the end; the app then ends by itself.
 pub fn create(
     app: &AppHandle,
     open: fn(&AppHandle, Option<&str>),
-    quit: fn(&AppHandle) -> bool,
+    leave: fn(&AppHandle) -> bool,
 ) -> tauri::Result<()> {
     let style = app.state::<AppState>().reminders().style();
     let item = |id: &str| -> tauri::Result<Option<MenuItemKind<Wry>>> {
@@ -206,23 +215,39 @@ pub fn create(
         item("quit")?,
     ];
 
+    // Tauri keeps a menu handler for ever, also without its icon: a second one would do everything twice.
+    static HANDLER: Once = Once::new();
+    HANDLER.call_once(|| {
+        app.on_menu_event(move |app, event| match event.id().as_ref() {
+            "open" => open(app, None),
+            "check" => {
+                open(app, Some("updates"));
+                let app = app.clone();
+                thread::spawn(move || app.state::<AppState>().updates().check());
+            }
+            // Their own threads: both can wait for the state of the updates.
+            "restart" => {
+                let app = app.clone();
+                thread::spawn(move || app.state::<AppState>().updates().restart());
+            }
+            "quit" => {
+                let app = app.clone();
+                thread::spawn(move || {
+                    if !leave(&app) {
+                        app.exit(0);
+                    }
+                });
+            }
+            view @ ("today" | "timetable" | "tasks" | "homework") => open(app, Some(view)),
+            _ => {}
+        });
+    });
+
     // Looks at the data again when the mouse reaches the icon, before a click opens the menu.
     let (wake, woken) = mpsc::channel();
     let mut builder = TrayIconBuilder::with_id(ID)
         .tooltip("Tabula Desktop")
         .show_menu_on_left_click(true)
-        .on_menu_event(move |app, event| match event.id().as_ref() {
-            "open" => open(app, None),
-            "check" => {
-                // shortcut: the window has no place for updates yet; open it there once it has.
-                open(app, None);
-                let app = app.clone();
-                thread::spawn(move || app.state::<AppState>().updates().check());
-            }
-            "quit" if !quit(app) => app.exit(0),
-            view @ ("today" | "timetable" | "tasks" | "homework") => open(app, Some(view)),
-            _ => {}
-        })
         .on_tray_icon_event(move |icon, event| match event {
             TrayIconEvent::DoubleClick {
                 button: MouseButton::Left,
@@ -253,6 +278,14 @@ pub fn create(
         next: MenuItem::new(app, "", false, None::<&str>)?,
         tasks: MenuItem::with_id(app, "tasks", "", true, None::<&str>)?,
         fixed,
+        update: MenuItem::with_id(
+            app,
+            "restart",
+            word(style, "restart", vec![]),
+            true,
+            None::<&str>,
+        )?
+        .kind(),
     };
 
     builder.build(app)?;
@@ -271,6 +304,7 @@ pub fn create(
                         now: Some(error.message.to_owned()),
                         next: None,
                         tasks: word(style, "tasks", vec![]),
+                        update: state.updates().is_waiting(),
                     };
                     if shown.as_ref() != Some(&labels) {
                         match items.show(&labels, shown.as_ref()) {
@@ -285,7 +319,11 @@ pub fn create(
                 }
             };
             let today = today_view(&data, &state.calendar(), state.now());
-            let labels = labels(style.with(&data.settings.hour_cycle), &today);
+            let labels = labels(
+                style.with(&data.settings.hour_cycle),
+                &today,
+                state.updates().is_waiting(),
+            );
             if shown.as_ref() != Some(&labels) {
                 match items.show(&labels, shown.as_ref()) {
                     Ok(()) => shown = Some(labels),
@@ -328,6 +366,12 @@ mod tests {
         let (code, _) = include_str!("tray.rs")
             .split_once("mod tests")
             .expect("tests");
+        // A second icon after a failed installation must not bring a second handler.
+        assert_eq!(code.matches("on_menu_event(").count(), 1);
+        assert!(code.contains("HANDLER.call_once"));
+        // Quit goes the way of the closed window, which knows of open notes and of an update that waits.
+        assert_eq!(code.matches("exit(").count(), 1);
+        assert!(code.contains("if !leave(&app)") && !code.contains("updates().quit()"));
         for holder in ["TrayIcon,", "TrayIcon<", "TrayIcon>", "= builder.build("] {
             assert!(!code.contains(holder), "{holder}");
         }
@@ -352,7 +396,7 @@ mod tests {
         let calendar = calendar(zone(Some("Europe/Bratislava")), Weekday::Monday);
         let at = |now| today_view(&data, &calendar, now);
         let lines = |today: &Today| {
-            let labels = labels(Style::ENGLISH, today);
+            let labels = labels(Style::ENGLISH, today, false);
             (labels.now, labels.next.expect("a next lesson"))
         };
         // Tuesday 2026-10-13, 10:20.
@@ -391,7 +435,7 @@ mod tests {
         let mut today = today_view(&data, &calendar, 1_791_879_600_000);
         let count = today.tasks_due_today.len();
         assert!(count > 0);
-        let tasks = labels(Style::ENGLISH, &today).tasks;
+        let tasks = labels(Style::ENGLISH, &today, false).tasks;
         assert_eq!(tasks, format!("Tasks due today ({count})"));
         today.tasks_due_today.clear();
         (today.current, today.next, today.state) = (None, None, TodayState::NoTimetable);
@@ -400,7 +444,8 @@ mod tests {
             now: None,
             next: None,
             tasks: "Tasks due today".to_owned(),
+            update: true,
         };
-        assert_eq!(labels(Style::ENGLISH, &today), expected);
+        assert_eq!(labels(Style::ENGLISH, &today, true), expected);
     }
 }

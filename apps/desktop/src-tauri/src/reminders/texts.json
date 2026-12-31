@@ -227,6 +227,10 @@
   "en": "Check for updates",
   "sk": "Vyhľadať aktualizácie"
  },
+ "desktop.tray.restart": {
+  "en": "Update ready – restart to install",
+  "sk": "Nová verzia čaká – reštartovať a nainštalovať"
+ },
  "desktop.tray.quit": {
   "en": "Quit Tabula",
   "sk": "Ukončiť Tabulu"

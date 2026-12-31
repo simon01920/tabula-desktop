@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Automatic updates, `docs/specs/UPDATES.md`. Here: looking for a version, downloading and checking it, and the state
-//! the interface shows. Not yet: installing, recovery (step 3 of its §10), and the interface (step 2).
+//! Automatic updates, `docs/specs/UPDATES.md`: looking for a version, downloading and checking it, installing it when
+//! nobody uses the app, and finding a repaired version when this one does not start.
 //!
-//! `core` decides, this file does the work. A build without the three public keys, and every development build, does
-//! nothing at all: [`UpdateState::Disabled`].
+//! `core` decides, this file does the work, `system` holds what touches the computer. `start` comes before everything
+//! else in the process, `guard` runs beside an installation. A build without the three public keys, and every
+//! development build, does nothing at all: [`UpdateState::Disabled`].
 
 mod core;
 mod fake;
+pub mod guard;
 mod manifest;
 mod net;
 mod record;
+mod recovery;
+pub mod site;
+mod start;
 mod status;
 mod system;
 #[cfg(test)]
@@ -30,30 +35,16 @@ use tauri::{AppHandle, Emitter, Runtime};
 use tauri_plugin_updater::Update;
 
 use crate::state::{DEV, Dev};
-use core::{Candidate, Core, Facts, HOUR, PREPARE, Work};
+use core::{ASKING, Candidate, Core, Facts, HOUR, PREPARE, Stop, Work};
 use manifest::{Keys, Manifest, Notes, Refusal, TARGET, notes_in};
 use net::{Limits, Transport};
 use record::{Record, write_whole};
+use site::{RELEASES, Site};
+pub use start::Place;
+use start::{Arguments, Lock, Occasion};
 pub use status::*;
 use system::{Computer, System};
 
-/// The public halves of the manifest key and the spare key, as in their `.pub` files. The main one is `pubkey` in
-/// `tauri.release.conf.json`. Empty until the owner has made them (UPDATES §9). A hand-over release also names the
-/// old main and manifest keys, unless they leaked.
-const MANIFEST_KEYS: &[&str] = &[];
-const OLD_MAIN_KEYS: &[&str] = &[];
-const SPARE_KEY: &str = "";
-/// Changes with the keys: `-2`, …: UPDATES §4.1, "generations".
-const GENERATION: &str = "";
-/// Where the manifests lie: GitHub, then the project's own domain.
-const HOSTS: [&str; 2] = [
-    "https://github.com/simon01920/tabula-desktop/releases/download/updates",
-    "https://tabula.simondev.app/updates",
-];
-const RELEASES: &str = "https://github.com/simon01920/tabula-desktop/releases";
-
-/// Before the first look, counted from when Today is there; and between looks at the clock.
-const TICK: Duration = Duration::from_secs(60);
 /// At most four times a second.
 const PROGRESS: Duration = Duration::from_millis(250);
 /// Of one download, before it is left to the student.
@@ -66,6 +57,10 @@ enum Out<'a> {
     Changed(&'a UpdateStatus),
     Prepare(&'a UpdatePrepare),
     Open(&'a str),
+    /// The student is asked something: the window must be there.
+    Show,
+    /// The app ends.
+    End,
 }
 
 type Tell = Box<dyn Fn(Out<'_>) + Send + Sync>;
@@ -87,6 +82,8 @@ struct Setup {
     /// In seconds.
     built_at: i64,
     transport: Transport,
+    tick: Duration,
+    resting: Duration,
 }
 
 enum Kind {
@@ -104,6 +101,8 @@ struct Shared {
     is_started: AtomicBool,
     /// Of the interface, once it has said so.
     language: Mutex<Option<String>>,
+    /// Held as long as the program runs.
+    _lock: Option<Lock>,
 }
 
 #[derive(Clone)]
@@ -126,10 +125,210 @@ fn running() -> Version {
     env!("CARGO_PKG_VERSION").parse().expect("Cargo checks it")
 }
 
-fn addresses(channel: &str) -> Vec<String> {
-    HOSTS
-        .map(|host| format!("{host}/latest-{channel}{GENERATION}.json"))
-        .to_vec()
+/// What the marks said about this start, and what it needs from them.
+#[derive(Default)]
+pub struct Begun {
+    site: Option<Site>,
+    lock: Option<Lock>,
+    /// Without a window: the update was installed from the tray.
+    pub is_hidden: bool,
+    failed: Option<Version>,
+    installs: bool,
+    pub place: Option<Place>,
+}
+
+/// The app's local data folder, as Tauri names it. Needed before there is a Tauri.
+fn data_folder(config: &tauri::Config) -> Option<PathBuf> {
+    Some(dirs::data_local_dir()?.join(&config.identifier))
+}
+
+/// The first thing the program does. Does not return when this start is none: while an update is being installed, or when
+/// the student leaves the recovery mode.
+pub fn begin(context: &tauri::Context) -> Begun {
+    let (config, version) = (context.config(), &context.package_info().version);
+    let Some(directory) = data_folder(config) else {
+        return Begun::default();
+    };
+    let Some(site) = Site::of(config, &directory) else {
+        return Begun::default();
+    };
+    match Lock::take(&directory.join("updates")) {
+        Ok(Some(lock)) => decide(site, lock, &directory, version, true),
+        // Another copy runs: this start is handed to it. If not, `begin_late` decides.
+        _ => Begun {
+            site: Some(site),
+            ..Begun::default()
+        },
+    }
+}
+
+/// For a start that no running copy took over although the lock was held: it was just being given back.
+pub fn begin_late(mut begun: Begun, app: &AppHandle) -> Begun {
+    if begun.lock.is_some() {
+        return begun;
+    }
+    let (Some(site), Some(directory)) = (begun.site.take(), data_folder(app.config())) else {
+        return begun;
+    };
+    match Lock::wait(&directory.join("updates"), Duration::from_secs(5)) {
+        Ok(Some(lock)) => decide(site, lock, &directory, &app.package_info().version, false),
+        // Somebody works on this installation: the recovery mode, whose dialog is on the screen. No second Tabula beside it.
+        Ok(None) => std::process::exit(0),
+        // The folder cannot be used. That must not keep the app from starting.
+        Err(_) => Begun {
+            site: Some(site),
+            ..begun
+        },
+    }
+}
+
+fn decide(site: Site, lock: Lock, directory: &Path, version: &Version, may_recover: bool) -> Begun {
+    let folder = directory.join("updates");
+    let mut record = Record::load(&folder);
+    let arguments = Arguments::read(std::env::args());
+    let kind = start::begin(&mut record, version, now(), arguments);
+    let place = record.place.take();
+    let saved = |record: &Record| {
+        if let Err(error) = record.save(&folder) {
+            eprintln!("updates: state not saved: {}", error.kind());
+        }
+    };
+    let begun = match kind {
+        start::Kind::Updating => {
+            drop(lock);
+            crate::reminders::say(&["Tabula Desktop".to_owned(), recovery::updating()]);
+            std::process::exit(0);
+        }
+        start::Kind::Recovery if may_recover => {
+            saved(&record);
+            recover(site, &folder, directory);
+            // One ordinary start, in a process that has not opened anything yet. Should it fail, this dialog comes again.
+            let mut record = Record::load(&folder);
+            if let Some(crashes) = &mut record.crashes {
+                crashes.count = 1;
+            }
+            saved(&record);
+            drop(lock);
+            let program = std::env::current_exe();
+            let _ = program.and_then(|program| std::process::Command::new(program).spawn());
+            std::process::exit(0);
+        }
+        start::Kind::Recovery => {
+            start::mark_start(&mut record, version, now(), false);
+            Begun::default()
+        }
+        start::Kind::Ordinary {
+            is_hidden,
+            failed,
+            installs,
+        } => Begun {
+            is_hidden,
+            failed,
+            installs,
+            ..Begun::default()
+        },
+    };
+    saved(&record);
+    site::break_at(site::Point::Start, directory, version);
+    Begun {
+        site: Some(site),
+        lock: Some(lock),
+        place,
+        ..begun
+    }
+}
+
+/// The recovery mode. Returns when the student wants to start anyway.
+fn recover(site: Site, folder: &Path, directory: &Path) {
+    // Without a window. If not even that works, the dialog offers the download page and the data.
+    let app = tauri::Builder::default().build(crate::context());
+    let updates = app.as_ref().ok().and_then(|app| {
+        let begun = Begun {
+            site: Some(site),
+            ..Begun::default()
+        };
+        let handle = app.handle();
+        let profile = directory.join("profile");
+        // There is neither a window nor an icon.
+        let hands = Hands {
+            show: |_| {},
+            tray: |_, _| {},
+        };
+        let updates = open(handle, directory, &profile, &Dev::default(), begun, hands);
+        matches!(updates.0.kind, Kind::Real(..)).then_some(updates)
+    });
+    let repair = updates.map(|updates| Repairing {
+        updates,
+        found: Mutex::new(None),
+    });
+    let repair = repair
+        .as_ref()
+        .map(|repair| repair as &dyn recovery::Repair);
+    recovery::run(repair, folder.parent().unwrap_or(folder));
+}
+
+struct Repairing {
+    updates: Updates,
+    found: Mutex<Option<Candidate>>,
+}
+
+impl recovery::Repair for Repairing {
+    fn look(&self) -> Result<Option<(Version, i64)>, ()> {
+        let Kind::Real(setup, keys) = &self.updates.0.kind else {
+            return Err(());
+        };
+        let limit = setup.transport.limits.manifest;
+        let manifest = async_runtime::block_on(self.updates.look(setup, keys, limit));
+        let Some(manifest) = manifest.map_err(|_| ())? else {
+            return Ok(None);
+        };
+        let facts = setup.facts(self.updates.languages());
+        let mut found = None;
+        self.updates.step(|core, now| {
+            found = core.repair(&manifest, &facts, now);
+            None
+        });
+        let answer = found
+            .as_ref()
+            .map(|found| (found.version.clone(), found.offer.bytes));
+        *lock(&self.found) = found;
+        Ok(answer)
+    }
+
+    fn may_install(&self) -> bool {
+        match &self.updates.0.kind {
+            Kind::Real(setup, _) => !setup.system.is_administrator(),
+            _ => false,
+        }
+    }
+
+    fn install(&self) -> Result<(), ()> {
+        if !self.may_install() {
+            return Err(());
+        }
+        let (Kind::Real(setup, keys), Some(candidate)) =
+            (&self.updates.0.kind, lock(&self.found).clone())
+        else {
+            return Err(());
+        };
+        let run = lock(&self.updates.0.core).run;
+        let fetched = async_runtime::block_on(self.updates.fetch(setup, keys, &candidate, run));
+        fetched.map_err(|_| ())?;
+        self.updates.step(|core, now| {
+            core.repaired(candidate, now);
+            None
+        });
+        self.updates.install_at_once(Occasion::Repair);
+        Err(())
+    }
+}
+
+/// What the app lends: it owns window and tray.
+pub struct Hands<R: Runtime> {
+    /// Brings the window to the student.
+    pub show: fn(&AppHandle<R>),
+    /// Takes the tray icon away for good, or brings it back.
+    pub tray: fn(&AppHandle<R>, bool),
 }
 
 /// For the app. `directory`: its local data folder. `profile`: that of the database, which may not be open yet.
@@ -138,53 +337,56 @@ pub fn open<R: Runtime>(
     directory: &Path,
     profile: &Path,
     dev: &Dev,
+    begun: Begun,
+    hands: Hands<R>,
 ) -> Updates {
     let handle = app.clone();
+    let show = hands.show;
     let is_quiet = dev.window_at.is_some() || dev.update_fake.is_some();
     let tell: Tell = Box::new(move |out| {
         // Without a window there is nobody to tell; the next `update_status` says the same.
-        let _ = match out {
-            Out::Changed(status) => handle.emit("update-changed", status),
-            Out::Prepare(question) => handle.emit("update-prepare", question),
-            Out::Open(address) if is_quiet => {
-                eprintln!("updates: would open {address}");
-                Ok(())
-            }
-            Out::Open(address) => {
-                system::open(address);
-                Ok(())
-            }
-        };
+        match out {
+            Out::Changed(status) => drop(handle.emit("update-changed", status)),
+            Out::Prepare(question) => drop(handle.emit("update-prepare", question)),
+            Out::Open(address) if is_quiet => eprintln!("updates: would open {address}"),
+            Out::Open(address) => system::open(address),
+            Out::Show => show(&handle),
+            Out::End => handle.exit(0),
+        }
     });
     if DEV && let Some(name) = &dev.update_fake {
         if let Some(core) = fake::core(name, now()) {
-            return Updates::with(Kind::Fake(Duration::from_millis(200)), core, tell);
+            return Updates::with(Kind::Fake(Duration::from_millis(200)), core, tell, None);
         }
         eprintln!(
             "TABULA_UPDATE_FAKE: {name:?} is none of {}",
             fake::STATES.join(", ")
         );
     }
-    let config = app.config().plugins.0.get("updater");
-    let main = config
-        .and_then(|config| config["pubkey"].as_str())
-        .unwrap_or_default();
-    let keys =
-        Keys::new(&[&[main], OLD_MAIN_KEYS].concat(), MANIFEST_KEYS, SPARE_KEY).filter(|_| !DEV);
+    let current = app.package_info().version.clone();
     // The plugin refuses to start without its part of the configuration, and nobody needs it without the keys.
-    let keys = keys.filter(|_| {
+    let site = begun.site.filter(|_| {
         let plugin = app.plugin(tauri_plugin_updater::Builder::new().build());
         plugin
             .inspect_err(|error| eprintln!("updates: {error}"))
             .is_ok()
     });
+    let Some(site) = site else {
+        let core = Core::new(current, Record::default(), UpdateState::Disabled, 0);
+        return Updates::with(Kind::Off, core, tell, begun.lock);
+    };
     let setup = Setup {
-        system: Box::new(Computer(app.clone())),
-        keys,
-        stable: addresses("stable"),
-        beta: addresses("beta"),
+        system: Box::new(Computer {
+            app: app.clone(),
+            profile: profile.to_path_buf(),
+            tray: hands.tray,
+            minds_rights: site.minds_rights,
+        }),
+        keys: Some(site.keys),
+        stable: site.stable,
+        beta: site.beta,
         directory: directory.join("updates"),
-        current: app.package_info().version.clone(),
+        current,
         schema: tabula_store::SCHEMA_VERSION,
         profile: profile.to_path_buf(),
         built_at: env!("TABULA_BUILT_AT")
@@ -192,11 +394,23 @@ pub fn open<R: Runtime>(
             .expect("build.rs writes seconds"),
         transport: Transport {
             limits: Limits::NORMAL,
-            #[cfg(test)]
-            is_local: false,
+            #[cfg(any(test, feature = "dev-switches"))]
+            is_local: site.is_local,
         },
+        tick: site.tick,
+        resting: site.resting,
     };
-    Updates::real(setup, tell)
+    let updates = Updates::real(setup, tell, begun.lock);
+    if let Some(version) = begun.failed {
+        updates.step(|core, now| {
+            core.failed_before(&version, now);
+            None
+        });
+    }
+    if begun.installs {
+        updates.install_at_once(Occasion::NextStart);
+    }
+    updates
 }
 
 fn now() -> i64 {
@@ -207,7 +421,7 @@ fn now() -> i64 {
 }
 
 impl Updates {
-    fn with(kind: Kind, core: Core, tell: Tell) -> Self {
+    fn with(kind: Kind, core: Core, tell: Tell, lock: Option<Lock>) -> Self {
         Updates(Arc::new(Shared {
             kind,
             core: Mutex::new(core),
@@ -215,21 +429,22 @@ impl Updates {
             task: Mutex::new(None),
             is_started: AtomicBool::new(false),
             language: Mutex::new(None),
+            _lock: lock,
         }))
     }
 
     /// Never looks, writes or tells anything.
     pub fn off() -> Self {
         let core = Core::new(running(), Record::default(), UpdateState::Disabled, 0);
-        Updates::with(Kind::Off, core, Box::new(|_| {}))
+        Updates::with(Kind::Off, core, Box::new(|_| {}), None)
     }
 
     /// Without keys: the same as [`Updates::off`], but it can open the download page.
-    fn real(mut setup: Setup, tell: Tell) -> Self {
+    fn real(mut setup: Setup, tell: Tell, lock: Option<Lock>) -> Self {
         let current = setup.current.clone();
         let Some(keys) = setup.keys.take() else {
             let core = Core::new(current, Record::default(), UpdateState::Disabled, 0);
-            return Updates::with(Kind::Off, core, tell);
+            return Updates::with(Kind::Off, core, tell, lock);
         };
         // The plugin's own `check` would do this, but it is not used. Fails only if it was done before.
         #[allow(
@@ -261,19 +476,22 @@ impl Updates {
         );
         setup.save(&core.record);
         setup.tidy(core.stored_version());
-        Updates::with(Kind::Real(Box::new(setup), Box::new(keys)), core, tell)
+        let kind = Kind::Real(Box::new(setup), Box::new(keys));
+        Updates::with(kind, core, tell, lock)
     }
 
     /// Today is there: the first look comes a minute later, if one is due.
     pub fn start(&self) {
-        if !matches!(self.0.kind, Kind::Real(..)) || self.0.is_started.swap(true, Ordering::Relaxed)
-        {
+        let Kind::Real(setup, _) = &self.0.kind else {
+            return;
+        };
+        if self.0.is_started.swap(true, Ordering::Relaxed) {
             return;
         }
-        let updates = self.clone();
+        let (updates, tick) = (self.clone(), setup.tick);
         thread::spawn(move || {
             loop {
-                thread::sleep(TICK);
+                thread::sleep(tick);
                 updates.tick();
             }
         });
@@ -283,6 +501,106 @@ impl Updates {
         // Asked before the state is locked: the system may take its time.
         let is_metered = self.is_metered();
         self.step(|core, now| core.tick(now, &|| is_metered));
+        self.rest_in_tray();
+    }
+
+    /// Installs what waits when nobody has used the app for a while.
+    fn rest_in_tray(&self) {
+        if let Kind::Real(setup, _) = &self.0.kind
+            && lock(&self.0.core).may_rest(setup.system.now())
+            && setup.system.is_resting(setup.resting)
+        {
+            self.step(Core::rest_in_tray);
+        }
+    }
+
+    /// Before anything is open, and without asking. Returns when it did not take place.
+    fn install_at_once(&self, occasion: Occasion) {
+        let Kind::Real(setup, keys) = &self.0.kind else {
+            return;
+        };
+        let mut found = None;
+        self.step(|core, _| {
+            found = core
+                .prepare_at_once()
+                .map(|candidate| (candidate, core.run));
+            None
+        });
+        let Some((candidate, run)) = found else {
+            return;
+        };
+        let done = self.install(setup, keys, &candidate, occasion, run);
+        if let Err(code) = async_runtime::block_on(done) {
+            self.step(|core, now| {
+                drop(core.install_failed(run, code, now));
+                None
+            });
+        }
+    }
+
+    // The life of this process, for `start`.
+
+    /// Whether marks are kept at all.
+    pub fn has_marks(&self) -> bool {
+        matches!(self.0.kind, Kind::Real(..))
+    }
+
+    /// This start works: what the last one left behind can go.
+    pub fn healthy(&self) {
+        let Kind::Real(setup, _) = &self.0.kind else {
+            return;
+        };
+        self.step(|core, _| {
+            core.healthy();
+            None
+        });
+        // Best effort: it is tried again at the next start. The guard may still be looking.
+        let _ = fs::remove_file(setup.directory.join(guard::FILE));
+        for folder in system::leftovers() {
+            let _ = fs::remove_dir_all(folder);
+        }
+        self.start();
+    }
+
+    /// The window is about to open for the first time after a start without one.
+    pub fn opening(&self) {
+        self.step(|core, now| {
+            core.opening(now);
+            None
+        });
+    }
+
+    pub fn window_opened(&self) {
+        self.step(|core, _| {
+            core.window_opened();
+            None
+        });
+    }
+
+    /// An orderly end, also when the computer shuts down.
+    pub fn ended(&self) {
+        self.step(|core, _| {
+            core.ended();
+            None
+        });
+    }
+
+    /// Whether a verified version waits.
+    pub fn is_waiting(&self) -> bool {
+        matches!(
+            self.status().state,
+            UpdateState::Ready | UpdateState::Scheduled
+        )
+    }
+
+    /// Whether quitting takes a moment: an update waits, or is being prepared.
+    pub fn holds_quit(&self) -> bool {
+        self.is_waiting() || self.status().state == UpdateState::Preparing
+    }
+
+    /// Ends the app, after the installation of what waits.
+    pub fn quit(&self) {
+        self.step(Core::quit);
     }
 
     fn is_metered(&self) -> bool {
@@ -338,7 +656,16 @@ impl Updates {
     }
 
     pub fn prepared(&self, token: i64, result: PreparedResult) {
-        self.step(|core, _| core.prepared(token, result));
+        let mut is_quit = false;
+        let status = self.step(|core, _| {
+            is_quit = core.is_quitting(token);
+            core.prepared(token, result)
+        });
+        // Quit from the tray, with a closed window: the question is in it, or what keeps the app from ending.
+        let is_asked = result == PreparedResult::Asking && status.state == UpdateState::Preparing;
+        if is_asked || (is_quit && result == PreparedResult::Unsaved) {
+            (self.0.tell)(Out::Show);
+        }
     }
 
     pub fn set_options(&self, options: &UpdateOptions) -> UpdateStatus {
@@ -443,8 +770,10 @@ impl Updates {
     }
 
     fn perform(&self, work: Work, run: u64) {
-        if let Work::Prepare(question) = &work {
-            (self.0.tell)(Out::Prepare(question));
+        match &work {
+            Work::Prepare(question) => (self.0.tell)(Out::Prepare(question)),
+            Work::End => return (self.0.tell)(Out::End),
+            _ => {}
         }
         let updates = self.clone();
         let task = match &self.0.kind {
@@ -495,19 +824,21 @@ impl Updates {
             }
             Work::Prepare(question) => {
                 tokio::time::sleep(Duration::from_millis(PREPARE as u64)).await;
-                self.step(|core, _| {
-                    core.unanswered(question.token);
-                    None
+                self.step(|core, _| core.unanswered(question.token, false));
+            }
+            Work::Wait(token) => {
+                tokio::time::sleep(Duration::from_millis(ASKING as u64)).await;
+                self.step(|core, _| core.unanswered(token, true));
+            }
+            Work::Install(candidate, occasion) => {
+                let done = self.install(setup, keys, &candidate, occasion, run).await;
+                self.step(|core, now| match done {
+                    Ok(true) => None,
+                    Ok(false) => core.nothing_to_install(),
+                    Err(code) => core.install_failed(run, code, now),
                 });
             }
-            Work::Install(candidate, reason) => {
-                if let Err(code) = self.install(setup, keys, &candidate, reason, run).await {
-                    self.step(|core, now| {
-                        core.install_failed(run, code, now);
-                        None
-                    });
-                }
-            }
+            Work::End => {}
         }
     }
 
@@ -569,7 +900,7 @@ impl Updates {
     ) -> Result<(), UpdateProblem> {
         let record = lock(&self.0.core).record.clone();
         let update = setup
-            .update(keys, &record, candidate)
+            .update(keys, &record, candidate, &[])
             .map_err(UpdateProblem::new)?;
         let bytes = usize::try_from(candidate.offer.bytes).unwrap_or(0);
         let needed = 3 * bytes as u64 + SPARE_SPACE;
@@ -631,15 +962,20 @@ impl Updates {
         })
     }
 
-    /// Step 4 of UPDATES §5.3, then the installer.
+    /// Steps 3 to 9 of UPDATES §5.3. `false`: there is nothing to install any more. When it succeeds on Windows, the
+    /// program has ended.
     async fn install(
         &self,
         setup: &Setup,
         keys: &Keys,
         candidate: &Candidate,
-        reason: PrepareReason,
+        occasion: Occasion,
         run: u64,
-    ) -> Result<(), UpdateError> {
+    ) -> Result<bool, Stop> {
+        // The state machine does not let it come to this. The rule is too important for one place.
+        if setup.system.is_administrator() {
+            return Err(UpdateError::Internal.into());
+        }
         match self
             .look(setup, keys, setup.transport.limits.last_look)
             .await
@@ -652,24 +988,58 @@ impl Updates {
                     None
                 });
                 if !may {
-                    return Ok(());
+                    return Ok(false);
                 }
             }
             // Being offline is no obstacle, except for a version of a channel the student has left.
             _ if lock(&self.0.core).record.channel != candidate.offer.channel => {
-                return Err(UpdateError::Offline);
+                return Err(UpdateError::Offline.into());
             }
             _ => {}
         }
         let record = lock(&self.0.core).record.clone();
-        let update = setup.update(keys, &record, candidate)?;
+        let update = setup.update(keys, &record, candidate, occasion.installer_options())?;
         // Gone or not to be read: most likely security software.
         let path = setup.directory.join(file_name(&candidate.version));
         let bytes = fs::read(path).map_err(|_| UpdateError::Blocked)?;
         if !is_installer(&bytes) || update.verify(&bytes).is_err() {
-            return Err(UpdateError::Verification);
+            return Err(UpdateError::Verification.into());
         }
-        setup.system.install(&update, &bytes, reason)
+
+        let system = &setup.system;
+        system.back_up()?;
+        let place = system.place();
+        if lock(&self.0.core).run != run {
+            // The window was opened from the tray meanwhile.
+            return Ok(true);
+        }
+        if occasion.comes_back() {
+            let guard = system.start_guard(&setup.directory);
+            guard.map_err(|_| Stop::Guard)?;
+        }
+        let mut is_marked = false;
+        self.step(|core, now| {
+            is_marked = core.mark_installing(run, &candidate.version, occasion, place, now);
+            None
+        });
+        if !is_marked {
+            return Ok(true);
+        }
+        system.close();
+        if let Err(code) = system.run_installer(&update, &bytes) {
+            // First: whatever happens now, no later start may believe that an installation is under way.
+            self.step(|core, _| {
+                core.unmark();
+                None
+            });
+            system.reopen();
+            return Err(match code {
+                UpdateError::Verification => Stop::File(code),
+                _ => Stop::Refused(code),
+            });
+        }
+        system.leave(occasion);
+        Ok(true)
     }
 }
 
@@ -685,6 +1055,7 @@ impl Setup {
             schema: self.schema.max(ours),
             built_at: self.built_at,
             is_writable: self.system.is_writable(),
+            is_administrator: self.system.is_administrator(),
             languages,
             transport: self.transport,
         }
@@ -696,6 +1067,7 @@ impl Setup {
         keys: &Keys,
         record: &Record,
         candidate: &Candidate,
+        options: &[&str],
     ) -> Result<Update, UpdateError> {
         let refused = UpdateError::Verification;
         let manifest = Manifest::open(&candidate.envelope, keys, record).ok_or(refused)?;
@@ -716,7 +1088,9 @@ impl Setup {
             // It insists on an address, though it never asks for a manifest here.
             .endpoints(vec![placeholder])
             .map_err(|_| UpdateError::Internal)?
+            // It would pass the arguments of this start on. `options` say whether the app comes back.
             .restart_after_install(false)
+            .installer_args(options)
             .configure_client(move |builder| transport.configure(builder))
             .build()
             .map_err(|_| UpdateError::Internal)?;

@@ -63,10 +63,29 @@ words! {
         Blocked,
         Internal,
     }
-    enum WaitReason { AskFirst, Metered }
-    enum ManualReason { NotWritable, RepeatedFailure, Keys }
+    enum WaitReason {
+        /// Automatic updates are off, or this version's file was refused before.
+        AskFirst,
+        /// The connection may cost money: it waits for another one, or for a click.
+        Metered,
+    }
+    enum UpdateStep { Check, Download, Installation }
+    enum ManualReason {
+        NotWritable,
+        RepeatedFailure,
+        Keys,
+        /// This Tabula runs with administrator rights.
+        Administrator,
+    }
     /// The answer to `update-prepare`.
-    enum PreparedResult { Ready, Unsaved, Cancelled }
+    enum PreparedResult {
+        Ready,
+        Unsaved,
+        Cancelled,
+        /// The student is being asked: `deadline` no longer counts, one of the others follows within ten minutes. For
+        /// `tray` it means `unsaved`: nobody is there to answer.
+        Asking,
+    }
     enum PrepareReason { Restart, Quit, Tray }
     enum UpdatePage { Download, Release }
 }
@@ -95,6 +114,10 @@ contract! {
         retry_at: Option<i64>,
         needed_bytes: Option<i64>,
         free_bytes: Option<i64>,
+        /// What failed.
+        during: UpdateStep,
+        /// The student had asked for it.
+        by_hand: bool,
     }
     struct UpdateSecurity { minimum: String, online_off: bool }
     struct UpdateOptions {
@@ -145,6 +168,8 @@ impl UpdateProblem {
             retry_at: None,
             needed_bytes: None,
             free_bytes: None,
+            during: UpdateStep::Installation,
+            by_hand: false,
         }
     }
 }

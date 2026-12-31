@@ -3,4 +3,4 @@
 /**
  * The answer to `update-prepare`.
  */
-export type PreparedResult = "ready" | "unsaved" | "cancelled";
+export type PreparedResult = "ready" | "unsaved" | "cancelled" | "asking";

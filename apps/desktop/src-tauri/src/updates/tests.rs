@@ -14,7 +14,9 @@ use super::core::DAY;
 use super::*;
 
 mod contract;
+mod install;
 mod review;
+mod review3;
 
 /// In seconds: 2027-01-15.
 const NOW: i64 = 1_800_000_000;
@@ -29,8 +31,17 @@ struct Fixed {
     now: AtomicI64,
     is_metered: AtomicBool,
     is_writable: AtomicBool,
+    is_administrator: AtomicBool,
     free: AtomicU64,
-    installed: Mutex<Vec<(String, PrepareReason, usize)>>,
+    installed: Mutex<Vec<(String, usize)>>,
+    /// What an installation did, in order.
+    steps: Mutex<Vec<String>>,
+    backup: Mutex<Result<(), UpdateError>>,
+    guard: Mutex<Result<(), UpdateError>>,
+    place: Mutex<Option<Place>>,
+    is_resting: AtomicBool,
+    /// Happens during the backup.
+    meanwhile: Mutex<Option<Box<dyn FnOnce() + Send>>>,
     /// What the installer answers.
     installer: Mutex<Result<(), UpdateError>>,
 }
@@ -50,6 +61,9 @@ impl System for OfTest {
     fn is_writable(&self) -> bool {
         self.0.is_writable.load(Ordering::Relaxed)
     }
+    fn is_administrator(&self) -> bool {
+        self.0.is_administrator.load(Ordering::Relaxed)
+    }
     fn languages(&self) -> Vec<String> {
         vec!["sk-SK".to_owned(), "sk".to_owned()]
     }
@@ -60,19 +74,55 @@ impl System for OfTest {
             .updater_builder()
             .executable_path("Test.app/Contents/MacOS/test")
     }
-    fn install(
-        &self,
-        update: &Update,
-        bytes: &[u8],
-        reason: PrepareReason,
-    ) -> Result<(), UpdateError> {
+    fn back_up(&self) -> Result<(), UpdateError> {
+        self.0.note("back up");
+        if let Some(meanwhile) = lock(&self.0.meanwhile).take() {
+            meanwhile();
+        }
+        *lock(&self.0.backup)
+    }
+    fn place(&self) -> Option<Place> {
+        lock(&self.0.place).clone()
+    }
+    fn start_guard(&self, directory: &Path) -> Result<(), UpdateError> {
+        assert!(directory.ends_with("updates"));
+        self.0.note("guard");
+        *lock(&self.0.guard)
+    }
+    fn close(&self) {
+        self.0.note("close");
+    }
+    fn reopen(&self) {
+        self.0.note("reopen");
+    }
+    fn run_installer(&self, update: &Update, bytes: &[u8]) -> Result<(), UpdateError> {
         update.verify(bytes).expect("only verified files get here");
         assert_eq!(
             update.target, TARGET,
             "the entry that was checked, not one the plugin prefers"
         );
-        lock(&self.0.installed).push((update.version.clone(), reason, bytes.len()));
+        self.0.note("installer");
+        lock(&self.0.installed).push((update.version.clone(), bytes.len()));
         *lock(&self.0.installer)
+    }
+    fn leave(&self, occasion: Occasion) {
+        self.0.note(&format!("leave {occasion:?}"));
+    }
+    fn is_resting(&self, resting: Duration) -> bool {
+        assert_eq!(resting, RESTING);
+        self.0.is_resting.load(Ordering::Relaxed)
+    }
+}
+
+const RESTING: Duration = Duration::from_secs(1800);
+
+impl Fixed {
+    fn note(&self, step: &str) {
+        lock(&self.steps).push(step.to_owned());
+    }
+
+    fn steps(&self) -> Vec<String> {
+        std::mem::take(&mut *lock(&self.steps))
     }
 }
 
@@ -118,16 +168,25 @@ fn system(version: &str) -> Arc<Fixed> {
         now: AtomicI64::new(NOW * 1000),
         is_metered: AtomicBool::new(false),
         is_writable: AtomicBool::new(true),
+        is_administrator: AtomicBool::new(false),
         free: AtomicU64::new(1 << 40),
         installed: Mutex::new(Vec::new()),
+        steps: Mutex::default(),
+        backup: Mutex::new(Ok(())),
+        guard: Mutex::new(Ok(())),
+        place: Mutex::default(),
+        is_resting: AtomicBool::new(false),
+        meanwhile: Mutex::default(),
         installer: Mutex::new(Ok(())),
     })
 }
 
 const FAST: Limits = Limits {
-    connect: Duration::from_millis(200),
-    manifest: Duration::from_millis(400),
-    last_look: Duration::from_millis(300),
+    // Below the time of a whole attempt: Windows needs 2 s to refuse a port, and only this limit says "offline".
+    connect: Duration::from_millis(500),
+    // Generous: a busy computer must not look like a silent server.
+    manifest: Duration::from_millis(1500),
+    last_look: Duration::from_millis(1000),
     attempt: Duration::from_millis(400),
     // 0.8 s for the file of the tests.
     slowest: 50_000,
@@ -149,6 +208,8 @@ fn setup(server: &Server, system: &Arc<Fixed>, directory: &Path, keys: Option<Ke
             limits: FAST,
             is_local: true,
         },
+        tick: Duration::from_secs(60),
+        resting: RESTING,
     }
 }
 
@@ -160,13 +221,15 @@ fn updates(
     told: &Arc<Mutex<Vec<UpdateStatus>>>,
     asked: &Arc<Mutex<Vec<UpdatePrepare>>>,
 ) -> Updates {
-    let (told, asked) = (told.clone(), asked.clone());
+    let (told, asked, noted) = (told.clone(), asked.clone(), system.clone());
     let tell: Tell = Box::new(move |out| match out {
         Out::Changed(status) => lock(&told).push(status.clone()),
         Out::Prepare(question) => lock(&asked).push(question.clone()),
         Out::Open(address) => panic!("a test opens {address}"),
+        Out::Show => noted.note("show"),
+        Out::End => noted.note("end"),
     });
-    Updates::real(setup(server, system, directory, keys), tell)
+    Updates::real(setup(server, system, directory, keys), tell, None)
 }
 
 impl Bench {
@@ -286,7 +349,7 @@ impl Bench {
         names.filter(|name| name != "state.json").collect()
     }
 
-    fn installed(&self) -> Vec<(String, PrepareReason, usize)> {
+    fn installed(&self) -> Vec<(String, usize)> {
         lock(&self.system.installed).clone()
     }
 
@@ -336,6 +399,13 @@ fn a_newer_version_with_right_signatures_becomes_ready_and_survives_a_restart() 
     assert_eq!(status.newest_manifest_at, Some((NOW - 3600) * 1000));
 
     // It went through these states, the download was quiet, and every change has a higher number.
+    // The state can be read a moment before it is told.
+    for _ in 0..2_000 {
+        if lock(&bench.told).last().map(|told| told.revision) == Some(status.revision) {
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
     let told = lock(&bench.told).clone();
     let mut states: Vec<_> = told.iter().map(|status| status.state).collect();
     states.dedup();
@@ -382,10 +452,7 @@ fn a_newer_version_with_right_signatures_becomes_ready_and_survives_a_restart() 
     assert_eq!(bench.server.requests().len(), 2, "nothing is fetched twice");
     let status = bench.restart();
     assert_eq!(status.state, UpdateState::Preparing);
-    assert_eq!(
-        bench.installed(),
-        [("0.5.0".to_owned(), PrepareReason::Restart, BYTES)]
-    );
+    assert_eq!(bench.installed(), [("0.5.0".to_owned(), BYTES)]);
 }
 
 /// Test 2.
@@ -590,12 +657,12 @@ fn the_real_client_never_speaks_plain_http() {
         is_local: false,
     };
     assert!(!transport.allows(&Url::parse(&server.url("/x")).expect("address")));
-    assert!(transport.allows(&Url::parse(HOSTS[0]).expect("address")));
+    assert!(transport.allows(&Url::parse(site::HOSTS[0]).expect("address")));
     let client = transport.client().expect("client");
     let answer = async_runtime::block_on(client.get(server.url("/x")).send());
     assert!(answer.is_err() && server.requests().is_empty());
     assert!(
-        addresses("beta")
+        site::addresses("beta")
             .iter()
             .all(|address| address.starts_with("https://"))
     );
@@ -902,7 +969,7 @@ fn a_late_computer_comes_through_every_change_of_keys() {
         let mut setup = setup(&server, &system, directory.path(), keys);
         setup.stable = vec![server.url(address)];
         setup.built_at = NOW - 60 * 86_400;
-        let updates = Updates::real(setup, Box::new(|_| {}));
+        let updates = Updates::real(setup, Box::new(|_| {}), None);
         updates.tick();
         for _ in 0..2_000 {
             let status = updates.status();
@@ -1181,7 +1248,17 @@ fn a_build_without_keys_never_looks() {
 
     // The app of today is such a build, and a development build stays one.
     let app = &bench.system.app;
-    let opened = open(app, directory.path(), directory.path(), &Dev::default());
+    let opened = open(
+        app,
+        directory.path(),
+        directory.path(),
+        &Dev::default(),
+        Begun::default(),
+        Hands {
+            show: |_| {},
+            tray: |_, _| {},
+        },
+    );
     assert!(matches!(opened.0.kind, Kind::Off));
     assert_eq!(opened.status().state, UpdateState::Disabled);
 }
@@ -1321,6 +1398,7 @@ fn a_forged_record_offers_nothing() {
         envelope,
         downloaded: true,
         scheduled: true,
+        since: 0,
     };
     let record = Record {
         known: Some(known),
