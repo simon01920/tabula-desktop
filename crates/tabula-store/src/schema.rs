@@ -11,10 +11,105 @@ use crate::backup::{self, Reason};
 use crate::error::{Result, StoreError};
 
 /// Applied in order, never changed after a release.
-pub(crate) const MIGRATIONS: &[&str] = &[V1, V2];
+pub(crate) const MIGRATIONS: &[&str] = &[V1, V2, V3];
 
 /// The first version with the journals.
 const JOURNALS: usize = 2;
+/// The first version with parts of pages.
+pub(crate) const PARTS: usize = 3;
+
+const V3: &str = "
+-- The unique key gets the part, which SQLite can only do in a new table. `bytes` is last, so that reading the other
+-- columns does not pass over them.
+CREATE TABLE new_note_ops (
+    arrival            INTEGER PRIMARY KEY AUTOINCREMENT, -- order on this device
+    op_id              TEXT NOT NULL UNIQUE,
+    page_id            TEXT NOT NULL,
+    part               TEXT NOT NULL DEFAULT '' CHECK (length(part) <= 64), -- '' = main part of the page
+    device_id          TEXT NOT NULL,
+    device_seq         INTEGER NOT NULL,
+    seen               TEXT NOT NULL DEFAULT '{}', -- canonical JSON: news from other devices since the operation before
+    engine             TEXT NOT NULL,
+    engine_format      INTEGER NOT NULL,
+    block_schema       INTEGER NOT NULL,
+    sha256             BLOB NOT NULL,        -- of the original bytes
+    stored_at_ms       INTEGER NOT NULL,     -- groups note history
+    checked_at_ms      INTEGER,              -- NULL = from outside and not checked: never shown
+    void               TEXT CHECK (void IN ('skipped', 'pruned')),
+    voided_at_ms       INTEGER,
+    quarantine_reason  TEXT,                 -- NULL = fine
+    quarantined_at_ms  INTEGER,
+    server_seq         INTEGER,              -- NULL = not sent
+    bytes              BLOB,                 -- NULL only when void
+    UNIQUE (page_id, part, device_id, device_seq),
+    CHECK (bytes IS NOT NULL OR void IS NOT NULL),
+    CHECK ((void IS NULL) = (voided_at_ms IS NULL)),
+    CHECK ((quarantine_reason IS NULL) = (quarantined_at_ms IS NULL))
+) STRICT;
+-- No version before this one wrote operations.
+INSERT INTO new_note_ops (arrival, op_id, page_id, device_id, device_seq, seen, engine, engine_format, block_schema,
+                          sha256, stored_at_ms, void, voided_at_ms, quarantine_reason, quarantined_at_ms, server_seq,
+                          bytes)
+    SELECT arrival, op_id, page_id, device_id, device_seq, '{}', engine, engine_format, block_schema,
+           sha256, stored_at_ms, void, voided_at_ms, quarantine_reason, quarantined_at_ms, server_seq, bytes
+    FROM note_ops;
+DROP TABLE note_ops;
+ALTER TABLE new_note_ops RENAME TO note_ops;
+-- Asked before every key press is stored, also in a note with 10,000 operations.
+CREATE INDEX note_ops_versions ON note_ops (page_id, part, engine, engine_format, block_schema);
+CREATE INDEX note_ops_closed ON note_ops (page_id, part)
+    WHERE void IS NULL AND (quarantine_reason IS NOT NULL OR checked_at_ms IS NULL);
+
+CREATE TABLE new_note_snapshots (
+    snapshot_id   TEXT PRIMARY KEY,
+    page_id       TEXT NOT NULL,
+    part          TEXT NOT NULL DEFAULT '' CHECK (length(part) <= 64),
+    coverage      TEXT NOT NULL,             -- JSON: device_id -> highest device_seq
+    covers_seq    INTEGER,                   -- hint only
+    engine        TEXT NOT NULL,
+    engine_format INTEGER NOT NULL,
+    block_schema  INTEGER NOT NULL,
+    sha256        BLOB NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    checked_at_ms INTEGER,                   -- as in note_ops
+    bytes         BLOB NOT NULL
+) STRICT;
+INSERT INTO new_note_snapshots (snapshot_id, page_id, coverage, covers_seq, engine, engine_format, block_schema,
+                                sha256, created_at_ms, bytes)
+    SELECT snapshot_id, page_id, coverage, covers_seq, engine, engine_format, block_schema,
+           sha256, created_at_ms, bytes
+    FROM note_snapshots;
+DROP TABLE note_snapshots;
+ALTER TABLE new_note_snapshots RENAME TO note_snapshots;
+CREATE INDEX note_snapshots_by_part ON note_snapshots (page_id, part);
+
+-- Pieces of notes that a merge swallowed or that could not be read. Offered once. Never synced.
+CREATE TABLE recovered_texts (
+    number        INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_id       TEXT NOT NULL,
+    part          TEXT NOT NULL,
+    kind          TEXT NOT NULL,             -- of the block
+    text          TEXT NOT NULL,
+    context       TEXT NOT NULL,             -- the whole block
+    attributes    TEXT NOT NULL,             -- JSON
+    is_incomplete INTEGER NOT NULL,
+    found_at_ms   INTEGER NOT NULL,
+    state         TEXT NOT NULL CHECK (state IN ('offered', 'inserted', 'dismissed')),
+    UNIQUE (page_id, part, kind, text, context, attributes)
+) STRICT;
+
+-- Pages in \"Recently deleted\", since when by the age clock of tabula.lock.
+CREATE TABLE page_trash (
+    page_id TEXT PRIMARY KEY,
+    age_ms  INTEGER NOT NULL
+) STRICT;
+
+-- Pages that are gone for good: their IDs must not come back.
+CREATE TABLE purged_pages (
+    page_id      TEXT PRIMARY KEY,
+    purged_at_ms INTEGER NOT NULL
+) STRICT;
+";
 
 const V2: &str = "
 -- The last edits on this device, for undo and redo. Never synced, never in a backup.
@@ -154,7 +249,8 @@ pub(crate) fn version(conn: &Connection) -> Result<usize> {
 }
 
 /// The tables that cannot be rebuilt: the version that added each, its name, and what identifies its content. A
-/// migration that adds such a table adds a line here. The columns must exist in every version since then.
+/// migration that adds such a table adds a line here; one that adds columns to it adds another line for the same table,
+/// which then counts. The columns must exist in every version since then.
 const CONTENT: &[(usize, &str, &str)] = &[
     (1, "entities", "SELECT type, id, payload FROM entities ORDER BY type, id"),
     (1, "root_values", "SELECT key, value FROM root_values ORDER BY key"),
@@ -187,13 +283,41 @@ const CONTENT: &[(usize, &str, &str)] = &[
         "import_created",
         "SELECT batch, type, id, sha256 FROM import_created ORDER BY batch, type, id",
     ),
+    (
+        PARTS,
+        "note_ops",
+        "SELECT arrival, op_id, page_id, part, device_id, device_seq, seen, engine, engine_format, block_schema,
+                sha256, stored_at_ms, checked_at_ms, void, voided_at_ms, quarantine_reason, quarantined_at_ms, bytes
+         FROM note_ops ORDER BY arrival",
+    ),
+    (
+        PARTS,
+        "note_snapshots",
+        "SELECT snapshot_id, page_id, part, coverage, engine, engine_format, block_schema, bytes, sha256,
+                created_at_ms, checked_at_ms
+         FROM note_snapshots ORDER BY snapshot_id",
+    ),
+    (
+        PARTS,
+        "recovered_texts",
+        "SELECT number, page_id, part, kind, text, context, attributes, is_incomplete, found_at_ms, state
+         FROM recovered_texts ORDER BY number",
+    ),
+    (PARTS, "page_trash", "SELECT page_id, age_ms FROM page_trash ORDER BY page_id"),
+    (PARTS, "purged_pages", "SELECT page_id, purged_at_ms FROM purged_pages ORDER BY page_id"),
 ];
 
 fn content(version: usize) -> impl Iterator<Item = (&'static str, &'static str)> {
+    let known = move |(since, _, _): &&(usize, &str, &str)| *since <= version;
     CONTENT
         .iter()
-        .filter(move |(since, _, _)| *since <= version)
-        .map(|(_, table, query)| (*table, *query))
+        .enumerate()
+        .filter(move |(_, entry)| known(entry))
+        .filter(move |(at, entry)| {
+            let mut newer = CONTENT[at + 1..].iter().filter(known);
+            !newer.any(|other| other.1 == entry.1)
+        })
+        .map(|(_, (_, table, query))| (*table, *query))
 }
 
 /// The tables to rescue from a file whose search index is damaged.
@@ -365,6 +489,9 @@ mod tests {
     use crate::store::{Device, Store};
     use tabula_core::{Database, Record, Uuid};
 
+    /// The version of this build.
+    const NOW: usize = MIGRATIONS.len();
+
     const DEVICE: Device = Device {
         id: Uuid::from_bytes([1; 16]),
         hlc_node: 7,
@@ -378,7 +505,7 @@ mod tests {
     fn filled(dir: &Path) -> [u8; 32] {
         let mut store = Store::open(dir, DEVICE, 1_000).unwrap();
         store.import(&golden(), 1_000).unwrap();
-        fingerprint(&store.conn, 2).unwrap()
+        fingerprint(&store.conn, NOW).unwrap()
     }
 
     /// A file of version 1 with records, as the first builds wrote it.
@@ -410,7 +537,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let before = filled_v1(dir.path());
         let store = Store::open(dir.path(), DEVICE, 2_000).unwrap();
-        assert_eq!(version(&store.conn).unwrap(), 2);
+        assert_eq!(version(&store.conn).unwrap(), NOW);
         assert_eq!(fingerprint(&store.conn, 1).unwrap(), before);
         assert!(store.overwritten_values().unwrap().is_empty());
         assert_eq!(store.undo_labels().unwrap(), (None, None));
@@ -423,7 +550,7 @@ mod tests {
             1
         );
         let store = restore(dir.path(), &backup.path, DEVICE, 3_000).unwrap();
-        assert_eq!(version(&store.conn).unwrap(), 2);
+        assert_eq!(version(&store.conn).unwrap(), NOW);
         assert_eq!(fingerprint(&store.conn, 1).unwrap(), before);
     }
 
@@ -456,10 +583,10 @@ mod tests {
     fn a_new_version_is_applied_after_a_backup() {
         let dir = tempfile::tempdir().unwrap();
         let before = filled(dir.path());
-        let steps = [V1, V2, "CREATE TABLE later (a TEXT) STRICT"];
+        let steps = [V1, V2, V3, "CREATE TABLE later (a TEXT) STRICT"];
         let store = Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap();
-        assert_eq!(version(&store.conn).unwrap(), 3);
-        assert_eq!(fingerprint(&store.conn, 2).unwrap(), before);
+        assert_eq!(version(&store.conn).unwrap(), NOW + 1);
+        assert_eq!(fingerprint(&store.conn, NOW).unwrap(), before);
         store
             .conn
             .execute("INSERT INTO later VALUES ('x')", [])
@@ -468,8 +595,90 @@ mod tests {
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].reason, Reason::Migration);
         let copy = Connection::open(&kept[0].path).unwrap();
-        assert_eq!(version(&copy).unwrap(), 2);
-        assert_eq!(fingerprint(&copy, 2).unwrap(), before);
+        assert_eq!(version(&copy).unwrap(), NOW);
+        assert_eq!(fingerprint(&copy, NOW).unwrap(), before);
+    }
+
+    const MIGRATING: &str = "TABULA_MIGRATING_DIR";
+
+    /// Not a test: the process that the next one kills.
+    #[test]
+    #[ignore = "helper process"]
+    fn one_step_to_version_3() {
+        if let Ok(dir) = std::env::var(MIGRATING) {
+            eprintln!("go");
+            Store::open(Path::new(&dir), DEVICE, 2_000).unwrap();
+            eprintln!("done");
+        }
+    }
+
+    /// Review 2026-12-31. A file of version 2 with records and operations stays whole, wherever the step ends.
+    #[test]
+    fn killing_the_step_to_version_3_changes_no_content() {
+        use std::io::{BufRead, BufReader};
+        use std::process::{Command, Stdio};
+        use std::time::Duration;
+
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("tabula.db");
+        filled_v1(dir.path());
+        let mut conn = Connection::open(&file).unwrap();
+        apply(&mut conn, &[V1, V2], 1).unwrap();
+        conn.execute_batch(
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 4000)
+             INSERT INTO note_ops (op_id, page_id, device_id, device_seq, engine, engine_format, block_schema, bytes,
+                                   sha256, stored_at_ms)
+             SELECT 'op' || i, 'page' || (i % 7), 'device', i, 'yjs-note', 1, 1, randomblob(500), randomblob(32), i
+             FROM n;
+             INSERT INTO note_snapshots VALUES ('s', 'page1', '{}', NULL, 'yjs-note', 1, 1, x'01', x'02', 5);",
+        )
+        .unwrap();
+        let before = fingerprint(&conn, 2).unwrap();
+        crate::files::close(conn, &file).unwrap();
+        let start = std::fs::read(&file).unwrap();
+        let (mut old, mut new) = (0, 0);
+        for kill in 0..12_u64 {
+            for entry in std::fs::read_dir(dir.path()).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    std::fs::remove_dir_all(path).unwrap();
+                } else {
+                    std::fs::remove_file(path).unwrap();
+                }
+            }
+            std::fs::write(&file, &start).unwrap();
+            let mut child = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "schema::tests::one_step_to_version_3",
+                    "--exact",
+                    "--ignored",
+                    "--nocapture",
+                ])
+                .env(MIGRATING, dir.path())
+                .stdout(Stdio::null())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap();
+            let mut lines = BufReader::new(child.stderr.take().unwrap()).lines();
+            while lines.next().unwrap().unwrap() != "go" {}
+            std::thread::sleep(Duration::from_millis(kill * 60));
+            let _ = child.kill();
+            child.wait().unwrap();
+            let conn = Connection::open(&file).unwrap();
+            assert_eq!(fingerprint(&conn, 2).unwrap(), before, "kill {kill}");
+            match version(&conn).unwrap() {
+                2 => old += 1,
+                NOW => new += 1,
+                other => panic!("version {other}"),
+            }
+            drop(conn);
+            // The next start finishes the step.
+            let store = Store::open(dir.path(), DEVICE, 3_000).unwrap();
+            assert_eq!(version(&store.conn).unwrap(), NOW);
+            assert_eq!(fingerprint(&store.conn, 2).unwrap(), before);
+            assert!(problems(&store.conn).unwrap().is_empty());
+        }
+        println!("{old} kills before the end of the step, {new} after it");
     }
 
     #[test]
@@ -482,13 +691,14 @@ mod tests {
         let steps = [
             V1,
             V2,
+            V3,
             "ALTER TABLE entities ADD COLUMN more TEXT; CREATE TABLE later (a TEXT) STRICT",
         ];
         drop(Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap());
         let store = backup::restore_with(dir.path(), &backup.path, DEVICE, 3_000, &steps).unwrap();
-        assert_eq!(version(&store.conn).unwrap(), 3);
-        assert_eq!(fingerprint(&store.conn, 2).unwrap(), before);
-        assert_eq!(fingerprint(&store.conn, 3).unwrap(), before);
+        assert_eq!(version(&store.conn).unwrap(), NOW + 1);
+        assert_eq!(fingerprint(&store.conn, NOW).unwrap(), before);
+        assert_eq!(fingerprint(&store.conn, NOW + 1).unwrap(), before);
     }
 
     #[test]
@@ -500,13 +710,13 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let before = filled(dir.path());
             // A good step before the bad one is rolled back as well.
-            let steps = [V1, V2, "CREATE TABLE good (a TEXT)", bad];
+            let steps = [V1, V2, V3, "CREATE TABLE good (a TEXT)", bad];
             let error = Store::open_with(dir.path(), DEVICE, 2_000, &steps)
                 .err()
                 .unwrap();
             let StoreError::Migration {
-                from: 2,
-                to: 4,
+                from: NOW,
+                to: 5,
                 backup: Some(backup),
                 ..
             } = error
@@ -514,13 +724,13 @@ mod tests {
                 panic!("{error:?}");
             };
             assert_eq!(
-                fingerprint(&Connection::open(&backup).unwrap(), 2).unwrap(),
+                fingerprint(&Connection::open(&backup).unwrap(), NOW).unwrap(),
                 before
             );
 
             let store = Store::open(dir.path(), DEVICE, 3_000).unwrap();
-            assert_eq!(version(&store.conn).unwrap(), 2);
-            assert_eq!(fingerprint(&store.conn, 2).unwrap(), before);
+            assert_eq!(version(&store.conn).unwrap(), NOW);
+            assert_eq!(fingerprint(&store.conn, NOW).unwrap(), before);
             let extra: i64 = store
                 .conn
                 .query_row(
@@ -537,7 +747,7 @@ mod tests {
     fn a_newer_database_is_only_readable() {
         let dir = tempfile::tempdir().unwrap();
         let before = filled(dir.path());
-        let steps = [V1, V2, "CREATE TABLE later (a TEXT)"];
+        let steps = [V1, V2, V3, "CREATE TABLE later (a TEXT)"];
         let store = Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap();
         // A backup of the newer version cannot be put back either.
         let newer = store.backup(Reason::Manual, 3_000).unwrap();
@@ -552,15 +762,15 @@ mod tests {
             assert!(matches!(
                 result.err(),
                 Some(StoreError::NewerSchema {
-                    found: 3,
-                    supported: 2
+                    found: 4,
+                    supported: NOW
                 })
             ));
         }
         let reader = crate::Reader::open(dir.path()).unwrap();
         assert_eq!(reader.load().unwrap().encode(), golden().encode());
         assert!(reader.conn.execute("DELETE FROM entities", []).is_err());
-        assert_eq!(fingerprint(&reader.conn, 2).unwrap(), before);
+        assert_eq!(fingerprint(&reader.conn, NOW).unwrap(), before);
         drop(reader);
         assert_eq!(std::fs::read(&file).unwrap(), bytes);
     }

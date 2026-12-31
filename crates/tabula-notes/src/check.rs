@@ -23,53 +23,103 @@ type Id = (u64, u32);
 const MAX_CLIENT: u64 = (1 << 53) - 1;
 const MAX_CLOCK: u64 = i32::MAX as u64;
 
-/// Everything the editor can write. It mirrors the editor's schema, today `makeEditor` in
-/// `spikes/editor-crdt/web/editor.js`; the block list for M1 is `docs/specs/EDITOR.md` §2. A new
-/// block, attribute or mark is added here and nowhere else. The test
-/// `everything_the_editor_schema_knows_is_allowed` fails when the two differ.
+/// What the editor can write: the tables of docs/specs/EDITOR_SCHEMA.md, and nothing else. A new block, attribute or mark
+/// goes into that file first; the test `the_list_is_the_specification` fails when the two differ.
 pub(crate) mod allowed {
-    /// Element name and its attributes. An attribute holds one string, number or boolean.
+    /// Element name and its attributes. An attribute holds one string, number or boolean. An element with `blockId` can
+    /// also have the attributes in `ANY` and `SOURCES`.
     pub const ELEMENTS: &[(&str, &[&str])] = &[
-        ("paragraph", &["blockId"]),
-        ("blockquote", &["blockId"]),
-        ("bulletList", &["blockId"]),
-        ("codeBlock", &["blockId", "language"]),
         ("hardBreak", &[]),
-        ("heading", &["blockId", "level"]),
-        ("horizontalRule", &["blockId"]),
-        ("listItem", &["blockId"]),
+        ("paragraph", &["blockId", "textAlign"]),
+        ("heading", &["blockId", "level", "textAlign"]),
+        ("bulletList", &["blockId"]),
         ("orderedList", &["blockId", "start", "type"]),
+        ("listItem", &["blockId"]),
         ("taskList", &["blockId"]),
         ("taskItem", &["blockId", "checked"]),
         ("details", &["blockId"]),
         ("detailsSummary", &["blockId"]),
         ("detailsContent", &["blockId"]),
+        ("callout", &["blockId", "kind"]),
+        ("blockquote", &["blockId"]),
+        ("codeBlock", &["blockId", "language"]),
+        ("inlineMath", &["latex"]),
+        ("blockMath", &["blockId", "latex"]),
+        (
+            "image",
+            &["blockId", "attachmentId", "alt", "width", "textAlign"],
+        ),
+        ("fileAttachment", &["blockId", "attachmentId"]),
+        ("horizontalRule", &["blockId"]),
+        ("pageBreak", &["blockId"]),
         ("table", &["blockId"]),
         ("tableRow", &["blockId"]),
-        ("tableHeader", CELL),
-        ("tableCell", CELL),
-        ("callout", &["blockId", "kind"]),
+        (
+            "tableHeader",
+            &[
+                "blockId",
+                "colspan",
+                "rowspan",
+                "colwidth",
+                "align",
+                "background",
+            ],
+        ),
+        (
+            "tableCell",
+            &[
+                "blockId",
+                "colspan",
+                "rowspan",
+                "colwidth",
+                "align",
+                "background",
+            ],
+        ),
+        ("cueBlock", &["blockId"]),
+        ("cuePrompt", &["blockId"]),
+        ("cueNotes", &["blockId"]),
+        ("lessonChip", &["lessonId"]),
+        (
+            "pageChip",
+            &["pageId", "targetBlockId", "targetPart", "targetArea"],
+        ),
+        ("examLink", &["blockId", "examId"]),
         ("homeworkBlock", &["blockId", "taskId"]),
-        ("image", &["blockId", "attachmentId", "alt"]),
+        ("flashcardBlock", &["blockId", "cardId"]),
+        ("quizBlock", &["blockId", "quizId"]),
+        ("mindMapBlock", &["blockId"]),
+        ("aiPageBlock", &["blockId", "attachmentId"]),
+        ("audioBlock", &["blockId", "attachmentId"]),
+        ("recordingBlock", &["blockId", "transcriptId"]),
+        (
+            "documentBlock",
+            &["blockId", "pageId", "targetPart", "targetArea"],
+        ),
+        ("inkBlock", &["blockId", "inkId"]),
     ];
-    const CELL: &[&str] = &["blockId", "colspan", "rowspan", "colwidth", "align"];
+    /// Of every element with a `blockId`.
+    pub const ANY: &[&str] = &["aiMade", "sourceSegments"];
+    /// The same, but it holds a list of block ids: what an AI-made block was made from.
+    pub const SOURCES: &str = "sourceBlockIds";
     /// Holds a list of numbers: one width per column the cell covers.
     pub const WIDTHS: &str = "colwidth";
-    /// Holds a list of block ids: what an AI-made block was made from (EDITOR.md §2). Any element with
-    /// a `blockId` can have it, so it is not repeated above. The editor starts writing it in M1.
-    pub const SOURCES: &str = "sourceBlockIds";
-    /// Mark name and its attributes. Inline code allows other marks beside it, so the binding adds a
-    /// hash of the mark, which has no attributes and therefore always the same one. The plain name
-    /// is what Tiptap's own code mark writes; the recordings in `tests/fixtures` have it.
+    /// Mark name and its attributes.
     pub const MARKS: &[(&str, &[&str])] = &[
         ("bold", &[]),
         ("italic", &[]),
-        ("strike", &[]),
         ("underline", &[]),
+        ("strike", &[]),
         ("code", &[]),
-        ("code--LpaW+ak5", &[]),
         ("link", &["href", "target", "rel", "class", "title"]),
+        ("highlight", &["color"]),
+        ("textStyle", &["color"]),
+        ("superscript", &[]),
+        ("subscript", &[]),
     ];
+    /// Inline code allows other marks beside it, so the binding stores it under a second name with a hash of the mark,
+    /// which has no attributes and therefore always the same one.
+    pub const HASHED_CODE: &str = "code--LpaW+ak5";
     /// Longest string in an attribute or a mark, in UTF-16 units as JavaScript counts. Room for any
     /// address in practice (browsers and servers start refusing at 2,000 to 8,000) and for a long
     /// image description. The editor must cut or refuse longer ones when pasting (`data:` links).
@@ -213,18 +263,28 @@ struct Scan<'a> {
     /// Number of the current update.
     now: usize,
     early: bool,
+    /// Only for `outline`.
+    keep_texts: bool,
+    texts: Vec<Written<'a>>,
+}
+
+/// Which names of elements, attributes and marks pass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Names {
+    /// Those in `allowed`.
+    Known,
+    /// All, to show a note that a newer app wrote. Everything that protects `yrs` is checked the same.
+    Any,
 }
 
 /// `Err(Incomplete)` when an id that is referred to, or one in the middle of a client, is absent.
-pub(crate) fn check<'a>(updates: impl IntoIterator<Item = &'a [u8]>) -> Result<(), NoteError> {
+pub(crate) fn check<'a>(
+    updates: impl IntoIterator<Item = &'a [u8]>,
+    names: Names,
+) -> Result<(), NoteError> {
     let mut scan = Scan::default();
     for bytes in updates {
-        let mut reader = Reader(bytes);
-        scan.claim(bytes.len(), cost::BYTE)?;
-        scan.update(&mut reader)?;
-        if !reader.0.is_empty() {
-            return Err(malformed("bytes after the end"));
-        }
+        scan.read(bytes)?;
     }
     scan.keep_joins();
     for (id, client) in &mut scan.clients {
@@ -232,8 +292,156 @@ pub(crate) fn check<'a>(updates: impl IntoIterator<Item = &'a [u8]>) -> Result<(
     }
     scan.places()?;
     match scan.foreign {
-        Some(what) => Err(NoteError::Unsupported(what)),
-        None => Ok(()),
+        Some(what) if names == Names::Known => Err(NoteError::Unsupported(what)),
+        _ => Ok(()),
+    }
+}
+
+/// Whether a well-formed update does nothing but put empty paragraphs into other blocks: what the editor's own extension
+/// writes to give the caret a place (EDITOR_SCHEMA.md, "The empty paragraph").
+pub(crate) fn is_filling(bytes: &[u8]) -> bool {
+    let mut scan = Scan::default();
+    let is_known = scan.read(bytes).is_ok() && scan.foreign.is_none();
+    let is_empty_paragraph = |block: &Block| match block.kind {
+        Kind::Element(name) => name == "paragraph",
+        Kind::Text => true,
+        Kind::Values(lists) => lists == Lists::default(),
+        Kind::Characters | Kind::Mark(_) => false,
+    };
+    // Nothing at the top of the note, after another block, or in the place of an older value.
+    let is_inside = |run: &Run| {
+        run.parent != Parent::Root
+            && run.origin.is_none()
+            && run.attribute.is_none_or(|name| name == "blockId")
+    };
+    let mut clients = scan.clients.values();
+    is_known
+        && scan.deleted.is_empty()
+        && !scan.blocks.is_empty()
+        && scan.blocks.iter().all(is_empty_paragraph)
+        && clients.all(|client| client.collected.is_empty() && client.runs.iter().all(is_inside))
+}
+
+/// Characters that one block wrote; none for a mark, which only stands between them.
+struct Written<'a> {
+    client: u64,
+    start: u32,
+    end: u32,
+    origin: Option<Id>,
+    right: Option<Id>,
+    text: &'a str,
+    /// What follows it in its text.
+    next: Option<usize>,
+}
+
+/// Puts the characters of well-formed updates together, each update read by itself: what they build on may be missing. Not a
+/// check. One text for each place where something was written, without what a later update deleted.
+///
+/// Exact for the updates of one writer. Where two wrote at the same place at the same time, the later one stands first.
+pub(crate) fn outline<'a>(updates: impl IntoIterator<Item = &'a [u8]>) -> Vec<String> {
+    let mut texts = Texts::default();
+    let mut deleted: BTreeMap<u64, Vec<(u32, u32)>> = BTreeMap::new();
+    for bytes in updates {
+        let mut scan = Scan {
+            keep_texts: true,
+            ..Scan::default()
+        };
+        if scan.read(bytes).is_ok() {
+            scan.texts.into_iter().for_each(|piece| texts.add(piece));
+            for (client, start, end, _) in scan.deleted {
+                deleted.entry(client).or_default().push((start, end));
+            }
+        }
+    }
+    deleted.values_mut().for_each(merge);
+    let is_deleted = |client: u64, at: u32| {
+        deleted.get(&client).is_some_and(|ranges| {
+            let after = ranges.partition_point(|range| range.0 <= at);
+            after > 0 && at < ranges[after - 1].1
+        })
+    };
+    let mut found = Vec::with_capacity(texts.first.len());
+    for first in &texts.first {
+        let mut text = String::new();
+        let mut next = Some(*first);
+        while let Some(piece) = next.map(|at| &texts.pieces[at]) {
+            let mut at = piece.start;
+            for character in piece.text.chars() {
+                if !is_deleted(piece.client, at) {
+                    text.push(character);
+                }
+                at += character.len_utf16() as u32;
+            }
+            next = piece.next;
+        }
+        found.push(text);
+    }
+    found
+}
+
+#[derive(Default)]
+struct Texts<'a> {
+    pieces: Vec<Written<'a>>,
+    /// The first piece of each text.
+    first: Vec<usize>,
+    by_id: BTreeMap<Id, usize>,
+}
+
+impl<'a> Texts<'a> {
+    fn find(&self, (client, clock): Id) -> Option<usize> {
+        let (_, at) = self.by_id.range(..=(client, clock)).next_back()?;
+        let piece = &self.pieces[*at];
+        (piece.client == client && clock < piece.end).then_some(*at)
+    }
+
+    fn add(&mut self, mut piece: Written<'a>) {
+        // Sent twice.
+        if self.find((piece.client, piece.start)).is_some() {
+            return;
+        }
+        let before = piece.origin.and_then(|id| Some((self.find(id)?, id.1 + 1)));
+        if let Some((before, end)) = before {
+            self.cut(before, end);
+        }
+        let at = self.pieces.len();
+        if let Some((before, _)) = before {
+            piece.next = self.pieces[before].next.replace(at);
+        } else {
+            let right = piece.right.and_then(|id| self.find(id));
+            let place = right.and_then(|right| self.first.iter().position(|first| *first == right));
+            match place {
+                Some(place) => piece.next = Some(std::mem::replace(&mut self.first[place], at)),
+                None => self.first.push(at),
+            }
+        }
+        self.by_id.insert((piece.client, piece.start), at);
+        self.pieces.push(piece);
+    }
+
+    /// Lets the piece end before the ID `end`; the rest becomes the piece after it.
+    fn cut(&mut self, at: usize, end: u32) {
+        let rest_at = self.pieces.len();
+        let piece = &mut self.pieces[at];
+        let mut start = piece.start;
+        let cut = piece.text.char_indices().find(|(_, character)| {
+            let is_rest = start >= end;
+            if !is_rest {
+                start += character.len_utf16() as u32;
+            }
+            is_rest
+        });
+        let Some((cut, _)) = cut else {
+            return;
+        };
+        let (text, rest) = piece.text.split_at(cut);
+        let rest = Written {
+            start,
+            text: rest,
+            ..*piece
+        };
+        (piece.end, piece.text, piece.next) = (start, text, Some(rest_at));
+        self.by_id.insert((rest.client, start), rest_at);
+        self.pieces.push(rest);
     }
 }
 
@@ -395,6 +603,11 @@ fn is_uuid(s: &str) -> bool {
 
 /// The value of a mark: `null` where it ends, otherwise an object with its attributes.
 fn mark_is_allowed(name: &str, json: &str) -> bool {
+    let name = if name == allowed::HASHED_CODE {
+        "code"
+    } else {
+        name
+    };
     let Some((_, attributes)) = allowed::MARKS.iter().find(|mark| mark.0 == name) else {
         return false;
     };
@@ -428,6 +641,16 @@ impl<'a> Scan<'a> {
         self.memory = self.memory.saturating_add(items.saturating_mul(each));
         if self.memory > MAX_MEMORY {
             return Err(NoteError::TooMuchMemory);
+        }
+        Ok(())
+    }
+
+    fn read(&mut self, bytes: &'a [u8]) -> Result<(), NoteError> {
+        let mut reader = Reader(bytes);
+        self.claim(bytes.len(), cost::BYTE)?;
+        self.update(&mut reader)?;
+        if !reader.0.is_empty() {
+            return Err(malformed("bytes after the end"));
         }
         Ok(())
     }
@@ -545,6 +768,7 @@ impl<'a> Scan<'a> {
         }
         // What joining this block to the one before it copies.
         let mut joined = 0;
+        let mut text = "";
         let (len, kind) = match info & 0x1f {
             1 => {
                 let len = r.clock()?;
@@ -553,7 +777,7 @@ impl<'a> Scan<'a> {
                 (len, None)
             }
             4 => {
-                let text = r.text()?;
+                text = r.text()?;
                 joined = text.len() * cost::JOINED_BYTE;
                 (text.encode_utf16().count() as u32, Some(Kind::Characters))
             }
@@ -600,6 +824,17 @@ impl<'a> Scan<'a> {
             _ => return Err(unsupported("content kind")),
         };
         let end = advance(start, len)?;
+        if self.keep_texts && matches!(kind, Some(Kind::Characters | Kind::Mark(_))) {
+            self.texts.push(Written {
+                client,
+                start,
+                end,
+                origin,
+                right,
+                text,
+                next: None,
+            });
+        }
         if joined > 0 {
             self.joins.pieces.push(Piece {
                 client,
@@ -819,7 +1054,10 @@ impl<'a> Scan<'a> {
                     None => false,
                     Some(SOURCES) => known.contains(&"blockId") && !lists.numbers,
                     Some(WIDTHS) => known.contains(&WIDTHS) && !lists.ids,
-                    Some(other) => known.contains(&other) && lists == Lists::default(),
+                    Some(other) => {
+                        let is_common = known.contains(&"blockId") && allowed::ANY.contains(&other);
+                        (known.contains(&other) || is_common) && lists == Lists::default()
+                    }
                 }
             }
             (Some(Kind::Element(_)), Kind::Element(_) | Kind::Text)

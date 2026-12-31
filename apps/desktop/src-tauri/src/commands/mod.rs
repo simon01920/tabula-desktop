@@ -6,6 +6,7 @@
 
 mod edits;
 mod forms;
+mod notes;
 mod types;
 mod views;
 
@@ -22,10 +23,16 @@ use edits::{
     AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
     SubjectAllowances, UndoAnswer, UndoHistory,
 };
+pub use forms::new_id;
 use forms::{
     AbsenceSettingsInput, BellsInput, DayChangeInput, ExamInput, GradeInput, LessonInput,
     NewTimetableInput, StudyOptionsInput, StudySessionInput, SubjectInput, TaskInput, TermsInput,
     TimetableInput,
+};
+use notes::{
+    DeletedPageList, DictionaryWords, NoteContent, NoteHistory, NoteOperationInput, NoteTaskAnswer,
+    OpenedNote, PageAnswer, PageInput, PageList, PageScope, RecoveredTexts, SinglePage,
+    WriteAnswer,
 };
 pub use types::*;
 pub use views::today_view;
@@ -71,6 +78,7 @@ pub struct WindowSettings {
 macro_rules! commands {
     ($($name:ident($state:ident $(, $arg:ident: $type:ty)*) -> $out:ty $body:block)*) => {
         $(
+            #[allow(clippy::too_many_arguments, reason = "each is a named field of the call")]
             #[tauri::command(async)]
             fn $name(state: State<'_, AppState> $(, $arg: $type)*) -> Result<$out, CommandError> {
                 let $state: &AppState = &state;
@@ -94,6 +102,10 @@ macro_rules! commands {
             CommandError::export_all(config).expect("CommandError");
             // No command answers with this one.
             NewTimetableInput::export_all(config).expect("NewTimetableInput");
+            // Arguments of the notes.
+            PageScope::export_all(config).expect("PageScope");
+            PageInput::export_all(config).expect("PageInput");
+            NoteOperationInput::export_all(config).expect("NoteOperationInput");
             // Arguments and an event of the updates.
             NotesEntry::export_all(config).expect("NotesEntry");
             PreparedResult::export_all(config).expect("PreparedResult");
@@ -301,6 +313,77 @@ commands! {
     }
     can_undo_redo(state) -> UndoHistory {
         edits::history(state)
+    }
+
+    // Pages and notes (docs/specs/EDITOR.md). Only `write_note` and `create_note_task` write into a note.
+    pages(state, scope: PageScope) -> PageList {
+        notes::pages(state, &scope)
+    }
+    page(state, id: String) -> SinglePage {
+        notes::page(state, &id)
+    }
+    deleted_pages(state) -> DeletedPageList {
+        notes::deleted_pages(state)
+    }
+    create_page(state, form: PageInput) -> PageAnswer {
+        notes::create_page(state, &form)
+    }
+    rename_page(state, id: String, title: String) -> PageAnswer {
+        notes::rename_page(state, &id, &title)
+    }
+    move_page(state, id: String, subject_id: Option<String>, parent_page_id: Option<String>, before_page_id: Option<String>) -> PageAnswer {
+        notes::move_page(state, &id, subject_id.as_deref(), parent_page_id.as_deref(), before_page_id.as_deref())
+    }
+    star_page(state, id: String, is_starred: bool) -> PageAnswer {
+        notes::star_page(state, &id, is_starred)
+    }
+    decorate_page(state, id: String, icon: Option<String>, paper: Option<String>) -> PageAnswer {
+        notes::decorate_page(state, &id, icon.as_deref(), paper.as_deref())
+    }
+    set_page_languages(state, id: String, first: String, second: Option<String>) -> PageAnswer {
+        notes::set_page_languages(state, &id, &first, second.as_deref())
+    }
+    delete_page(state, id: String) -> PageAnswer {
+        notes::delete_page(state, &id)
+    }
+    restore_page(state, id: String) -> PageAnswer {
+        notes::restore_page(state, &id)
+    }
+    purge_page(state, id: String) -> PageAnswer {
+        notes::purge_page(state, &id)
+    }
+    open_note(state, id: String) -> OpenedNote {
+        notes::open_note(state, &id)
+    }
+    write_note(state, session: String, first: u32, operations: Vec<NoteOperationInput>) -> WriteAnswer {
+        notes::write_note(state, &session, first, &operations)
+    }
+    create_note_task(state, session: String, first: u32, operation: NoteOperationInput, task_id: String, page_id: String, block_id: String, form: TaskInput) -> NoteTaskAnswer {
+        notes::create_note_task(state, &session, first, &operation, (&task_id, &page_id, &block_id), &form)
+    }
+    close_note(state, session: String) -> () {
+        notes::close_note(state, &session)
+    }
+    note_history(state, id: String) -> NoteHistory {
+        notes::note_history(state, &id)
+    }
+    note_version(state, id: String, number: i64) -> NoteContent {
+        notes::note_version(state, &id, number)
+    }
+    recovered_texts(state, id: String) -> RecoveredTexts {
+        notes::recovered_texts(state, &id)
+    }
+    settle_recovered_text(state, id: String, number: i64, is_inserted: bool) -> bool {
+        state.settle_recovered(notes::parse(&id)?, number, is_inserted)
+    }
+    dictionary_words(state) -> DictionaryWords {
+        notes::dictionary_words(state)
+    }
+    add_dictionary_word(state, word: String, language: String) -> PageAnswer {
+        notes::add_dictionary_word(state, &word, &language)
+    }
+    remove_dictionary_word(state, id: String) -> PageAnswer {
+        notes::remove_dictionary_word(state, &id)
     }
 
     // Updates never fail as a command: what went wrong is in the status, and a command that does not fit the present

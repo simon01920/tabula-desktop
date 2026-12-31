@@ -287,7 +287,7 @@ answer! {
     struct Segment { text: String, is_match: bool }
 
     struct SearchHit {
-        /// `subject`, `task` or `exam`.
+        /// `subject`, `task`, `exam` or `page`.
         kind: String,
         id: String,
         title: Vec<Segment>,
