@@ -60,7 +60,7 @@
     const editor = note.editor!;
     editor.commands.setTextSelection(pos + 1);
     editor.view.focus();
-    (editor.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    (editor.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ block: "start" });
   }
 </script>
 

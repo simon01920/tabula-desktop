@@ -28,7 +28,7 @@ pub struct LostBlock {
 }
 
 /// Attributes that make a block something even without text.
-const REFERENCES: [&str; 10] = [
+const REFERENCES: [&str; 11] = [
     "inkId",
     "taskId",
     "attachmentId",
@@ -39,6 +39,7 @@ const REFERENCES: [&str; 10] = [
     "transcriptId",
     "pageId",
     "latex",
+    "url",
 ];
 
 fn is_object(attrs: &Map<String, Value>) -> bool {

@@ -4,7 +4,7 @@ The Rust side of a Tabula note (Yjs format, [ADR-0001](../../docs/adr/0001-crdt-
 
 ## Not ready for input from outside
 
-**Do not give this crate input from outside (sync, import, any restore) until KI-7 to KI-10 and KI-23 in [KNOWN_ISSUES](../../docs/KNOWN_ISSUES.md) are closed.** Until then only this app's own notes may be passed in. **Never call it on the interface thread:** some accepted inputs take minutes.
+**Do not give this crate input from outside (sync, import, any restore) until KI-23 in [KNOWN_ISSUES](../../docs/KNOWN_ISSUES.md) is closed (KI-9, quadratic time, belongs to it).** Until then only this app's own notes may be passed in. **Never call it on the interface thread:** some accepted inputs take minutes.
 
 | The check | |
 |---|---|

@@ -45,8 +45,6 @@
 <style>
   div { position: fixed; inset: auto; margin: 0; padding: 8px; max-width: calc(100vw - 16px); max-height: calc(100vh - 62px); overflow: auto; color: var(--text); background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 20px; box-shadow: 0 0 0 1px var(--line), var(--pop); outline: 0; }
   .bare { padding: 0; background: none; backdrop-filter: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
-  @media (prefers-reduced-motion: no-preference) {
-    div:popover-open { animation: appear 0.12s var(--out); }
-    @keyframes appear { from { opacity: 0; transform: translateY(-4px); } }
-  }
+  div:popover-open { animation: appear 0.12s var(--out); }
+  @keyframes appear { from { opacity: 0; transform: translateY(-4px); } }
 </style>

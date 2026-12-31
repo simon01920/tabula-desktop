@@ -131,6 +131,8 @@ In every mode the table `lesson_recording` of the file is ignored (its sound is 
 
 In every mode an AI-written page is **verified again before it is shown** (SYNC_CONTRACT §11.1). One that fails is kept but not displayed. The check works offline.
 
+The 30 days of a page in Recently deleted begin again at the moment of a restore. A page whose content has not been checked yet is not purged automatically.
+
 ### 7.2 Clean installation
 
 Install → "Restore from a file" (no account needed) → new device ID → report. With an account: sign in instead; if both exist, restore first and then choose Merge.

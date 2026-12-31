@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-607 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+613 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 193 texts of the note editor show the English text |
-| de | **untranslated**: all 604 show the English text |
-| fr | **untranslated**: all 604 show the English text |
-| hu | **untranslated**: all 604 show the English text |
-| ja | **untranslated**: all 604 show the English text |
-| pl | **untranslated**: all 604 show the English text |
-| ro | **untranslated**: all 604 show the English text |
-| sr | **untranslated**: all 604 show the English text |
-| sr-Latn | **untranslated**: all 604 show the English text |
-| uk | **untranslated**: all 604 show the English text |
-| zh-Hans | **untranslated**: all 604 show the English text |
+| cs | proposed, awaiting the owner's review; the 198 texts of the note editor show the English text |
+| de | **untranslated**: all 610 show the English text |
+| fr | **untranslated**: all 610 show the English text |
+| hu | **untranslated**: all 610 show the English text |
+| ja | **untranslated**: all 610 show the English text |
+| pl | **untranslated**: all 610 show the English text |
+| ro | **untranslated**: all 610 show the English text |
+| sr | **untranslated**: all 610 show the English text |
+| sr-Latn | **untranslated**: all 610 show the English text |
+| uk | **untranslated**: all 610 show the English text |
+| zh-Hans | **untranslated**: all 610 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -104,6 +104,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency | Priehľadnosť |
 | `settings.transparency.glass` | Glass | Sklo |
 | `settings.transparency.solid` | Solid | Bez priehľadnosti |
+| `settings.animations` | Animations | Animácie |
+| `settings.animations.default` | Default | Predvolené |
+| `settings.animations.faster` | Faster | Rýchlejšie |
+| `settings.animations.none` | None | Žiadne |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. | Ako rýchlo sa striedajú stránky. Voľba Žiadne vypne všetky animácie. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. | Váš systém žiada menej pohybu, preto sú animácie vypnuté. |
 | `nav.more` | one: %lld more / other: %lld more | one: Ešte %lld / few: Ešte %lld / many: Ešte %lld / other: Ešte %lld |
 | `countdown.break` | Break | Prestávka |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ | one: %2$@, zostáva %1$lld minúta, koniec %3$@ / few: %2$@, zostávajú %1$lld minúty, koniec %3$@ / many: %2$@, zostáva %1$lld minúty, koniec %3$@ / other: %2$@, zostáva %1$lld minút, koniec %3$@ |
@@ -710,6 +716,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency | Průhlednost |
 | `settings.transparency.glass` | Glass | Sklo |
 | `settings.transparency.solid` | Solid | Bez průhlednosti |
+| `settings.animations` | Animations | Animace |
+| `settings.animations.default` | Default | Výchozí |
+| `settings.animations.faster` | Faster | Rychlejší |
+| `settings.animations.none` | None | Žádné |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. | Jak rychle se střídají stránky. Volba Žádné vypne všechny animace. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. | Váš systém žádá méně pohybu, proto jsou animace vypnuté. |
 | `nav.more` | one: %lld more / other: %lld more | one: Ještě %lld / few: Ještě %lld / many: Ještě %lld / other: Ještě %lld |
 | `countdown.break` | Break | Přestávka |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ | one: %2$@, zbývá %1$lld minuta, konec %3$@ / few: %2$@, zbývají %1$lld minuty, konec %3$@ / many: %2$@, zbývá %1$lld minuty, konec %3$@ / other: %2$@, zbývá %1$lld minut, konec %3$@ |
@@ -1121,6 +1133,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -1730,6 +1748,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -2339,6 +2363,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -2948,6 +2978,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -3557,6 +3593,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -4166,6 +4208,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -4775,6 +4823,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -5384,6 +5438,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -5993,6 +6053,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
@@ -6602,6 +6668,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `settings.transparency` | Transparency |
 | `settings.transparency.glass` | Glass |
 | `settings.transparency.solid` | Solid |
+| `settings.animations` | Animations |
+| `settings.animations.default` | Default |
+| `settings.animations.faster` | Faster |
+| `settings.animations.none` | None |
+| `settings.animations.text` | How quickly one page follows another. None turns all animations off. |
+| `settings.animations.system` | Your system asks for less motion, so animations are off. |
 | `nav.more` | one: %lld more / other: %lld more |
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |

@@ -20,7 +20,7 @@ Status: P1 proposal, nothing implemented. Related: [PRIVACY.md](PRIVACY.md), [SY
 
 - Keychain (macOS) and Credential Manager (Windows) through `keyring-core` with the platform stores. Never localStorage, SQLite, files or logs.
 - **Windows cap:** a credential holds at most 2,560 **bytes**, and a Supabase session JSON can exceed it. PROPOSED: store only what cannot be refetched (refresh token; access token stays in memory). Write raw UTF-8 bytes (string helpers may store UTF-16 and halve capacity; verify at M3). If a value still exceeds the cap, split into numbered entries with a header holding count and hash, write new entries before switching the header, and treat any mismatch as signed out.
-- All networking and auth run in Rust ([../ARCHITECTURE.md](../ARCHITECTURE.md)): the WebView never talks to Supabase or any network host, and tokens never enter it, so injected script cannot read the session.
+- All networking and auth run in Rust ([../ARCHITECTURE.md](../ARCHITECTURE.md)): the app's own page never talks to Supabase or any network host (embedded websites do, in frames of their own: section 4.2), and tokens never enter it, so injected script cannot read the session.
 - Keychain unavailable or denied: stay signed out with a clear message; never fall back to plain storage.
 
 ## 3. Tauri capabilities per window (PROPOSED)
@@ -35,6 +35,7 @@ All app commands are callable from every window unless listed in `AppManifest::c
 | `tray` (next lesson popover; optional, M2) | read today's lessons, "open in main" | none |
 | print / PDF view (if added) | read one page | print only |
 | AI page frame (an `iframe` inside the note's page area, served by `tabula-page:`; not a window) | **none** | none; no capability for its origin, no network |
+| Embedded website (an `iframe` in a note; not a window) | **none** | none; no capability names a remote address |
 
 Tray: M0 is a native menu and tooltip (no window, no capability file); the popover is M2 and optional. The icon is on by default with a Settings switch.
 
@@ -44,12 +45,17 @@ Not given to any window: fs, shell, sql, http plugins; `open-path`; arbitrary pr
 
 ```
 default-src 'self'; script-src 'self'; style-src 'self';
-img-src 'self' asset: http://asset.localhost data: blob:; font-src 'self';
-media-src 'self' asset: http://asset.localhost; connect-src ipc: http://ipc.localhost;
-object-src 'none'; frame-src tabula-page: http://tabula-page.localhost; base-uri 'none'; form-action 'none'
+img-src 'self' tabula-file: http://tabula-file.localhost data: blob:; font-src 'self';
+media-src 'self' tabula-file: http://tabula-file.localhost; connect-src ipc: http://ipc.localhost;
+object-src 'none'; frame-src https: tabula-page: http://tabula-page.localhost; frame-ancestors 'none';
+base-uri 'none'; form-action 'none'
 ```
 
-Tauri enforces CSP only when configured. No remote scripts, fonts or images (a remote image in a pasted note would leak the reader's IP). Tiptap and KaTeX may inject styles that break only in the **built** app: test there, and loosen `style-src` only, if needed. No devtools in release builds. Test AI audio playback through `asset:` in the built app.
+Tauri enforces CSP only when configured. No remote scripts, fonts or images (a remote image in a pasted note would leak the reader's IP). Tiptap and KaTeX may inject styles that break only in the **built** app: test there, and loosen `style-src` only, if needed. No devtools in release builds. Test sound and video through `tabula-file:` in the built app.
+
+**In `tauri.conf.json` today** (2026-12-31): `frame-src 'none'`, no `media-src`, no `frame-ancestors`, and `asset:` in `img-src` although that protocol is off. To change, in `csp` and `devCsp` alike: with the attachment storage, `asset: http://asset.localhost` becomes `tabula-file: http://tabula-file.localhost` and `media-src` is added; with the embeds, `frame-src https:` and `frame-ancestors 'none'`; with the AI pages (M3), the two `tabula-page` sources.
+
+**`tabula-file:` instead of `asset:`.** Tauri's `asset:` takes a full path, which the page must never see ([SYNC_CONTRACT.md](SYNC_CONTRACT.md) §11), and guesses the type from content or name; our files are named by hash, so an SVG gets the wrong type (read in tauri 2.13.1). Our own protocol takes an **attachment ID**: Rust looks it up in the current account and answers only for pictures, sound and video, with the type from Rust's look at the first bytes, not from the name, byte ranges, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`. The last header matters: Tauri counts a page of any registered protocol as local, so nothing served there may ever run as a page. The answer has no `Access-Control-Allow-Origin`: a framed site that knows an ID can neither read the file nor its pixels. Tauri's `asset:` sends that header, so its code is not copied. HTML, AI pages and every other kind: refused.
 
 ### 4.1 AI-written pages
 
@@ -62,18 +68,41 @@ Model-written HTML and CSS may be displayed **only** inside the locked frame. Th
 | Key rotation | the new public key ships in the app before the server signs with it; old public keys are kept so stored pages still verify. Steps: [../SECRETS_MAP.md](../SECRETS_MAP.md) |
 | Leaked key | withdrawn in an app update: pages signed with it are not shown and are not re-checked |
 | Re-check (other list version) | the server first verifies the present signature with a key that is not withdrawn, so nobody can get a foreign page signed; rate limited, same size limits |
-| Locked frame | `sandbox="allow-scripts"`, own protocol with its own policy (`default-src 'none'`), no commands, no network; messages from the frame are ignored; Rust serves only signed, checked pages by ID |
+| Locked frame | `sandbox="allow-scripts"`, own protocol with its own policy (`default-src 'none'`), no commands, no network; messages from the frame are ignored; Rust serves only signed, checked pages by ID. **Inside a second, empty page of the same protocol** whose policy allows frames only from `tabula-page:`: the app's own `frame-src` allows `https:` since embeds exist, so it no longer stops an AI page from navigating to a website (AI_STUDY_TOOLS §5.3) |
 | Look-alikes and freezing | no inputs; border and label outside the frame; size and layout limits and a load timeout; a platform that fails the frame tests ships without pages |
-| Outside the app | never opened by the operating system or served through `asset:`; every export carries the policy |
+| Outside the app | never opened by the operating system or served through `tabula-file:`; every export carries the policy |
 
 The parser and the frame are independent: either alone should stop a hostile page.
+
+### 4.2 Embedded websites
+
+A note can show a website or an online video ([EDITOR.md](EDITOR.md) §2.4). The site runs its own script in its own frame. "Read" = read on 2026-12-31 in the pinned sources, tauri 2.13.1 and wry 0.58.2.
+
+| Constraint | Rule |
+|---|---|
+| Address | `https:` only, checked when made, when shown and by `frame-src`. `http:` is raised to `https:`. Never `file:`, `data:`, `blob:`, `javascript:` or our own protocols |
+| Frame | `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"`; `allow="fullscreen; picture-in-picture; encrypted-media"`; `referrerpolicy="strict-origin-when-cross-origin"`; `loading="lazy"`; `tabindex="-1"`. Not given: top navigation, downloads, modal dialogs, pointer lock, autoplay, camera, microphone, location, clipboard |
+| `allow-same-origin` | leaves the site its **own** origin, which players need. It would be dangerous only for a page of the app's origin. That cannot appear: `http://tauri.localhost` and `tauri:` do not match `https:`, and `frame-ancestors 'none'` stops a framed site from nesting the app. **Therefore `useHttpsScheme` must stay `false`**: with it the app's address would be `https:` too |
+| Commands | none. Tauri gives a remote address commands only through a capability with `remote.urls` ([Tauri, Remote API Access](https://v2.tauri.app/security/capabilities/#remote-api-access)); we have none, and never `dangerous…` settings. Every app command is in `AppManifest::commands`, so the permission check applies to all |
+| What really protects on Windows | wry adds start-up scripts to **every** frame there, so a framed site sees `__TAURI_INTERNALS__` and the invoke key (read). The key is no protection then; the request's `Origin` header is, which the site cannot set: a remote origin has no permission and is refused (read). [GHSA-7gmj-67g7-phm9](https://github.com/advisories/GHSA-7gmj-67g7-phm9), which confused such origins, is fixed from 2.11.1: never go below |
+| One command is exempt from that check | Tauri's own fetch of `Channel` data (read). So **no command of ours uses `tauri::ipc::Channel`** (none does today) |
+| Tauri's own use of that store | when `ipc.localhost` cannot be reached, Tauri 2.13.1 falls back to messages. It does **not** put large answers into the store then: the page's script marks each such call `customProtocolIpcBlocked`, and Rust then hands the answer straight to the app's page (read: `scripts/ipc-protocol.js`; `can_use_channel_for_response` in `src/ipc/protocol.rs`). So nothing of ours lies there for a frame to fetch. Because this rests on Tauri's inside, a test holds it, run again with every Tauri update: §13. A fallback is written to the log |
+| Messages | the app has no `message` listener that acts on a frame |
+| Top window | cannot be navigated: no `allow-top-navigation`. In addition a navigation handler. Windows reports only the top level there: allow the app's own address and nothing else. macOS reports frames through the same handler without saying so: allow the app's address, `https:`, `about:blank` and our protocols; the sandbox is then the protection |
+| New windows | a new-window handler always answers "deny" and hands an `https:` address to the system browser, under the rule below. Without a handler wry opens nothing, and links in a framed site would be dead |
+| When a new window is allowed | wry does not say whether the student clicked, and clicks inside a frame are invisible to the app. What the app does see is the **entry**: the frame gets the focus while the pointer has come onto it, or by Enter. One entry allows **one** window. After it the app takes the focus back to the block; a new entry needs the pointer to leave the frame and come back, or Enter. Everything else is held back and offered in the bar (EDITOR §2.4). Rust's handler always denies and passes the address to the app's page, which counts entries and calls the ordinary "open link" command; that checks `https:` again. Limit, stated: a page may use up the one window before the student clicks its link. A true "one per click" exists on Windows only (WebView2 marks requests started by the user) and needs native code that wry does not offer **Worst case, stated once:** a hostile page can open one browser tab each time the pointer passes onto its frame, never one by itself and never in a row. The frame step of the notes plan first tries `navigator.userActivation` in the app's own page, which could make it one per click on both systems (untested) |
+| Local network | not framed and not asked, compared without a dot at the end: `localhost` and every name under `.localhost`, names without a dot, `.local`, `.internal`, `.home.arpa`, and addresses that are loopback, private, link-local, shared (100.64/10), unique local, unspecified or multicast, in any spelling the URL parser accepts and also as IPv4 inside IPv6. Reason: a note can come from somebody else and a frame loads without a click, so opening a note must not reach the student's router. Such an address stays a card that opens in the browser. Known limit: a public name that **leads** to a local address is caught in Rust's request, not in the frame |
+| Rust's request (`embed_check`) | one command, one address, only when the student makes, retries or refreshes an embed. Rules, also for User-Agent, certificates, size and character set: EDITOR §2.4. Names are resolved by us, each address is checked, and the connection goes to the checked address, again after every redirect; with a system proxy only the name and literal addresses can be checked. Answers with normal address, view, title and reason, never with content or headers. Address and title are not logged |
+| Site data | cookies and storage of framed sites are in the WebView's folder of the profile and go when that is cleared (section 8) |
+
+**Does `frame-src https:` weaken the app's own policy?** Not for script: `script-src 'self'` is unchanged, a framed page is a separate document under its own policy, and nothing of it runs in the app. One thing does change: script that already ran **inside the app** could now send data out through the address of a frame, where before the policy left it no way. What keeps script out is as before `script-src 'self'` and the paste rules of section 6.
 
 ## 5. Filesystem, links, attachments
 
 | Topic | Rule (PROPOSED) |
 |---|---|
 | Storage | database, attachments and backups in the local app-data folder, never a cloud-synced or network folder; per-account subfolders (section 8) |
-| Scope | WebView has no filesystem permission; `asset:` scope limited to the current account's attachment folder; AI page files are kept outside that scope |
+| Scope | WebView has no filesystem permission and no path; `tabula-file:` (section 4) serves pictures, sound and video of the current account by attachment ID, never an AI page |
 | Attachment names | files are named by their SHA-256; the original name is display text only (no path separators, control or bidirectional override characters) |
 | Import/export paths | chosen in a native dialog opened by Rust; the WebView never passes a path |
 | Links in notes | allow `https`, `mailto`; validate in Rust; reject `file:`, `javascript:`, `data:`, custom schemes and UNC paths; show the real destination before opening from imported or synced content |
@@ -103,7 +132,7 @@ Windows' own check (`AssocIsDangerous`) may add types that are not listed, excep
 
 ## 6. Clipboard and paste
 
-Paste goes through the editor schema: only known nodes, marks and attributes survive. Strip scripts, event handlers, styles outside the allowed formatting, iframes, forms, SVG and remote images (import pasted image bytes as local attachments instead). Links follow section 5. Word, Excel and web HTML are tested with fixtures. Copy puts plain text and sanitised HTML only, no internal IDs or account data.
+Paste goes through the editor schema: only known nodes, marks and attributes survive. Strip scripts, event handlers, styles outside the allowed formatting, iframes, forms, SVG and remote images (import pasted image bytes as local attachments instead). A pasted `iframe` never becomes an embed: that is made only from an address, by the student's own choice. Links follow section 5. Word, Excel and web HTML are tested with fixtures. Copy puts plain text and sanitised HTML only, no internal IDs or account data.
 
 ## 7. Untrusted imports
 
@@ -209,6 +238,7 @@ RLS on every table with owner checks on read and write; private Storage buckets 
 | Secrets committed or logged | gitleaks hook and CI (exists); seeded-secret log scan | M0 onward |
 | Script injection through paste or note content | hostile HTML, SVG, `javascript:` fixtures | M1 |
 | Unsafe links and attachments | bad schemes, UNC, double extension, bidirectional names; each type of §5.1 asks, `.py` among them; `.docm`, `.html`, `.svg`, `.java` and an unknown type do not; the second opening of the same file does not; a name and content that disagree; an ID of another account; the stored file is unchanged after a program saved the working copy | M1 |
+| Embedded website reaches the app, the top window or the local network | built app, each platform, a hostile test site in a frame: call every command, on Windows with the invoke key found in the frame; `postMessage`; navigate `top`; `window.open` of `https:`, `file:`, `tabula:` in a loop, without a click, with the pointer resting on the frame, and twice after one entry; download; with `ipc.localhost` blocked in the app's page and an answer above 8 KB on its way, fetch `Channel` data with the key under every number from 0 to 1,000: nothing found; on macOS messages from `about:blank`, `srcdoc`, `blob:` and `data:` frames: the app does not end; nest `http://tauri.localhost`, `http://tabula-file.localhost/<known ID>` and an AI page; redirect to `http:` and to our addresses. `embed_check` with `https://x.localhost`, `https://localhost.`, `https://127.0.0.1`, `https://2130706433`, `https://[::ffff:10.0.0.1]`, a name that resolves to a private address, a redirect there, an endless body: refused or cut, nothing local contacted | M1 |
 | Malformed Markdown, attachments, documents | fuzz and limit tests; nothing partially written | M1 |
 | Malformed backup, `.ics`, share code | mobile golden files as valid input, mutated copies as invalid | M2 |
 | Reminders leak another profile's titles | switch profile, inspect scheduled notifications | M2–M3 |
@@ -225,4 +255,4 @@ RLS on every table with owner checks on read and write; private Storage buckets 
 
 ## Sources (accessed 2026-12-29)
 
-[Capabilities](https://v2.tauri.app/security/capabilities/) · [CSP](https://v2.tauri.app/security/csp/) · [deep linking](https://v2.tauri.app/plugin/deep-linking/) · [updater](https://v2.tauri.app/plugin/updater/) · [opener](https://v2.tauri.app/plugin/opener/) · [keyring](https://docs.rs/keyring/latest/keyring/) · [Windows backend](https://docs.rs/crate/keyring/latest/source/src/windows.rs) · [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) · [email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless) · [user deletion](https://supabase.com/docs/guides/auth/managing-user-data)
+[Capabilities](https://v2.tauri.app/security/capabilities/) · [CSP](https://v2.tauri.app/security/csp/) · [frame-ancestors](https://www.w3.org/TR/CSP3/#directive-frame-ancestors) (2026-12-31) · [frames and commands, GHSA-57fm-592m-34r7](https://github.com/advisories/GHSA-57fm-592m-34r7) (2026-12-31) · [deep linking](https://v2.tauri.app/plugin/deep-linking/) · [updater](https://v2.tauri.app/plugin/updater/) · [opener](https://v2.tauri.app/plugin/opener/) · [keyring](https://docs.rs/keyring/latest/keyring/) · [Windows backend](https://docs.rs/crate/keyring/latest/source/src/windows.rs) · [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) · [email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless) · [user deletion](https://supabase.com/docs/guides/auth/managing-user-data)

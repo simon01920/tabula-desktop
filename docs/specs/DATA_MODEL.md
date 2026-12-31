@@ -489,7 +489,7 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 
 ### 6.1 Local SQLite schema (one file per account profile)
 
-**Built** = a table of version 1 in `crates/tabula-store` ([README](../../crates/tabula-store/README.md)). The note tables and the server columns exist, but no code uses them yet. **Planned** = not built.
+**Built** = in `crates/tabula-store` ([README](../../crates/tabula-store/README.md)): a table of version 1, or what is marked with a later schema version. The note tables are in use since M1 N4; the server columns exist, but no code uses them yet. **Planned** = not built.
 
 | Table | Key and main columns | Status |
 |---|---|---|
@@ -501,10 +501,10 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 | `sync_state` | one row: `device_id` (the identity, used in note operations), `hlc_node` (tie-breaker in planner clocks only), `hlc_last`, `writes` (batches stored, compared with the lock file to notice an old copy of the database), `clock_offset_ms`, `account_id`, `epoch`, `record_cursor`, `content_cursor` | device ID, clock and `writes` are kept; the rest comes from the server |
 | `search_docs`, `search_fts` (FTS5) | original and folded text; today subjects, tasks and exams | derived |
 | `search_pending`, `search_state` | records not yet indexed, written together with the record; version of the indexing rules | derived |
+| `note_ops.part`, `note_snapshots.part` | **Built** (M1 N4, schema version 3). TEXT NOT NULL DEFAULT `''`. The unique key becomes (`page_id`, `part`, `device_id`, `device_seq`), "newest two" counts per page and part. SQLite cannot change a UNIQUE rule, so the step builds the table again; no code has written to it so far. Like `seen`, `part` must be in the columns that a backup or migration compares | **authoritative** |
+| `note_ops.seen` | **Built** (M1 N4, schema version 3). TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
+| `note_ops.checked_at_ms` | **Built** (M1 N4, schema version 3). Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | | **Planned** | |
-| `note_ops.part`, `note_snapshots.part` | **M1, not yet built.** TEXT NOT NULL DEFAULT `''`. The unique key becomes (`page_id`, `part`, `device_id`, `device_seq`), "newest two" counts per page and part. SQLite cannot change a UNIQUE rule, so the step builds the table again; no code has written to it so far. Like `seen`, `part` must be in the columns that a backup or migration compares | **authoritative** |
-| `note_ops.seen` | **M1, not yet built.** TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
-| `note_ops.checked_at_ms` | **M1, not yet built.** Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
 | `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `copyOf`, `generated`, `derived`, `webMark` | **authoritative** |
 | `lesson_recording`, `lesson_notes_draft` | §3.7a | device-local |
 | `deferred_records` | rows from a newer app version, stored raw | kept until understood |
@@ -556,6 +556,8 @@ The recommended defaults were accepted with the P1 package (2026-12-30, [DECISIO
 
 **M1 schema freeze: `blockSchema` 1, confirmed by the lead on 2026-12-31 after independent review ([docs/reviews/2026-12-31-schema-batch.md](../reviews/2026-12-31-schema-batch.md)).** `schemaVersion` 1, protocol 1.
 
+**Amended once, the same day, before any build existed:** the block `embedBlock`, the `caption` of `image` and the `width` of `fileAttachment` were added on the owner's request and the number stayed 1. Reason and limits of this exception: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §5.
+
 **Rule from now on:** any change to a frozen name needs a new block-schema number, a migration note and the owner's word.
 
 **None of the fixtures exists yet:** `every-block` is built by the implementer of the editor, F12 and F13 with the storage and sync work. The link check of the repository (`linkcheck.sh`) looks neither at anchors nor into `docs/specs/prompts/`.
@@ -566,7 +568,7 @@ From this date every name here keeps its meaning; what is listed as "later" can 
 
 | What | Names | Used from |
 |---|---|---|
-| Blocks (41 nodes), with attributes and content rules as in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §1 and §2 | `doc`, `text`, `hardBreak`, `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`, `details`, `detailsSummary`, `detailsContent`, `callout`, `blockquote`, `codeBlock`, `inlineMath`, `blockMath`, `image`, `fileAttachment`, `horizontalRule`, `pageBreak`, `table`, `tableRow`, `tableHeader`, `tableCell`, `cueBlock`, `cuePrompt`, `cueNotes`, `lessonChip`, `pageChip`, `examLink`, `homeworkBlock`, `flashcardBlock`, `quizBlock`, `mindMapBlock`, `aiPageBlock`, `audioBlock`, `recordingBlock`, `documentBlock`, `inkBlock` | the column "First used" there |
+| Blocks (42 nodes), with attributes and content rules as in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §1 and §2 | `doc`, `text`, `hardBreak`, `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`, `details`, `detailsSummary`, `detailsContent`, `callout`, `blockquote`, `codeBlock`, `inlineMath`, `blockMath`, `image`, `fileAttachment`, `embedBlock`, `horizontalRule`, `pageBreak`, `table`, `tableRow`, `tableHeader`, `tableCell`, `cueBlock`, `cuePrompt`, `cueNotes`, `lessonChip`, `pageChip`, `examLink`, `homeworkBlock`, `flashcardBlock`, `quizBlock`, `mindMapBlock`, `aiPageBlock`, `audioBlock`, `recordingBlock`, `documentBlock`, `inkBlock` | the column "First used" there |
 | Marks (10), §3 there | `bold`, `italic`, `underline`, `strike`, `code`, `link`, `highlight`, `textStyle`, `superscript`, `subscript` | M1 |
 | `page` | `title`, `kind`, `documentKind`, `sourceAttachmentID`, `sourceURL`, `paper`, `spellLanguage`, `spellLanguage2`, `icon`, `subjectID`, `parentPageID`, `sortKey`, `dailyDate`, `isFavourite`, `lastEditedAt`, `deletedWith` (§3.1) | M1; `document`, `documentKind`, `sourceAttachmentID`, `sourceURL` later |
 | `pageLink` | `pageID`, `target`, `role`, `catchUpState`, `subjectID`, `timetableID`, `subjectName`, `start`, `end`, `lessonType` (§3.2) | M1 |

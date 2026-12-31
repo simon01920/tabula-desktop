@@ -1446,3 +1446,35 @@ fn storage_over_a_pipe() {
         }
     }
 }
+
+#[test]
+fn a_note_is_found_by_an_embed_and_by_a_caption() {
+    let run = Run::new();
+    let id = saved(create_page(&run, &page("Vektory")));
+    let (session, doc) = open(&run, &id);
+    let block = {
+        let root = doc.get_or_insert_xml_fragment("default");
+        let mut txn = doc.transact_mut();
+        for (kind, name, value) in [
+            ("embedBlock", "title", "Skalárny súčin"),
+            ("embedBlock", "url", "https://videa.example.org/trojuholnik"),
+            ("image", "caption", "Rovnobežník síl"),
+        ] {
+            let block = root.push_back(&mut txn, XmlElementPrelim::empty(kind));
+            yrs::Xml::insert_attribute(&block, &mut txn, name, Any::from(value));
+        }
+        input(&txn.encode_update_v1())
+    };
+    assert_eq!(write(&run, &session, 0, &[block]), stored(1));
+    tend(&run);
+    for query in [
+        "skalarny",
+        "videa.example.org",
+        "trojuholnik",
+        "rovnobeznik",
+    ] {
+        let hits = run.search(query, 5).expect("search").hits;
+        assert_eq!(hits.len(), 1, "{query}");
+        assert_eq!(hits[0].id, id);
+    }
+}

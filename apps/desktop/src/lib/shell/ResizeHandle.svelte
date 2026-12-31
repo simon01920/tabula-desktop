@@ -45,5 +45,5 @@
   div::after { content: ""; position: absolute; inset: 0 3px; border-radius: 2px; background: transparent; }
   div:hover::after { background: var(--line2); }
   .dragging::after, .dragging:hover::after { inset: 0 2px; background: var(--ink); }
-  @media (prefers-reduced-motion: no-preference) { div::after { transition: background-color 0.12s; } }
+  div::after { transition: background-color 0.12s; }
 </style>

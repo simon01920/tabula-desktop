@@ -228,14 +228,22 @@ impl Note {
         Ok(out)
     }
 
-    /// Text only, one line per element that has text.
+    /// Text only, one line per element that has text. An embed gives its title and its address, a picture its caption.
     pub fn plain_text(&self) -> Result<String, NoteError> {
-        let lines: Vec<String> = self
-            .blocks()?
-            .into_iter()
-            .filter(|b| !b.text.is_empty())
-            .map(|b| b.text)
-            .collect();
+        let mut lines: Vec<String> = Vec::new();
+        for block in self.blocks()? {
+            let written: &[&str] = match &*block.kind {
+                "embedBlock" => &["title", "url"],
+                "image" => &["caption"],
+                _ => &[],
+            };
+            let written = written
+                .iter()
+                .filter_map(|name| block.attrs.get(*name)?.as_str());
+            lines.extend(written.map(str::to_owned));
+            lines.push(block.text);
+        }
+        lines.retain(|line| !line.is_empty());
         Ok(lines.join("\n"))
     }
 }

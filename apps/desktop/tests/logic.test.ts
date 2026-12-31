@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
 import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
-import { Entrance } from "../src/lib/shell/entrance.ts";
+import { change, Entrance } from "../src/lib/shell/entrance.ts";
 import { countdown, subjectsThatFit } from "../src/lib/shell/countdown.ts";
 import { daysBetween, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
 import { arrowTarget, bySeverity, bySubject, columns, dayCells, guessSubject, lanes, lessonIdOf, monthDays, textOn, weeksTo, workspaceMark } from "../src/lib/views/logic.ts";
@@ -133,6 +133,26 @@ test("a new page comes in moving, but not in a hurry, not from the keyboard, and
   assert.equal(entrance.may(a, b, 3000, true), false, "the keyboard");
   assert.equal(entrance.may(url("/exams"), url("/exams?view=past"), 4000, false), false, "a tab");
   assert.equal(entrance.may(url("/exams?view=past"), url("/exams?exam=1"), 5000, false), true, "an exam is a page");
+});
+
+test("how a page changes: both pages at once, the way back mirrored, faster is the same movement in less time", () => {
+  const slow = change("default", false, "ease");
+  assert.deepEqual([slow.duration, slow.in[0].transform, slow.out.at(-1)!.transform], [500, "translateX(56px)", "translateX(-24px)"], "in from the right, out to the left");
+  const back = change("default", true, "ease");
+  assert.deepEqual([back.in[0].transform, back.out.at(-1)!.transform], ["translateX(-56px)", "translateX(24px)"]);
+  const fast = change("faster", false, "ease");
+  assert.deepEqual([fast.duration, fast.in[0].transform], [320, "translateX(40px)"]);
+  assert.deepEqual([slow.in.at(-1), slow.out.at(-1)!.opacity], [{ opacity: 1, transform: "none" }, 0], "ends with one whole page");
+  assert.equal(change("default", false, "ease", { opacity: "0.4", transform: "matrix(1, 0, 0, 1, 9, 0)" }).out[0].opacity, "0.4", "a page that still came in leaves from where it stands");
+});
+
+test("one switch for less motion: only the launch script and motion.svelte.ts ask the system", () => {
+  const files = ["src", "static"].flatMap((folder) => readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true, encoding: "utf8" }).filter((name) => /\.(svelte|ts|js|css|html)$/.test(name)).map((name) => `${folder}/${name.replaceAll("\\", "/")}`));
+  const having = (what: RegExp) => files.filter((name) => what.test(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))).sort();
+  // Svelte's own answer counts too, and by any other way to a media query.
+  assert.deepEqual(having(/prefers-reduced-motion|prefersReducedMotion|\bMediaQuery\b/), ["src/lib/shell/motion.svelte.ts", "static/launch.js"]);
+  // Motion from a script, which the rule in launch.css cannot stop: only where motionNow() is asked.
+  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/shell/Frame.svelte"]);
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {
@@ -340,7 +360,7 @@ test("the launch screen picks the language and its word as the app does", () => 
     const document = { documentElement: root, querySelector: () => ({ setAttribute: (_: string, value: string) => (name = value) }), addEventListener: (type: string, run: () => void) => type === "DOMContentLoaded" && run() };
     const localStorage = { getItem: (key: string) => (key === "locale" ? stored : null) };
     const window = { __TAURI_INTERNALS__: {} };
-    runInNewContext(file("static/launch.js"), { document, window, localStorage, navigator: { languages: system }, Intl, addEventListener() {} });
+    runInNewContext(file("static/launch.js"), { document, window, localStorage, navigator: { languages: system }, matchMedia: () => ({ matches: false }), Intl, addEventListener() {} });
     return [root.lang, name];
   };
   const words = new Set<string>();
@@ -354,6 +374,17 @@ test("the launch screen picks the language and its word as the app does", () => 
   assert.deepEqual(start("sk", ["de"]), ["sk", "Načítava sa…"]);
   for (const tags of [["de-AT"], ["sr-RS"], ["sr-Latn-RS"], ["zh-CN"], ["zh-TW"], ["es-ES"], ["es-ES", "hu-HU"], []]) assert.equal(start(null, tags)[0], pickLocale(tags), tags.join());
   assert.equal(start("xx", ["sk-SK"])[0], "sk");
+});
+
+test("how much moves, before the first paint: the choice, but the system's wish wins", () => {
+  const motion = (stored: string | null, matches: boolean) => {
+    const root = { dataset: {} as Record<string, string>, classList: { toggle() {} } };
+    const document = { documentElement: root, addEventListener() {} };
+    runInNewContext(file("static/launch.js"), { document, window: { __TAURI_INTERNALS__: {} }, localStorage: { getItem: (key: string) => (key === "shell.motion" ? stored : null) }, navigator: { languages: ["en"] }, matchMedia: () => ({ matches }), Intl, addEventListener() {} });
+    return root.dataset.motion;
+  };
+  assert.deepEqual([null, "default", "faster", "none", "odd"].map((stored) => motion(stored, false)), ["default", "default", "faster", "none", "default"]);
+  assert.deepEqual([null, "faster", "none"].map((stored) => motion(stored, true)), ["none", "none", "none"]);
 });
 
 test("the launch screen speaks late, calmly, and offers a way out", () => {
@@ -376,6 +407,7 @@ test("the launch screen speaks late, calmly, and offers a way out", () => {
       window: { __TAURI_INTERNALS__: {} } as { launchScreen?: { slow(remote: boolean, run?: () => void): void; failed(remote: boolean, run?: () => void, why?: object): void; stop(): void } },
       localStorage: { getItem: (key: string) => (key === "locale" ? locale : null) },
       navigator: { languages: [] },
+      matchMedia: () => ({ matches: false }),
       Intl,
       addEventListener: (type: string, run: () => void) => (listeners[type] = run),
       requestAnimationFrame: (run: (now: number) => void) => run(now),

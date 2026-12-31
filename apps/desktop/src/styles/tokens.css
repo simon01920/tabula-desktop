@@ -18,6 +18,8 @@
   --sans: "Inter Tabula", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   /* Motion: only where the concept gives no value of its own. */
   --out: cubic-bezier(0.23, 1, 0.32, 1); --drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Apple's default spring (0.5 s, no bounce) to within 2 %, over the time of the movement. */
+  --move: cubic-bezier(0.2, 0.08, 0.2, 1);
 }
 /* Also inside a note on dark paper, whatever the theme. */
 [data-paper="dark"],

@@ -86,9 +86,7 @@
   .calm { padding: 16px; background: color-mix(in srgb, var(--card) 97%, transparent); }
   .calm:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   span { display: contents; }
-  @media (prefers-reduced-motion: no-preference) {
-    div:popover-open { --from: -4px; animation: appear 0.12s var(--out); }
-    .above:popover-open { --from: 4px; }
-    @keyframes appear { from { opacity: 0; transform: translateY(var(--from)); } }
-  }
+  div:popover-open { --from: -4px; animation: appear 0.12s var(--out); }
+  .above:popover-open { --from: 4px; }
+  @keyframes appear { from { opacity: 0; transform: translateY(var(--from)); } }
 </style>

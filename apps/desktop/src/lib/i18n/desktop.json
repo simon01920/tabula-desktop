@@ -2046,6 +2046,192 @@
       "zh-Hans"
     ]
   },
+  "settings.animations": {
+    "en": "Animations",
+    "sk": "Animácie",
+    "cs": "Animace",
+    "de": "Animations",
+    "fr": "Animations",
+    "hu": "Animations",
+    "ja": "Animations",
+    "pl": "Animations",
+    "ro": "Animations",
+    "sr": "Animations",
+    "sr-Latn": "Animations",
+    "uk": "Animations",
+    "zh-Hans": "Animations",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "settings.animations.default": {
+    "en": "Default",
+    "sk": "Predvolené",
+    "cs": "Výchozí",
+    "de": "Default",
+    "fr": "Default",
+    "hu": "Default",
+    "ja": "Default",
+    "pl": "Default",
+    "ro": "Default",
+    "sr": "Default",
+    "sr-Latn": "Default",
+    "uk": "Default",
+    "zh-Hans": "Default",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "settings.animations.faster": {
+    "en": "Faster",
+    "sk": "Rýchlejšie",
+    "cs": "Rychlejší",
+    "de": "Faster",
+    "fr": "Faster",
+    "hu": "Faster",
+    "ja": "Faster",
+    "pl": "Faster",
+    "ro": "Faster",
+    "sr": "Faster",
+    "sr-Latn": "Faster",
+    "uk": "Faster",
+    "zh-Hans": "Faster",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "settings.animations.none": {
+    "en": "None",
+    "sk": "Žiadne",
+    "cs": "Žádné",
+    "de": "None",
+    "fr": "None",
+    "hu": "None",
+    "ja": "None",
+    "pl": "None",
+    "ro": "None",
+    "sr": "None",
+    "sr-Latn": "None",
+    "uk": "None",
+    "zh-Hans": "None",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "settings.animations.text": {
+    "en": "How quickly one page follows another. None turns all animations off.",
+    "sk": "Ako rýchlo sa striedajú stránky. Voľba Žiadne vypne všetky animácie.",
+    "cs": "Jak rychle se střídají stránky. Volba Žádné vypne všechny animace.",
+    "de": "How quickly one page follows another. None turns all animations off.",
+    "fr": "How quickly one page follows another. None turns all animations off.",
+    "hu": "How quickly one page follows another. None turns all animations off.",
+    "ja": "How quickly one page follows another. None turns all animations off.",
+    "pl": "How quickly one page follows another. None turns all animations off.",
+    "ro": "How quickly one page follows another. None turns all animations off.",
+    "sr": "How quickly one page follows another. None turns all animations off.",
+    "sr-Latn": "How quickly one page follows another. None turns all animations off.",
+    "uk": "How quickly one page follows another. None turns all animations off.",
+    "zh-Hans": "How quickly one page follows another. None turns all animations off.",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "settings.animations.system": {
+    "en": "Your system asks for less motion, so animations are off.",
+    "sk": "Váš systém žiada menej pohybu, preto sú animácie vypnuté.",
+    "cs": "Váš systém žádá méně pohybu, proto jsou animace vypnuté.",
+    "de": "Your system asks for less motion, so animations are off.",
+    "fr": "Your system asks for less motion, so animations are off.",
+    "hu": "Your system asks for less motion, so animations are off.",
+    "ja": "Your system asks for less motion, so animations are off.",
+    "pl": "Your system asks for less motion, so animations are off.",
+    "ro": "Your system asks for less motion, so animations are off.",
+    "sr": "Your system asks for less motion, so animations are off.",
+    "sr-Latn": "Your system asks for less motion, so animations are off.",
+    "uk": "Your system asks for less motion, so animations are off.",
+    "zh-Hans": "Your system asks for less motion, so animations are off.",
+    "review": [
+      "sk",
+      "cs"
+    ],
+    "untranslated": [
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "nav.more": {
     "en": {
       "one": "%lld more",

@@ -381,7 +381,7 @@ Traps when adapting (V for the code, I for the effect):
 | Address pasted over selected text | V: turns the selection into a link (`paste.ts`) | Tiptap's link extension offers this; test it |
 | HTML safety | V: they use DOMPurify for display (`safe-html.ts`) | Ours stays the schema allow-list of [SECURITY.md](SECURITY.md) (H6) |
 | Word import | V: `mammoth` → HTML → editor (`BS/widgets/linked-doc/src/transformers/docx.ts`) | Same plan as EDITOR §7.1, later |
-| PDF, print | V (first part): copies the page into a hidden frame and prints it (`print-to-pdf.ts`) | **Idea** only; our CSP forbids frames (`frame-src 'none'`), so use a print stylesheet |
+| PDF, print | V (first part): copies the page into a hidden frame and prints it (`print-to-pdf.ts`) | **Idea** only; use a print stylesheet; a frame holding the note would need our own address in `frame-src`, which [SECURITY §4.2](SECURITY.md#42-embedded-websites) rules out |
 | Databases, board, calendar | P: `BS/data-view/`, `BS/blocks/database/`; `AF/plugins/database/`, `AFR/flowy-database2/` | **No**: out of scope by our design |
 | Interface texts | V: neither has Slovak in `FE/i18n/src/resources/` or `resources/translations/` | **No**: we have our own texts |
 

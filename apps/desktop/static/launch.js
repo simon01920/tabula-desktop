@@ -12,6 +12,9 @@
   const theme = stored("theme");
   if (theme === "light" || theme === "dark") root.dataset.theme = theme;
   root.classList.toggle("solid", stored("material") === "solid");
+  // lib/shell/motion.svelte.ts has the same rule, and follows the changes.
+  const motion = stored("shell.motion");
+  root.dataset.motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? "none" : ["faster", "none"].includes(motion) ? motion : "default";
 
   // "Loading…" from the mobile catalogue (shell.loading), by the rule of lib/i18n/core.ts; a test compares both.
   const loading = {

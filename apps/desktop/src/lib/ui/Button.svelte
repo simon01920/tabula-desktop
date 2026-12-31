@@ -50,8 +50,6 @@
   .icon[aria-pressed="true"], .icon[aria-expanded="true"] { color: var(--ink); background: var(--ink-soft); }
   .button:disabled, .button[aria-disabled="true"] { color: var(--pencil); background: var(--nested); border-color: transparent; box-shadow: none; }
   .icon:disabled, .icon[aria-disabled="true"] { background: none; opacity: 0.45; }
-  @media (prefers-reduced-motion: no-preference) {
-    .button { transition: background-color 0.12s, box-shadow 0.12s, transform 0.16s var(--out); }
-    .button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); }
-  }
+  .button { transition: background-color 0.12s, box-shadow 0.12s, transform 0.16s var(--out); }
+  :global(:root:not([data-motion="none"])) .button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); }
 </style>

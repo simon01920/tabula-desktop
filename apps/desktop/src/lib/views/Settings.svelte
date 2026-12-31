@@ -3,6 +3,8 @@
   import { absences, appInfo } from "../commands";
   import { languages, type Locale } from "../i18n/core";
   import { getLocale, langOf, setLocale, t } from "../i18n/index.svelte";
+  import type { Motion } from "../shell/entrance";
+  import { getMotion, setMotion, systemAsksForLess } from "../shell/motion.svelte";
   import { getMaterial, getTheme, setMaterial, setTheme, type Material, type Theme } from "../shell/theme.svelte";
   import Card from "../ui/Card.svelte";
   import Icon from "../ui/Icon.svelte";
@@ -17,6 +19,7 @@
   const named = <T extends string>(items: [T, string][]) => items.map(([value, key]) => ({ value, text: t(key), lang: langOf(key) }));
   const themes = $derived(named<Theme>([["system", "settings.theme.system"], ["light", "settings.theme.light"], ["dark", "settings.theme.dark"]]));
   const materials = $derived(named<Material>([["system", "settings.theme.system"], ["glass", "settings.transparency.glass"], ["solid", "settings.transparency.solid"]]));
+  const motions = $derived(named<Motion>([["default", "settings.animations.default"], ["faster", "settings.animations.faster"], ["none", "settings.animations.none"]]));
 </script>
 
 <svelte:head><title>{t("settings.title")} – Tabula</title></svelte:head>
@@ -27,6 +30,10 @@
     <Card>
       <div class="setting"><b class="grow" lang={langOf("settings.theme")}>{t("settings.theme")}</b><Segmented label={t("settings.theme")} options={themes} value={getTheme()} onpick={setTheme} /></div>
       <div class="setting"><b class="grow" lang={langOf("settings.transparency")}>{t("settings.transparency")}</b><Segmented label={t("settings.transparency")} options={materials} value={getMaterial()} onpick={setMaterial} /></div>
+      <div class="setting">
+        <span class="grow"><b lang={langOf("settings.animations")}>{t("settings.animations")}</b><span id="animations-text"><span class="q" lang={langOf("settings.animations.text")}>{t("settings.animations.text")}</span>{#if systemAsksForLess()}<span class="q" lang={langOf("settings.animations.system")}>{t("settings.animations.system")}</span>{/if}</span></span>
+        <Segmented label={t("settings.animations")} describedby="animations-text" options={motions} value={getMotion()} onpick={setMotion} />
+      </div>
       <label class="setting">
         <b class="grow">{t("settings.language.title")}</b>
         <select value={getLocale()} onchange={(event) => setLocale(event.currentTarget.value as Locale)}>

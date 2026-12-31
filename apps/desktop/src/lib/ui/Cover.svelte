@@ -34,5 +34,5 @@
   .ruled { flex: 1; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 28px); }
   .cover:focus-visible { outline: 0; }
   .cover:focus-visible .page { outline: 2px solid var(--ink); outline-offset: -3px; }
-  @media (prefers-reduced-motion: no-preference) { .cover { transition: box-shadow 0.12s; } }
+  .cover { transition: box-shadow 0.12s; }
 </style>

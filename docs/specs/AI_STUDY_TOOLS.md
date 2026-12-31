@@ -172,7 +172,8 @@ Without the runtime the page still reads, with every answer and every "why" behi
 |---|---|
 | Frame | `<iframe sandbox="allow-scripts">` only: opaque origin; no forms, popups, modals, downloads, top navigation; no `allow` permissions (no clipboard write) |
 | Page headers | `Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'sha256-<runtime>'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; webrtc 'block'` and `X-DNS-Prefetch-Control: off` |
-| App CSP | `frame-src` allows **only** `tabula-page:` and `http://tabula-page.localhost` |
+| Outer page | the app does not frame the AI page directly but a fixed page of the same protocol with no script and nothing but the frame above, under `default-src 'none'; frame-src tabula-page: http://tabula-page.localhost; style-src 'unsafe-inline'`. Reason: since embeds (2026-12-31, SECURITY §4.2) the app's own `frame-src` also allows `https:`; a page's navigation is checked against the policy of the page that frames it, so the outer page keeps AI pages from leaving for the web. **Both** frames carry `sandbox="allow-scripts"`: without it the outer page would count as local for Tauri, and with an empty `sandbox` the inner runtime could not run |
+| App CSP | `frame-src` allows `tabula-page:`, `http://tabula-page.localhost` and, for embeds, `https:` |
 | Rust | the protocol serves only signed, checked page attachments by id: no paths, no disk. Top-level navigation and new windows are denied. **On Windows the navigation handler does not cover frames** (wry 0.58.2 registers only the top-level event, per review source reading), so frames rely on the rows above |
 | Bridge | no capability for the page origin; neither the app nor its libraries act on `message` events from the frame |
 
@@ -182,7 +183,7 @@ Without the runtime the page still reads, with every answer and every "why" behi
 | WebRTC | no script but the runtime (`webrtc 'block'` is not reliably supported) |
 | DNS prefetch | no `link` element, no outside address, no script to add one; header |
 | Clipboard write | no script but the runtime |
-| Navigation | no links out, forms, refresh or navigating script; app `frame-src` |
+| Navigation | no links out, forms, refresh or navigating script; `frame-src` of the outer page |
 | Fake Tabula or sign-in screen | no inputs; border and label outside the frame; prompt forbids look-alikes |
 | Freezing the app | PROPOSED limits: 3,000 elements, nesting 32, 500 CSS rules, 500 SVG shapes; layout-size limits above; 5 s load timeout; the app's navigation is outside the frame. No script loop can come from the page, but heavy layout can: test 10 must show the app stays usable, above all on macOS. A platform that fails does not get pages until fixed (a child web view placed in the page area is a candidate, UNVERIFIED) |
 
@@ -328,6 +329,8 @@ An Ultra user who spends all 12M units costs at most **$1.98** for the charged u
 | Provider switched off | the feature runs on its fallback and the preview names it; if none is available: "Unavailable right now. You weren't charged." |
 | Out of units | refused before sending: "This needs up to {x} units and you have {y}. Your allowance renews on {date}." (one text for every tool, AI_AND_COSTS §6) |
 | A request above its safety bound or a rate limit | refused before sending, with the reason |
+
+**Pictures sent to AI.** No feature sends one today; every input is text. If one ever does, Rust sends a copy made from the pixels alone, turned upright, without EXIF, XMP, IPTC and comments, so without the place where it was taken, the time and the camera. The student's own file is not touched (lead, 2026-12-31; [PRIVACY.md](PRIVACY.md) §2).
 
 Every send shows the exact text, script or brief, provider and region (AI_AND_COSTS §6). Audio and infographics each use a second provider; name both. Retention at speech and image providers: UNVERIFIED, must be read before launch.
 
