@@ -33,7 +33,15 @@ const still = (dom: HTMLElement, first: Node, destroy?: () => void) => ({
   update: (next: Node) => next.type === first.type && next.content.eq(first.content) && Object.keys(next.attrs).every((key) => key === "blockId" || next.attrs[key] === first.attrs[key]),
 });
 /** The blocks inside a card, to read. */
-const inside = (node: Node) => (node.content.size ? [make("div", "inside", DOMSerializer.fromSchema(node.type.schema).serializeFragment(node.content))] : []);
+function inside(node: Node) {
+  if (!node.content.size) return [];
+  const holder = make("div", "inside", DOMSerializer.fromSchema(node.type.schema).serializeFragment(node.content));
+  for (const box of holder.querySelectorAll<HTMLInputElement>("input")) {
+    box.disabled = true;
+    box.setAttribute("aria-label", box.closest("li")?.textContent || t("editor.block.taskItem"));
+  }
+  return [holder];
+}
 
 const signs: Partial<Record<string, IconName>> = { examLink: "exams", flashcardBlock: "flashcards", quizBlock: "checklist", mindMapBlock: "board", aiPageBlock: "page", audioBlock: "file", recordingBlock: "clock", documentBlock: "page", inkBlock: "edit", cueBlock: "preview" };
 const reserved = (name: string): NodeViewRenderer => ({ node }) => {

@@ -2,6 +2,7 @@
 //   1. no paid @tiptap-pro/* package in any package.json or lockfile
 //   2. nothing comes from reference/
 //   3. npm packages installed by the root workspace carry an allowed licence
+//   4. NOTICE names the version of every npm package that the interface is built with
 import assert from "node:assert";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -36,6 +37,11 @@ const licences = JSON.parse(run("pnpm -r licenses list --json"));
 assert(Object.keys(licences).length > 0, "pnpm reported no packages: run pnpm install");
 for (const [licence, packages] of Object.entries(licences)) {
   if (!allowed.has(licence)) bad.push(`licence "${licence}": ${packages.map((p) => p.name).join(", ")}`);
+}
+
+const notice = readFileSync("NOTICE", "utf8");
+for (const [name, version] of Object.entries(JSON.parse(readFileSync("apps/desktop/package.json", "utf8")).dependencies)) {
+  if (!notice.includes(version)) bad.push(`NOTICE: no notice for ${name} ${version}`);
 }
 
 if (bad.length) {

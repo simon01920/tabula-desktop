@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-599 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+607 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 185 texts of the note editor show the English text |
-| de | **untranslated**: all 596 show the English text |
-| fr | **untranslated**: all 596 show the English text |
-| hu | **untranslated**: all 596 show the English text |
-| ja | **untranslated**: all 596 show the English text |
-| pl | **untranslated**: all 596 show the English text |
-| ro | **untranslated**: all 596 show the English text |
-| sr | **untranslated**: all 596 show the English text |
-| sr-Latn | **untranslated**: all 596 show the English text |
-| uk | **untranslated**: all 596 show the English text |
-| zh-Hans | **untranslated**: all 596 show the English text |
+| cs | proposed, awaiting the owner's review; the 193 texts of the note editor show the English text |
+| de | **untranslated**: all 604 show the English text |
+| fr | **untranslated**: all 604 show the English text |
+| hu | **untranslated**: all 604 show the English text |
+| ja | **untranslated**: all 604 show the English text |
+| pl | **untranslated**: all 604 show the English text |
+| ro | **untranslated**: all 604 show the English text |
+| sr | **untranslated**: all 604 show the English text |
+| sr-Latn | **untranslated**: all 604 show the English text |
+| uk | **untranslated**: all 604 show the English text |
+| zh-Hans | **untranslated**: all 604 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -460,6 +460,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved | Uložené |
 | `editor.save.saving` | Saving… | Ukladá sa… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. | Neuložené. Tabula to skúša znova. |
+| `editor.save.over` | Not saved | Neuložené |
 | `editor.star` | Add star | Pridať hviezdičku |
 | `editor.unstar` | Remove star | Odobrať hviezdičku |
 | `editor.homework` | Make homework | Vytvoriť úlohu |
@@ -472,7 +473,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link | Odstrániť odkaz |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. | Odkaz môže viesť len na zabezpečenú webovú adresu (https) alebo e-mail. |
 | `editor.link.long` | This address is too long to be stored. | Táto adresa je príliš dlhá na uloženie. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. | Toto je na jedno vloženie priveľa. Vlož to po menších častiach alebo na novú stránku. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. | Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Vlož to po menších častiach alebo na novú stránku. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. | Vkladá sa dlhý text. O chvíľu môžeš písať ďalej. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. | Tvoju poslednú zmenu sa nepodarilo uložiť a ďalší pokus nepomôže. Skopíruj si, čo ešte potrebuješ, kým budeš pokračovať. |
+| `editor.locked.discard` | Open the stored version | Otvoriť uloženú verziu |
+| `editor.quit` | Not everything is saved | Nie všetko je uložené |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. | Posledné zmeny týchto poznámok sa nepodarilo uložiť. Ak teraz skončíš, stratia sa. |
+| `editor.quit.stay` | Keep Tabula open | Nechať Tabulu otvorenú |
+| `editor.quit.anyway` | Quit anyway | Napriek tomu skončiť |
 | `editor.formula.source` | Formula in LaTeX | Vzorec v zápise LaTeX |
 | `editor.formula.inline` | In the line of text | V riadku textu |
 | `editor.formula.empty` | Write a formula first. | Najprv napíš vzorec. |
@@ -1469,6 +1477,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -1481,7 +1490,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -2070,6 +2086,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -2082,7 +2099,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -2671,6 +2695,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -2683,7 +2708,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -3272,6 +3304,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -3284,7 +3317,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -3873,6 +3913,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -3885,7 +3926,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -4474,6 +4522,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -4486,7 +4535,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -5075,6 +5131,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -5087,7 +5144,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -5676,6 +5740,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -5688,7 +5753,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -6277,6 +6349,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -6289,7 +6362,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -6878,6 +6958,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -6890,7 +6971,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
@@ -7081,6 +7169,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.save.saved` | Saved |
 | `editor.save.saving` | Saving… |
 | `editor.save.failed` | Not saved. Tabula keeps trying. |
+| `editor.save.over` | Not saved |
 | `editor.star` | Add star |
 | `editor.unstar` | Remove star |
 | `editor.homework` | Make homework |
@@ -7093,7 +7182,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
-| `editor.paste.large` | This is too much to paste at once. Paste it in smaller parts, or on a new page. |
+| `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page. |
+| `editor.paste.running` | Pasting a long text. You can go on writing in a moment. |
+| `editor.locked.refused` | Your last change could not be stored, and trying again does not help. Copy what you still need before you go on. |
+| `editor.locked.discard` | Open the stored version |
+| `editor.quit` | Not everything is saved |
+| `editor.quit.text` | The last changes of these notes could not be stored. If you quit now, they are lost. |
+| `editor.quit.stay` | Keep Tabula open |
+| `editor.quit.anyway` | Quit anyway |
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |

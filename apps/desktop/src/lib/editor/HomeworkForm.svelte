@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { DueInput } from "../bindings/DueInput";
-  import { createTask, library } from "../commands";
+  import type { TaskInput } from "../bindings/TaskInput";
+  import { library } from "../commands";
   import { kindName, langOf, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
@@ -13,7 +14,6 @@
   import { nextLessons } from "../views/next";
   import { planner, problemKey, refusalKey } from "../views/planner.svelte";
   import SubjectPicker from "../views/SubjectPicker.svelte";
-  import { apply, place, placeOver } from "./actions.ts";
   import At from "./At.svelte";
   import type { Ask, Note } from "./note.svelte.ts";
 
@@ -44,16 +44,14 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (busy || note.locked) return;
+    if (!title.trim()) return void (problems = [problemKey("titleMissing")]);
     busy = true;
-    const answer = await planner.save(() => createTask({ title, kind, subjectId, timetableId: subjectId ? (own?.timetableId ?? null) : null, due, priority: "normal", notes: null, subtasks: [], repeat: null }));
+    const form: TaskInput = { title, kind, subjectId, timetableId: subjectId ? (own?.timetableId ?? null) : null, due, priority: "normal", notes: null, subtasks: [], repeat: null };
+    // Nothing to say why: the note could not take it, and neither of the two is there.
+    const answer = await planner.save(async () => (await note.makeHomework(form, ask.line)) ?? Promise.reject({ code: "storageUnavailable", message: "" }));
     busy = false;
     if (answer?.status === "refused") return void (problems = answer.fields.length ? answer.fields.map((item) => problemKey(item.problem)) : [refusalKey(answer)]);
-    if (answer?.status !== "saved") return;
-    // shortcut: two writes; when the app ends between them the task is there without its block. One command must do both, see the report.
-    const node = editor.schema.nodes.homeworkBlock.create({ taskId: answer.id });
-    const { line } = ask;
-    close();
-    apply(editor, line === undefined ? place(node) : placeOver(node, line));
+    if (answer?.status === "saved" && note.ask === ask) close();
   }
 </script>
 

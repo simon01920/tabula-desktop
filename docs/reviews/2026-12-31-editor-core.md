@@ -112,3 +112,86 @@ The 10,000 blocks stay within KI-11's 48 to 89 ms. About 49 ms of each key are t
 | App | 5 of 8 starts, all through `scripts/test-copy.mjs`. The first was cut off by my own time limit and so killed with its script; the others closed normally. None is left |
 
 **Not checked:** a screen reader, a real input method, macOS, dragging with a real mouse, pastes over 1 MB in the app, the full render check, the storage branch's commands together with this editor.
+
+---
+
+# Re-review: conditions closed, editor on the real storage
+
+Date: 2026-12-31. Same reviewer. Reviewed: the uncommitted work on top of c2ebb43 (697b26d with `feature/notes-store` merged in).
+
+## Verdict: PASS WITH CONDITIONS
+
+**It may be committed on `feature/notes` now. It may be merged into `feature/shell` once R1 to R4 are fixed and checked**, after the merge listed below. All four are small. The core of data safety is sound: I killed the storage process 175 times under the real editor, in four complete runs, and lost nothing that was acknowledged. Three of the four faults are in the new code around it, the fourth is a limit set too low.
+
+## Must be fixed before the merge
+
+| # | Where | Finding | Fix |
+|---|---|---|---|
+| **R1** | `src-tauri/src/quit.rs:39`, `begin`; `lib.rs`, `quit` | **The app can become impossible to close.** Once the page has answered "heard" or "asking", Rust waits without an end and asks nobody again. If the page is loaded again or its process dies then, every later close is refused silently, and Quit in the tray takes the same path. Tried: a note that cannot be stored, close, the question appears, the page is loaded again: the question is gone and the window no longer closes. The tooling had to kill the copy after 10 s. This is the fault of the two killed copies in another form | A further close asks the page again and starts the 3 seconds for "heard" anew. Test in `quit.rs`: `a_page_that_was_loaded_again_can_be_asked_again` (ignored, fails) |
+| **R2** | `editor/Quit.svelte:15` | **After "Keep Tabula open" the note can lock itself.** The race gives up after 8 s, but `settleNotes().then(… freezeNotes(true) …)` goes on. With storage that answered after 10 s: the student stayed, could write, and two seconds later the note was locked with "Tabula is about to restart for an update", until the page is loaded again. Nothing is lost | Ignore the late answer: a number for each question, compared before `freezeNotes(true)` |
+| **R3** | `editor/session.ts:198`, `#renew` | **A renewed session keeps only the first waiting homework.** Two that wait while storage fails, then an ended session: both blocks are stored, one task is made, and the second call never returns, so its form stays busy. This breaks "both or neither". One of my five kill runs ended in a homework that never got its answer, most likely this | Send one operation up to and including each block, or take the further blocks out and answer "refused". Test `R3` in `editor-review.test.ts` |
+| **R4** | `editor/large.ts:16, 46` | **An ordinary spreadsheet is refused, with a reason that is not true.** A block may hold 1,000 blocks, but each cell counts as two and each row as one: 50 × 8 cells go in, 60 × 8 and 120 × 6 do not. The student reads "at most 20,000 lines or 6 MB". 50 × 8 cost 0.12 s, so the limit is far below what the window can bear | Count cells, allow about 5,000 (measure), and say it in its own words: "This table is too large to paste at once: at most … cells." Test `R4` there |
+
+## Should be fixed
+
+| # | Finding |
+|---|---|
+| R5 | Ctrl+Z on a new homework before storage has answered: the deletion of the task runs before the task exists, so the task stays in Tasks without its block. A few milliseconds wide, longer when storage is slow. Test `R5` there |
+| R6 | A session that ends twice while text is being sent locks the note for good ("could not be stored, and trying again does not help"), although a third try would help. `sessionEnded` alone should never be final |
+| R7 | The refusal does not say that the text is still on the clipboard. One half sentence takes the fright out of it |
+| R8 | When W3 is wired: the copy of a page that is leaving can hold a form with `data-draft` (homework form open). For half a second the updater would count it. `drafts()` should skip what is inside the copy |
+
+## The conditions
+
+| # | Result |
+|---|---|
+| C1 | **closed.** All inserts after Ctrl+A and between two blocks |
+| C2 | **closed.** 0 of 60 carets under the toolbar in the app |
+| C3 | **closed.** Parts per frame, note locked, one undo step; survives a freeze and leaving the page. The limits of 20,000 lines and 6 MB are sane for text: a long article has a few hundred lines. Tables: R4 |
+| C4 | **closed.** 0 px off on a bullet, a checklist item and a quote |
+| C5, C6 | **closed.** The schema test runs in the gate; NOTICE is checked against the versions |
+| W1 | **closed, twice over:** no renewal while held, and changes of the shared document always reach the editor. A freeze in the middle of a renewal lost nothing |
+| W2 | **closed**, but R6 |
+| W3 | open on the updater's side, as claimed |
+| W4 | works; R1 and R2 |
+| W5, W7 | **closed** (W5 also by reading only) |
+| W6 | block and task in one command, the same IDs on a retry; R3 and R5 |
+| Ctrl+Z in a new note | **closed.** The test fails without the fix |
+
+## The questions
+
+**(1) Data safety.** New: `tests/kill-check.ts` with the helper `storage_over_a_pipe` in `commands/tests/notes.rs`. The real editor session writes through the real commands in a process of its own, which is killed while letters, line breaks, undo and homework are on their way. 175 kills in four complete runs with 148 of them in the middle of sending, 42 homework blocks and exactly their 42 tasks; every fifth time the note was opened from the disk as after a crash, and it was what "Saved" had promised. A fifth run, of 150 kills, stopped at the homework of R3. It is run by hand, and it is worth running again after the fix. Not tried: killing the app itself, which the rules of the tooling do not allow; a power cut.
+
+| Case | Result |
+|---|---|
+| Storage never answers when quitting | after 8 s the window comes forward and names the notes; "Keep open", "Quit anyway", "Try again". Good words. A page that does not even hear the question is given 3 s |
+| `tooLarge` | said once, the note is locked, its text stays on the screen and is reported until the student lets it go |
+| Two notes in turn, twelve quick changes | one editor, right page, nothing left behind |
+| Undo after the page is loaded again | nothing to undo; the text stays |
+| `isEdit: false` | only from the filler; Rust looks at the bytes as well |
+| `idReused` for a homework | the block is taken out, the line comes back, nothing is made |
+
+**(3) The quit path.** Closing the window first, so that the web view lets go of its files, is sound; a normal close with text just typed ended the copy at once. Quit in the tray takes the same function; by reading it is right, but no test copy has a tray, so the owner should try it once. A note can keep the app alive for ever: R1.
+
+**(5) Tests.** I broke 13 things in a copy: 12 were noticed. The one that was not (renewing while held) is caught by the second safeguard of W1. `interop.test.ts` compares fixtures with today's schema and does not notice a change in what the editor writes for the same blocks; acceptable beside the kill check.
+
+**(6) What the merge must watch**
+
+| Point | Finding |
+|---|---|
+| Files changed on both sides | `Frame.svelte`, `desktop.json`, `UNTRANSLATED.md`, `logic.test.ts`, `render-check.mjs` |
+| The copied page | safe. I put a copy of an open note beside it and went on writing: only the real editor changed, focus and selection stayed there, no error, one editor and no form left after leaving. The copy must stay inert and hidden from screen readers; only R8 |
+| Length | the limit of 1,500 elements keeps long notes from being copied. With embeds a copy would load the page or video a second time: no copy when the page holds an `iframe` or `video` |
+| Animations setting | `At.svelte:48` still asks the system itself; it has to follow the new setting, and the test of `logic.test.ts` will say so |
+| `embedBlock`, `caption`, `width` | table, Tiptap schema, Rust's allow-list and both fixture sets in **one** commit, before the first build. A cut `caption` or `title` must not split a character. The `frame-src 'none'` of the CSP changes with it: that needs its own security review |
+| After the merge | the whole gate, the full render check, the kill check, and one real Quit from the tray |
+
+## Evidence
+
+| Run | Result |
+|---|---|
+| Frontend gate with my tests | passed: 130 tests, 127 passed, 3 `todo` (R3, R4 and R5 of `editor-review.test.ts`), none skipped |
+| Rust gate, `tabula-desktop` and `tabula-notes` | passed: 202 tests, none failed; with the ignored one for R1 |
+| App | 2 of 6 starts. The first was killed by the tooling, which is finding R1; the second closed normally |
+
+Not repeated: the typing and paste measurements, the licence, secret and full render checks (the author's logs show them passed). Not checked: tray Quit, macOS, screen readers, real input methods.

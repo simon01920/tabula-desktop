@@ -1,7 +1,7 @@
 // The note editor without a window: schema, saving, block commands, Markdown shortcuts. Pasting: paste.test.ts.
 import "./dom.ts";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Editor } from "@tiptap/core";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
@@ -11,10 +11,11 @@ import type { OpenedNote, Operation } from "../src/lib/editor/store.ts";
 const { blocks, foreign, RESERVED, schemaOf } = await import("../src/lib/editor/schema.ts");
 const { render } = await import("../src/lib/editor/reader.ts");
 const { contentOf, createEditor, endComposition, freeze, history, lock } = await import("../src/lib/editor/editor.ts");
-const { MemoryStore, toBase64 } = await import("../src/lib/editor/store.ts");
+const { MemoryStore } = await import("./memory.ts");
+const { toBase64 } = await import("../src/lib/editor/store.ts");
 const { FIELD, NoteSession } = await import("../src/lib/editor/session.ts");
 const { addLine, apply, duplicate, kindOf, lifted, move, place, remove, span, turnInto, unitAt, whyNot } = await import("../src/lib/editor/actions.ts");
-const { encode, everyBlock, id, literature, longNote } = await import("../src/lib/editor/fixtures.ts");
+const { encode, everyBlock, id, literature, longNote } = await import("./fixtures.ts");
 
 const words = { words: (key: string) => key };
 const schema = schemaOf(blocks(words));
@@ -31,10 +32,10 @@ async function open(json: Json, store = new MemoryStore(), page = "page") {
   const opened = (await store.openNote(page)) as Editable;
   const states: string[] = [];
   const session = new NoteSession(store, page, opened, { onstate: (state) => states.push(state) }, 1);
-  const undone: boolean[] = [];
   const said: string[] = [];
-  const editor = createEditor(session.doc, { ...words, page, quietly: session.quietly, say: (key) => said.push(key), undone: (isRedo) => undone.push(isRedo) }, { element: document.body.appendChild(document.createElement("div")) });
-  return { store, session, editor, states, undone, said };
+  const retasked: [string, boolean][] = [];
+  const editor = createEditor(session.doc, { ...words, page, quietly: session.quietly, say: (key) => said.push(key), retask: (task, isBack) => retasked.push([task, isBack]) }, { element: document.body.appendChild(document.createElement("div")) });
+  return { store, session, editor, states, said, retasked };
 }
 const plain = (editor: Editor) => {
   const strip = (node: Json): unknown => (node.text !== undefined ? node.text : node.content ? { [node.type]: node.content.map(strip) } : node.type);
@@ -71,8 +72,8 @@ const press = (editor: Editor, key: string, more: KeyboardEventInit = {}) => {
   return event.defaultPrevented;
 };
 
-const table = process.env.EDITOR_SCHEMA ?? new URL("../../../docs/specs/EDITOR_SCHEMA.md", import.meta.url);
-test("the schema is the table of EDITOR_SCHEMA.md, name by name", { skip: existsSync(table) ? false : "docs/specs/EDITOR_SCHEMA.md is not on this branch yet; set EDITOR_SCHEMA to its path" }, () => {
+const table = new URL("../../../docs/specs/EDITOR_SCHEMA.md", import.meta.url);
+test("the schema is the table of EDITOR_SCHEMA.md, name by name", () => {
   const rows = (name: string) =>
     readFileSync(table, "utf8").split(`<!-- schema:${name} -->`)[1].split("<!-- /schema")[0].trim().split("\n").slice(2)
       .map((row) => row.replaceAll("\\|", "¦").split("|").slice(1, -1).map((cell) => cell.trim().replaceAll("`", "").replaceAll("¦", "|")));
@@ -400,18 +401,18 @@ test("across blocks: from a heading through a list, a toggle and a table into co
   editor.destroy();
 });
 
-test("Ctrl+Z belongs to the note while it has something to undo, then to the planner", async () => {
-  const { editor, undone } = await open(doc(p("one")));
+test("Ctrl+Z stays in the note when it has nothing left to undo: neither the web view nor the planner gets it (SHORTCUTS §2)", async () => {
+  const { editor } = await open(doc(p("one")));
+  const heard: string[] = [];
+  const planner = (event: KeyboardEvent) => void (event.defaultPrevented || heard.push(event.key)); // as Frame.svelte listens
+  window.addEventListener("keydown", planner);
   caret(editor, "one");
   type(editor, "x");
-  assert.ok(press(editor, "z", { ctrlKey: true }));
-  assert.deepEqual([texts(editor), undone], [["one"], []]);
-  assert.ok(press(editor, "z", { ctrlKey: true }), "never left to the web view");
-  assert.deepEqual(undone, [false]);
-  press(editor, "y", { ctrlKey: true });
-  assert.deepEqual(texts(editor), ["onex"]);
-  press(editor, "y", { ctrlKey: true });
-  assert.deepEqual(undone, [false, true]);
+  for (const [key, wanted] of [["z", "one"], ["z", "one"], ["z", "one"], ["y", "onex"], ["y", "onex"]] as const) {
+    assert.ok(press(editor, key, { ctrlKey: true }));
+    assert.deepEqual([texts(editor), heard], [[wanted], []]);
+  }
+  window.removeEventListener("keydown", planner);
   editor.destroy();
 });
 
@@ -998,5 +999,264 @@ test("a note that can no longer be stored is locked, and opened again when its p
   assert.deepEqual([note.locked, editor.isEditable], [undefined, true]);
   leave();
   await later(5);
+  editor.destroy();
+});
+
+const form = { title: "Read page 42", kind: "homework", subjectId: null, timetableId: null, due: { kind: "none" }, priority: "normal", notes: null, subtasks: [], repeat: null } as const;
+const homework = (editor: Editor) => { const all: string[] = []; editor.state.doc.descendants((node) => void (node.type.name === "homeworkBlock" && all.push(node.attrs.taskId))); return all; };
+/** The note of `shown`, whose editor tells of tasks that go and come. */
+async function planned() {
+  const all = await shown();
+  const retasked: [string, boolean][] = [];
+  all.editor.destroy();
+  all.note.editor = createEditor(all.note.session!.doc, { ...words, retask: (task, isBack) => retasked.push([task, isBack]) }, { element: document.body.appendChild(document.createElement("div")) });
+  return { ...all, editor: all.note.editor, retasked };
+}
+
+test("homework: block and task go to storage together, also after Ctrl+A, and undo and redo take both", async () => {
+  for (const isAll of [false, true]) {
+    const { note, store, editor, retasked, leave } = await planned();
+    if (isAll) editor.commands.selectAll();
+    else caret(editor, "one");
+    const answer = await note.makeHomework({ ...form, due: { ...form.due }, subtasks: [] });
+    assert.equal(answer?.status, "saved");
+    const [task] = homework(editor);
+    assert.deepEqual([[...store.tasks.keys()], texts(editor)[0]], [[task], "one"]);
+    assert.match(task, /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/);
+    assert.ok(JSON.stringify(editor.getJSON()).includes(store.tasks.get(task)!.blockId));
+    editor.commands.undo();
+    assert.deepEqual([homework(editor), retasked], [[], [[task, false]]]);
+    editor.commands.redo();
+    assert.deepEqual([homework(editor), retasked.at(-1)], [[task], [task, true]]);
+    leave();
+    await later(10);
+    editor.destroy();
+  }
+});
+
+test("homework that is refused leaves no block, no task and no step to redo; the line it was made of is back", async () => {
+  const refusals = [
+    { status: "taskRefused", answer: { status: "refused", fields: [], reason: "invalid" } },
+    { status: "refused", reason: "idReused" },
+    "invalidArgument",
+  ];
+  for (const refusal of refusals) {
+    for (const isInterrupted of [false, true]) {
+      const { note, store, editor, leave } = await planned();
+      store.createNoteTask = (async () => {
+        if (isInterrupted) type(editor, "z"); // written while storage was asked: then undo is not the way
+        if (refusal === "invalidArgument") throw { code: refusal };
+        return refusal;
+      }) as never;
+      caret(editor, "one");
+      const answer = await note.makeHomework({ ...form, due: { ...form.due }, subtasks: [] }, 0);
+      assert.equal(answer?.status, typeof refusal === "object" && refusal.status === "taskRefused" ? "refused" : undefined);
+      assert.deepEqual([homework(editor), store.tasks.size], [[], 0]);
+      assert.equal(texts(editor)[0], "one");
+      if (!isInterrupted) assert.equal(history(editor).canRedo, false);
+      assert.equal(await note.settle(), true, "what was taken back is stored too");
+      const again = await open(doc(), store);
+      assert.deepEqual(again.editor.getJSON(), editor.getJSON());
+      again.editor.destroy();
+      leave();
+      await later(10);
+      editor.destroy();
+    }
+  }
+});
+
+test("homework without an answer is sent again under the same IDs, and is made once", async () => {
+  for (const isEnded of [false, true]) {
+    const { note, store, editor, leave } = await planned();
+    const create = store.createNoteTask.bind(store);
+    const calls: string[] = [];
+    store.createNoteTask = async (session, first, operation, task) => {
+      calls.push(`${operation.id} ${task.taskId}`);
+      if (calls.length > 1) return create(session, first, operation, task);
+      await create(session, first, operation, task); // stored, but nobody hears it
+      if (isEnded) store.endSessions();
+      throw { code: "storageUnavailable" };
+    };
+    caret(editor, "one");
+    const made = note.makeHomework({ ...form, due: { ...form.due }, subtasks: [] });
+    await later(20);
+    assert.deepEqual([note.saved, drafts(), homework(editor).length], ["failed", 1, 1]);
+    assert.equal(await settleNotes(), true);
+    assert.equal((await made)?.status, "saved");
+    assert.deepEqual([new Set(calls).size, store.tasks.size, homework(editor)], [1, 1, [...store.tasks.keys()]]);
+    leave();
+    await later(10);
+    editor.destroy();
+  }
+});
+
+test("a final refusal is said once, nothing is sent any more, and the text stays reported until the student lets it go", async () => {
+  const { note, store, editor, leave } = await shown();
+  note.session!.listener = { onstate: (state) => (note.text = state), onstop: (stopped) => note.stop({ stopped }) };
+  let calls = 0;
+  store.writeNote = async () => (calls++, { status: "refused", reason: "tooLarge" });
+  caret(editor, "one");
+  type(editor, "x");
+  assert.equal(await settleNotes(), false);
+  await later(1_200);
+  assert.deepEqual([calls, note.stopped, note.locked, editor.isEditable, drafts()], [1, "tooLarge", "editor.locked.refused", false, 1]);
+  leave();
+  await later(10);
+  assert.deepEqual([drafts(), await settleNotes(), texts(editor)], [1, false, ["onex"]]);
+  const same = takeLeft("page")!;
+  assert.equal(same, note, "its page shows the text again");
+  const leaveAgain = same.show();
+  same.discard();
+  leaveAgain();
+  assert.equal(takeLeft("page"), undefined, "not taken up again");
+  assert.deepEqual([drafts(), await settleNotes(), document.querySelectorAll("body > form").length], [0, true, 0]);
+  editor.destroy();
+});
+
+test("only the line for the caret goes as no edit, and only when it goes alone", async () => {
+  const empty: Json = { type: "table", content: [{ type: "tableRow", content: [{ type: "tableCell", content: [p("a")] }, { type: "tableCell" }] }] };
+  const { editor, session, store } = await open(doc(empty));
+  const sent: Operation[] = [];
+  const write = store.writeNote.bind(store);
+  store.writeNote = async (id, first, operations) => (sent.push(...operations), write(id, first, operations));
+  caret(editor, "a");
+  press(editor, "Tab");
+  await session.settle();
+  type(editor, "b");
+  await session.settle();
+  assert.deepEqual(sent.map(({ isEdit }) => isEdit), [false, true]);
+  assert.deepEqual(Object.keys(sent[0]).sort(), ["id", "isEdit", "update"], "what the command takes, and nothing else");
+  await session.close();
+  editor.destroy();
+});
+
+test("every insert works after Ctrl+A and between two blocks", async () => {
+  const { GapCursor } = await import("@tiptap/pm/gapcursor");
+  for (const name of ["table", "blockMath", "horizontalRule", "homeworkBlock", "pageBreak", "callout"]) {
+    for (const where of ["all", "gap"]) {
+      const { editor } = await open(doc(p("one"), { type: "quizBlock", attrs: { quizId: id(1) } }, { type: "quizBlock", attrs: { quizId: id(2) } }));
+      if (where === "all") editor.commands.selectAll();
+      else editor.view.dispatch(editor.state.tr.setSelection(new GapCursor(editor.state.doc.resolve(6))));
+      const { nodes } = editor.schema;
+      const cell = nodes.tableCell.create(null, nodes.paragraph.create());
+      const node = name === "table" ? nodes.table.create(null, nodes.tableRow.create(null, cell)) : nodes[name].createAndFill()!;
+      assert.ok(apply(editor, place(node)), `${name} ${where}`);
+      const names = editor.state.doc.content.content.map((node) => node.type.name);
+      assert.equal(names.indexOf(name), where === "all" ? 3 : 2, `${name} ${where}: ${names}`);
+      editor.destroy();
+    }
+  }
+});
+
+test("Enter in the title of an empty toggle leads into it", async () => {
+  const { editor } = await open(doc({ type: "details", content: [p("title", "detailsSummary"), { type: "detailsContent" }] }, p("end")));
+  // Open: jsdom has no layout, and that is how the toggle asks.
+  Object.defineProperty(HTMLElement.prototype, "offsetParent", { get: () => document.body, configurable: true });
+  caret(editor, "title");
+  press(editor, "Enter");
+  type(editor, "in");
+  assert.deepEqual(plain(editor)[0], { details: [{ detailsSummary: ["title"] }, { detailsContent: [{ paragraph: ["in"] }] }] });
+  editor.destroy();
+});
+
+/** A note whose editor tells it of a large paste, as in NoteEditor.svelte. */
+async function pastable() {
+  const all = await shown();
+  const said: string[] = [];
+  all.editor.destroy();
+  all.note.editor = createEditor(all.note.session!.doc, { ...words, say: (key) => said.push(key), onpaste: all.note.onpaste }, { element: document.body.appendChild(document.createElement("div")) });
+  return { ...all, editor: all.note.editor, said };
+}
+const many = (count: number) => Array.from({ length: count }, (_, index) => `Line ${index}`);
+
+test("a paste of many lines comes in part by part, locked, whole, in small operations, and is one step for undo", async () => {
+  const { note, store, editor, leave } = await pastable();
+  const sizes: number[] = [];
+  const write = store.writeNote.bind(store);
+  store.writeNote = async (id, first, operations) => (sizes.push(...operations.map(({ update }) => update.length)), write(id, first, operations));
+  editor.commands.setTextSelection({ from: 2, to: 4 });
+  editor.view.pasteHTML(`<p>First</p>${many(1_500).map((line) => `<p>${line}</p>`).join("")}<ul>${many(1_500).map((line) => `<li>item ${line}</li>`).join("")}</ul><p>Last</p>`);
+  assert.deepEqual([editor.isEditable, note.locked, drafts()], [false, "editor.paste.running", 1]);
+  type(editor, "x");
+  editor.commands.undo();
+  const [before] = [texts(editor).length];
+  freeze(editor, note.session!, true); // the app is leaving in the middle: it stands still, then goes on
+  await later(300);
+  const held = texts(editor).length;
+  await later(200);
+  assert.equal(texts(editor).length, held);
+  freeze(editor, note.session!, false);
+  assert.equal(await settleNotes(), true, "waits for the paste too");
+  assert.ok(before < 1_000 && before > 100, `not all at once: ${before}`);
+  const wanted = ["o", "First", ...many(1_500), ...many(1_500).map((line) => `item ${line}`), "Last"];
+  assert.deepEqual(texts(editor), wanted);
+  assert.equal(editor.state.doc.childCount, 1 + 1 + 1_500 + 1 + 1, "one list");
+  editor.state.doc.check();
+  const ids = new Set<string>();
+  editor.state.doc.descendants((node, pos) => void (pos > 3 && node.isBlock && (assert.ok(node.attrs.blockId && !ids.has(node.attrs.blockId)), ids.add(node.attrs.blockId))));
+  assert.ok(sizes.length > 5 && Math.max(...sizes) < 1_000_000, String(sizes));
+  assert.deepEqual([editor.isEditable, note.locked, drafts()], [true, undefined, 0]);
+  editor.commands.undo();
+  assert.deepEqual([texts(editor), history(editor).canUndo], [["one"], false]);
+  leave();
+  await later(20);
+  editor.destroy();
+});
+
+test("a page that is left during a paste still gets all of it", async () => {
+  const { note, store, editor, leave } = await pastable();
+  caret(editor, "one");
+  editor.view.pasteText(many(1_200).join("\n"));
+  leave();
+  note.editor = undefined;
+  const gone = note.rest.then(() => editor.destroy());
+  await gone;
+  await later(50);
+  assert.equal(drafts(), 0);
+  const again = await open(doc(), store);
+  assert.deepEqual(texts(again.editor), ["one", ...many(1_200)]);
+  again.editor.destroy();
+});
+
+test("too much to paste is refused whole and said: over 20,000 lines, over 6 MB, or one block that is too large", async () => {
+  const { isTooMuch } = await import("../src/lib/editor/large.ts");
+  const data = (text: string, html = "") => ({ getData: (kind: string) => (kind === "text/html" ? html : text) }) as DataTransfer;
+  assert.deepEqual([many(20_000).join("\n"), many(20_002).join("\n"), "x".repeat(6_000_001)].map((text) => isTooMuch(data(text))), [false, true, true]);
+  const { editor, said, leave } = await pastable();
+  const rows = `<table>${many(2_000).map((line) => `<tr><td>${line}</td></tr>`).join("")}</table>`;
+  for (const [index, html] of [rows, `<p>${"x".repeat(4_100_000)}</p>`].entries()) {
+    editor.view.pasteHTML(html);
+    assert.deepEqual([texts(editor), said.length, said.at(-1)], [["one"], index + 1, "editor.paste.large"]);
+  }
+  leave();
+  await later(20);
+  editor.destroy();
+});
+
+test("a new note whose first words are undone is an empty note, not a broken one", async () => {
+  const store = new MemoryStore();
+  store.add({ id: "page", title: "T" });
+  const session = new NoteSession(store, "page", (await store.openNote("page")) as Editable, {}, 1);
+  const errors: string[] = [];
+  const editor = createEditor(session.doc, words, { element: document.body.appendChild(document.createElement("div")), onContentError: ({ error }) => void errors.push(error.message) });
+  editor.commands.setTextSelection(1);
+  type(editor, "read");
+  editor.commands.undo();
+  assert.deepEqual([texts(editor), contentOf(session.doc), errors, editor.isEditable, editor.view.editable], [[""], [], [], true, true]);
+  editor.commands.redo();
+  editor.commands.undo();
+  type(editor, "again");
+  // Another device takes everything away.
+  const other = new Y.Doc();
+  Y.applyUpdate(other, Y.encodeStateAsUpdate(session.doc));
+  other.getXmlFragment(FIELD).delete(0, 1);
+  await session.settle();
+  store.receive("page", from(Y.encodeStateAsUpdate(other)));
+  assert.deepEqual([texts(editor), errors, editor.view.editable], [[""], [], true]);
+  type(editor, "on");
+  assert.equal(await session.close(), true);
+  const last = await open(doc(), store);
+  assert.deepEqual(texts(last.editor), ["on"]);
+  last.editor.destroy();
   editor.destroy();
 });

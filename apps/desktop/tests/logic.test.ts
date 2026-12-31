@@ -250,7 +250,7 @@ test("the system language picks ours, else English", () => {
 test("every key the views use exists", () => {
   // Built keys: each family and the values it can take. A new family fails until it is listed.
   const families: Record<string, string> = {
-    "editor.save": "saved saving failed",
+    "editor.save": "saved saving failed over",
     "editor.align": "left center right",
     "editor.mark": "bold italic underline strike code superscript subscript clear",
     "editor.colour": "text highlight none red orange yellow green blue purple gray",
@@ -261,7 +261,7 @@ test("every key the views use exists", () => {
     "editor.callout": "note definition formula exam-tip warning",
     "editor.tab": "insert format style info",
     "editor.paper": "plain cream tint dark",
-    "editor.locked": "newer damaged unchecked incomplete deleted gone leaving unfit",
+    "editor.locked": "newer damaged unchecked incomplete deleted gone leaving unfit refused",
     "editor.block": "newer unknown taskItem homeworkBlock image fileAttachment pageBreak cueBlock examLink flashcardBlock quizBlock mindMapBlock aiPageBlock audioBlock recordingBlock documentBlock inkBlock lessonChip pageChip",
     "exams.segment": "upcoming history",
     "grades.period": "term schoolYear all",

@@ -1,4 +1,5 @@
 mod commands;
+mod quit;
 mod reminders;
 mod state;
 mod tray;
@@ -112,7 +113,7 @@ pub fn run() {
             }
             if !tray::tray_wanted(is_test_window()) {
                 eprintln!("tray: none in a test run");
-            } else if let Err(error) = tray::create(app.handle(), open) {
+            } else if let Err(error) = tray::create(app.handle(), open, quit) {
                 // The app works without it.
                 eprintln!("tray: {error}");
             }
@@ -139,6 +140,8 @@ pub fn run() {
                 if hides(is_test_window(), tray::is_shown(app), keeps_running) {
                     api.prevent_close();
                     hide(app);
+                } else if quit(app) {
+                    api.prevent_close();
                 }
             }
             RunEvent::Exit => {
@@ -151,6 +154,34 @@ pub fn run() {
         }),
         Err(error) => fail_to_start(&error),
     }
+}
+
+/// Whether quitting has to wait: a note is open. The app then ends by itself, or stays when the student says so.
+fn quit(app: &AppHandle) -> bool {
+    let state = app.state::<AppState>();
+    if !state.has_open_notes() {
+        return false;
+    }
+    if state.quit().begin() {
+        if let Some(window) = app.get_webview_window(MAIN) {
+            let _ = window.eval("dispatchEvent(new Event('quit-asked'))");
+        }
+        let app = app.clone();
+        thread::spawn(move || {
+            if app
+                .state::<AppState>()
+                .quit()
+                .wait(quit::DEAF, || focus_main(&app))
+            {
+                // The window goes first and the app with it, as when it is closed: its web view then lets go of its files.
+                let window = app.get_webview_window(MAIN);
+                if window.is_none_or(|window| window.destroy().is_err()) {
+                    app.exit(0);
+                }
+            }
+        });
+    }
+    true
 }
 
 /// A window of an automated run (`TABULA_WINDOW_AT`): it must never come forward or open a dialog.

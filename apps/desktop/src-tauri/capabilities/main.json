@@ -76,6 +76,7 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-reopen-store",
+    "allow-answer-quit",
     "allow-window-settings",
     "allow-update-window-settings",
     "allow-pages",

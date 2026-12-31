@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from "$app/state";
   import type { CommandError } from "../../../lib/bindings/CommandError";
-  import { Note, takeLeft } from "../../../lib/editor/note.svelte";
+  import { Note, putBack, takeLeft } from "../../../lib/editor/note.svelte";
   import type { OpenedNote } from "../../../lib/editor/store";
-  import { openStore } from "../../../lib/editor/trial";
+  import { appStore as store } from "../../../lib/editor/appStore";
   import Failure from "../../../lib/views/Failure.svelte";
   import NotePage from "../../../lib/views/NotePage.svelte";
 
@@ -14,9 +14,9 @@
     // Left a moment ago and not stored yet: storage does not have its last words.
     const kept = takeLeft(id);
     if (kept) return { note: kept };
-    const store = await openStore();
-    const [page, opened] = await Promise.all([store.page(id), store.openNote(id)]);
-    if (!page || opened.status === "notFound") throw { code: "notFound", message: "" };
+    const page = await store.page(id);
+    const opened = page && (await store.openNote(id));
+    if (!opened || opened.status === "notFound") throw { code: "notFound", message: "" };
     return { note: new Note(store, page), opened };
   }
   $effect(() => {
@@ -24,13 +24,23 @@
     void round;
     let live = true;
     [found, error] = [undefined, undefined];
-    ask(id).then((answer) => live && (found = answer), (reason) => live && (error = reason));
+    ask(id).then(
+      (answer) => {
+        if (live) found = answer;
+        // Left before it was open: nobody will end its session.
+        else if (answer.opened?.status === "editor") void store.closeNote(answer.opened.session).catch(() => {});
+        else if (!answer.opened) putBack(answer.note);
+      },
+      (reason) => live && (error = reason),
+    );
     return () => (live = false);
   });
 </script>
 
-{#if found}
-  {#key found}<NotePage note={found.note} opened={found.opened} onreopen={() => round++} />{/key}
-{:else if error}
+<!-- A list of one: a page that goes still has its own note, while `found` is already another one or none. -->
+{#each found ? [found] : [] as { note, opened } (note)}
+  <NotePage {note} {opened} onreopen={() => round++} />
+{/each}
+{#if error}
   <div class="pad"><Failure {error} /></div>
 {/if}

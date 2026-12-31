@@ -11,6 +11,14 @@ const PLACES = new Set(["doc", "detailsContent"]);
 /** Moved and deleted as one, whatever is in them. */
 const WHOLE = new Set(["callout", "blockquote", "table"]);
 
+export const newId = () => crypto.randomUUID().toUpperCase();
+/** With IDs of their own, before they go in: giving them afterwards takes a step for each, and a long paste stood still for that. */
+export function withIds(content: Fragment): Fragment {
+  const nodes: Node[] = [];
+  content.forEach((node) => void nodes.push(node.isText || !node.isBlock ? node : node.type.create("blockId" in node.attrs ? { ...node.attrs, blockId: newId() } : node.attrs, withIds(node.content), node.marks)));
+  return Fragment.from(nodes);
+}
+
 export type Unit = { pos: number; node: Node };
 const holds = (parent: Node) => PLACES.has(parent.type.name) || LISTS.has(parent.type.name);
 
@@ -77,50 +85,6 @@ export function run(editor: Editor, command: (chain: ChainedCommands) => Chained
 type Change = (state: EditorState, tr: Transaction) => boolean;
 export const apply = (editor: Editor, change: Change) => run(editor, (chain) => chain.command(({ state, tr }) => change(state, tr)));
 
-/**
- * One operation holds one change, and storage takes at most 8 MiB in one: what is larger goes in as several, under the block with the
- * caret, and is still one step for undo. False, and nothing changed: a single block is too large, or it cannot stand there.
- */
-const PART = 2_000_000;
-const weight = (content: Fragment) => new TextEncoder().encode(JSON.stringify(content)).length;
-export function pasteLarge(editor: Editor, { content }: Slice): "small" | "done" | "refused" {
-  if (content.size < 50_000 || weight(content) < PART) return "small";
-  const parts: Node[][] = [[]];
-  let size = 0;
-  for (const node of content.content) {
-    const own = weight(Fragment.from(node));
-    if (own > 3 * PART) return "refused";
-    if (size + own > PART && size) [size] = [0, parts.push([])];
-    size += own;
-    parts.at(-1)!.push(node);
-  }
-  const { doc, selection } = editor.state;
-  const $end = selection.$to;
-  const at = $end.depth ? $end.after(1) : $end.pos;
-  if (!content.content.every((node) => doc.canReplaceWith(doc.resolve(at).index(), doc.resolve(at).index(), node.type))) return "refused";
-  const manager = yUndoPluginKey.getState(editor.state)!.undoManager;
-  const { captureTimeout } = manager;
-  manager.stopCapturing();
-  manager.captureTimeout = Infinity;
-  try {
-    let next = at;
-    if (!selection.empty) {
-      const tr = editor.state.tr.deleteSelection();
-      next = tr.mapping.map(at);
-      editor.view.dispatch(tr);
-    }
-    for (const part of parts) {
-      editor.view.dispatch(editor.state.tr.insert(next, part));
-      next += Fragment.from(part).size;
-    }
-    editor.view.dispatch(editor.state.tr.setSelection(Selection.near(editor.state.doc.resolve(next), -1)).scrollIntoView());
-  } finally {
-    manager.captureTimeout = captureTimeout;
-    manager.stopCapturing();
-  }
-  return "done";
-}
-
 /** Puts the selection back where it was inside blocks that now start at `to` instead of `from`. */
 function follow(tr: Transaction, selection: Selection, from: number, to: number) {
   const move = (pos: number) => Math.max(0, Math.min(tr.doc.content.size, pos - from + to));
@@ -178,7 +142,7 @@ function clear(from: number, to: number, { doc, schema }: EditorState, tr: Trans
 export const duplicate = (pos?: number): Change => (state, tr) => {
   const range = span(state, pos);
   if (!range) return false;
-  tr.insert(range.to, state.doc.slice(range.from, range.to).content);
+  tr.insert(range.to, withIds(state.doc.slice(range.from, range.to).content));
   follow(tr, state.selection.from >= range.from && state.selection.to <= range.to ? state.selection : TextSelection.near(state.doc.resolve(range.from + 1)), range.from, range.to);
   tr.scrollIntoView();
   return true;
@@ -199,18 +163,19 @@ export const addLine = (side: "above" | "below", pos?: number): Change => (state
 
 /** Puts a block in place of the empty line with the caret, else below the block that has it. */
 export const place = (node: Node): Change => ({ selection, schema }, tr) => {
-  const { $from } = selection;
+  const { $from, $to } = selection;
   let at: number;
   const isEmptyLine = selection.empty && $from.parent.type.name === "paragraph" && !$from.parent.content.size;
   if (isEmptyLine && !startsItem($from) && $from.node(-1).canReplaceWith($from.index(-1), $from.indexAfter(-1), node.type)) {
     at = $from.before();
     tr.replaceWith(at, $from.after(), node);
   } else {
-    // Out of whatever cannot hold it.
-    let depth = selection instanceof NodeSelection ? $from.depth : $from.depth - 1;
-    let after = selection instanceof NodeSelection ? selection.to : $from.depth ? $from.after() : $from.pos;
-    while (depth > 0 && !$from.node(depth).canReplaceWith($from.indexAfter(depth), $from.indexAfter(depth), node.type)) after = $from.after(depth--);
-    if (!$from.node(depth).canReplaceWith($from.indexAfter(depth), $from.indexAfter(depth), node.type)) return false;
+    // Under the last selected block, and out of whatever cannot hold it. All selected, or the caret between two blocks: no block has it.
+    const isBetween = !$to.parent.inlineContent;
+    let depth = isBetween ? $to.depth : $to.depth - 1;
+    let after = isBetween ? $to.pos : $to.after();
+    while (depth > 0 && !$to.node(depth).canReplaceWith($to.indexAfter(depth), $to.indexAfter(depth), node.type)) after = $to.after(depth--);
+    if (!$to.node(depth).canReplaceWith($to.indexAfter(depth), $to.indexAfter(depth), node.type)) return false;
     at = after;
     tr.insert(at, node);
   }

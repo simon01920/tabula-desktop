@@ -7,7 +7,7 @@ import * as Y from "yjs";
 const { safeLink, sanitise } = await import("../src/lib/editor/paste.ts");
 const { createEditor } = await import("../src/lib/editor/editor.ts");
 const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
-const { encode, everyBlock, id } = await import("../src/lib/editor/fixtures.ts");
+const { encode, everyBlock, id } = await import("./fixtures.ts");
 
 type Json = ReturnType<typeof everyBlock>;
 const words = { words: (key: string) => key };
@@ -239,30 +239,6 @@ test("a paste that storage could not take is refused whole, and said", () => {
   assert.deepEqual([editor.state.doc.textContent, said], ["one", ["editor.paste.large"]]);
   editor.view.pasteHTML(`<a href="https://example.org/${"a".repeat(5_000)}">text</a>`);
   assert.deepEqual([editor.state.doc.textContent, said.at(-1)], ["text", "editor.link.long"]);
-  editor.destroy();
-});
-
-test("a large paste goes into storage as several operations, is one step for undo, and nothing of it is lost", async () => {
-  const { MemoryStore } = await import("../src/lib/editor/store.ts");
-  const { NoteSession } = await import("../src/lib/editor/session.ts");
-  const { history } = await import("../src/lib/editor/editor.ts");
-  const store = new MemoryStore();
-  const paragraph = (text: string): Json => ({ type: "paragraph", content: [{ type: "text", text }] });
-  store.add({ id: "page", title: "T" }, encode(schema, { type: "doc", content: [paragraph("one"), paragraph("two")] }));
-  const sizes: number[] = [];
-  const write = store.writeNote.bind(store);
-  store.writeNote = async (id, first, operations) => (sizes.push(...operations.map(({ update }) => update.length)), write(id, first, operations));
-  const session = new NoteSession(store, "page", (await store.openNote("page")) as never, {}, 1);
-  const editor = createEditor(session.doc, words, { element: document.body.appendChild(document.createElement("div")) });
-  editor.commands.setTextSelection({ from: 2, to: 4 });
-  const lines = Array.from({ length: 10 }, (_, index) => String(index).repeat(1_000_000));
-  editor.view.pasteText(lines.join("\n"));
-  assert.deepEqual(editor.state.doc.content.content.map((node) => node.textContent), ["o", ...lines, "two"]);
-  assert.equal(await session.settle(), true);
-  assert.ok(sizes.length >= 2 && Math.max(...sizes) < 11_000_000, String(sizes));
-  assert.ok(editor.commands.undo());
-  assert.deepEqual([editor.state.doc.content.content.map((node) => node.textContent), history(editor).canUndo], [["one", "two"], false]);
-  assert.equal(await session.close(), true);
   editor.destroy();
 });
 

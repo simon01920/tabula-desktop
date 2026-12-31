@@ -22,6 +22,7 @@
   button:active { background: var(--pressed); }
   button :global(svg) { color: var(--pencil); }
   button[aria-disabled="true"] { color: var(--pencil); }
+  @media (forced-colors: active) { button[aria-disabled="true"] { color: GrayText; } }
   .danger, .danger :global(svg) { color: var(--red); }
   kbd { font: inherit; font-size: 12px; color: var(--pencil); white-space: nowrap; }
 </style>

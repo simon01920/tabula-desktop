@@ -2,15 +2,16 @@
 import { Extension, InputRule, type Editor } from "@tiptap/core";
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import { Fragment, Slice, type Node } from "@tiptap/pm/model";
-import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import { AllSelection, NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep, type Step } from "@tiptap/pm/transform";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { apply, dropItems, fold, move, openList, pasteLarge, toggleKind, touched, turnInto, unitOfSelection, type Lifted } from "./actions.ts";
+import { apply, dropItems, fold, move, newId, openList, toggleKind, touched, turnInto, unitOfSelection, withIds, type Lifted } from "./actions.ts";
+import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { colours } from "./code.ts";
+import { isTooMuch, pasteLarge } from "./large.ts";
 import { sanitise } from "./paste.ts";
 import { CALLOUTS, LONGEST, startsItem } from "./schema.ts";
 
-const newId = () => crypto.randomUUID().toUpperCase();
 /** Letters and marks in one line; `doc` is the document before the step. */
 function isTyping(step: Step, doc: Node) {
   if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) return true;
@@ -35,6 +36,8 @@ export const Order = Extension.create<Pick<Hooks, "say" | "quietly" | "restructu
     const { say, quietly, restructured } = this.options;
     return [
       new Plugin({
+        // tabula-notes reads 128 levels; a deeper note could only be read from then on.
+        filterTransaction: (tr) => !tr.docChanged || isChangeOrigin(tr) || tr.selection.$from.depth <= 100,
         appendTransaction(transactions, _, { doc, tr, schema }) {
           const local = transactions.filter((item) => !isChangeOrigin(item) && !isChangeOrigin(item.getMeta("appendedTransaction") ?? item));
           if (local.every((item) => item.steps.every((step, index) => isTyping(step, item.docs[index])))) return null;
@@ -103,8 +106,10 @@ export type Hooks = {
   hint: () => string;
   homework: () => void;
   link: () => void;
-  /** Nothing of the note is left to undo: then the key belongs to the planner. */
-  undone: (isRedo: boolean) => void;
+  /** Undo took out the block of a homework that was made here, or redo put it back: its task goes along. */
+  retask: (task: string, isBack: boolean) => void;
+  /** A large paste has begun, and how much of it is done. */
+  onpaste: (paste: { all: Promise<void> } | { done: number }) => void;
 };
 
 const isMac = () => /Mac/.test(navigator.userAgent);
@@ -113,16 +118,14 @@ const isMac = () => /Mac/.test(navigator.userAgent);
 export const Keys = Extension.create<Hooks>({
   name: "noteKeys",
   priority: 1_100,
-  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, undone: () => {} }),
+  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, retask: () => {}, onpaste: () => {} }),
   addKeyboardShortcuts() {
     const { editor, options } = this;
     const mac = isMac();
     const kind = (name: Parameters<typeof turnInto>[1]) => () => turnInto(editor, name);
-    // A key that does nothing here must not reach the web view: Ctrl+Z would take back what the document never saw.
-    const back = (isRedo: boolean) => () => {
-      if (!(isRedo ? editor.commands.redo() : editor.commands.undo())) options.undone(isRedo);
-      return true;
-    };
+    // A key that does nothing here must not reach the web view, which would take back what the document never saw, nor the planner
+    // (SHORTCUTS §2).
+    const back = (isRedo: boolean) => () => (isRedo ? editor.commands.redo() : editor.commands.undo(), true);
     const heading = (level: 1 | 2 | 3) => ({ [mac ? `Alt-Meta-${level}` : `Ctrl-Shift-${level}`]: kind(`heading${level}`) });
     return {
       ...heading(1),
@@ -135,6 +138,16 @@ export const Keys = Extension.create<Hooks>({
       [mac ? "Ctrl-Meta-ArrowUp" : "Alt-Shift-ArrowUp"]: () => apply(editor, move(-1)) || true,
       [mac ? "Ctrl-Meta-ArrowDown" : "Alt-Shift-ArrowDown"]: () => apply(editor, move(1)) || true,
       Delete: () => apply(editor, openList),
+      // Into an open toggle that has nothing in it: Tiptap looks for its first line, finds none, and goes below.
+      Enter() {
+        const { state, view } = editor;
+        const { $from, empty } = state.selection;
+        if (!empty || $from.parent.type.name !== "detailsSummary" || !isHollow($from.node(-1).child(1)) || !(view.nodeDOM($from.after()) as HTMLElement | null)?.offsetParent) return false;
+        const at = $from.after() + 1;
+        const tr = state.tr.insert(at, state.schema.nodes.paragraph.create({ blockId: newId() }));
+        view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
+        return true;
+      },
       // First, then the table's own Tab moves there.
       Tab: () => (fillNext(editor, 1, options.quietly), false),
       "Shift-Tab": () => (fillNext(editor, -1, options.quietly), false),
@@ -204,8 +217,12 @@ export const Keys = Extension.create<Hooks>({
             return DecorationSet.create(doc, [Decoration.node($from.before(), $from.after(), { class: doc.childCount === 1 ? "hint only" : "hint", "data-hint": options.hint() })]);
           },
           handleDrop: (view, event, slice, isMove) => {
-            // Text from another app; in the place where it was dropped it can only be one change.
-            if (!isMove && !view.dragging && slice.size > 1_000_000) return (event.preventDefault(), options.say("editor.paste.large"), true);
+            // Much text from another app comes in as a paste does, under the block it was dropped on.
+            const place = !isMove && !view.dragging && slice.size > 1_000 && view.posAtCoords({ left: event.clientX, top: event.clientY });
+            if (place) {
+              editor.commands.setTextSelection(place.pos);
+              if (takeLarge(editor, slice, options)) return (event.preventDefault(), true);
+            }
             const held = view.dragging as Lifted | null;
             const target = held?.list && view.posAtCoords({ left: event.clientX, top: event.clientY });
             if (!held || !target || !apply(editor, dropItems(held, target.pos, !!isMove))) return false;
@@ -223,6 +240,8 @@ export const Keys = Extension.create<Hooks>({
           },
         },
       }),
+      // A selected card is marked; so are all of them when all is selected.
+      new Plugin({ props: { attributes: ({ selection }) => (selection instanceof AllSelection ? { class: "all" } : { class: "" }) } }),
       colours(),
       clipboard(editor, options),
     ];
@@ -253,7 +272,15 @@ const contains = (content: Fragment, name: string) => {
 
 const LONG_ADDRESS = new RegExp(`<a\\s[^>]*href\\s*=\\s*(["']?)https?:[^"'\\s>]{${LONGEST}}`, "i");
 
-function clipboard(editor: Editor, { page, say }: Pick<Hooks, "page" | "say">) {
+/** False: it can go in as usual. */
+function takeLarge(editor: Editor, slice: Slice, { say, onpaste }: Pick<Hooks, "say" | "onpaste">): boolean {
+  const answer = pasteLarge(editor, slice, (done) => onpaste({ done }));
+  if (answer === "refused") say("editor.paste.large");
+  else if (answer !== "small") onpaste({ all: answer });
+  return answer !== "small";
+}
+
+function clipboard(editor: Editor, { page, say, onpaste }: Pick<Hooks, "page" | "say" | "onpaste">) {
   let copied: Slice | undefined;
   let own: unknown;
   /** After ProseMirror has filled the clipboard: its own hint for pasting holds the attributes of the blocks around, IDs too. */
@@ -268,6 +295,7 @@ function clipboard(editor: Editor, { page, say }: Pick<Hooks, "page" | "say">) {
     holder.firstElementChild?.setAttribute("data-tabula", kept.ticket);
     data!.setData("text/html", holder.innerHTML);
   }
+  const ownStep = () => yUndoPluginKey.getState(editor.state)?.undoManager.stopCapturing();
   const onCopy = (event: ClipboardEvent) => tidy(event.clipboardData, event.type === "cut");
   const onDrag = (event: DragEvent) => tidy(event.dataTransfer);
   return new Plugin({
@@ -287,10 +315,15 @@ function clipboard(editor: Editor, { page, say }: Pick<Hooks, "page" | "say">) {
     props: {
       transformCopied: (slice) => (copied = slice),
       transformPastedText: (text) => text.toWellFormed(),
+      handleDOMEvents: {
+        paste: (_, event) => isTooMuch(event.clipboardData) && (event.preventDefault(), say("editor.paste.large"), true),
+      },
       handlePaste(_, __, slice) {
-        const answer = pasteLarge(editor, slice);
-        if (answer === "refused") say("editor.paste.large");
-        return answer !== "small";
+        if (takeLarge(editor, slice, { say, onpaste })) return true;
+        // One paste = one undo (EDITOR §4), apart from the typing before and after it.
+        ownStep();
+        queueMicrotask(ownStep);
+        return false;
       },
       transformPastedHTML(html) {
         own = kept && html.includes(`data-tabula="${kept.ticket}"`) ? kept.slice : undefined;
@@ -312,7 +345,7 @@ function clipboard(editor: Editor, { page, say }: Pick<Hooks, "page" | "say">) {
         const isInTable = Array.from({ length: $from.depth }, (_, depth) => $from.node(depth).type.name).includes("table");
         const isTable = slice.content.childCount === 1 && /^table/.test(slice.content.firstChild!.type.name);
         if (isInTable && !isTable && contains(slice.content, "table")) slice = Slice.maxOpen(without(slice.content, "table", true));
-        return slice;
+        return new Slice(withIds(slice.content), slice.openStart, slice.openEnd);
       },
     },
   });

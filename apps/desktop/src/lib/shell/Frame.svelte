@@ -13,6 +13,7 @@
   import { untilMidnight } from "../views/logic";
   import { keepFocus } from "../views/nav";
   import { planner } from "../views/planner.svelte";
+  import Quit from "../editor/Quit.svelte";
   import SecurityBanner from "../updates/SecurityBanner.svelte";
   import Unsaved from "../updates/Unsaved.svelte";
   import { updates } from "../updates/updates.svelte";
@@ -231,6 +232,7 @@
   <p class="hidden" role="status">{spoken}</p>
   <p class="hidden" role="status" data-spoken="updates">{launch === "loading" ? "" : updates.spoken}</p>
   <Unsaved />
+  <Quit />
   <!-- After the launch screen: its time to be read must not run out beneath it. -->
   {#if launch !== "loading"}<Toast />{/if}
 </div>

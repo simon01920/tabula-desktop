@@ -1,13 +1,15 @@
 // The open note, as its toolbar, menus and panel see it.
 import type { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
-import { apply, place, turnInto } from "./actions.ts";
-import { endComposition, freeze, history, lock } from "./editor.ts";
+import type { EditAnswer } from "../bindings/EditAnswer";
+import type { TaskInput } from "../bindings/TaskInput";
+import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
+import { endComposition, freeze, history, linkStep, lock, takeOut } from "./editor.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
-import type { NoteSession, SaveState } from "./session.ts";
-import type { NoteStore, Page, RecoveredText, WriteRefusal } from "./store.ts";
+import type { NoteSession, SaveState, Stop } from "./session.ts";
+import type { NoteStore, Page, RecoveredText } from "./store.ts";
 
 export type Box = { left: number; right: number; top: number; bottom: number };
 /** A small form or menu beside its place in the text. */
@@ -27,6 +29,8 @@ export function takeLeft(id: string): Note | undefined {
   left.delete(id);
   return note;
 }
+/** Taken, but its page was left before it was shown. */
+export const putBack = (note: Note) => void left.set(note.page.id, note);
 type Fact = "title" | "paper" | "isStarred";
 
 export class Note {
@@ -46,11 +50,15 @@ export class Note {
    */
   #form?: HTMLFormElement;
   #release = () => {};
+  #isDiscarded = false;
   ask = $state.raw<Ask>();
   /** Shared content does not fit the schema: nothing written here would be stored (EDITOR §8 H15). */
   isUnfit = $state(false);
   /** Why nothing written here will ever be stored. What is on the screen stays, to be copied. */
-  stopped = $state<WriteRefusal>();
+  stopped = $state<Stop>();
+  /** How much of a large paste is done, 0 to 1. */
+  paste = $state<number>();
+  #pasting?: Promise<void>;
   /** Why it was opened to read only. */
   reason = $state<string>();
   store: NoteStore;
@@ -74,10 +82,12 @@ export class Note {
   /** Text key: why nothing can be changed now. */
   get locked(): string | undefined {
     if (this.reason) return `editor.locked.${this.reason}`;
-    return this.isUnfit ? "editor.locked.unfit" : this.stopped ? "editor.locked.gone" : this.isFrozen ? "editor.locked.leaving" : undefined;
+    if (this.isUnfit) return "editor.locked.unfit";
+    if (this.stopped) return /^page/.test(this.stopped) || this.stopped === "readOnly" ? "editor.locked.gone" : "editor.locked.refused";
+    return this.isFrozen ? "editor.locked.leaving" : this.paste === undefined ? undefined : "editor.paste.running";
   }
   /** The two that mean: this editor writes into nothing. */
-  stop(why: { isUnfit?: boolean; stopped?: WriteRefusal }, editor = this.editor) {
+  stop(why: { isUnfit?: boolean; stopped?: Stop }, editor = this.editor) {
     this.isUnfit = why.isUnfit ?? this.isUnfit;
     this.stopped = "stopped" in why ? why.stopped : this.stopped;
     if (editor) lock(editor, this.isUnfit || !!this.stopped);
@@ -94,18 +104,32 @@ export class Note {
     return () => void this.#leave();
   }
   async #leave() {
+    if (this.#isDiscarded) return;
     const { id } = this.page;
     left.set(id, this);
-    while (!(await this.settle()) && this.stopped !== "pageMissing" && left.get(id) === this) await new Promise((later) => setTimeout(later, 2_000));
+    while (!(await this.settle()) && left.get(id) === this) {
+      // Nothing helps any more: it stays reported, and its page shows the text when it is opened again.
+      if (this.session?.isOver) return;
+      await new Promise((later) => setTimeout(later, 2_000));
+    }
     if (left.get(id) !== this) return; // its page is there again
     left.delete(id);
+    this.#end();
+    await this.session?.close();
+  }
+  #end() {
     this.#release();
     this.#form?.remove();
     this.#form = undefined;
-    await this.session?.close();
+  }
+  /** What is not stored is lost: the student has said so. */
+  discard() {
+    this.#isDiscarded = true;
+    this.#end();
+    this.session?.abandon();
   }
   #report() {
-    this.#form?.toggleAttribute("data-draft", this.saved !== "saved");
+    this.#form?.toggleAttribute("data-draft", this.saved !== "saved" || !!this.#pasting);
   }
   set text(state: SaveState) {
     this.#text = state;
@@ -167,14 +191,30 @@ export class Note {
 
   /** For leaving.ts. */
   settle = async (): Promise<boolean> => {
+    if (this.#pasting) await this.#pasting;
     if (this.editor?.view.composing) {
       this.#form?.toggleAttribute("data-draft", true); // the word is in nobody's hands yet
       await endComposition(this.editor);
       this.#report();
     }
+    if (this.session?.isOver) return false;
     const [isStored] = await Promise.all([this.session?.settle() ?? true, this.keepTitle()]);
     return isStored && this.saved === "saved";
   };
+  onpaste = (paste: { all: Promise<void> } | { done: number }) => {
+    if ("done" in paste) return void (this.paste = paste.done);
+    this.paste = 0;
+    this.#pasting = paste.all.finally(() => {
+      this.#pasting = this.paste = undefined;
+      this.#report();
+      this.touch();
+    });
+    this.#report();
+  };
+  /** Resolves when no paste is running: the editor must live as long. */
+  get rest() {
+    return Promise.resolve(this.#pasting);
+  }
   freeze = (isFrozen: boolean) => {
     this.isFrozen = isFrozen;
     if (this.editor && this.session) freeze(this.editor, this.session, isFrozen);
@@ -201,6 +241,26 @@ export class Note {
     const title = isLine ? at.parent.textContent.trim() : selectedText(this.editor);
     this.ask = { kind: "homework", title: title.slice(0, 500), line: isLine ? at.before() : undefined, box: this.box() };
   };
+
+  /**
+   * The task and its block, both or neither. `line`: the place of the line that becomes the block. Undefined: neither was made, and the note
+   * is as it was.
+   */
+  async makeHomework(form: TaskInput, line?: number): Promise<EditAnswer | undefined> {
+    const { editor, session } = this;
+    if (!editor || !session) return;
+    const [taskId, blockId] = [newId(), newId()];
+    const node = editor.schema.nodes.homeworkBlock.create({ taskId, blockId });
+    const text = line === undefined ? undefined : (editor.state.doc.nodeAt(line)?.textContent ?? "");
+    const insert = () => {
+      const isIn = apply(editor, line === undefined ? place(node) : placeOver(node, line));
+      if (isIn) linkStep(editor, taskId);
+      return isIn;
+    };
+    const answer = await session.createTask({ taskId, pageId: this.page.id, blockId, form }, insert, () => takeOut(this.editor, session.doc, taskId, blockId, text));
+    const nothing: EditAnswer = { status: "saved", id: taskId, changed: [], warnings: [], history: { undo: null, redo: null } };
+    return answer?.status === "stored" ? (answer.answer ?? nothing) : answer?.answer;
+  }
 
   /** `isLine`: from the slash menu, about the line it was typed in. */
   insert(item: Item, isLine = false) {

@@ -95,6 +95,9 @@
 .note-text .homework-holder, .note-text .card { white-space: normal; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line2), var(--lift); }
 .note-text .homework, .note-text .card { display: flex; align-items: center; gap: 12px; padding: 11px 15px; line-height: 1.4; }
 .note-text :is(.card, .picture, .file, .homework-holder) { margin: 4px 0 !important; }
+/* As drawn: boxes that follow each other do not stick together. */
+.note-text > :is(.tableWrapper, .callout, .card, .picture, .file, .homework-holder) + :is(.tableWrapper, .callout, .card, .picture, .file, .homework-holder) { margin-top: 9px !important; }
+.ProseMirror-focused.all > :is(.card, .picture, .file, .homework-holder, hr) { outline: 2px solid var(--ink); outline-offset: 1px; }
 .note-text :is(.picture, .file, .homework-holder) { padding: 0 !important; }
 .note-text .card { background: var(--nested); box-shadow: 0 0 0 1px var(--line); align-items: flex-start; }
 .note-text .card > svg { margin-top: 3px; color: var(--ink); }
@@ -103,7 +106,7 @@
 .note-text .words > .name.done { text-decoration: line-through; color: var(--pencil); font-weight: 500; }
 .note-text .words > .line { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--pencil); }
 .note-text .late { color: var(--red); }
-.note-text .homework .link, .note-text .card .link { font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.note-text .homework .link, .note-text .card .link { font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; line-height: 24px; }
 .note-text .inside { margin-top: 6px; font-size: 14px; }
 .note-text .homework-holder > .inside { padding: 0 15px 11px 45px; }
 .note-text .picture > img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
@@ -116,7 +119,9 @@
 
 .tiptap-mathematics-render { cursor: pointer; border-radius: 6px; }
 .tiptap-mathematics-render:hover { background: var(--hover); }
-.note-text > .tiptap-mathematics-render { min-height: 40px; overflow-x: auto; overflow-y: hidden; }
+.note-text > .tiptap-mathematics-render { min-height: 40px; max-height: 1200px; overflow-x: auto; overflow-y: hidden; }
+/* A formula can ask for any height, also downwards, and would push everything else off the page. */
+.note-text .katex { display: inline-block; max-width: 100%; max-height: 1200px; overflow: clip; overflow-clip-margin: 4px; }
 .tiptap-mathematics-render:is(.inline-math-error, .block-math-error) { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 14px; color: var(--red); text-decoration: underline wavy; text-underline-offset: 4px; }
 .tiptap-mathematics-render[data-latex=""]::before { content: "…"; color: var(--pencil); }
 

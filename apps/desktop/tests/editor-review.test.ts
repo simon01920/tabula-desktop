@@ -1,4 +1,4 @@
-// Added by the review of the editor core (docs/reviews/2026-12-31-editor-core.md). `todo` = fails today; take the mark off with the fix.
+// Added by the review of the editor core (docs/reviews/2026-12-31-editor-core.md). Each failed before its fix.
 import "./dom.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -8,10 +8,11 @@ import type { OpenedNote } from "../src/lib/editor/store.ts";
 
 const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
 const { contentOf, createEditor, freeze } = await import("../src/lib/editor/editor.ts");
-const { MemoryStore, toBase64 } = await import("../src/lib/editor/store.ts");
+const { MemoryStore } = await import("./memory.ts");
+const { toBase64 } = await import("../src/lib/editor/store.ts");
 const { FIELD, NoteSession } = await import("../src/lib/editor/session.ts");
 const { apply, place } = await import("../src/lib/editor/actions.ts");
-const { encode } = await import("../src/lib/editor/fixtures.ts");
+const { encode } = await import("./fixtures.ts");
 
 const words = { words: (key: string) => key };
 const schema = schemaOf(blocks(words));
@@ -32,7 +33,7 @@ function type(editor: Editor, text: string) {
 }
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-test("B1: after Ctrl+A a block can be put in", { todo: "fails: place() reads the parent of the whole document" }, async () => {
+test("B1: after Ctrl+A a block can be put in", async () => {
   const { editor } = await open("one", "two");
   try {
     editor.commands.selectAll();
@@ -44,7 +45,7 @@ test("B1: after Ctrl+A a block can be put in", { todo: "fails: place() reads the
 });
 const schemaNode = (editor: Editor, name: string) => editor.schema.nodes[name].create();
 
-test("S1: what another device wrote survives a session that is renewed while the app is leaving", { todo: "fails: the text is deleted, and the deletion is stored" }, async () => {
+test("S1: what another device wrote survives a session that is renewed while the app is leaving", async () => {
   const { store, session, editor } = await open("one");
   try {
     const write = store.writeNote.bind(store);
@@ -73,7 +74,7 @@ test("S1: what another device wrote survives a session that is renewed while the
   }
 });
 
-test("S2: an operation that is too large for good is said, not tried for ever", { todo: "fails: 'tooLarge' reaches nobody, and all later typing waits behind it" }, async () => {
+test("S2: an operation that is too large for good is said, not tried for ever", async () => {
   const { store, session, editor, stops } = await open("one");
   const write = store.writeNote.bind(store);
   try {
@@ -89,7 +90,7 @@ test("S2: an operation that is too large for good is said, not tried for ever", 
   }
 });
 
-test("S3: a paste is an undo step of its own (EDITOR §4)", { todo: "fails: within half a second it is joined to the typing" }, async () => {
+test("S3: a paste is an undo step of its own (EDITOR §4)", async () => {
   const { editor } = await open("one");
   try {
     editor.commands.setTextSelection(4);
@@ -102,7 +103,7 @@ test("S3: a paste is an undo step of its own (EDITOR §4)", { todo: "fails: with
   }
 });
 
-test("S5: a list does not grow deeper than Rust reads (128 levels)", { todo: "fails: the note can then only be read at the next opening" }, async () => {
+test("S5: a list does not grow deeper than Rust reads (128 levels)", async () => {
   const { editor } = await open("");
   try {
     editor.commands.setTextSelection(1);
@@ -120,7 +121,7 @@ test("S5: a list does not grow deeper than Rust reads (128 levels)", { todo: "fa
   }
 });
 
-test("S6: a list starts at 999,999 at most, and a language has 40 letters at most (EDITOR_SCHEMA §1, §2)", { todo: "fails" }, async () => {
+test("S6: a list starts at 999,999 at most, and a language has 40 letters at most (EDITOR_SCHEMA §1, §2)", async () => {
   for (const [typed, key, isRight] of [["99999999. x", "start", (value: unknown) => Number(value) <= 999_999], [`\`\`\`${"a".repeat(60)} `, "language", (value: unknown) => String(value).length <= 40]] as const) {
     const { editor } = await open("");
     try {
@@ -150,4 +151,69 @@ test("after leaving, a line that came in above the caret does not move it out of
   assert.deepEqual([$from.parent.textContent, $from.parentOffset], ["two", 1]);
   await session.close();
   editor.destroy();
+});
+
+// Re-review of 2026-12-31. `todo` = fails today; take the mark off with the fix.
+const { Note } = await import("../src/lib/editor/note.svelte.ts");
+const form = { title: "Read", kind: "homework", subjectId: null, timetableId: null, due: { kind: "none" as const }, priority: "normal", notes: null, subtasks: [], repeat: null };
+async function noteOf(...lines: string[]) {
+  const all = await open(...lines);
+  all.editor.destroy();
+  const note = new Note(all.store, (await all.store.page("page"))!);
+  note.session = all.session;
+  const said: string[] = [];
+  const retasked: boolean[] = [];
+  const editor = (note.editor = createEditor(all.session.doc, { ...words, page: "page", say: (key) => said.push(key), onpaste: note.onpaste, retask: (task) => retasked.push(all.store.tasks.has(task)) }, { element: document.body.appendChild(document.createElement("div")) }));
+  return { ...all, note, editor, said, retasked };
+}
+const blocksOf = (editor: Editor) => (JSON.stringify(editor.getJSON()).match(/"homeworkBlock"/g) ?? []).length;
+
+test("R4: a table of 60 rows and 8 columns from a spreadsheet can be pasted", { todo: "fails: refused as '20,000 lines or 6 MB'" }, async () => {
+  const { note, editor, said, session } = await noteOf("one");
+  try {
+    editor.view.pasteHTML(`<table>${`<tr>${"<td>1</td>".repeat(8)}</tr>`.repeat(60)}</table>`);
+    await note.rest;
+    assert.deepEqual([said, editor.state.doc.childCount > 1], [[], true]);
+  } finally {
+    await session.close();
+    editor.destroy();
+  }
+});
+
+test("R3: two homeworks that wait when the session has to be renewed are both made", { todo: "fails: the second block is stored without its task" }, async () => {
+  const { store, session, note, editor } = await noteOf("one", "two");
+  const create = store.createNoteTask.bind(store);
+  try {
+    store.createNoteTask = async () => { throw { code: "storageUnavailable" }; };
+    editor.commands.setTextSelection(4);
+    void note.makeHomework(form);
+    void note.makeHomework(form);
+    await session.flush();
+    store.endSessions();
+    store.createNoteTask = create;
+    assert.equal(await session.settle(), true);
+    assert.deepEqual([blocksOf(editor), store.tasks.size], [2, 2]);
+  } finally {
+    await session.close();
+    editor.destroy();
+  }
+});
+
+test("R5: undoing a homework before storage has answered leaves no task behind", { todo: "fails: the task is deleted before it is made" }, async () => {
+  const { store, session, note, editor, retasked } = await noteOf("one");
+  const create = store.createNoteTask.bind(store);
+  let answer = () => {};
+  store.createNoteTask = async (...all) => (await new Promise<void>((done) => (answer = done)), create(...all));
+  try {
+    const made = note.makeHomework(form);
+    await pause(5);
+    editor.commands.undo();
+    answer();
+    await made;
+    await session.settle();
+    assert.deepEqual([blocksOf(editor), retasked], [0, [true]], "told only once the task is there");
+  } finally {
+    await session.close();
+    editor.destroy();
+  }
 });

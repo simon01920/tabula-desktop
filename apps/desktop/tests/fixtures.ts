@@ -2,7 +2,7 @@
 import type { Schema } from "@tiptap/pm/model";
 import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
-import { FIELD } from "./session.ts";
+import { FIELD } from "../src/lib/editor/session.ts";
 
 type Json = { type: string; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[]; text?: string; content?: Json[] };
 export const id = (number: number) => `0000000${number % 10}-0000-4000-8000-${String(number).padStart(12, "0")}`;

@@ -19,7 +19,7 @@ import { touched } from "./actions.ts";
 
 const lowlight = createLowlight({ bash, c, cpp, csharp, css, java, javascript, json, python, sql, typescript, xml });
 /** Longer ones stay plain: colouring them would be felt at every key. */
-const LONGEST = 20_000;
+const LONGEST = 5_000;
 type Tree = { children?: Tree[]; value?: string; properties?: { className?: unknown } };
 
 function of(node: Node, pos: number): Decoration[] {

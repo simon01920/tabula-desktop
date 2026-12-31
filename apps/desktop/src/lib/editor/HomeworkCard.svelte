@@ -23,6 +23,12 @@
   }, 60_000);
   const task = $derived(answer.data?.task);
   const title = $derived(task?.title ?? answer.data?.form?.title);
+  // A new task is stored a moment after its block is shown: not "deleted" at once.
+  let isLate = $state(false);
+  $effect(() => {
+    const timer = setTimeout(() => (isLate = true), 600);
+    return () => clearTimeout(timer);
+  });
   /** In the middle of a sentence: without a capital. */
   function day(date: string) {
     const today = shell.day.data?.date;
@@ -48,7 +54,7 @@
   <Icon name="tasks" size={18} />
   <div class="words">
     {#if answer.error}<span class="name">{t("store.problem.other.title")}</span>
-    {:else if answer.data}<span class="name" lang={langOf("editor.homework.gone")}>{t("editor.homework.gone")}</span>
+    {:else if answer.data && isLate}<span class="name" lang={langOf("editor.homework.gone")}>{t("editor.homework.gone")}</span>
     {:else}<span class="name" lang={langOf("editor.block.homeworkBlock")}>{t("editor.block.homeworkBlock")}</span>{/if}
   </div>
 {/if}

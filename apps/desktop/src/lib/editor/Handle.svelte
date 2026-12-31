@@ -23,7 +23,9 @@
     if (!unit || !(dom instanceof HTMLElement)) return;
     const [box, zero] = [dom.getBoundingClientRect(), host.getBoundingClientRect().top];
     // Level with the first line; a card has none.
-    const line = unit.node.isAtom || unit.node.type.name === "table" ? { top: box.top, bottom: Math.min(box.bottom, box.top + 44) } : view.coordsAtPos(unit.pos + 1);
+    let first = unit.node.isTextblock ? unit.pos + 1 : 0;
+    if (!first) unit.node.descendants((node, pos) => ((first ||= node.isTextblock ? unit.pos + pos + 2 : 0), !first));
+    const line = unit.node.isAtom || unit.node.type.name === "table" || !first ? { top: box.top, bottom: Math.min(box.bottom, box.top + 44) } : view.coordsAtPos(first);
     return { pos: unit.pos, top: box.top - zero, bottom: box.bottom - zero, line: (line.top + line.bottom) / 2 - zero };
   }
   let frame = 0;

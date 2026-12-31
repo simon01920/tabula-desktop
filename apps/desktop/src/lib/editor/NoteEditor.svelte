@@ -5,6 +5,7 @@
   import { untrack } from "svelte";
   import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
+  import { deleteTask } from "../commands";
   import { whyNot } from "./actions.ts";
   import BlockMenu from "./BlockMenu.svelte";
   import { views } from "./cards.ts";
@@ -25,6 +26,15 @@
   let slash = $state.raw<Slash>();
   let menu = $state<SlashMenu>();
 
+  const ROOM = { top: 64, bottom: 24, left: 0, right: 0 };
+  /** The task goes and comes with its block. It comes back by taking back the deletion, as long as that was the planner's last edit. */
+  let gone: { task: string; version: number } | undefined;
+  async function retask(task: string, isBack: boolean) {
+    if (isBack) {
+      if (gone?.task === task && gone.version === planner.version) await planner.undo();
+      gone = undefined;
+    } else if (await planner.act(() => deleteTask(task))) gone = { task, version: planner.version };
+  }
   const say = (key: string) => (planner.toast = { text: t(key), lang: langOf(key), isLong: true });
   /** "/" at the start of a line or after a space (EDITOR §2.1); never while a word is being composed. */
   const slashes = Extension.create({
@@ -66,13 +76,14 @@
         hint: () => t("editor.hint"),
         homework: note.homework,
         link: note.link,
-        // The student's last edit was not in this note: the planner has its own history.
-        undone: (isRedo) => void (isRedo ? planner.redo() : planner.undo()),
+        onpaste: note.onpaste,
+        retask,
       },
       {
         element,
         extensions: [slashes],
-        editorProps: { attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
+        // The toolbar floats over the first 50 px: the line with the caret stays below it.
+        editorProps: { scrollMargin: ROOM, scrollThreshold: ROOM, attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
         onTransaction: note.touch,
         onFocus: note.touch,
         onBlur: () => void session.flush(),
@@ -85,7 +96,7 @@
     return () => {
       note.editor = undefined;
       note.ask = undefined;
-      editor.destroy();
+      void note.rest.then(() => editor.destroy());
     };
   });
   function contextMenu(event: MouseEvent) {

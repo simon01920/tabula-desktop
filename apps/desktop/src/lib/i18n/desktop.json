@@ -13542,6 +13542,37 @@
       "zh-Hans"
     ]
   },
+  "editor.save.over": {
+    "en": "Not saved",
+    "sk": "Neuložené",
+    "cs": "Not saved",
+    "de": "Not saved",
+    "fr": "Not saved",
+    "hu": "Not saved",
+    "ja": "Not saved",
+    "pl": "Not saved",
+    "ro": "Not saved",
+    "sr": "Not saved",
+    "sr-Latn": "Not saved",
+    "uk": "Not saved",
+    "zh-Hans": "Not saved",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.star": {
     "en": "Add star",
     "sk": "Pridať hviezdičku",
@@ -13915,19 +13946,19 @@
     ]
   },
   "editor.paste.large": {
-    "en": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "sk": "Toto je na jedno vloženie priveľa. Vlož to po menších častiach alebo na novú stránku.",
-    "cs": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "de": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "fr": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "hu": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "ja": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "pl": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "ro": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "sr": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "sr-Latn": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "uk": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
-    "zh-Hans": "This is too much to paste at once. Paste it in smaller parts, or on a new page.",
+    "en": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "sk": "Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Vlož to po menších častiach alebo na novú stránku.",
+    "cs": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "de": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "fr": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "hu": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "ja": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "pl": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "ro": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "sr": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "sr-Latn": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "uk": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
+    "zh-Hans": "This is too much to paste at once: at most 20,000 lines or 6 MB. Paste it in smaller parts, or on a new page.",
     "review": [
       "sk"
     ],
@@ -19108,6 +19139,223 @@
     "sr-Latn": "Page link",
     "uk": "Page link",
     "zh-Hans": "Page link",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.paste.running": {
+    "en": "Pasting a long text. You can go on writing in a moment.",
+    "sk": "Vkladá sa dlhý text. O chvíľu môžeš písať ďalej.",
+    "cs": "Pasting a long text. You can go on writing in a moment.",
+    "de": "Pasting a long text. You can go on writing in a moment.",
+    "fr": "Pasting a long text. You can go on writing in a moment.",
+    "hu": "Pasting a long text. You can go on writing in a moment.",
+    "ja": "Pasting a long text. You can go on writing in a moment.",
+    "pl": "Pasting a long text. You can go on writing in a moment.",
+    "ro": "Pasting a long text. You can go on writing in a moment.",
+    "sr": "Pasting a long text. You can go on writing in a moment.",
+    "sr-Latn": "Pasting a long text. You can go on writing in a moment.",
+    "uk": "Pasting a long text. You can go on writing in a moment.",
+    "zh-Hans": "Pasting a long text. You can go on writing in a moment.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.locked.refused": {
+    "en": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "sk": "Tvoju poslednú zmenu sa nepodarilo uložiť a ďalší pokus nepomôže. Skopíruj si, čo ešte potrebuješ, kým budeš pokračovať.",
+    "cs": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "de": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "fr": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "hu": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "ja": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "pl": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "ro": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "sr": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "sr-Latn": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "uk": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "zh-Hans": "Your last change could not be stored, and trying again does not help. Copy what you still need before you go on.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.locked.discard": {
+    "en": "Open the stored version",
+    "sk": "Otvoriť uloženú verziu",
+    "cs": "Open the stored version",
+    "de": "Open the stored version",
+    "fr": "Open the stored version",
+    "hu": "Open the stored version",
+    "ja": "Open the stored version",
+    "pl": "Open the stored version",
+    "ro": "Open the stored version",
+    "sr": "Open the stored version",
+    "sr-Latn": "Open the stored version",
+    "uk": "Open the stored version",
+    "zh-Hans": "Open the stored version",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.quit": {
+    "en": "Not everything is saved",
+    "sk": "Nie všetko je uložené",
+    "cs": "Not everything is saved",
+    "de": "Not everything is saved",
+    "fr": "Not everything is saved",
+    "hu": "Not everything is saved",
+    "ja": "Not everything is saved",
+    "pl": "Not everything is saved",
+    "ro": "Not everything is saved",
+    "sr": "Not everything is saved",
+    "sr-Latn": "Not everything is saved",
+    "uk": "Not everything is saved",
+    "zh-Hans": "Not everything is saved",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.quit.text": {
+    "en": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "sk": "Posledné zmeny týchto poznámok sa nepodarilo uložiť. Ak teraz skončíš, stratia sa.",
+    "cs": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "de": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "fr": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "hu": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "ja": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "pl": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "ro": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "sr": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "sr-Latn": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "uk": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "zh-Hans": "The last changes of these notes could not be stored. If you quit now, they are lost.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.quit.stay": {
+    "en": "Keep Tabula open",
+    "sk": "Nechať Tabulu otvorenú",
+    "cs": "Keep Tabula open",
+    "de": "Keep Tabula open",
+    "fr": "Keep Tabula open",
+    "hu": "Keep Tabula open",
+    "ja": "Keep Tabula open",
+    "pl": "Keep Tabula open",
+    "ro": "Keep Tabula open",
+    "sr": "Keep Tabula open",
+    "sr-Latn": "Keep Tabula open",
+    "uk": "Keep Tabula open",
+    "zh-Hans": "Keep Tabula open",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.quit.anyway": {
+    "en": "Quit anyway",
+    "sk": "Napriek tomu skončiť",
+    "cs": "Quit anyway",
+    "de": "Quit anyway",
+    "fr": "Quit anyway",
+    "hu": "Quit anyway",
+    "ja": "Quit anyway",
+    "pl": "Quit anyway",
+    "ro": "Quit anyway",
+    "sr": "Quit anyway",
+    "sr-Latn": "Quit anyway",
+    "uk": "Quit anyway",
+    "zh-Hans": "Quit anyway",
     "review": [
       "sk"
     ],

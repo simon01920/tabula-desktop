@@ -30,6 +30,18 @@
   const { nodes, marks } = schemaOf(blocks({ words: t }));
   // svelte-ignore state_referenced_locally (the page starts anew for another note)
   const { store } = note;
+  /** Undo belongs to the title or the text, never to the planner behind them (SHORTCUTS §2). */
+  function keepUndo(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && /^[zy]$/i.test(event.key)) event.stopPropagation();
+  }
+  /** While the text takes no changes it has no focus, and the key would arrive as if it was meant for the planner. */
+  function keepShut(event: KeyboardEvent) {
+    if (note.locked && event.target === document.body) keepUndo(event);
+  }
+  function discard() {
+    note.discard();
+    onreopen();
+  }
   const { session, content, reason } = begin();
   function begin(): { session?: NoteSession; content?: Stored[]; reason?: string } {
     const listener: Listener = {
@@ -95,11 +107,13 @@
     const quiet = setTimeout(() => (shown = "saved"), 500);
     return () => clearTimeout(quiet);
   });
+  const told = $derived(shown === "failed" && note.session?.isOver && note.stopped ? "editor.save.over" : `editor.save.${shown}`);
   const paper = $derived(["cream", "tint", "dark"].includes(note.page.paper ?? "") ? note.page.paper! : "plain");
   const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, known: (name) => name in nodes })));
   const title = $derived(note.page.title.trim() || t("editor.untitled"));
 </script>
 
+<svelte:window onkeydowncapture={keepShut} />
 <svelte:head><title>{title} – Tabula</title></svelte:head>
 
 <PageBar>
@@ -111,7 +125,7 @@
   {/snippet}
   {#snippet state()}
     {#if session}
-      <span class={["state", { failed: shown === "failed" }]} data-saved={shown} role={shown === "failed" ? "alert" : undefined} data-tip={t(`editor.save.${shown}`)}><Icon name={shown === "failed" ? "warning" : shown === "saving" ? "change" : "check"} /><span lang={langOf(`editor.save.${shown}`)}>{t(`editor.save.${shown}`)}</span></span>
+      <span class={["state", { failed: shown === "failed" }]} data-saved={shown} role={shown === "failed" ? "alert" : undefined} data-tip={t(told)}><Icon name={shown === "failed" ? "warning" : shown === "saving" ? "change" : "check"} /><span lang={langOf(told)}>{t(told)}</span></span>
       <Button kind="icon" icon="star" label={t(note.page.isStarred ? "editor.unstar" : "editor.star")} lang={langOf("editor.star")} aria-pressed={note.page.isStarred} reason={locked && t(locked)} onclick={() => note.change({ isStarred: !note.page.isStarred })} />
     {/if}
   {/snippet}
@@ -120,7 +134,8 @@
 <div {@attach show} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
   <div class="scroll">
     <Toolbar {note} {locked} />
-    <article class={{ wide }}>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions (only keeps keys of the fields inside) -->
+    <article class={{ wide }} onkeydown={keepUndo}>
       <!-- svelte-ignore a11y_missing_content (the field in it is the heading's text) -->
       <h1 lang={note.page.spellLanguage ?? undefined}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
       <div class="chips">
@@ -129,7 +144,13 @@
         {#if exam}<a href="{resolve('/exams')}?exam={exam.id}"><Icon name="exams" /><span class="cut">{exam.title}, {dayText(exam.date, undefined, { day: "numeric", month: "short" })}</span></a>{/if}
         <button type="button" class="add" {...because(soon)} lang={langOf("editor.link")}><Icon name="plus" />{t("editor.link")}</button>
       </div>
-      {#if locked}<p class="notice" role="status" lang={langOf(locked)}><Icon name="info" /><span>{t(locked)}</span></p>{/if}
+      {#if locked}
+        <div class="notice" role="status">
+          <Icon name="info" /><span class="grow" lang={langOf(locked)}>{t(locked)}</span>
+          {#if note.paste !== undefined}<progress aria-label={t(locked)} value={note.paste}></progress>{/if}
+          {#if note.stopped && note.stopped !== "pageDeleted" && note.stopped !== "pageMissing"}<Button lang={langOf("editor.locked.discard")} onclick={discard}>{t("editor.locked.discard")}</Button>{/if}
+        </div>
+      {/if}
       {#if note.recovered.length}
         <section class="notice lost" aria-label={t("editor.recovered")}>
           <Icon name="info" />
@@ -169,7 +190,7 @@
   .tint { background: color-mix(in srgb, var(--s) 17%, var(--card)); }
   .dark { background: color-mix(in srgb, var(--s) 26%, #0c0c10); }
   /* As much at the left as the scrollbar takes at the right. */
-  .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding-left: 8px; }
+  .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding-left: 8px; scroll-padding: 64px 0 24px; }
   .scroll::-webkit-scrollbar { width: 8px; }
   .scroll::-webkit-scrollbar-thumb { border-radius: 4px; background: transparent; }
   .scroll:hover::-webkit-scrollbar-thumb { background: var(--line2); }
@@ -185,6 +206,7 @@
   .chips :global(svg) { color: var(--pencil); }
   .chips .add { background: none; border: 1px dashed var(--line2); color: var(--pencil); }
   .notice { display: flex; gap: 11px; margin-bottom: 14px; padding: 11px 15px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line2); }
+  progress { width: 120px; align-self: center; accent-color: var(--btn); }
   .notice > :global(svg) { color: var(--ink); margin-top: 2px; }
   .lost p { color: var(--pencil); font-size: 13px; }
   .found { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

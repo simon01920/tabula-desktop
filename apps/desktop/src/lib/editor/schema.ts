@@ -71,6 +71,8 @@ const guarded = {
           undoable: rule.undoable,
           handler: (props) => {
             const $from = props.state.doc.resolve(props.range.from);
+            const [, given = ""] = props.match;
+            if (Number(given) > 999_999 || given.length > 40) return null; // the limits of EDITOR_SCHEMA §1 and §2
             return startsItem($from) || $from.parent.type.name !== "paragraph" ? null : rule.handler(props);
           },
         }),
