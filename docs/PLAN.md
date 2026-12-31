@@ -93,7 +93,7 @@ M0 UI is disposable on purpose: the production shell waits for the visual approv
 
 ## 5. M1 — notes MVP
 
-Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; spike resolved. **Order changed:** the shell and the planner views (N1 to N3) are built first, with editing (P1, P2) where the commands exist; the notes work (N4 to N10) has not started.
+Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; spike resolved. **Order changed:** the shell and the planner views (N1 to N3) are built first, with editing (P1, P2) where the commands exist; of the notes work, N4 (note storage) is built and reviewed; N5 (editor core) is built and reviewed with conditions open, on its own branch, not yet on the real storage; the rest of N6 to N10 is not built.
 
 | # | Workstream | Tier | Must finish first | Owned paths (provisional) | Can run alongside |
 |---|---|---|---|---|---|

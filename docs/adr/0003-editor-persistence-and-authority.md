@@ -1,6 +1,6 @@
 # ADR-0003: Editor persistence and data authority
 
-Status: **Accepted** by the owner 2026-12-30 (P1 approval). Written 2026-12-29, amended 2026-12-30 after the M0 spike (`seen`, outside operations). The store's tables exist without note code; `crates/tabula-notes` is in review; the editor is not built.
+Status: **Accepted** by the owner 2026-12-30 (P1 approval). Written 2026-12-29, amended 2026-12-30 after the M0 spike (`seen`, outside operations). Note storage (M1 N4: the store's note code and `crates/tabula-notes`) is built and reviewed (2026-12-31, [review](../reviews/2026-12-31-notes-store.md)); the editor (N5) is on its own branch, not yet on the real storage; the helper process is not built.
 Depends on [ADR-0001](0001-crdt-engine.md): engine names below assume its Option 1. The authority rules hold for either option.
 Fields: [DATA_MODEL](../specs/DATA_MODEL.md). Wire format: [SYNC_CONTRACT](../specs/SYNC_CONTRACT.md). Backups and retention: [RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md).
 Labels: **MEASURED** (headless test, 2026-12-29, or the M0 spike and its reviews, 2026-12-30), **OBSERVED** (source), **ASSUMED** (unchecked).
@@ -103,7 +103,7 @@ Keep the last two, and any older one that covers a number no operation or kept s
 
 These come from sync, an import or a restore, whoever wrote them.
 
-1. Rust checks size, hash, version and `seen`, and stores the operation. It may do the content check now or later, but **always before the operation is shown**, indexed, exported or put into a snapshot. `checked_at_ms` (planned, M1) records it: an outside operation without it is never shown and is checked at the next start at the latest.
+1. Rust checks size, hash, version and `seen`, and stores the operation. It may do the content check now or later, but **always before the operation is shown**, indexed, exported or put into a snapshot. `checked_at_ms` (built, M1 N4) records it: an outside operation without it is never shown and is checked at the next start at the latest.
 2. **Content check:** first the allow-list below, then a **scratch document**. Each update is applied in a transaction of its own: with many in one, memory grows with the square of the number of typed characters.
 3. Valid and ready: merge, refresh derived tables, pass the bytes to the open editor marked as remote.
 4. Invalid: move **it alone** to quarantine; a valid predecessor must not be refused with it (KI-8). Show a problem on that note, keep the bytes, retry after an app update. Never drop it silently. Other notes continue. Later operations of the same note that depend on it must wait too, so that note opens read-only with the last valid state until resolved, stays incomplete and must not be snapshotted.
@@ -113,7 +113,7 @@ These come from sync, an import or a restore, whoever wrote them.
 
 **Notes that grow too large for the check.** Own operations are not checked, so a note could grow on its own computer until every other device refuses it. Therefore the writer's device runs the **same estimate** whenever it makes a snapshot and before a large paste or import. From **192 MiB** (PROPOSED, three quarters of the limit) the note shows "This page is getting too large to open on your other devices. Continue on a new page." A paste or import that would pass **224 MiB** (PROPOSED) is refused, with "Put it on a new page". Typing is never refused. A device that receives a note over the limit keeps everything, shows the last state it could check read-only and says "This page is too large for this check", not "damaged".
 
-**Planned for M1 (N4): what `Replica` still needs** (KI-18). The ready rule stays as it is.
+**Built in M1 (N4): what `Replica` still needed** (KI-18, closed). The ready rule stays as it is.
 1. **Merge a snapshot into a loaded note:** merge the bytes, take the higher number per device as coverage, drop waiting operations that are now covered, release what became ready, and return all of it as one step for an open editor.
 2. **Compute the news** for the next own operation by the rule in [DATA_MODEL](../specs/DATA_MODEL.md) §3.6, in portions of 64.
 3. Smaller: refuse an operation that lists its own device; accept the empty update, which carriers use.
@@ -124,7 +124,7 @@ These come from sync, an import or a restore, whoever wrote them.
 - **Open for N4:** an operation that passed the helper is afterwards loaded by the editor in the web view, and by the app when the note is opened again. The design must make sure that neither applies it again without limits: either the helper returns the merged state that the others load, or the cost of loading is measured and bounded in the same way. This is not designed yet.
 - The allow-list stays as the first filter in both processes. It keeps out what the editor cannot produce and gives clear errors; it is no longer the only defence.
 - Operations written by this device's own editor are applied in the app as before.
-- Until the helper exists, `tabula-notes` must not be given outside input. Nothing in M0 does. Building the helper is part of M1 workstream N4, before note import, any restore or sync are connected (KI-23).
+- Until the helper exists, `tabula-notes` must not be given outside input. Nothing in M0 does. Building the helper is part of M1 workstream N4, before note import, any restore or sync are connected (KI-23). **Not built yet (2026-12-31):** N4 was built without it, and no command takes outside input.
 
 Cost: one more process, its start-up time and memory, and work on each system.
 
@@ -132,7 +132,7 @@ Cost: one more process, its start-up time and memory, and work on each system.
 
 Concurrent moves, joins and cell merges can drop text on either engine (MEASURED, [ADR-0001](0001-crdt-engine.md)). After a merge, compare: text present on one side before the merge, not deleted by anyone on purpose, and absent afterwards. Such text goes to a "Recovered text" list on the note, with insert and dismiss.
 
-Telling "deleted on purpose" from "swallowed by a move" is the hard part. The M0 prototype compares with `seen` and needs a document without garbage collection. It found every loss in the scripted cases but is **incomplete**: text split over several entries, and lost blocks (homework, images) not listed at all. **M1 builds it**, in the note-storage workstream (Opus), with T6, T7 and the reviewer's marker test as acceptance; M1 does not close without them. Entries follow the order of the writer's document, cover lost blocks too, are stored durably and offered once. When unsure, show the text: a false alarm costs less than lost homework.
+Telling "deleted on purpose" from "swallowed by a move" is the hard part. The M0 prototype compares with `seen` and needs a document without garbage collection. It found every loss in the scripted cases but is **incomplete**: text split over several entries, and lost blocks (homework, images) not listed at all. **M1 builds it** (built in N4; nothing calls it before there is sync), in the note-storage workstream (Opus), with T6, T7 and the reviewer's marker test as acceptance; M1 does not close without them. Entries follow the order of the writer's document, cover lost blocks too, are stored durably and offered once. When unsure, show the text: a false alarm costs less than lost homework.
 
 ## Versions, and older apps
 
