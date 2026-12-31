@@ -45,6 +45,7 @@ Found in the re-review of the technical specifications ([reviews/2026-12-29-p1-t
 | KI-35 | Exam topics cannot be ticked ("3 of 5 topics ready"): `examTopicCheck` of DATA_MODEL §3.3 has no record type, derived ID, edit or merge support | same | Add them to the core; the mobile apps' stored data stays untouched | before the Exams screen offers ticks |
 | KI-36 | Renaming an exam topic does not rename its open study sessions | same | `save_exam` needs explicit old and new topic pairs; it changes session titles that the mobile apps store, so run the comparison with the mobile core | with KI-35 |
 | KI-37 | Finishing an exam that already has a grade with a different result drops the new result silently | same | The interface opens the existing grade instead of sending a new result | when the Exams screen is built |
+| KI-38 | The mobile apps' iCloud sync sends only the record types it knows, so desktop-only records (pages, cards, quizzes, own spelling words) do not travel between two Apple devices through iCloud, although a phone keeps them in a file and in a merge | [reviews/2026-12-31-schema-batch.md](reviews/2026-12-31-schema-batch.md) S7 | No loss on the desktop: its records go through the server. The phones need a client for the server; until then nobody may rely on a phone or its iCloud data as a carrier or backup of notes ([specs/DATA_MODEL.md](specs/DATA_MODEL.md) §10.3) | mobile project, before notes are offered on phones |
 
 ## Verification gaps
 

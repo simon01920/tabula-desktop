@@ -11,7 +11,7 @@ Labels: **VERIFIED** (source and date given), **PROPOSED** (our design choice), 
 3. Nothing goes to AI unless the student starts it and has seen exactly what will be sent.
 4. Accounts and sync are optional; turning them off never removes local features.
 
-Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and a one-time download of a voice pack for read-aloud (per language). All are in the tables below; state all in the privacy notice.
+Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import and one-time downloads: a voice pack for read-aloud and a dictionary pack for spell-check (per language), and the speech-recognition pack for dictation and lesson recording. All are in the tables below; state all in the privacy notice.
 
 ## 2. Data map (PROPOSED)
 
@@ -20,9 +20,17 @@ Network traffic without an account: the automatic update check (at most once in 
 | Timetable: subjects, lessons, rooms, teacher names, changes | until sign-in | yes | no |
 | Tasks, exams, topics, reminders | until sign-in | yes | only text the student selects |
 | Absences (may reveal illness) | until sign-in | yes (see question 8) | never |
-| Note content and history | until sign-in | yes, as change operations | only selected text, or text extracted from a selected file |
-| Attachments (photos, PDFs) | until sign-in | yes, private storage | only text extracted from a selected file; never the file |
+| Note content and history, handwriting and marks on documents | until sign-in | yes, as change operations | never handwriting; only selected text, or text extracted from a selected file |
+| Files in subjects and notes (any type), web links | until sign-in | yes, private storage; larger files stay on the computer | only text extracted from a selected file; never the file |
 | Flashcards, quizzes, review history and quiz attempts (answers and results) | until sign-in | yes | generation source only; review history and attempts never |
+| Spell-check: the note's text | always | no | no |
+| Own spelling words (may be names of people) | until sign-in | open (EDITOR S3); a removed word is emptied at once, but can remain in local backups | no |
+| Dictionary pack download (once per language; GitHub) | the host sees the IP address and which language is downloaded; nothing about the notes | no | no |
+| Dictation | always: the sound is turned into text in memory and never stored | the resulting note text only | no |
+| Lesson recording: the sound (Ultra) | always. Kept only until the transcript is complete, then deleted; if it fails, until it succeeds or the student discards it. Not in backups or exports | **never** | **never** |
+| Lesson transcript and notes (Ultra) | until sign-in (recording needs an account) | yes, transcript as a private file, notes as note content | the passages the student sends, with subject, lesson date, topic, language and school level |
+| Speech-recognition pack download (once) | the host sees the IP address and that the pack is downloaded | no | no |
+| Acceptance of the lesson-recording terms | a local copy | yes: account, text version, language, time | no |
 | Settings | until sign-in | the shared ones | language, count or length, and for pages the school level |
 | Device record: a random device ID and a random clock number, both made by the app. No device name, model, serial number or location | until sign-in | yes, one row per installation | no |
 | Search index, local backups, window layout, logs, scheduled OS notifications | always | no | no |
@@ -63,10 +71,11 @@ Features, plans and gates: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md). "Text model" 
 
 | Feature (plan) | Leaves the device | Goes to |
 |---|---|---|
-| Flashcards, quiz, summary, mind map (Pro, Ultra) | selected text or extracted file text, block numbers, language | text model |
+| Flashcards (Pro, Ultra); quiz, summary, mind map (Ultra) | selected text or extracted file text, block numbers, language | text model |
 | AI-written page (Ultra) | selected blocks, language, school level, subject, topic, optional goal, theme values, size limit | text model |
 | AI audio (Ultra): 1 script, 2 speech | 1: selected blocks and language. 2: **only the script** | text model, then a speech provider (PROPOSED: Google, or Azure as fallback) |
 | Infographic (Ultra): 1 brief, 2 picture | 1: selected blocks and language. 2: **only the brief**, not the note | text model, then an image provider (PROPOSED, undecided: Google, OpenAI or Black Forest Labs) |
+| Lesson notes (Ultra) | the selected passages of the transcript, subject, lesson date, topic, language, school level | text model |
 
 | Provider kind | How long it keeps what it receives |
 |---|---|
@@ -130,6 +139,8 @@ Self-declared age can be false. Say this honestly in internal records; do not co
 ## 5. Teachers, classmates and sensitive content
 
 - Teacher names appear in timetables and notes; notes and photos may include classmates. These are other people's personal data. PROPOSED: teacher field optional, free text, no profiles, ratings or photos of teachers, no people directory, and teacher names are not sent to AI unless they sit inside the selected text (shown in the preview).
+- Lesson recordings contain the voices of teachers and classmates. The student confirms once that everyone recorded has agreed. The sound stays on the computer and is deleted when the transcript is complete; the transcript can contain what other people said and is stored and synced like a note. Tabula makes no voice profiles and does not tell speakers apart.
+- Opening a file in another program hands it to that program; what the program does with it is outside Tabula.
 - Share codes and links: the mobile format includes teacher, room and building. PROPOSED: keep parity, list them before sharing, and offer a switch to leave them out. Anyone holding the code or link can read the content.
 - Students may type health, religion or family information (GDPR special categories). We do not ask for it, do not analyse it, and warn on the AI preview screen not to send it. See question 8.
 - Sensitive uploads (ID cards, medical notes, pictures of people): no automatic upload for AI; only text extracted from explicitly selected files is sent; no content scanning is claimed.
