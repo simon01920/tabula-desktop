@@ -18,10 +18,12 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 
 ## 2. Block families
 
-| Family | Tiptap/ProseMirror node(s) | Source | Attributes (besides `blockId`) | Markdown shortcut | Slash | Notes |
+**Exact names, attributes, types, content rules and limits are in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) and only there.** This table says what each block is for and how it behaves.
+
+| Family | Tiptap/ProseMirror node(s) | Source | Holds (besides `blockId`) | Markdown shortcut | Slash | Notes |
 |---|---|---|---|---|---|---|
-| Paragraph | `paragraph` | StarterKit | alignment (candidate) | — | `/text` | marks: B, I, U, strike, code, link, highlight |
-| Headings | `heading` | StarterKit, levels 1–3 | level | `#`, `##`, `###` + space | `/h1` `/h2` `/h3` | H4+ on import becomes H3 |
+| Paragraph | `paragraph` | StarterKit | alignment | — | `/text` | marks: B, I, U, strike, code, link, highlight and text colour from the palette, sub, super |
+| Headings | `heading` | StarterKit, levels 1–3 | level, alignment | `#`, `##`, `###` + space | `/h1` `/h2` `/h3` | H4+ on import becomes H3 |
 | Lists | `bulletList`, `orderedList`, `listItem` | StarterKit | start | `-` or `*`, `1.` + space | `/bullet` `/numbered` | Tab/Shift+Tab nest |
 | To-dos | `taskList`, `taskItem` | list extension (MIT) | checked | `[ ]` + space | `/todo` | plain checkbox; no due date (that is `/homework`) |
 | Toggles | `details`, `detailsSummary`, `detailsContent` | `extension-details` (O: reg MIT) | none in the document; open/closed is per device | `>>` + space (**owner selects**: Notion uses `>` for toggle, which clashes with Markdown quote) | `/toggle` | summary → body feeds flashcards |
@@ -29,10 +31,11 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | Quotes | `blockquote` | StarterKit | — | `>` + space | `/quote` | |
 | Code | `codeBlock` | `code-block-lowlight` (MIT) | language (short list) | ```` ``` ```` + Enter | `/code` | no run button |
 | Math | `inlineMath`, `blockMath` | `extension-mathematics` (MIT) + KaTeX; mhchem contrib (A: ships with KaTeX, confirm M0) | LaTeX source | `$…$` inline, `$$` + space block (A: configure input rules) | `/math` `/chem` | store source, never rendered HTML |
-| Images, files | `image`; `fileAttachment` | `image` + `file-handler` (MIT); file card **CUSTOM** | attachment id, alt text, width | — | `/image` `/file` | never a path or remote URL |
+| Images, files | `image`; `fileAttachment` | `image` + `file-handler` (MIT); file card **CUSTOM** | attachment id; image also alt text, width, alignment | — | `/image` `/file` | never a path or remote URL. `fileAttachment` is the card of **any** file, also audio, video, a table or slides: name, size and kind come from the attachment record, the viewer from the type of the file |
 | Divider | `horizontalRule` | StarterKit | — | `---` | `/divider` | |
-| Tables | `table`, `tableRow`, `tableHeader`, `tableCell` | `extension-table` (MIT) + prosemirror-tables; extras **CUSTOM** (§5) | colspan, rowspan, colwidth, align (O: CRDT) | — | `/table` (size grid) | no nested tables |
-| Homework/task | `homeworkBlock` | **CUSTOM** node view | `taskId`; content: optional free notes | — | `/homework`; command "Make homework" | creation: see below; confirming creates row + block atomically |
+| Page break | `pageBreak` | **CUSTOM** | — | — | — (palette) | visible, deletable; only at the top level of a note (§6) |
+| Tables | `table`, `tableRow`, `tableHeader`, `tableCell` | `extension-table` (MIT) + prosemirror-tables; extras **CUSTOM** (§5) | colspan, rowspan, colwidth, align (O: CRDT), background from the palette | — | `/table` (size grid) | no nested tables |
+| Homework/task | `homeworkBlock` | **CUSTOM** node view | `taskId`; content: optional free notes, the same blocks as in a table cell | — | `/homework`; command "Make homework" | creation: see below; confirming creates row + block atomically |
 | Flashcard | `flashcardBlock` | **CUSTOM** node view | `cardId` | — | `/flashcards` | menu: New card (manual, free) or Make cards from… ([FLASHCARDS.md](FLASHCARDS.md)) |
 | Exam link | `examLink` | **CUSTOM** node view | `examId` | — | `/exam` | link an existing exam or create one |
 | Quiz | `quizBlock` | **CUSTOM** node view | `quizId` | — | `/quiz` | menu: From my cards (on device, free) or Write with AI; questions (choice, recall) and attempts are rows ([FLASHCARDS.md](FLASHCARDS.md) §9) |
@@ -40,21 +43,29 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | AI learning page | `aiPageBlock` | **CUSTOM** node view | attachment id | — | `/page` (**Ultra**) | see below |
 | AI audio | `audioBlock` | **CUSTOM** node view | attachment id | — | `/audio` (**Ultra**) | see below |
 | AI infographic | `image` | `image` | attachment id, alt text, width | — | `/infographic` (**Ultra**) | "made by AI" caption comes from the attachment record |
+| Cue and notes | `cueBlock`, `cuePrompt`, `cueNotes` | **CUSTOM** | — | — | `/cue` | one row: a question beside the notes that answer it; rows that follow each other are drawn as one two-column sheet, stacked in a narrow window. Hide and reveal is view state, never stored (N10) |
+| Page link | `pageChip` (inline atom) | **CUSTOM**, on `suggestion` | `pageId`, optionally the block to scroll to, or a page and place inside a document | `[[` then page name | `/link` | title read live from the page row; made by "Copy link" of a block too. Not the record `pageLink`, which joins a page to a lesson or exam |
+| Lesson recording | `recordingBlock` | **CUSTOM** node view | `transcriptId` (attachment id) | — | `/record` (**Ultra**) | recording, transcribing, waiting, "Make notes", "Transcript" ([VOICE.md](VOICE.md)) |
+| Document | `documentBlock` | **CUSTOM** node view | `pageId` of a page of kind `document`, optionally a page and place in it | — | `/document` | card that opens the document, there if named; its title, kind and file are the page's ([DATA_MODEL.md](DATA_MODEL.md) §3.1) |
+| Handwriting | `inkBlock` | **CUSTOM** node view | `inkId` | — | `/ink` | a drawing area in the note; the strokes are in the part `ink:<inkId>` of the same page, paper and size too (DATA_MODEL §3.6a) |
 | Lesson link chip | `lessonChip` (inline atom) | **CUSTOM**, on `suggestion` (MIT) | `lessonId` | `@` then lesson name | `/lesson` | a lesson repeats weekly; the date comes from the daily-note row, not the chip |
 
-The note families are REQUIRED baseline (lesson chip and exam link serve daily notes and `/exam`). Quiz and mind map work on device in M2, their AI options and the three Ultra outputs in M3; **all of these nodes and attributes are added to the schema before the M1 schema freeze**, so that no older build deletes them (§8 H1).
+The note families are REQUIRED baseline (lesson chip and exam link serve daily notes and `/exam`). Quiz and mind map work on device in M2, their AI options, the three Ultra outputs and lesson recording in M3, documents and handwriting after the notes milestone. **All of these nodes, marks and attributes are in the schema of the first build** (M1 freeze, DATA_MODEL §10), so that a later version can use them without making notes read-only on older ones (§8 H1). Until a feature is there, its block is a box that can be moved and deleted (EDITOR_SCHEMA §5).
 
-**AI results in a note** (behaviour, gates and charging: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md)). `/summary` adds no block type: the on-device outline or AI summary is inserted as ordinary blocks. AI-inserted blocks carry `aiMade` and `sourceBlockIds` attributes (the second is a list of at most 64 block IDs, each a UUID text of 36 characters; of more sources the first 64 are kept), show an "AI" label and offer "open source". In the three attachment blocks the document holds only the id; the attachment record holds the rest ([DATA_MODEL.md](DATA_MODEL.md)).
+**AI results in a note** (behaviour, gates and charging: [AI_STUDY_TOOLS.md](AI_STUDY_TOOLS.md)). `/summary` adds no block type: the on-device outline or AI summary is inserted as ordinary blocks. AI-inserted blocks carry `aiMade` and `sourceBlockIds` (made from note blocks), `sourceSegments` (made from files: pages of a document, passages of a lesson's transcript) or both; form and limits: EDITOR_SCHEMA §1. Of more sources the first 64 are kept. They show an "AI" label and offer "open source"; for a file that is the page or passage. In the three attachment blocks the document holds only the id; the attachment record holds the rest ([DATA_MODEL.md](DATA_MODEL.md)).
 
 | Result | In the note | Stored |
 |---|---|---|
 | Learning page | card with title; opening it shows the page **in the normal page area**, same header and breadcrumb, inside its locked frame (never inline in the editor, never handed to the OS) | rebuilt page, server signature, model, prompt version, source block list |
 | Audio | small player (play/pause, seek, speed) with transcript; works offline | MP3, transcript, models, source block list |
+| Lesson recording | the recording block with its state and actions. No transcript here yet: "The transcript is being made on another computer" | transcript file; **never the sound** |
 | Infographic | image block with a visible "Made by AI. Check the facts." caption that cannot be edited away | PNG, brief (also the alt text), model, source block list |
 
 Free and Pro see the three commands marked "Ultra" with one line on what they make; nothing is sent. Results already made stay usable. A record or file not yet synced shows the placeholder (H7).
 
-**If the owner approves education proposal #4** (cue column with hide-to-recall, [EDUCATION_PROPOSALS.md](EDUCATION_PROPOSALS.md)), it needs a two-column block: that node must be in the block schema before the M1 schema freeze.
+**Cue column with hide-to-recall** (education proposal #4, [EDUCATION_PROPOSALS.md](EDUCATION_PROPOSALS.md)): one of the five recommended features the owner approved with the P1 package on 2026-12-30 ([DECISIONS.md](../DECISIONS.md), "every line of the checklist … at its recommended default"). Its block is therefore in the schema. While notes are hidden they are hidden from screen readers too, and revealed by keyboard.
+
+**Deleting a later block** never deletes what it points to: a document page, a quiz or a card stays under its subject; a drawing and a transcript return by undo or history, and are released with the page. A recording that has no finished transcript is asked about first (VOICE §4.2).
 
 **Creating a homework block**
 
@@ -162,8 +173,8 @@ Speed, MEASURED by that review (single runs, development PC, older dictionary fi
 | Suggestions | the menu opens at once with "Add to dictionary" and "Ignore"; up to 5 suggestions arrive when ready; closing the menu drops the request |
 | Memory | only the dictionaries of open notes; released 5 minutes after the last such note closes (PROPOSED). Two loaded (about 50 MB at most) count against the 250 MB idle target |
 | Web view | `spellcheck="false"` on the editor and the title, so no second underline, no download (F5) and nothing sent anywhere (F10). The title is not checked in M1 |
-| Note language | two page fields (not in the document; no block attribute), written when the note is created. Store schema, so before the M1 freeze |
-| Personal dictionary | a record of its own (word, language) with id, `meta` and tombstone from the start, so that a removed word cannot come back once it syncs (S3). Schema, before the freeze |
+| Note language | the page fields `spellLanguage` and `spellLanguage2` ([DATA_MODEL.md](DATA_MODEL.md) §3.1); not in the document, no block attribute |
+| Personal dictionary | the record `dictionaryWord` (DATA_MODEL §3.5a), with tombstone from the start, so that a removed word cannot come back once it syncs (S3) |
 | Accessibility | wavy underline (shape, not colour alone), 3:1 contrast in both themes; `aria-invalid="spelling"` on the mark (screen-reader support UNVERIFIED); menu from the context-menu key, plus "next misspelling" (keys go into [SHORTCUTS.md](SHORTCUTS.md)); menu items are words with accessible names, focus returns to the text |
 
 **The spike falls back to C++ Hunspell** (same worker process) if, on the fixtures, any of these holds (PROPOSED): a listed right word is refused; the intended word is among the first five suggestions for under 90 % of the typos; a dictionary loads in over 600 ms; 10,000 words take over 500 ms; the 95th percentile of suggestions is over 2 s; an ordinary word hits a limit.
@@ -204,7 +215,7 @@ For comparison, bundling all 11 would add about **6 to 8 MB compressed** to the 
 - **Czech, the text found** ([README](https://github.com/LibreOffice/dictionaries/blob/master/cs_CZ/README_en.txt)): "This dictionary is licensed under the GNU/GPL license", with the GPL version 2 text attached and no version chosen. Section 9 of that text then lets the recipient choose any version, and the older source it grew from, [ispell_czech](https://github.com/tvondra/ispell_czech), states GPL-3.0. Taken as GPL-3.0 it can be distributed beside an AGPL-3.0 app. No file says "GPL-2.0 only" (that was a packager's label). Ask the 2021 author for one confirming sentence. A CC0 rewrite ([ceskeslovniky.cz](https://ceskeslovniky.cz/)) calls itself experimental.
 - **Ukrainian is blocked.** The project's [word data](https://github.com/brown-uk/dict_uk) is CC BY-NC-SA 4.0, and non-commercial terms are unusable because **the app has paid tiers**. The same README says the builds under `distr/` have their own licences, and `distr/hunspell` states MPL-1.1, which supports the built files being free of that term. No pack until the maintainers confirm it **in writing**. Until then a Ukrainian note shows "Spell-check for Ukrainian is not available yet", with no underlines; a second language of the note is still checked. MPL-1.1 alone is not GPL-compatible, so it depends on staying a separate data file.
 
-The review judged the proposed [DATA_MODEL.md](DATA_MODEL.md) change (page fields `spellLanguage`, `spellLanguage2`; record `dictionaryWord`) consistent, with seven additions listed in its [re-review](../reviews/2026-12-30-spellcheck-spec.md) (mainly normalising words before hashing); it is applied with work item N4 of the notes milestone, not before.
+The page fields and the word record are written in [DATA_MODEL.md](DATA_MODEL.md) §3.1 and §3.5a, with the seven additions of the [re-review](../reviews/2026-12-30-spellcheck-spec.md).
 
 #### Decisions for the owner
 
@@ -396,6 +407,12 @@ Offline merges, splits and moves **can lose typed text** with the shipped bindin
 | Homework, exam, flashcard, lesson chip | readable text resolved from the row (e.g. `- [ ] Read ch. 3 (due 2027-02-10)`) | plain text or to-do; **no row recreated** | link, ids, review state |
 | Quiz | questions, options and answers as lists | plain lists; **no quiz recreated** | rows, attempts |
 | Mind map | nested list | list | the drawing |
+| Cue and notes | the question in bold, the notes below | paragraphs | the two columns |
+| Page link | link to the exported page, else its title | text or link | id |
+| Lesson recording | link to the exported transcript as text | link or file | states |
+| Document | link to the original file | file | marks and handwriting |
+| Handwriting | PNG image | image | strokes |
+| Page break | `<!-- pagebreak -->` | same | non-standard |
 | Learning page | separate HTML file in `assets/`, **with its security policy inserted**, linked | a link or file; **never recreated as a page block** | frame label, signature use |
 | Audio; infographic | MP3 and transcript; PNG with its "Made by AI" caption | ordinary file and image | link to sources |
 | Block ids, comments | dropped | — | yes; backlinks rebuilt from titles only if unambiguous |
@@ -417,7 +434,7 @@ Export warns once, listing what this page will lose.
 
 | # | Hazard (O: CRDT unless noted) | Rule |
 |---|---|---|
-| H1 | Opening a note with node types an older app lacks **deletes them and syncs the deletion**; unknown marks drop text | Check the note's minimum reader schema **before creating the editor**: the highest schema version on its operations and snapshot, computed in Rust; never a synced page field ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)). Newer → read-only rendering + update prompt, no operation written. Bump the schema version for any new node, mark **or attribute**. A placeholder "unknown block" inside the live editor is not sufficient protection |
+| H1 | Opening a note with node types an older app lacks **deletes them and syncs the deletion**; unknown marks drop text | Check the gate **of each part** (DATA_MODEL §3.6a) **before creating the editor**: engine and highest schema version on the operations and snapshots of that part, computed in Rust; never a synced page field ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)). The **main part** newer → the note in the read-only view + update prompt, no operation written. Another part newer, for example one drawing → only its block is closed, the text stays editable. Bump the schema version for any new node, mark **or attribute**. A placeholder "unknown block" inside the live editor is not sufficient protection |
 | H2 | Seeded default content duplicates or wipes on sync | Never write content on open, including "Open notes" and daily notes (metadata rows are allowed, §2.1); empty note stays empty |
 | H3 | Edit before the binding is ready | Editor is non-editable until the binding reports ready |
 | H4 | Paid Tiptap packages in a public repo | Banned: the whole `@tiptap-pro/*` scope and paid Pages, Conversion, AI/AI Toolkit, Comments, Snapshots, Paste handler, Diagrams, Whiteboard, Footnotes, Notion-like and DOCX editor templates; no copied template source. CI fails if `@tiptap-pro` or `registry.tiptap.dev` appears in any `package.json`, lockfile or `.npmrc` |
@@ -428,9 +445,10 @@ Export warns once, listing what this page will lose.
 | H9 | "Saved" shown too early | Show only after the database commit is acknowledged |
 | H10 | Inline code excludes other marks by default; code on one device and bold on the other then merge into invalid text, and later commands fail (spike) | Inline code allows other marks (`excludes: ''`) |
 | H11 | An emoji cut between its two UTF-16 halves makes two Yjs replicas differ (spike; no editor command did it) | Every position our code computes (find and replace, AI edits, import) is moved to a whole character |
+| H15 | Two valid edits on two devices can together break a content rule; the binding then deletes the whole element and syncs that | The rules of [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §2.1. The binding's option `onInvalidContent` keeps the shared text instead, but local edits are then **not** written: if it is used, the editor must be locked at once and say so (H9) |
 | H12 | Tiptap's trailing-node helper writes a paragraph into every note that ends with another block | Switched off |
 | H14 | A link address or any other single text attribute longer than 4,096 UTF-16 units is refused by Rust's check on other devices, and that device's later operations then wait behind it (fourth review of the notes crate) | The editor caps every text attribute at 4,096 units when it is typed, pasted or imported, and says so; a longer address is not stored. Test with a pasted ordinary address of 5,000 characters (Tiptap already drops `data:` addresses, so those test nothing) |
-| H13 | A block, attribute or mark that Rust's allow-list does not know is refused when it arrives from another device ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) | Add it to the allow-list in the same change; a test compares the two lists |
+| H13 | A block, attribute or mark that Rust's allow-list does not know is refused when it arrives from another device ([ADR-0003](../adr/0003-editor-persistence-and-authority.md)) | Change [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md), the Tiptap schema and the allow-list in the same commit; a test compares all three |
 
 ## 9. Test plan
 
@@ -448,6 +466,8 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 | Offline reopen | fixture with all families, network off, restart | editor JSON identical; KaTeX fonts and images render; no network request | M0, M1 |
 | Undo ownership | local, remote, local edits; undo twice | only local edits revert | M0 |
 | Schema gate | older build opens a newer note | read-only view; zero operations written | M0 |
+| Every block | the fixture and paths of EDITOR_SCHEMA §6 | unchanged on every path | M1 |
+| Reserved blocks | in the M1 build: move, copy, delete and undo each block whose feature comes later; edit the text around it; copy, duplicate, cut and paste an `inkBlock` in the note and into another | attributes and content unchanged; the note stays editable; never two blocks with one `inkId`, the lines of EDITOR_SCHEMA §4 appear | M1 |
 | Tables | §5.4 plus one test per command × undo × reopen | as §5.4 | M0, M1 |
 | Markdown | export → import golden fixtures | only the losses listed in §7.2 | M1 |
 | Spellcheck | fixtures per language (right words, wrong words, diacritics, a two-language note, code, formula, link); decorations through edits, remote edits and undo; personal list; the 96-letter Hungarian word and other hostile words; a killed worker; only visible and changed blocks checked in a 10,000-block note; every pack state (§2.2); a test-only hang and stack overflow, and a word of at most 40 letters that exceeds the time limit; the load limit; the worker's start (second instance, no window or console) and end (app exit, update while hanging); network off. Manual: [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) §6.2 | §2.2: nothing marked in excluded text; zero operations and undo steps; no hostile word blocks typing or closes the app; no request except a started pack download | M1 |
@@ -458,6 +478,8 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 | Read aloud | read note and selection; edit and receive remote edits while reading; keyboard only; language without a voice; network off after download | highlight stays on the spoken sentence; zero operations and undo steps from reading; control hidden; no system voice used; no network request | M2 |
 
 ## 10. Owner selects (summary)
+
+The recommended defaults were accepted with the P1 package (2026-12-30, [DECISIONS.md](../DECISIONS.md)); the schema contains exactly what they need. Later owner decisions on Word files and export formats replace the last rows of this table.
 
 | Choice | Recommended default | Strongest alternative | If deferred | Latest useful point |
 |---|---|---|---|---|

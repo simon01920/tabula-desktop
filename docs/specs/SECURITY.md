@@ -77,8 +77,29 @@ The parser and the frame are independent: either alone should stop a hostile pag
 | Attachment names | files are named by their SHA-256; the original name is display text only (no path separators, control or bidirectional override characters) |
 | Import/export paths | chosen in a native dialog opened by Rust; the WebView never passes a path |
 | Links in notes | allow `https`, `mailto`; validate in Rust; reject `file:`, `javascript:`, `data:`, custom schemes and UNC paths; show the real destination before opening from imported or synced content |
-| Opening attachments | allow-list of document, image and audio types; block executables, scripts, shortcuts, installers and macro documents (offer "save as" instead); check content type, not only extension; keep the OS "downloaded from internet" mark where possible |
+| Opening attachments | **every file opens in its default program** (owner, 2026-12-30), also macro documents, web pages, source files and unknown types. **The app asks only before running programs, scripts and shortcuts**, once per file and device: "*setup.exe* is a program. Open it?" with Open, Show in folder, Cancel. List: §5.1 |
+| How a file is opened | the WebView gets no file permission and no opener command for files. It calls our own command with an attachment ID; Rust finds the record in the current account, reads type from name **and** content (if they disagree, the stricter one decides whether to ask) and opens a **working copy** with the real name in a private folder, never the stored file: a program saving into it would break the hash |
+| Working copies | a changed one is offered as "Keep the new version" (DATA_MODEL §3.1) and never deleted unasked; unchanged ones go at the next start; removing the account's data and switching accounts clear all, after asking about unsaved changes |
+| "From the internet" mark | kept as `webMark` on the record; working copies and saved copies get the system's mark if the original had it or the file came by sync, so Office opens them protected |
+| Showing files inside Tabula | viewers read untrusted files in a helper process or a closed frame with limits on time and memory. SVG only as an image element. Macros, outside links and data connections are never followed. Transcripts are shown as text, never as HTML |
 | Size limits | proposed caps per file and per import, enforced before reading into memory |
+
+### 5.1 Files the system would run
+
+The question is asked **once per file**, in one plain sentence. The app asks before these types and no others; the owner can change the list (PROPOSED). An interpreted script counts as a script, because a double click runs it where its interpreter is installed.
+
+| System | Types |
+|---|---|
+| Windows, programs and installers | `.exe .com .scr .pif .cpl .xll .msi .msp .mst .msix .msixbundle .appx .appxbundle .application .appref-ms .msu .jar` |
+| Windows, scripts | `.bat .cmd .ps1 .vbs .vbe .js .jse .wsf .wsh .hta .wsc .sct .reg .inf .msc .chm .sh .py .pyw .pyz .pyc .pl .rb .rbw .tcl .lua .ahk .au3` |
+| Windows, shortcuts | `.lnk .url .scf .library-ms .search-ms .settingcontent-ms .diagcab .rdp` |
+| macOS, programs and installers | `.app .pkg .mpkg .jar`, and files without a known type that are marked executable |
+| macOS, scripts | `.command .tool .terminal .workflow .action .scpt .scptd .applescript .sh .py .pyw .pyz .pyc .pl .rb .tcl .lua` |
+| macOS, shortcuts | `.webloc .inetloc` |
+
+**Without a question:** documents, also with macros (`.docm`, `.xlsm`), web pages (`.html`, `.svg`), source files that only open in an editor (`.c`, `.java`, `.ts`, `.css` …) and unknown types.
+
+Windows' own check (`AssocIsDangerous`) may add types that are not listed, except disk images: opening one only shows its content.
 
 ## 6. Clipboard and paste
 
@@ -187,7 +208,7 @@ RLS on every table with owner checks on read and write; private Storage buckets 
 | Corrupt or interrupted database write | kill during save; `quick_check`; restore | M0 |
 | Secrets committed or logged | gitleaks hook and CI (exists); seeded-secret log scan | M0 onward |
 | Script injection through paste or note content | hostile HTML, SVG, `javascript:` fixtures | M1 |
-| Unsafe links and attachments | bad schemes, UNC, double extension, bidirectional names | M1 |
+| Unsafe links and attachments | bad schemes, UNC, double extension, bidirectional names; each type of §5.1 asks, `.py` among them; `.docm`, `.html`, `.svg`, `.java` and an unknown type do not; the second opening of the same file does not; a name and content that disagree; an ID of another account; the stored file is unchanged after a program saved the working copy | M1 |
 | Malformed Markdown, attachments, documents | fuzz and limit tests; nothing partially written | M1 |
 | Malformed backup, `.ics`, share code | mobile golden files as valid input, mutated copies as invalid | M2 |
 | Reminders leak another profile's titles | switch profile, inspect scheduled notifications | M2–M3 |

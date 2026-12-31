@@ -18,6 +18,7 @@
   import { updates } from "../updates/updates.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
+  import { Entrance, pageOf } from "./entrance";
   import { loadAhead, start } from "./launch";
   import { OwnUndo } from "./ownUndo";
   import ResizeHandle from "./ResizeHandle.svelte";
@@ -116,7 +117,20 @@
     shell.closeOverlay();
     await tick();
     scroller?.scrollTo({ top });
+    enterPage(navigation.from?.url, navigation.to?.url);
   });
+
+  /** The new page fades in, never from nothing, and rises a little; the old one is gone at once (docs/DESIGN_SYSTEM.md §3.5). */
+  const entrance = new Entrance();
+  let isKeyboard = false;
+  let arriving: Animation | undefined;
+  function enterPage(from?: URL, to?: URL) {
+    const may = entrance.may(from, to, performance.now(), isKeyboard);
+    if (from && to && pageOf(from) !== pageOf(to)) arriving?.cancel();
+    if (!may || launch !== "done" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const easing = getComputedStyle(document.documentElement).getPropertyValue("--out").trim();
+    arriving = scroller?.animate({ opacity: [0.35, 1], transform: ["translateY(6px)", "none"] }, { duration: 160, easing });
+  }
 
   const region = (name: string) => document.querySelector<HTMLElement>(`[data-region="${name}"]`);
   const inside = (name: string) => region(name)?.contains(document.activeElement);
@@ -175,6 +189,7 @@
   }
   const ownUndo = new OwnUndo();
   function onkeydown(event: KeyboardEvent) {
+    isKeyboard = true;
     // Nothing under the launch screen: its own buttons are ordinary ones.
     const run = launch === "loading" || event.defaultPrevented || document.querySelector("dialog[open]") ? undefined : command(event);
     if (!run) return;
@@ -189,6 +204,7 @@
   }
   /** A click beside an overlay closes it; its own button already does. */
   function onpointerdown(event: PointerEvent) {
+    isKeyboard = false;
     const target = event.target as Element;
     if (shell.overlay && !target.closest('[data-region="sidebar"], [data-region="inspector"], [data-region="toast"], [data-toggle], [popover], dialog')) shell.closeOverlay();
   }

@@ -144,18 +144,18 @@ Telling "deleted on purpose" from "swallowed by a move" is the hard part. The M0
 
 Column names in [DATA_MODEL](../specs/DATA_MODEL.md) are `engine_format` for `format_v`, `block_schema` for `schema_v` and `device_seq` for `seq`; the meaning is the same.
 
-**Minimum reader schema of a note** is derived, never stored as a synced field: it is the highest `schema_v` recorded on its operations and snapshot (a snapshot carries the highest of what it covers). Rust computes it before the editor mounts. It may be cached locally on the page row; the cache is never synced or written independently.
+**Minimum reader schema of a part** (amended 2026-12-31: a page has one or more parts, each with its own engine and numbers, [DATA_MODEL](../specs/DATA_MODEL.md) §3.6a) is derived, never stored as a synced field: it is the highest `schema_v` recorded on the operations and snapshots of that part (a snapshot carries the highest of what it covers). Rust computes it before the editor mounts. It may be cached locally on the page row; the cache is never synced or written independently.
 
 **The gate runs before the editor mounts.** MEASURED on both engines: merely opening a note with an unknown block type deletes that block and syncs the deletion; unknown attributes vanish when their block is edited.
 
 - Raise the schema version for every new node, mark **and attribute**.
-- The note is **read-only** if its minimum reader schema (above) is newer than the app.
+- The note is **read-only** if the minimum reader schema of its **main part** (above) is newer than the app. A newer or unknown **other** part, for example one drawing, closes only that part; the text stays editable.
 - Read-only uses a separate renderer that shows unknown blocks as "needs a newer Tabula". It never creates a ProseMirror document and writes nothing.
-- **If a newer operation arrives while the note is open:** flush local edits, unmount the editor, show the read-only view. Never apply that operation to the mounted editor.
+- **If a newer operation of the main part arrives while the note is open:** flush local edits, unmount the editor, show the read-only view. Never apply that operation to the mounted editor.
 - Schema migrations are normal edits made after a backup. Two devices may run the same one, so each must be harmless when run twice.
 - **Never insert default content on open.** An empty note stays empty until the user types; otherwise two devices each add a "first paragraph".
 
-**Side effect, for the update text:** a newer app raises the block schema of every page it edits, even without new block types. Older devices can then only read those pages until they are updated. This is safe. The student sees: "Update Tabula on your other computer to edit this page."
+**Side effect, for the update text:** a newer app raises the block schema of every page it edits, even without new block types. Older devices can then only read those pages (for another part: not open that part) until they are updated. This is safe. The student sees: "Update Tabula on your other computer to edit this page."
 
 The database's own schema version is a separate gate ([RECOVERY_AND_MIGRATION](../specs/RECOVERY_AND_MIGRATION.md)).
 
