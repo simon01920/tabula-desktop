@@ -16,6 +16,43 @@
 
 #launch { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: linear-gradient(var(--launch-pane), var(--launch-pane)), var(--launch-wall); user-select: none; cursor: default; }
 #launch p { margin: 0; font: 700 28px/1.2 "Inter Tabula", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; font-optical-sizing: none; letter-spacing: -0.03em; color: var(--launch-ink); }
+/* The character above the mark, once it takes long: waiting, or unplugged when it failed or the network is silent. */
+#launch .who { position: absolute; bottom: calc(50% + 89px); left: 0; right: 0; justify-content: center; visibility: hidden; filter: var(--launch-edge, none); }
+.launch-long:not(.launch-offline) #launch .waiting, .launch-offline #launch .offline { visibility: visible; }
+
+/* A character's drawings lie on one another (ui/Character.svelte, and the launch screen here). Without motion only the
+   first is seen. The changes are hard: a cross-fade showed two drawings at once. */
+.loop { display: grid; }
+.loop > img { grid-area: 1 / 1; }
+.loop > img + img { opacity: 0; }
+/* Two drawings, 1.5 s each. */
+.loop-two > img:nth-child(1) { animation: two-first 3s step-end infinite; }
+.loop-two > img:nth-child(2) { animation: two-second 3s step-end infinite; }
+@keyframes two-first { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes two-second { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* In the bin: up for 2.2 s, ducked for 0.5 s. */
+.loop-bin > img:nth-child(1) { animation: bin-up 2.7s step-end infinite; }
+.loop-bin > img:nth-child(2) { animation: bin-down 2.7s step-end infinite; }
+@keyframes bin-up { 0%, 100% { opacity: 1; } 81.5% { opacity: 0; } }
+@keyframes bin-down { 0%, 100% { opacity: 0; } 81.5% { opacity: 1; } }
+/* The juggling: three drawings, each for 0.4 s. */
+.loop-three > img:nth-child(1) { animation: three-first 1.2s step-end infinite; }
+.loop-three > img:nth-child(2) { animation: three-second 1.2s step-end infinite; }
+.loop-three > img:nth-child(3) { animation: three-third 1.2s step-end infinite; }
+@keyframes three-first { 0%, 100% { opacity: 1; } 33.33% { opacity: 0; } }
+@keyframes three-second { 0%, 66.67% { opacity: 0; } 33.33% { opacity: 1; } }
+@keyframes three-third { 0%, 100% { opacity: 0; } 66.67% { opacity: 1; } }
+/* The fox's greeting: tail in the middle, up, middle, down (0.4 s each), then a pause in the middle. */
+.loop-hello > img:nth-child(1) { animation: hello-still 3.2s step-end infinite; }
+.loop-hello > img:nth-child(2) { animation: hello-middle 3.2s step-end infinite; }
+.loop-hello > img:nth-child(3) { animation: hello-up 3.2s step-end infinite; }
+.loop-hello > img:nth-child(4) { animation: hello-down 3.2s step-end infinite; }
+@keyframes hello-still { 0%, 100% { opacity: 0; } }
+@keyframes hello-middle { 0%, 25%, 50%, 100% { opacity: 1; } 12.5%, 37.5% { opacity: 0; } }
+@keyframes hello-up { 0%, 25%, 100% { opacity: 0; } 12.5% { opacity: 1; } }
+@keyframes hello-down { 0%, 50%, 100% { opacity: 0; } 37.5% { opacity: 1; } }
+:root[data-theme="dark"] { --launch-edge: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --launch-edge: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)); } }
 /* The geometry of favicon.svg, in parts of its 1024 units. Boxes, not one drawing: the moving ones are then layers of
    their own, which go on while the page's thread is busy starting the app. */
 #launch .mark { position: relative; width: 96px; height: 96px; border-radius: calc(229 / 1024 * 96px); background: linear-gradient(#3d63e0, #22389a); }
@@ -33,6 +70,7 @@
 @media (max-height: 460px) {
   #launch:has(.ways > *) { overflow: auto; justify-content: safe center; }
   #launch .help { position: static; }
+  #launch .who { display: none; }
   #launch:not(:has(.ways > *)) .help { display: none; }
 }
 #launch i { position: absolute; display: block; }
@@ -56,7 +94,7 @@
 .launch-go #launch .tile { animation: launch-first 1.5s 0.3s ease-in-out infinite backwards; }
 .launch-go #launch .tile:nth-child(3) { animation-name: launch-second; }
 .launch-go #launch .tile:nth-child(4) { animation-name: launch-third; }
-.launch-still #launch .tile { animation: none; }
+.launch-still #launch .tile, .launch-still #launch .who > img { animation: none; }
 @keyframes launch-first { 0%, 10%, 100% { opacity: 1; } 33.33%, 76.67% { opacity: 0.36; } }
 @keyframes launch-second { 0%, 10%, 66.67%, 100% { opacity: 0.36; } 33.33%, 43.33% { opacity: 1; } }
 @keyframes launch-third { 0%, 43.33%, 100% { opacity: 0.36; } 66.67%, 76.67% { opacity: 1; } }

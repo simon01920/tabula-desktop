@@ -1,9 +1,11 @@
 import { preloadCode } from "$app/navigation";
+import { asset } from "$app/paths";
 import type { CommandError } from "../bindings/CommandError";
 import type { ErrorCode } from "../bindings/ErrorCode";
 import { absences, absenceSettingsForm, exams, lessonForm, library, reminderStatus, reopenStore, taskForm, tasks, timetableForm, timetableWeek, today } from "../commands";
 import { errorKey } from "../i18n/core";
 import { langOf, t } from "../i18n/index.svelte";
+import { filesOf, states } from "../ui/characters";
 import { gradedExams, missedLessons } from "../views/asks";
 import { lessonIdOf } from "../views/logic";
 import { motionNow } from "./motion.svelte";
@@ -17,12 +19,20 @@ declare global {
   }
 }
 
+/** The characters of the empty states, decoded and kept, so that each is there in the same frame as its text. */
+const drawn = [...new Set(Object.values(states).flatMap(({ character, pose }) => filesOf(`${character}-${pose}` as Parameters<typeof filesOf>[0])))].map((file) => {
+  const image = new Image();
+  image.src = asset(`characters/${file}.webp` as Parameters<typeof asset>[0]);
+  return image;
+});
+
 /** What the first view shows, and its font. Theme, language and icons need no loading. */
 const first: Step[] = [
   { run: today },
   { run: () => timetableWeek() },
   { run: library },
   { run: () => document.fonts.load('1em "Inter Tabula"').catch(() => {}) },
+  { run: () => Promise.all(drawn.map((image) => image.decode().catch(() => {}))) },
 ];
 
 /** What the other views ask when they open; kept.ts holds the answers. */

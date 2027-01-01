@@ -1409,6 +1409,43 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   console.log("ok empty");
 });
 
+// The characters (ui/Character.svelte): shown, loaded, in their place at once; and still when nothing should move.
+withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visit }) => {
+  const features = (scheme, less) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }, ...(less ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [])] });
+  const seen = () => js(`(() => { const i = document.querySelector("main .character img"); return i && [i.getAttribute("src"), i.complete && i.naturalWidth > 0, i.width, i.height, i.alt]; })()`);
+  const moving = () => js(`document.querySelector("main .character").getAnimations({ subtree: true }).length`);
+  const visible = () => js(`[...document.querySelectorAll("main .character img")].map((i) => getComputedStyle(i).opacity).join()`);
+  for (const scheme of ["light", "dark"]) {
+    await features(scheme);
+    await visit("/");
+    assert.deepEqual(await seen(), ["/characters/fox-hello.webp", true, 120, 120, ""], `${scheme}: first start`);
+    assert.equal(await moving(), 4, "the greeting is a loop of drawings");
+    await shot(`character-today-${scheme}`);
+    await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" })`);
+    await click(nav("/tasks"));
+    await sleep(900);
+    assert.deepEqual(await seen(), ["/characters/tile-joy.webp", true, 92, 120, ""], `${scheme}: nothing to do`);
+    assert.deepEqual(await js("shifts"), [], `${scheme}: no layout shift`);
+    await shot(`character-tasks-${scheme}`);
+  }
+  await features("light", true);
+  await visit("/");
+  assert.deepEqual([await moving(), await visible()], [0, "1,0,0,0"], "the system asks for less motion");
+  await features("light");
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  assert.deepEqual([await moving(), await visible()], [0, "1,0,0,0"], "Animations: None");
+  // The picture is there in the first frame that has the words.
+  assert.equal(await js(`(async () => {
+    document.querySelector('nav a[href="/tasks"]').click();
+    let image;
+    do await new Promise((done) => requestAnimationFrame(done)); while (!document.querySelector("main .empty p"));
+    image = document.querySelector("main .empty .character img");
+    return !!image && image.complete && image.naturalWidth > 0;
+  })()`), true, "no frame with the words alone");
+  console.log("ok characters");
+});
+
 for (const [key, runs] of checks) await startApp(JSON.parse(key)[0], runs);
 
 /** Into the tray and back, and an undo that fails. */
