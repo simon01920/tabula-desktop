@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { NodeSelection } from "@tiptap/pm/state";
 import * as Y from "yjs";
 
-const { captionOf, embedOf } = await import("../src/lib/editor/embed.ts");
+const { captionOf, clickedAddress, embedOf } = await import("../src/lib/editor/embed.ts");
 const { createEditor } = await import("../src/lib/editor/editor.ts");
 const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
 const { encode } = await import("./fixtures.ts");
@@ -46,4 +46,22 @@ test("a selected website opens with Enter, a broken one does nothing, and the bl
   }
   assert.deepEqual([opened, editor.getJSON()], [["https://example.org/a"], before]);
   editor.destroy();
+});
+
+test("a link in the text opens with Ctrl and a click, on a Mac with Cmd; a plain click leaves the caret to the student", () => {
+  const holder = document.body.appendChild(document.createElement("div"));
+  holder.innerHTML = '<p><a href="https://example.org/a"><strong>good</strong></a> <a class="link" href="/tasks">own</a> <a href="javascript:alert(1)">bad</a> <a href="https://bank.example@evil.example/">dressed up</a> text</p>';
+  const at = (target: Element, more: MouseEventInit, isMac = false, kind = "click") => {
+    let address: string | null = null;
+    target.addEventListener(kind, (event) => (address = clickedAddress(event as MouseEvent, isMac)), { once: true });
+    target.dispatchEvent(new window.MouseEvent(kind, { bubbles: true, cancelable: true, ...more }));
+    return address;
+  };
+  const [good, own, bad, dressed] = holder.querySelectorAll("a");
+  const inside = good.firstElementChild!;
+  assert.deepEqual([at(inside, { ctrlKey: true }), at(inside, {}), at(inside, { shiftKey: true }), at(inside, { ctrlKey: true, button: 1 }, false, "auxclick")], ["https://example.org/a", null, null, null]);
+  assert.deepEqual([at(inside, { metaKey: true }, true), at(inside, { ctrlKey: true }, true)], ["https://example.org/a", null]);
+  assert.deepEqual([at(own, { ctrlKey: true }), at(bad, { ctrlKey: true }), at(holder, { ctrlKey: true })], [null, null, null]);
+  assert.equal(at(dressed, { ctrlKey: true }), "https://evil.example/", "without the name that hides the site");
+  holder.remove();
 });

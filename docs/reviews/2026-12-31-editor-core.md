@@ -279,3 +279,52 @@ $effect(() => { if (!updates.isLeaving) freezeNotes(false); });
 | App | 2 of 4 starts; one of them ended early by a mistake in my script. Both closed normally |
 
 Not checked: a browser really opening, tray Quit, macOS, screen readers, real input methods, captions with a real picture. Not repeated: typing and paste measurements, licence and secret gates, the full render check.
+
+---
+
+# Re-review 3: the updater connected, quitting in one way
+
+Date: 2027-01-01. Same reviewer. Reviewed: the merge 93e9a11 and the 14 uncommitted files on top of it, from the code alone; there was no report.
+
+## Verdict: PASS
+
+**The lead may commit this and merge `feature/notes` into `feature/shell`.** Nothing of the round is half done. What is listed under "Left open" can follow. `feature/shell` has only gained two commits of documents since.
+
+## What was asked
+
+| Point | Result |
+|---|---|
+| The merge | **complete.** Install step, typing lock and both quit paths are there; no conflict marks; the line in `copyOf` that R8 needed is gone, because `drafts.ts` does it |
+| The hook | **as described.** `Quit.svelte` registers `beforeUpdate`. It waits 60 ms, settles, freezes only if the update is still on its way, and settles again. `isLeaving` only lets go |
+| The text-loss trap | **closed**, seen in the app with an update waiting and a word being composed while the window was closed: first the word was written, then the note stood still, then the page said "ready". The app ended by itself |
+| A failed batch | **no "ready".** In the app the question "Save what you were writing?" came. After "Keep editing" the note was open, with the caret and the focus where they were |
+| Quit and update together | each holds the notes under its own name, and neither lets go for the other |
+| One way out | **closed.** The closed window and Quit in the tray both go through `leave` (`lib.rs`): a waiting update first, whose preparation asks the notes, else the open notes, else the end. The decision has a test; the tray's click itself was read, not tried |
+| N1 | **closed.** The tests wait for answers; 300 runs, twelve at a time, without a failure |
+| N2 | **closed.** No name or password, and one plain mail address only. `safeLink` also takes the name out when an address is pasted or typed |
+| N4 | **closed.** In the app: a plain click sets the caret, Ctrl+click opens, Ctrl+Shift+K and "Open" is the way by keyboard; the focus goes back to the text. The app stays on its page |
+
+**The tests can fail.** I broke the hook in six ways (freeze first, no wait, freeze although given up, never freeze, count a note twice, one holder frees the other); `leaving.test.ts` noticed all six. It uses the updater's own `Preparation`, `Hold` and `drafts`, not imitations.
+
+## Left open, none of it in the way
+
+| # | What |
+|---|---|
+| L1 | Links in a note that is shown to read only (from a newer app, damaged, deleted) are plain text and cannot be opened: `reader.ts`, `MARKS.link` is a `span` |
+| L2 | `SHORTCUTS.md` §4 does not name Ctrl+click and the "Open" in the link form |
+| L3 | N3: the updater still opens its own addresses through `explorer.exe` (`updates/system.rs`) |
+| L4 | N5: the owner should open one link or card once; no test copy lets a browser come up |
+| L5 | The owner should quit once from the tray with a note open |
+
+## Evidence
+
+| Run | Result |
+|---|---|
+| All four gates, whole workspace | passed: secrets, frontend 156 of 156, licences, Rust 560 passed and 12 ignored |
+| Full render check, once, after a new build | passed, no copy killed |
+| Kill check | 60 kills, 55 while something was being sent; 14 homework blocks, 14 tasks; nothing lost or doubled |
+| App, besides the render check | 1 of 4 starts, closed by itself |
+
+Nothing of the implementer's is still running: no shell, build or test copy from this worktree. The owner's try-out copy and the tests of another worktree run, and I left them alone.
+
+Not checked: macOS, screen readers, a real input method, a browser really opening, a click on the tray, a real installation.

@@ -2,7 +2,9 @@
   import { answerQuit } from "../commands";
   import { langOf, t } from "../i18n/index.svelte";
   import Button from "../ui/Button.svelte";
-  import { Leaving } from "./leaving.ts";
+  import { register } from "../updates/drafts";
+  import { updates } from "../updates/updates.svelte";
+  import { beforeUpdate, freezeNotes, Leaving } from "./leaving.ts";
 
   /** Asks when something cannot be stored; the rest is in leaving.ts. Not drawn: as Unsaved.svelte. */
   let node = $state<HTMLDialogElement>();
@@ -19,6 +21,11 @@
     leaving.stay();
   }
   const asked = () => void leaving.begin();
+  // Here because it lives as long as the app. The updater asks the notes, and lets go of them when nothing is installed after all.
+  $effect(() => register(beforeUpdate(() => updates.isLeaving)));
+  $effect(() => {
+    if (!updates.isLeaving) freezeNotes("update", false);
+  });
   $effect(() => {
     addEventListener("quit-asked", asked);
     return () => removeEventListener("quit-asked", asked);

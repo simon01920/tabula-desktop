@@ -14158,6 +14158,37 @@
       "zh-Hans"
     ]
   },
+  "editor.link.open": {
+    "en": "Open",
+    "sk": "Otvoriť",
+    "cs": "Open",
+    "de": "Open",
+    "fr": "Open",
+    "hu": "Open",
+    "ja": "Open",
+    "pl": "Open",
+    "ro": "Open",
+    "sr": "Open",
+    "sr-Latn": "Open",
+    "uk": "Open",
+    "zh-Hans": "Open",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.paste.large": {
     "en": "This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts.",
     "sk": "Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Zostalo to v schránke, takže to môžeš vložiť po menších častiach.",

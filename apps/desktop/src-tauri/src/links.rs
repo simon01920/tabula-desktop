@@ -6,16 +6,25 @@ use tauri::Url;
 /// As the longest address that a note can hold.
 const LONGEST: usize = 4_096;
 
-/// The address as it may be opened: a website over `https:`, or a mail address.
+/// The address as it may be opened: a website over `https:` without a name or password in it, which could pass for the
+/// site ("https://bank.example@evil.example"), or one mail address and nothing for the mail program to fill in or attach.
 pub fn checked(address: &str) -> Option<Url> {
     if address.encode_utf16().count() > LONGEST {
         return None;
     }
     let url = Url::parse(address).ok()?;
     let has_host = url.host_str().is_some_and(|host| !host.is_empty());
+    let has_name = !url.username().is_empty() || url.password().is_some();
     let is_good = match url.scheme() {
-        "https" => has_host,
-        "mailto" => !url.path().is_empty(),
+        "https" => has_host && !has_name,
+        "mailto" => {
+            let is_one = url.path().split_once('@').is_some_and(|(name, host)| {
+                let is_plain =
+                    |part: &str| !part.is_empty() && !part.contains(['@', ',', ';', '%']);
+                is_plain(name) && is_plain(host)
+            });
+            is_one && url.query().is_none() && url.fragment().is_none()
+        }
         _ => false,
     };
     is_good.then_some(url)
@@ -65,6 +74,15 @@ mod tests {
             "blob:https://example.org/1",
             "https://",
             "mailto:",
+            "mailto:a@example.org?subject=x",
+            "mailto:a@example.org?attach=C:/Users/x/secret.txt",
+            "mailto:a@example.org?bcc=b@example.org&body=x",
+            "mailto:a@example.org,b@example.org",
+            "mailto:a%0Abcc:b@example.org",
+            "mailto:?to=a@example.org",
+            "https://bank.example@evil.example/",
+            "https://name:word@example.org/",
+            "https://:word@example.org/",
             "-a Calculator",
             "example.org",
             "",

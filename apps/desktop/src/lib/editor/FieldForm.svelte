@@ -6,6 +6,7 @@
   import { apply, place, run } from "./actions.ts";
   import At from "./At.svelte";
   import type { Ask, Note } from "./note.svelte.ts";
+  import { openAddress } from "./open.ts";
   import { safeLink } from "./paste.ts";
   import { LONGEST, mathOptions } from "./schema.ts";
 
@@ -44,6 +45,12 @@
     const node = editor.schema.nodes[isInline ? "inlineMath" : "blockMath"].create({ latex });
     apply(editor, isInline ? (_, tr) => !!tr.replaceSelectionWith(node, false) : place(node));
   }
+  /** The keyboard's way to Ctrl+click. */
+  function follow() {
+    const href = safeLink(first);
+    close();
+    if (href) void openAddress(href);
+  }
   function unlink() {
     close();
     run(editor, (chain) => chain.extendMarkRange("link").unsetLink());
@@ -70,7 +77,7 @@
     {/if}
     {#if problem}<p id="{id}-problem" role="alert" lang={langOf(problem)}>{t(problem)}</p>{/if}
     <div class="row">
-      {#if ask.kind === "link" && first}<Button kind="quiet" lang={langOf("editor.link.remove")} onclick={unlink}>{t("editor.link.remove")}</Button>{/if}
+      {#if ask.kind === "link" && first}<Button kind="quiet" lang={langOf("editor.link.remove")} onclick={unlink}>{t("editor.link.remove")}</Button><Button kind="quiet" lang={langOf("editor.link.open")} onclick={follow}>{t("editor.link.open")}</Button>{/if}
       {#if ask.kind === "formula" && ask.at === undefined}<label class="inline"><input type="checkbox" bind:checked={isInline} /><span lang={langOf("editor.formula.inline")}>{t("editor.formula.inline")}</span></label>{/if}
       <span class="grow"></span>
       <Button kind="primary" type="submit" lang={langOf("edit.save")}>{t("edit.save")}</Button>

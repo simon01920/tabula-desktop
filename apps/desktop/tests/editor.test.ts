@@ -575,7 +575,7 @@ test("while the app is leaving nothing changes the note; then it goes on with th
   select(editor, "one", "two");
   type(editor, "");
   const [selection, before] = [editor.state.selection.toJSON(), editor.getJSON()];
-  freezeNotes(true);
+  freezeNotes("update", true);
   const other = new Y.Doc();
   Y.applyUpdate(other, Y.encodeStateAsUpdate(session.doc));
   other.getXmlFragment(FIELD).push([new Y.XmlElement("paragraph")]);
@@ -604,7 +604,7 @@ test("while the app is leaving nothing changes the note; then it goes on with th
     assert.deepEqual([editor.getJSON(), editor.state.selection.toJSON()], [before, selection], name);
   }
   assert.deepEqual([editor.isEditable, states, session.state], [false, [], "saved"]);
-  freezeNotes(false);
+  freezeNotes("update", false);
   assert.deepEqual([editor.isEditable, editor.state.selection.toJSON()], [true, selection]);
   assert.equal(texts(editor).length, 4, "what another device wrote comes in afterwards");
   editor.commands.setTextSelection(4);
@@ -613,11 +613,11 @@ test("while the app is leaving nothing changes the note; then it goes on with th
   done();
   editor.destroy();
   // A note that is opened meanwhile is frozen from the start.
-  freezeNotes(true);
+  freezeNotes("update", true);
   const late = await open(doc(p("one")));
   const end = guard(guarded(late.editor, late.session));
   assert.equal(late.editor.isEditable, false);
-  freezeNotes(false);
+  freezeNotes("update", false);
   assert.equal(late.editor.isEditable, true);
   end();
   late.editor.destroy();

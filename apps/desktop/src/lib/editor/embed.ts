@@ -30,3 +30,9 @@ export function embedOf({ url, title }: Record<string, unknown>): Embed | undefi
 }
 /** One line under a picture. */
 export const captionOf = (value: unknown) => (typeof value === "string" ? cut(value, 500).replace(/\s*[\r\n]+\s*/g, " ").trim() : "");
+
+/** The address of the link in the text that was clicked to open it: with Ctrl, or Cmd on a Mac. A plain click puts the caret there. */
+export function clickedAddress(event: MouseEvent, isMac: boolean): string | null {
+  const link = event.type === "click" && event.button === 0 && (isMac ? event.metaKey : event.ctrlKey) ? (event.target as Element).closest("a[href]:not(.link)") : null;
+  return link && safeLink(link.getAttribute("href"));
+}

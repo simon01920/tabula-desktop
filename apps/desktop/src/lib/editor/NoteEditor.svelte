@@ -6,6 +6,7 @@
   import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
   import { deleteTask } from "../commands";
+  import { clickedAddress } from "./embed.ts";
   import { openAddress } from "./open.ts";
   import { whyNot } from "./actions.ts";
   import BlockMenu from "./BlockMenu.svelte";
@@ -109,8 +110,10 @@
     const at = event.button === 2 ? editor.view.posAtCoords({ left: event.clientX, top: event.clientY }) : null;
     handle?.open(at?.pos ?? editor.state.selection.from);
   }
-  /** A link is opened by a command of the app, which does not exist yet; the web view must not go there itself. */
+  /** A link is opened by a command of the app; the web view must not go there itself. */
   function guard(event: MouseEvent) {
+    const address = clickedAddress(event, /Mac/.test(navigator.userAgent));
+    if (address) void openAddress(address);
     if ((event.target as Element).closest("a[href]:not(.link)")) event.preventDefault();
   }
 </script>

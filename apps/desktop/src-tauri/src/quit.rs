@@ -113,29 +113,45 @@ impl Quit {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
+    use std::sync::{Arc, mpsc};
     use std::thread;
 
     use super::*;
 
+    /// Longer than any test waits: only the answers count. The other limit is for a page that never answers.
+    const LONG: Duration = Duration::from_secs(600);
+    const SHORT: Duration = Duration::from_millis(50);
+
+    /// The first answer is there before anybody waits for it, the others come once the student sees the window or after a
+    /// moment; the result does not depend on when.
     fn run(deaf: Duration, answers: &[QuitAnswer]) -> (bool, usize) {
         let quit = Arc::new(Quit::default());
         assert!(quit.begin() && !quit.begin(), "asked once");
+        if let Some(first) = answers.first() {
+            quit.answer(*first);
+        }
+        let answers = answers.get(1..).unwrap_or_default().to_vec();
         let page = quit.clone();
-        let answers = answers.to_vec();
+        let (seen, sees) = mpsc::channel();
         let page = thread::spawn(move || {
             for answer in answers {
+                if answer != QuitAnswer::Asking {
+                    // Nothing, when the window is not shown for this one.
+                    let _ = sees.recv_timeout(SHORT);
+                }
                 page.answer(answer);
-                thread::sleep(Duration::from_millis(30));
             }
         });
         let mut shown = 0;
-        let quits = quit.wait(deaf, || shown += 1);
+        let quits = quit.wait(deaf, || {
+            shown += 1;
+            let _ = seen.send(());
+        });
         page.join().expect("page");
         if !quits {
             assert!(quit.begin(), "after staying it can be asked again");
             quit.answer(QuitAnswer::Quit);
-            assert!(quit.wait(deaf, || ()), "and is waited for again");
+            assert!(quit.wait(LONG, || ()), "and is waited for again");
         }
         (quits, shown)
     }
@@ -143,13 +159,12 @@ mod tests {
     #[test]
     fn it_quits_when_all_is_stored_or_nobody_hears() {
         use QuitAnswer::{Asking, Heard, Quit, Stay};
-        let long = Duration::from_secs(60);
-        assert_eq!(run(long, &[Heard, Quit]), (true, 0));
-        assert_eq!(run(Duration::from_millis(20), &[]), (true, 0), "deaf");
-        // Heard once, it may take longer than that.
-        assert_eq!(run(Duration::from_millis(10), &[Heard, Stay]), (false, 0));
-        assert_eq!(run(long, &[Heard, Asking, Stay]), (false, 1));
-        assert_eq!(run(long, &[Heard, Asking, Heard, Asking, Quit]), (true, 1));
+        assert_eq!(run(LONG, &[Heard, Quit]), (true, 0));
+        assert_eq!(run(SHORT, &[]), (true, 0), "deaf");
+        // Heard once, it may take longer than the page has to hear.
+        assert_eq!(run(Duration::ZERO, &[Heard, Stay]), (false, 0));
+        assert_eq!(run(LONG, &[Asking, Stay]), (false, 1));
+        assert_eq!(run(LONG, &[Asking, Heard, Asking, Quit]), (true, 1));
     }
 
     #[test]
@@ -173,25 +188,23 @@ mod tests {
     /// The page of the first question is gone; that of the second answers, or nobody does.
     #[test]
     fn a_second_question_starts_anew_with_one_that_waits() {
-        for (answers, shown) in [(vec![QuitAnswer::Asking, QuitAnswer::Quit], 2), (vec![], 1)] {
+        for (deaf, answers) in [(LONG, true), (SHORT, false)] {
             let quit = Arc::new(Quit::default());
             assert!(quit.begin());
-            let app = quit.clone();
-            let first = thread::spawn(move || {
-                let mut shown = 0;
-                let quits = app.wait(Duration::from_millis(300), || shown += 1);
-                (quits, shown)
-            });
-            thread::sleep(Duration::from_millis(30));
             quit.answer(QuitAnswer::Asking);
-            thread::sleep(Duration::from_millis(30));
+            let app = quit.clone();
+            let (seen, sees) = mpsc::channel();
+            let first = thread::spawn(move || app.wait(deaf, || seen.send(()).expect("test")));
+            sees.recv().expect("shown for the first question");
             assert!(quit.begin());
             assert!(!quit.wait(DEAF, || ()), "one waits already");
-            for answer in answers {
-                quit.answer(answer);
-                thread::sleep(Duration::from_millis(30));
+            if answers {
+                quit.answer(QuitAnswer::Asking);
+                sees.recv().expect("shown for the second one too");
+                quit.answer(QuitAnswer::Quit);
             }
-            assert_eq!(first.join().expect("waits"), (true, shown));
+            assert!(first.join().expect("waits"));
+            assert!(sees.recv().is_err(), "and not again");
         }
     }
 }

@@ -8,6 +8,7 @@ export function safeLink(href: string | null | undefined): string | null {
   if (!href || href.length > LONGEST) return null;
   try {
     const url = new URL(href.trim());
+    if (url.protocol === "https:") [url.username, url.password] = ["", ""]; // "https://bank.example@evil.example" is evil.example
     return (url.protocol === "https:" && url.hostname) || url.protocol === "mailto:" ? (url.href.length > LONGEST ? null : url.href) : null;
   } catch {
     return null;

@@ -178,7 +178,6 @@
       if (node instanceof HTMLSelectElement) (copies[index] as HTMLSelectElement).selectedIndex = node.selectedIndex; // not copied
     }
     for (const node of copy.querySelectorAll("dialog")) node.remove();
-    for (const form of copy.querySelectorAll("form")) delete form.dataset.draft; // the updater would count it (updates/drafts.ts)
     return [copy, () => scrolled.forEach(([node, left, top]) => node.scrollTo({ left, top, behavior: "instant" }))] as const;
   }
   // No motion from now on also ends the one that runs.

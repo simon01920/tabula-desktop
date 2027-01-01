@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-622 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+623 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 206 texts of the note editor show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 617 show the English text |
+| cs | proposed, awaiting the owner's review; the 207 texts of the note editor show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -480,6 +480,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link | Odstrániť odkaz |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. | Odkaz môže viesť len na zabezpečenú webovú adresu (https) alebo e-mail. |
 | `editor.link.long` | This address is too long to be stored. | Táto adresa je príliš dlhá na uloženie. |
+| `editor.link.open` | Open | Otvoriť |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. | Toto je na jedno vloženie priveľa: najviac 20 000 riadkov alebo 6 MB. Zostalo to v schránke, takže to môžeš vložiť po menších častiach. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. | Táto tabuľka je na jedno vloženie priveľká: najviac 5 000 buniek. Zostala v schránke, takže môžeš skopírovať jej časť. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. | Jedna časť je na vloženie priveľká alebo tu nemôže byť. Zostalo to v schránke. |
@@ -1517,6 +1518,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -2139,6 +2141,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -2761,6 +2764,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -3383,6 +3387,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -4005,6 +4010,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -4627,6 +4633,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -5249,6 +5256,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -5871,6 +5879,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -6493,6 +6502,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -7115,6 +7125,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |
@@ -7335,6 +7346,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.link.remove` | Remove link |
 | `editor.link.wrong` | Only secure web addresses (https) and email addresses can be linked. |
 | `editor.link.long` | This address is too long to be stored. |
+| `editor.link.open` | Open |
 | `editor.paste.large` | This is too much to paste at once: at most 20,000 lines or 6 MB. It is still on the clipboard, so you can paste it in smaller parts. |
 | `editor.paste.table` | This table is too large to paste at once: at most 5,000 cells. It is still on the clipboard, so you can copy a part of it. |
 | `editor.paste.block` | One part of this is too large to paste, or cannot stand here. It is still on the clipboard. |

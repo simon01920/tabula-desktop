@@ -1,7 +1,5 @@
-// What is asked of the open notes before the app ends: by Quit.svelte, and by the updater (UPDATES.md §5.3). It imports nothing, and nothing
-// of the updates is imported here. Whoever wires the updater calls `settleNotes` when the preparation begins and waits for it before
-// `drafts()` is asked, and `freezeNotes` whenever `updates.isLeaving` changes: it also sends what was typed since. A note that is not stored
-// reports itself: its form has `data-draft` (updates/drafts.ts).
+// What is asked of the open notes before the app ends: by Quit.svelte when the student quits, and by the updater before an installation
+// (UPDATES.md §5.3, `beforeUpdate`). A note that is not stored reports itself: its form has `data-draft` (updates/drafts.ts).
 
 export type OpenNote = {
   /** Ends a running composition, closes the batch and waits until all is acknowledged. False: something is not stored. */
@@ -11,20 +9,38 @@ export type OpenNote = {
   readonly page: { title: string };
 };
 const open = new Set<OpenNote>();
-let isFrozen = false;
+/** Who holds the notes still. Quitting and an update can overlap, and neither lets go for the other. */
+type Holder = "quit" | "update";
+const holders = new Set<Holder>();
 
 /** For as long as the note is open. Returns the function that ends it. */
 export function guard(note: OpenNote): () => void {
   open.add(note);
-  if (isFrozen) note.freeze(true);
+  if (holders.size) note.freeze(true);
   return () => void open.delete(note);
 }
 export const settleNotes = async (): Promise<boolean> => (await Promise.all([...open].map((note) => note.settle()))).every(Boolean);
-export function freezeNotes(isLeaving: boolean) {
-  if (isLeaving === isFrozen) return;
-  isFrozen = isLeaving;
-  for (const note of open) note.freeze(isLeaving);
+export function freezeNotes(holder: Holder, isHeld: boolean) {
+  const wasFrozen = holders.size > 0;
+  if (isHeld) holders.add(holder);
+  else holders.delete(holder);
+  if (wasFrozen !== holders.size > 0) for (const note of open) note.freeze(!wasFrozen);
 }
+/**
+ * For `register` of updates/drafts.ts. The updater has taken the page out of the student's hands and left the field, but the last word of an
+ * input method reaches the document only about 20 ms after that: freezing at once would throw it away and still call the note stored.
+ */
+export const beforeUpdate = (isLeaving: () => boolean) => ({
+  async settle() {
+    await new Promise((later) => setTimeout(later, 60));
+    // Late, or given up meanwhile: then nobody would let the notes go again.
+    if (!(await settleNotes()) || !isLeaving()) return;
+    freezeNotes("update", true);
+    await settleNotes();
+  },
+  /** Its form says so already; twice would be two notes. */
+  isUnsaved: () => false,
+});
 /** Only after `settleNotes` was false: the titles of the notes that are open, to say which. */
 export const openTitles = () => [...open].map((note) => note.page.title);
 
@@ -55,18 +71,18 @@ export class Leaving {
     const isStored = await this.#settled();
     if (mine !== this.#round) return;
     if (isStored) {
-      freezeNotes(true); // typing ends: nothing may be written between the last answer and the end
+      freezeNotes("quit", true); // typing ends: nothing may be written between the last answer and the end
       const isAll = await this.#settled();
       if (mine !== this.#round) return;
       if (isAll) return void this.#ways.answer("quit");
-      freezeNotes(false);
+      freezeNotes("quit", false);
     }
     this.#ways.answer("asking");
     this.#ways.ask(openTitles());
   }
   stay() {
     this.#round++;
-    freezeNotes(false);
+    freezeNotes("quit", false);
     this.#ways.answer("stay");
   }
 }
