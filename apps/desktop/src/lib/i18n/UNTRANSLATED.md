@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-623 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+624 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 207 texts of the note editor show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 618 show the English text |
+| cs | proposed, awaiting the owner's review; the 207 texts of the note editor and 1 other show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -661,6 +661,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing | Kresba |
 | `editor.block.lessonChip` | Lesson | Hodina |
 | `editor.block.pageChip` | Page link | Odkaz na stránku |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. | Súbor „%@“ ste zmenili v inom programe a novú verziu ste si neponechali. Ak túto stránku natrvalo odstránite, odstránia sa aj vaše zmeny. |
 
 ## cs (awaiting review)
 
@@ -1702,6 +1703,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## fr (untranslated)
 
@@ -2325,6 +2327,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## hu (untranslated)
 
@@ -2948,6 +2951,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## ja (untranslated)
 
@@ -3571,6 +3575,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## pl (untranslated)
 
@@ -4194,6 +4199,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## ro (untranslated)
 
@@ -4817,6 +4823,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## sr (untranslated)
 
@@ -5440,6 +5447,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## sr-Latn (untranslated)
 
@@ -6063,6 +6071,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## uk (untranslated)
 
@@ -6686,6 +6695,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## zh-Hans (untranslated)
 
@@ -7309,6 +7319,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## sk (untranslated)
 
@@ -7530,3 +7541,4 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |

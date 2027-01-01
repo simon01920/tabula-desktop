@@ -13,11 +13,12 @@ use ts_rs::TS;
 use super::edits::{EditAnswer, Saved, counts, create_task_in_note, history_after, number};
 use super::forms::{TaskInput, new_id};
 use super::{CommandError, ErrorCode};
+use crate::state::files::{ChangedFile, PurgeStop};
 use crate::state::notes::{
     BlockError, MAX_OPERATIONS, NewPage, NoteRefusal, Notebook, NotebookEdit, Opened, Page,
     PageError, ReadOnly, Refused, Written, word_id,
 };
-use crate::state::{AppState, ChangeError, Step};
+use crate::state::{AppState, ChangeError, Changed, Step};
 
 /// "Recent" shows this many.
 const RECENT: usize = 50;
@@ -139,6 +140,16 @@ types! {
     /// "Recently deleted", the newest first. Each goes for good after 30 days.
     struct DeletedPageList { pages: Vec<DeletedPage> }
 
+    /// A file that was changed in another program and not kept as a new version.
+    struct ChangedFileView {
+        page_id: String,
+        /// For `showFile`, `keepNewVersion` and `discardNewVersion`.
+        id: String,
+        file_name: String,
+        /// Names exactly this change, for `purgePage`. `null`: the other program holds the file, so it has to be closed first.
+        change: Option<String>,
+    }
+
     struct RecoveredText {
         number: i64,
         /// The kind of block it was in, for example `paragraph` or `homeworkBlock`.
@@ -243,6 +254,20 @@ codes! {
 pub enum PageAnswer {
     Saved(Saved),
     Refused { reason: PageRefusal },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum PurgeAnswer {
+    /// The page, its subpages and the confirmed changes are gone.
+    Saved(Saved),
+    Refused {
+        reason: PageRefusal,
+    },
+    /// Nothing has changed. These files were changed and are not all confirmed, or were saved again since: ask (anew).
+    Unconfirmed {
+        files: Vec<ChangedFileView>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
@@ -358,7 +383,15 @@ fn run(
 }
 
 fn run_step(state: &AppState, step: Step<'_>, id: Uuid) -> Result<PageAnswer, CommandError> {
-    match state.change(step) {
+    page_answer(state, state.change(step), id)
+}
+
+fn page_answer(
+    state: &AppState,
+    done: Result<Changed, ChangeError>,
+    id: Uuid,
+) -> Result<PageAnswer, CommandError> {
+    match done {
         Ok(done) => Ok(PageAnswer::Saved(Saved {
             id: id.to_string(),
             changed: counts(&done.changed),
@@ -370,7 +403,7 @@ fn run_step(state: &AppState, step: Step<'_>, id: Uuid) -> Result<PageAnswer, Co
         }),
         Err(ChangeError::Failed(error)) => Err(error),
         // Only steps of the planner and of notes answer like this.
-        Err(ChangeError::Refused(_) | ChangeError::Note(_)) => {
+        Err(ChangeError::Refused(_) | ChangeError::Note(_) | ChangeError::File(_)) => {
             let message = "The change was not saved.";
             Err(CommandError::new(ErrorCode::StorageUnavailable, message))
         }
@@ -551,9 +584,39 @@ pub fn restore_page(state: &AppState, id: &str) -> Result<PageAnswer, CommandErr
     run(state, "page.restore", id, &|edit| edit.restore_page(id))
 }
 
-pub fn purge_page(state: &AppState, id: &str) -> Result<PageAnswer, CommandError> {
+pub fn purge_page(
+    state: &AppState,
+    id: &str,
+    confirmed: &[String],
+) -> Result<PurgeAnswer, CommandError> {
     let id = parse(id)?;
-    run_step(state, Step::Purge(id), id)
+    let purged = match state.purge(id, confirmed) {
+        Ok(done) => Ok(done),
+        Err(PurgeStop::Failed(error)) => Err(error),
+        Err(PurgeStop::Unconfirmed(files)) => {
+            return Ok(PurgeAnswer::Unconfirmed {
+                files: files.iter().map(changed_view).collect(),
+            });
+        }
+    };
+    Ok(match page_answer(state, purged, id)? {
+        PageAnswer::Saved(saved) => PurgeAnswer::Saved(saved),
+        PageAnswer::Refused { reason } => PurgeAnswer::Refused { reason },
+    })
+}
+
+fn changed_view(file: &ChangedFile) -> ChangedFileView {
+    ChangedFileView {
+        page_id: file.page.to_string(),
+        id: file.id.to_string(),
+        file_name: file.copy.name.clone(),
+        change: file.change(),
+    }
+}
+
+pub fn changed_files(state: &AppState, id: &str) -> Result<Vec<ChangedFileView>, CommandError> {
+    let files = state.changed_files(parse(id)?)?;
+    Ok(files.iter().map(changed_view).collect())
 }
 
 fn content(note: &Note) -> NoteContent {

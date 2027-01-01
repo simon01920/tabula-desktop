@@ -29,6 +29,7 @@ pub fn word_id(word: &str, language: &str) -> Option<Uuid> {
     Some(tabula_store::word_id(&normal_word(word)?, language))
 }
 
+use super::files::PurgeStop;
 use super::{AppState, Records, Step, lock, log, save_error, store_error};
 use crate::commands::{CommandError, ErrorCode, new_id};
 
@@ -339,7 +340,7 @@ fn whole(stored: &StoredNote, replica: Option<Replica>, device: &str) -> Reading
 }
 
 impl AppState {
-    fn reader(&self) -> Result<(Reader, String), CommandError> {
+    pub(super) fn reader(&self) -> Result<(Reader, String), CommandError> {
         self.data()?;
         let store = self.store();
         let store = store.as_ref().ok_or(StoreError::Missing);
@@ -440,7 +441,7 @@ impl AppState {
 
     /// The only way to the functions of the store that write notes. Those that also change a record are steps of
     /// [`AppState::change`].
-    fn write_note<T>(
+    pub(super) fn write_note<T>(
         &self,
         write: impl FnOnce(&mut Store) -> Result<T, StoreError>,
     ) -> Result<T, Unwritten> {
@@ -744,27 +745,40 @@ impl AppState {
         found.iter().map(|backup| backup.created_at_ms).collect()
     }
 
-    /// Deletes for good what has been in "Recently deleted" long enough.
-    pub(super) fn empty_trash(&self) -> Result<(), StoreError> {
+    /// Deletes for good what has been in "Recently deleted" long enough, each page together with the subpages that were
+    /// deleted with it or not at all. Gives the pages that were passed over because a file of them was changed in another
+    /// program and not kept.
+    pub(super) fn empty_trash(&self) -> Result<Vec<Uuid>, StoreError> {
         let has_some = |data: Records| data.notebook().deleted_pages().next().is_some();
         if !self.data().is_ok_and(has_some) {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let now = self.now();
         let Some(backup) = newest_good_backup(&self.folder, now)? else {
-            return Ok(());
+            return Ok(Vec::new());
         };
         let expired = match self.write_note(|store| store.expired_pages(backup.created_at_ms, now))
         {
             Ok(expired) => expired,
             Err(Unwritten::Store(error)) => return Err(error),
-            Err(Unwritten::Closed(_)) => return Ok(()),
+            Err(Unwritten::Closed(_)) => return Ok(Vec::new()),
         };
-        for page in expired {
-            // One that went with another page is gone already.
-            let _ = self.change(Step::Purge(page));
+        let Ok(data) = self.data() else {
+            return Ok(Vec::new());
+        };
+        let notebook = data.notebook();
+        let can_go = |page: &Uuid| {
+            let family = notebook.deleted_family(*page);
+            family.iter().all(|page| expired.contains(page))
+        };
+        let pages = notebook.deleted_pages().map(|page| page.id);
+        let mut kept = Vec::new();
+        for page in pages.filter(can_go) {
+            if let Err(PurgeStop::Unconfirmed(_)) = self.purge(page, &[]) {
+                kept.push(page);
+            }
         }
-        Ok(())
+        Ok(kept)
     }
 }
 
@@ -803,7 +817,7 @@ enum Stop<E> {
 }
 
 /// Why nothing was written.
-enum Unwritten {
+pub(super) enum Unwritten {
     Store(StoreError),
     /// Nothing may be written now.
     Closed(CommandError),

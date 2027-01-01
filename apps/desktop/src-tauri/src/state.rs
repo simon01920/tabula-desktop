@@ -2,6 +2,7 @@
 //! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
 //! them, [`AppState::change`].
 
+pub mod files;
 pub mod notes;
 
 use std::io::Write;
@@ -18,8 +19,8 @@ use tabula_core::mutations::validation::Issue;
 use tabula_core::mutations::{EditError, Editing, Skipped};
 use tabula_core::{Database, TimeZoneMode, Uuid, Weekday};
 use tabula_store::{
-    Device, NoteBlock, NoteRefusal, Notebook, NotebookEdit, Outcome, PageError, Reason, RecordType,
-    Retention, SearchResults, Session, Store, StoreError,
+    AttachmentError, Device, NewAttachment, NoteBlock, NoteRefusal, Notebook, NotebookEdit,
+    Outcome, PageError, Reason, RecordType, Retention, SearchResults, Session, Store, StoreError,
 };
 
 use crate::commands::{CommandError, ErrorCode};
@@ -147,8 +148,13 @@ pub enum Step<'a> {
         Option<&'static str>,
         &'a dyn Fn(&mut NotebookEdit) -> Result<(), PageError>,
     ),
-    /// Deletes a page in "Recently deleted" for good.
+    /// Deletes a page in "Recently deleted" for good. Only for [`AppState::purge`], which looks after changed files first.
     Purge(Uuid),
+    /// Stores a file that is copied already, and its record.
+    /// Not a step of undo: the picture would stay in the note, and only the editor can take it out.
+    Attach(NewAttachment),
+    /// Gives a page its own records for these files of other pages.
+    CopyAttachments(Uuid, &'a [Uuid]),
     Undo,
     Redo,
 }
@@ -175,6 +181,8 @@ pub enum ChangeError {
     Page(PageError),
     /// By the note that gets the block of a new task.
     Note(NoteRefusal),
+    /// By the file itself.
+    File(AttachmentError),
     /// The store or the app is not able to.
     Failed(CommandError),
 }
@@ -185,6 +193,7 @@ impl From<StoreError> for ChangeError {
             StoreError::Edit(error) => ChangeError::Refused(error),
             StoreError::Page(error) => ChangeError::Page(error),
             StoreError::Note(refusal) => ChangeError::Note(refusal),
+            StoreError::Attachment(error) => ChangeError::File(error),
             error => ChangeError::Failed(save_error(error)),
         }
     }
@@ -220,6 +229,7 @@ pub struct AppState {
     reminders: Scheduler,
     updates: Updates,
     editors: notes::Editors,
+    files: files::Files,
 }
 
 impl AppState {
@@ -257,6 +267,7 @@ impl AppState {
             reminders,
             updates: Updates::off(),
             editors: notes::Editors::default(),
+            files: files::Files::default(),
             store: Mutex::new(store),
             records: Mutex::new(records),
             fixed_now: dev.now,
@@ -474,6 +485,7 @@ impl AppState {
                 Err(error) => return log(&error),
             }
         }
+        drop(self.tidied_copies());
         if !self.temporary.is_empty() {
             return;
         }
@@ -514,9 +526,17 @@ impl AppState {
                 log(&error);
             }
         }
-        if is_new && let Err(error) = self.empty_trash() {
-            log(&error);
+        if is_new {
+            match self.empty_trash() {
+                Ok(kept) if !kept.is_empty() => {
+                    eprintln!("trash: {} pages kept, they have changed files", kept.len());
+                }
+                Ok(_) => {}
+                Err(error) => log(&error),
+            }
+            self.clean_files();
         }
+        self.files.drop_abandoned();
         true
     }
 
@@ -640,6 +660,7 @@ impl AppState {
 
     /// Closes everything as at the end, while the app still runs. [`AppState::reopen`] takes it back.
     pub fn pause(&self) {
+        self.files.stop_uploads();
         self.reminders.finish(self);
         let mut store = self.store();
         let closed = CommandError::new(ErrorCode::StorageUnavailable, "Tabula is being updated.");
@@ -649,6 +670,7 @@ impl AppState {
 
     /// Closes the store, so that the next start does not count as one after a crash.
     pub fn close(&self) {
+        self.files.stop_uploads();
         drop(self.store().take());
         // The web view's processes let go of its files a moment after the window is gone. Best effort: what stays
         // lies in the temporary directory and goes with [`remove_stale`].
@@ -702,8 +724,17 @@ fn write(
         }
         Step::Purge(page) => {
             let (session, gone) = store.purge_page(before, page, now)?;
-            let gone = gone.into_iter().map(|page| (RecordType::Page, page));
-            return Ok((session, done(None, gone.collect(), Vec::new())));
+            return Ok((session, done(None, gone, Vec::new())));
+        }
+        Step::Attach(new) => {
+            let added = vec![(RecordType::Attachment, new.id)];
+            let session = store.add_attachment(before, new, now)?;
+            return Ok((session, done(None, added, Vec::new())));
+        }
+        Step::CopyAttachments(page, ids) => {
+            let (session, added) = store.copy_attachments(before, page, ids, now)?;
+            let added = added.into_iter().map(|id| (RecordType::Attachment, id));
+            return Ok((session, done(None, added.collect(), Vec::new())));
         }
         Step::Undo => store.undo(before, now)?,
         Step::Redo => store.redo(before, now)?,

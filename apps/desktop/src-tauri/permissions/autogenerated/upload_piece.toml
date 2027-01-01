@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-upload-piece"
+description = "Enables the upload_piece command without any pre-configured scope."
+commands.allow = ["upload_piece"]
+
+[[permission]]
+identifier = "deny-upload-piece"
+description = "Denies the upload_piece command without any pre-configured scope."
+commands.deny = ["upload_piece"]
