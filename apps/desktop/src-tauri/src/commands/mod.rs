@@ -38,8 +38,8 @@ use forms::{
 };
 use notes::{
     ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
-    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageInput, PageList, PageScope,
-    PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
+    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageExcerpts, PageInput, PageList,
+    PageScope, PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
 pub use types::*;
 pub use views::today_view;
@@ -343,6 +343,9 @@ commands! {
     }
     page(state, id: String) -> SinglePage {
         notes::page(state, &id)
+    }
+    page_excerpts(state) -> PageExcerpts {
+        notes::page_excerpts(state)
     }
     deleted_pages(state) -> DeletedPageList {
         notes::deleted_pages(state)

@@ -32,6 +32,7 @@
   import { addDays, formatDate, formatDays, formatHundredths, formatTime, upperFirst } from "./format";
   import GradeDialog from "./GradeDialog.svelte";
   import { load } from "./load.svelte";
+  import { newPage } from "./pageActions.svelte";
   import { arrows } from "./nav";
   import { planner } from "./planner.svelte";
   import StudyPlanDialog from "./StudyPlanDialog.svelte";
@@ -192,7 +193,7 @@
                 <Button lang={langOf("exams.plan.make")} onclick={() => plan(next)}>{t("exams.plan.make")}</Button>
               </div>
             </div>
-            {#if next.subject}<Cover subject={next.subject} flush href={resolve("/soon/[what]", { what: "new" })} />{/if}
+            {#if next.subject}<Cover subject={next.subject} flush onclick={() => newPage({ subjectId: next.subject!.id })} />{/if}
           </div>
         </Card>
       {/if}

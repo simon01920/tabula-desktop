@@ -3,11 +3,13 @@ import { SvelteMap } from "svelte/reactivity";
 import type { CommandError } from "../bindings/CommandError";
 import type { EditAnswer } from "../bindings/EditAnswer";
 import type { FieldProblem } from "../bindings/FieldProblem";
+import type { PageAnswer } from "../bindings/PageAnswer";
 import type { Refusal } from "../bindings/Refusal";
 import type { TaskView } from "../bindings/TaskView";
 import type { UndoAnswer } from "../bindings/UndoAnswer";
 import type { UndoHistory } from "../bindings/UndoHistory";
 import { absenceSettingsForm, canUndoRedo, redo, toggleTaskDone, undo, updateAbsenceSettings } from "../commands";
+import { settleNotes } from "../editor/leaving.ts";
 import { errorKey, has } from "../i18n/core";
 import { langOf, t } from "../i18n/index.svelte";
 
@@ -28,8 +30,9 @@ class Planner {
   ticks = new SvelteMap<string, Tick>();
   #history: UndoHistory = { undo: null, redo: null };
   /** What the edits of this session did, in words more exact than the core's codes: those done, and those taken back. */
-  #done: string[] = [];
-  #undone: string[] = [];
+  // `label`: the core's own. `key` counts only while it is the one that is taken back: notes and purges change the core's list too.
+  #done: { label: string | null; key: string }[] = [];
+  #undone: { label: string | null; key: string }[] = [];
 
   constructor() {
     canUndoRedo().then((history) => (this.#history = history), () => {});
@@ -44,17 +47,17 @@ class Planner {
 
   /**
    * For a form: a refusal and an overtaken form come back to it. Without an answer the failure is in the toast.
-   * `did`: the key of what happened, where the code of the edit is too general.
+   * `did`: the key of what happened, where the code of the edit is too general. `quiet`: Undo knows it, no toast says it.
    */
-  async save(send: () => Promise<EditAnswer>, { edits = 1, did }: { edits?: number; did?: string } = {}): Promise<EditAnswer | undefined> {
+  async save(send: () => Promise<EditAnswer>, { edits = 1, did, quiet = false }: { edits?: number; did?: string; quiet?: boolean } = {}): Promise<EditAnswer | undefined> {
     try {
       const answer = await send();
       if (answer.status === "saved" && answer.changed.length) {
         const key = did ?? this.#name(answer.history.undo);
         this.#history = answer.history;
-        this.#done.push(key);
+        this.#done.push({ label: answer.history.undo, key });
         this.#undone = [];
-        this.#say(key, { undo: edits });
+        if (!quiet) this.#say(key, { undo: edits });
       }
       return answer;
     } catch (error) {
@@ -62,6 +65,16 @@ class Planner {
     } finally {
       this.version++;
     }
+  }
+  /** An edit of pages: it answers as one of the planner does, but names its refusals in its own way. */
+  async page(send: () => Promise<PageAnswer>, quiet = false): Promise<PageAnswer | undefined> {
+    const answer = (await this.save(send as unknown as () => Promise<EditAnswer>, { quiet })) as unknown as PageAnswer | undefined;
+    if (answer?.status === "refused") this.#say(has(`pages.refused.${answer.reason}`) ? `pages.refused.${answer.reason}` : "pages.refused", { isProblem: true });
+    return answer;
+  }
+  /** After a delete for good, which takes entries out of the core's list. */
+  purged(history: UndoHistory) {
+    this.#history = history;
   }
   /** For a button without a form: whatever stands in the way is said in the toast. */
   async act(send: () => Promise<EditAnswer>, more: { edits?: number; did?: string } = {}): Promise<boolean> {
@@ -101,13 +114,15 @@ class Planner {
     try {
       let answer!: UndoAnswer;
       let key: string | undefined;
+      // What an open note has not stored yet goes first: nothing typed is lost with what is taken back.
+      await settleNotes();
       for (let step = 0; step < steps; step++) {
         answer = await command();
         key = undefined;
         if (answer.label) {
           const [from, to] = isRedo ? [this.#undone, this.#done] : [this.#done, this.#undone];
-          key = from.pop() ?? this.#name(answer.label);
-          to.push(key);
+          key = from.at(-1)?.label === answer.label ? from.pop()!.key : this.#name(answer.label);
+          to.push({ label: answer.label, key });
         }
         if (answer.label === "task.complete" || answer.label === "task.reopen") this.#turn(isRedo);
       }

@@ -1,4 +1,5 @@
 import type { Snippet } from "svelte";
+import { SvelteSet } from "svelte/reactivity";
 import type { CommandError } from "../bindings/CommandError";
 import type { Today } from "../bindings/Today";
 
@@ -33,6 +34,16 @@ class Shell {
   #scrolled: number[] = [];
   /** "N more" was chosen: the subject list stays unfolded until the app is closed. */
   unfolded = $state(false);
+
+  /** The command palette is open. */
+  palette = $state(false);
+  /** The subjects and pages whose pages the sidebar shows. */
+  tree = new SvelteSet<string>(JSON.parse(remembered("tree") ?? "[]"));
+  setOpen(id: string, isOpen: boolean) {
+    if (isOpen) this.tree.add(id);
+    else this.tree.delete(id);
+    remember("tree", JSON.stringify([...this.tree]));
+  }
 
   sidebarFloats = $derived(this.width < SIDEBAR_DOCKS);
   inspectorFloats = $derived(this.width < INSPECTOR_DOCKS);

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { LessonView } from "../bindings/LessonView";
-  import { lessonDetail, timetableWeek } from "../commands";
+  import { lessonDetail, library, pages, timetableWeek } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import { shell } from "../shell/shell.svelte";
@@ -20,6 +20,9 @@
   import LessonDetails from "./LessonDetails.svelte";
   import LessonRows from "./LessonRows.svelte";
   import { load } from "./load.svelte";
+  import { newPage, pageHref, pageTexts } from "./pageActions.svelte";
+  import PageList from "./PageList.svelte";
+  import { sortPages } from "./pages.ts";
   import { planner } from "./planner.svelte";
   import { homeworkQuery, roomText, rotationName } from "./texts";
 
@@ -40,7 +43,6 @@
   const selected = $derived(
     data ? ([data.current, data.next, ...data.restOfToday, ...earlier].find((lesson) => lesson?.id === picked) ?? data.next ?? data.current) : null,
   );
-  const soon = (what: string) => resolve("/soon/[what]", { what });
   const time = (value: string) => formatTime(region(), value);
   const longDate = (date: string) => upperFirst(region(), formatDate(region(), date, { weekday: "long", day: "numeric", month: "long" }));
   const lasting = (ms: number) => formatDuration(region(), ms);
@@ -71,6 +73,15 @@
     if (lesson.openTasks) return t("lesson.badge.tasks", lesson.openTasks);
     return lesson.periodNumber !== null ? t("timetable.detail.period", lesson.periodNumber) : (lesson.periodLabel ?? "");
   }
+  const notes = load(() => pages({ kind: "library" }), 30_000);
+  const texts = pageTexts();
+  const everything = load(library, 60_000);
+  const subjects = $derived(new Map(everything.data?.subjects.map((item) => [item.subject.id, item.subject])));
+  const byEdit = $derived(sortPages(notes.data?.pages ?? [], "updated"));
+  const recent = $derived(byEdit.slice(0, 5));
+  const latest = (subjectId: string) => byEdit.find((item) => item.subjectId === subjectId);
+  /** "Open notes" never makes a page (EDITOR §2): the subject's last one, else the subject. */
+  const notesOf = (subjectId: string) => (latest(subjectId) ? pageHref(latest(subjectId)!.id) : resolve("/subject/[id]", { id: subjectId }));
   function pick(lesson: LessonView) {
     picked = lesson.id;
     if (!shell.inspectorOpen) shell.toggleInspector();
@@ -81,7 +92,7 @@
 
 <div class="pad">
   <div class="head">
-    <PlusTile href={soon("new")} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
+    <PlusTile onclick={() => newPage()} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
     <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
     {#if meta}<p class="meta num" lang={langOf("today.lessons")}>{meta}</p>{/if}
   </div>
@@ -125,14 +136,14 @@
               {#if data.state === "inLesson"}<ProgressBar value={data.progress ?? 0} label={t("today.header.timeLeft")} />{/if}
             </div>
             <div class="actions">
-              <Button kind="primary" lang={langOf("today.openNotes")} href={soon("notes")}>{t("today.openNotes")}</Button>
+              <Button kind="primary" lang={langOf("today.openNotes")} href={notesOf(hero.subject.id)}>{t("today.openNotes")}</Button>
               <Button icon="tasks" lang={langOf("today.addHomework")} href="{resolve('/tasks')}{homeworkQuery(hero, data.now)}">{t("today.addHomework")}</Button>
             </div>
           {:else}
             <p class="q">{t("today.header.nothingAhead")}</p>
           {/if}
         </div>
-        {#if hero}<div class="cover"><Cover subject={hero.subject} flush href={soon("new")} /></div>{/if}
+        {#if hero}<div class="cover">{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
       </div>
     </Card>
 
@@ -187,14 +198,18 @@
       </section>
     </div>
 
-    <SectionLabel lang={langOf("today.recent")}>{t("today.recent")}{#snippet action()}<a class="link" lang={langOf("nav.allNotes")} href={resolve("/soon/[what]", { what: "notes" })}>{t("nav.allNotes")}</a>{/snippet}</SectionLabel>
-    <Card>
-      <div class="blank">
-        <span class="q"><Icon name="notes" size={24} /></span>
-        <p class="q" lang={langOf("today.recent.none")}>{t("today.recent.none")}</p>
-        <Button icon="plus" lang={langOf("nav.newPage")} href={soon("new")}>{t("nav.newPage")}</Button>
-      </div>
-    </Card>
+    <SectionLabel lang={langOf("today.recent")}>{t("today.recent")}{#snippet action()}<a class="link" lang={langOf("nav.allNotes")} href={resolve("/notes")}>{t("nav.allNotes")}</a>{/snippet}</SectionLabel>
+    {#if recent.length}
+      <PageList pages={recent} all={notes.data?.pages ?? []} layout="list" texts={texts.current} {subjects} />
+    {:else}
+      <Card>
+        <div class="blank">
+          <span class="q"><Icon name="notes" size={24} /></span>
+          <p class="q" lang={langOf("today.recent.none")}>{t("today.recent.none")}</p>
+          <Button icon="plus" lang={langOf("nav.newPage")} onclick={() => newPage()}>{t("nav.newPage")}</Button>
+        </div>
+      </Card>
+    {/if}
   {/if}
 </div>
 

@@ -544,6 +544,29 @@ fn pages_are_listed_moved_deleted_and_brought_back() {
 }
 
 #[test]
+fn lists_show_how_a_page_begins() {
+    let run = Run::new();
+    let id = saved(create_page(&run, &page("Bunka")));
+    assert!(page_excerpts(&run).expect("excerpts").pages.is_empty());
+    let (session, doc) = open(&run, &id);
+    let first = input(&paragraph(&doc, "Membrána obaluje bunku."));
+    assert_eq!(write(&run, &session, 0, &[first]), stored(1));
+    tend(&run);
+    let found = page_excerpts(&run).expect("excerpts").pages;
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].id, id);
+    assert!(found[0].text.starts_with("Membrána obaluje bunku."));
+    // A card has room for about 600 characters.
+    let long = input(&paragraph(&doc, &"slovo ".repeat(150)));
+    assert_eq!(write(&run, &session, 1, &[long]), stored(2));
+    tend(&run);
+    let found = page_excerpts(&run).expect("excerpts").pages;
+    assert_eq!(found[0].text.chars().count(), 600);
+    saved(delete_page(&run, &id));
+    assert!(page_excerpts(&run).expect("excerpts").pages.is_empty());
+}
+
+#[test]
 fn own_words() {
     let run = Run::new();
     let id = saved(add_dictionary_word(&run, " fyzikárka ", "sk"));
