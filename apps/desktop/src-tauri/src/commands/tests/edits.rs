@@ -1429,6 +1429,7 @@ fn a_fixture_run_never_writes_to_the_real_profile() {
 enum Source {
     State,
     Notes,
+    Files,
     Other,
 }
 
@@ -1436,7 +1437,8 @@ enum Source {
 /// it is a private field of `AppState`, and outside `state.rs` nothing can name it. Two things the compiler allows are
 /// looked for here: another use of `tabula_store` elsewhere, and a second way to write inside `state.rs`.
 ///
-/// The notes have the second and last way: `AppState::write_note` in `state/notes.rs`, and the store's own test
+/// The notes have the second and last way: `AppState::write_note` in `state/notes.rs`, which `state/files.rs` uses for two
+/// things that are no edit, and the store's own test
 /// `only_these_places_write_notes` behind it.
 fn bypasses(file: Source, text: &str) -> Vec<String> {
     let code = text.split("#[cfg(test)]\nmod tests").next().expect("code");
@@ -1470,6 +1472,17 @@ fn bypasses(file: Source, text: &str) -> Vec<String> {
             ("put_note_text(", 1),
             ("expired_pages(", 1),
         ],
+        Source::Files => &[
+            ("tabula_store::", 1),
+            // "It may be run", and the clean-up. The records go through `change`.
+            (".write_note(|store|", 2),
+            ("allow_run(", 1),
+            ("clean_attachments(", 1),
+            ("self.store()", 0),
+            ("&mut Store", 0),
+            ("self.change(", 3),
+            ("Step::Purge(", 1),
+        ],
         _ => &[
             ("undo(", 1),
             ("redo(", 1),
@@ -1477,12 +1490,18 @@ fn bypasses(file: Source, text: &str) -> Vec<String> {
             ("&mut Store", 1),
         ],
     };
+    // A page goes for good only through `AppState::purge`, which looks after changed files.
+    if file != Source::Files && code.contains("change(Step::Purge(") {
+        found.push("a purge past the question".to_owned());
+    }
     let in_state = usize::from(file == Source::State);
     for (word, times) in [
         ("save_edit", in_state),
         ("save_notebook", in_state),
         ("purge_page", in_state),
         ("create_linked_task", in_state),
+        ("add_attachment", in_state),
+        ("copy_attachments", in_state),
         // A fixture's records, into its own store.
         ("import", in_state),
         ("apply", 0),
@@ -1520,6 +1539,8 @@ fn nothing_but_change_writes() {
             Source::State
         } else if path.ends_with("src/state/notes.rs") {
             Source::Notes
+        } else if path.ends_with("src/state/files.rs") {
+            Source::Files
         } else {
             Source::Other
         };
@@ -1536,6 +1557,11 @@ fn nothing_but_change_writes() {
                 "self.write_note(|store| store.put_note_text(&n, t))",
                 "s.save_edit(e, l, 0)",
                 "s.purge_page(&b, p, 0)",
+            ],
+            Source::Files => &[
+                "self.write_note(|store| store.settle_recovered(p, 1, true))",
+                "s.add_attachment(&b, n, l, 0)",
+                "tabula_store::restore(d, b, e, 0)",
             ],
             Source::Other => &[
                 "tabula_store::Store::open(d, e, 0)",

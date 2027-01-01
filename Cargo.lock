@@ -3722,6 +3722,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2",
  "tabula-core",
  "tabula-notes",
  "tabula-store",

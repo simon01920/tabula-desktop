@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #![doc = include_str!("../README.md")]
+mod attachments;
 mod backup;
 mod error;
 mod files;
@@ -9,6 +10,9 @@ mod schema;
 mod search;
 mod store;
 
+pub use attachments::{
+    Attachment, AttachmentError, Incoming, IncomingFile, MAX_FILE_BYTES, NewAttachment, copy_id,
+};
 pub use backup::{BackupFile, Reason, Retention, backups, newest_good_backup, restore};
 pub use error::{Result, StoreError};
 pub use journal::Overwritten;

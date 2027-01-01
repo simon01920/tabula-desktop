@@ -24,6 +24,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, 
 use sha2::{Digest, Sha256};
 use tabula_core::{Json, Object, Uuid};
 
+use crate::attachments;
 use crate::error::{Result, StoreError};
 use crate::files::State;
 use crate::schema;
@@ -473,9 +474,13 @@ pub(crate) fn append_block(tx: &Transaction<'_>, block: &NoteBlock, now_ms: i64)
 }
 
 impl Store {
-    /// The only way to change the note tables, with the guards of the planner's `write`. When it returns `Ok`, the change
+    /// The only way to change the note tables, with the guards of the planner's `write`. `attachments` uses it for what is no
+    /// edit of the student. When it returns `Ok`, the change
     /// is on the disk.
-    fn write_notes<T>(&mut self, change: impl FnOnce(&Transaction<'_>) -> Result<T>) -> Result<T> {
+    pub(crate) fn write_notes<T>(
+        &mut self,
+        change: impl FnOnce(&Transaction<'_>) -> Result<T>,
+    ) -> Result<T> {
         self.lock.require_in_place(&self.dir)?;
         let tx = self
             .conn
@@ -683,7 +688,10 @@ impl Store {
         })?;
         let mut due = self.conn.prepare(
             "SELECT t.page_id, e.payload FROM page_trash t JOIN entities e ON e.type = 'page' AND e.id = t.page_id
-             WHERE t.age_ms <= ?1",
+             WHERE t.age_ms <= ?1
+             -- Nobody could read it, so nobody can know what would be lost, its files included (KI-41).
+             AND NOT EXISTS (SELECT 1 FROM note_ops WHERE page_id = t.page_id AND void IS NULL AND checked_at_ms IS NULL)
+             AND NOT EXISTS (SELECT 1 FROM note_snapshots WHERE page_id = t.page_id AND checked_at_ms IS NULL)",
         )?;
         let mut rows = due.query([age_ms - TRASH_DAYS * DAY_MS])?;
         let mut expired = Vec::new();
@@ -736,8 +744,9 @@ fn drop_old_snapshots(tx: &Transaction<'_>, page: &str, part: &str) -> Result<()
 }
 
 /// Removes a page for good, in the transaction that also removes its record: all parts, whatever was derived from them,
-/// and every place of this database that holds its text. The ID stays, so that the page cannot come back.
-pub(crate) fn purge(tx: &Transaction<'_>, page: Uuid, now_ms: i64) -> Result<()> {
+/// and every place of this database that holds its text. The ID stays, so that the page cannot come back. Gives the
+/// attachments that went with it.
+pub(crate) fn purge(tx: &Transaction<'_>, page: Uuid, now_ms: i64) -> Result<Vec<Uuid>> {
     let id = page.to_string();
     let kind = "page";
     for table in [
@@ -762,7 +771,8 @@ pub(crate) fn purge(tx: &Transaction<'_>, page: Uuid, now_ms: i64) -> Result<()>
         "INSERT OR IGNORE INTO purged_pages (page_id, purged_at_ms) VALUES (?1, ?2)",
         params![id, now_ms],
     )?;
-    search::mark(tx, kind, &id)
+    search::mark(tx, kind, &id)?;
+    attachments::release_page(tx, &id)
 }
 
 pub(crate) fn is_purged(conn: &Connection, page: &str) -> Result<bool> {
@@ -931,7 +941,7 @@ pub(crate) fn make_restored(conn: &mut Connection) -> Result<()> {
     if schema::version(conn)? >= schema::PARTS {
         conn.execute("DELETE FROM page_trash", [])?;
     }
-    Ok(())
+    attachments::make_restored(conn)
 }
 
 /// Content that comes from a file is not trusted: see "Outside" above.

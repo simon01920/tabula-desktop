@@ -12,6 +12,7 @@ use super::*;
 use crate::state::{AppState, Dev, calendar, fixture, zone};
 
 mod edits;
+mod files;
 mod notes;
 use edits::one_at_a_time;
 

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discard-new-version"
+description = "Enables the discard_new_version command without any pre-configured scope."
+commands.allow = ["discard_new_version"]
+
+[[permission]]
+identifier = "deny-discard-new-version"
+description = "Denies the discard_new_version command without any pre-configured scope."
+commands.deny = ["discard_new_version"]

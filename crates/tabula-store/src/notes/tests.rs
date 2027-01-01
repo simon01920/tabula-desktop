@@ -383,7 +383,7 @@ fn parts_that_nobody_knows_are_kept_and_go_with_the_page() {
     book.edit(|edit| edit.delete_page(id(1)));
     let (session, gone) = book.store.purge_page(&book.session, id(1), NOW).unwrap();
     book.session = session;
-    assert_eq!(gone, [id(1)]);
+    assert_eq!(gone, [(RecordType::Page, id(1))]);
     assert_eq!(book.bytes(), []);
     book.check();
     for name in ["a b", "ž", &"x".repeat(65)] {
@@ -1052,6 +1052,9 @@ fn the_trash_of_a_restored_backup_is_not_emptied_at_once() {
         hlc_node: 8,
     };
     let mut store = restore(dir.path(), &backup.path, other, day(40)).unwrap();
+    // As the checking helper will do; an unchecked note is never purged at all (KI-41, the test T13 below).
+    let checked = "UPDATE note_ops SET checked_at_ms = 1";
+    store.conn.execute(checked, []).unwrap();
     let gone = store.expired_pages(day(40), day(40)).unwrap();
     assert_eq!(gone, [], "purged at the first look after the restore");
     for n in [54, 68, 69] {
@@ -1191,7 +1194,6 @@ fn a_word_goes_and_comes_with_undo_and_redo() {
 
 /// Re-review 2026-12-31, T13: nobody can read a restored note yet, so nobody can know what the trash would take away.
 #[test]
-#[ignore = "fails: R1 in docs/reviews/2026-12-31-notes-store.md, before a restore is offered"]
 fn the_trash_never_takes_a_page_that_could_not_be_read() {
     let mut book = Book::new();
     book.append(id(1), &[op(1, b"text")]).unwrap();

@@ -5,6 +5,7 @@
 //! `UPDATE_BINDINGS=1 cargo test -p tabula-desktop`.
 
 mod edits;
+mod files;
 mod forms;
 mod notes;
 mod types;
@@ -24,6 +25,11 @@ use edits::{
     AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
     SubjectAllowances, UndoAnswer, UndoHistory,
 };
+pub use files::FileRefusal;
+use files::{
+    AddFileAnswer, BeginAnswer, CopyFilesAnswer, DiscardAnswer, FileAnswer, FileView,
+    OpenFileAnswer, PickAnswer, PieceAnswer,
+};
 pub use forms::new_id;
 use forms::{
     AbsenceSettingsInput, BellsInput, DayChangeInput, ExamInput, GradeInput, LessonInput,
@@ -31,9 +37,9 @@ use forms::{
     TimetableInput,
 };
 use notes::{
-    DeletedPageList, DictionaryWords, NoteContent, NoteHistory, NoteOperationInput, NoteTaskAnswer,
-    OpenedNote, PageAnswer, PageInput, PageList, PageScope, RecoveredTexts, SinglePage,
-    WriteAnswer,
+    ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
+    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageInput, PageList, PageScope,
+    PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
 pub use types::*;
 pub use views::today_view;
@@ -108,6 +114,9 @@ macro_rules! commands {
             PageScope::export_all(config).expect("PageScope");
             PageInput::export_all(config).expect("PageInput");
             NoteOperationInput::export_all(config).expect("NoteOperationInput");
+            // In a list, which has no file of its own.
+            FileView::export_all(config).expect("FileView");
+            ChangedFileView::export_all(config).expect("ChangedFileView");
             // Arguments and an event of the updates.
             NotesEntry::export_all(config).expect("NotesEntry");
             PreparedResult::export_all(config).expect("PreparedResult");
@@ -362,8 +371,11 @@ commands! {
     restore_page(state, id: String) -> PageAnswer {
         notes::restore_page(state, &id)
     }
-    purge_page(state, id: String) -> PageAnswer {
-        notes::purge_page(state, &id)
+    changed_files(state, page_id: String) -> Vec<ChangedFileView> {
+        notes::changed_files(state, &page_id)
+    }
+    purge_page(state, id: String, confirmed: Vec<String>) -> PurgeAnswer {
+        notes::purge_page(state, &id, &confirmed)
     }
     open_note(state, id: String) -> OpenedNote {
         notes::open_note(state, &id)
@@ -397,6 +409,48 @@ commands! {
     }
     remove_dictionary_word(state, id: String) -> PageAnswer {
         notes::remove_dictionary_word(state, &id)
+    }
+
+    // Files in pages (EDITOR §2.5). Bytes: `pick_files` or `begin_upload` with `upload_piece`, then `finish_upload`.
+    pick_files(state, page_id: String, only_pictures: bool) -> PickAnswer {
+        files::pick_files(state, &page_id, only_pictures)
+    }
+    begin_upload(state, page_id: String, file_name: String) -> BeginAnswer {
+        files::begin_upload(state, &page_id, &file_name)
+    }
+    upload_piece(state, upload: String, at: u64, piece: String) -> PieceAnswer {
+        files::upload_piece(state, &upload, at, &piece)
+    }
+    upload_progress(state, upload: String) -> PieceAnswer {
+        files::upload_progress(state, &upload)
+    }
+    finish_upload(state, upload: String) -> AddFileAnswer {
+        files::finish_upload(state, &upload)
+    }
+    cancel_upload(state, upload: String) -> () {
+        state.cancel_upload(notes::parse(&upload)?);
+        Ok(())
+    }
+    page_files(state, page_id: String, ids: Vec<String>) -> Vec<Option<FileView>> {
+        files::page_files(state, &page_id, &ids)
+    }
+    copy_files(state, page_id: String, ids: Vec<String>) -> CopyFilesAnswer {
+        files::copy_files(state, &page_id, &ids)
+    }
+    open_file(state, page_id: String, id: String, language: String) -> OpenFileAnswer {
+        files::open_file(state, &page_id, &id, &language)
+    }
+    show_file(state, page_id: String, id: String) -> FileAnswer {
+        files::show_file(state, &page_id, &id)
+    }
+    save_file(state, page_id: String, id: String) -> FileAnswer {
+        files::save_file(state, &page_id, &id)
+    }
+    keep_new_version(state, page_id: String, id: String) -> AddFileAnswer {
+        files::keep_new_version(state, &page_id, &id)
+    }
+    discard_new_version(state, page_id: String, id: String) -> DiscardAnswer {
+        files::discard_new_version(state, &page_id, &id)
     }
 
     // Updates never fail as a command: what went wrong is in the status, and a command that does not fit the present

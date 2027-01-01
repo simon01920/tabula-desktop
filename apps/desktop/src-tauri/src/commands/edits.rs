@@ -437,7 +437,11 @@ fn issue_view(issue: &Issue) -> IssueView {
 
 pub(super) fn counts(changed: &[(RecordType, Uuid)]) -> Vec<ChangedCount> {
     let planner = EntityType::ALL.iter().copied().map(RecordType::Planner);
-    let types = planner.chain([RecordType::Page, RecordType::DictionaryWord]);
+    let types = planner.chain([
+        RecordType::Page,
+        RecordType::DictionaryWord,
+        RecordType::Attachment,
+    ]);
     let count = |entity: RecordType| ChangedCount {
         entity: entity.as_str().to_owned(),
         count: number(changed.iter().filter(|item| item.0 == entity).count()),
@@ -479,8 +483,8 @@ fn run_step(state: &AppState, step: Step<'_>, id: Uuid, fields: Fields) -> Resul
             history: history_after(state),
         }),
         Err(ChangeError::Failed(error)) => Err(Stop::Failed(error)),
-        // Only steps of pages answer like this.
-        Err(ChangeError::Page(_)) => Err(Stop::Failed(not_saved())),
+        // Only steps of pages and files answer like this.
+        Err(ChangeError::Page(_) | ChangeError::File(_)) => Err(Stop::Failed(not_saved())),
         Err(ChangeError::Note(refusal)) => Err(Stop::Note(refusal)),
         Err(ChangeError::Refused(error)) => {
             let id = Some(id);
@@ -1386,9 +1390,7 @@ pub fn take_back(state: &AppState, step: Step<'_>) -> Result<UndoAnswer, Command
         Ok(done) => undo_answer(done, history_after(state)),
         Err(ChangeError::Failed(error)) => Err(error),
         // The store keeps a refusal of an undo in the outcome.
-        Err(ChangeError::Refused(_) | ChangeError::Page(_) | ChangeError::Note(_)) => {
-            Err(not_saved())
-        }
+        Err(_) => Err(not_saved()),
     }
 }
 
