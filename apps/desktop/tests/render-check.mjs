@@ -90,7 +90,7 @@ async function startApp(env, runs, early) {
     };
     // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
     const press = async (key, modifiers = 0, code = key) => {
-      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
       const text = key === "Enter" ? "\r" : undefined;
       await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
@@ -1929,6 +1929,105 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   })()`), true, "no frame with the words alone");
   console.log("ok characters");
 });
+
+// The formula box: buttons that write LaTeX, Tab between the braces, the rows by keyboard.
+withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
+  const pictures = join(root, ".work/formula-shots");
+  mkdirSync(pictures, { recursive: true });
+  const page = `/page/${await makeNote(js, "")}`;
+  const type = async (text) => {
+    for (const key of text) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    }
+    await sleep(200);
+  };
+  const press$ = async (name) => {
+    await js(`document.querySelector('[popover] button[aria-label="${name}"]').click()`);
+    await sleep(100);
+  };
+  const field = `document.querySelector("[popover] textarea")`;
+  const focused = `(document.activeElement.getAttribute("aria-label") ?? document.activeElement.value ?? document.activeElement.tagName)`;
+  const open = async () => {
+    await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").run()`);
+    await sleep(200); // the focus comes with the next frame
+    await type("/formula");
+    await press("Enter");
+    assert.equal(await js(`document.activeElement === ${field}`), true, "the formula box does not open with the caret in the field");
+  };
+  await size(1440, 900);
+  await visit(page);
+  await open();
+  await press$("Fraction");
+  await type("3");
+  await press("Tab");
+  await type("4");
+  assert.equal(await js(`${field}.value`), "\\frac{3}{4}");
+  await press("Tab", 8);
+  assert.equal(await js(`${field}.selectionStart`), 7, "Shift+Tab: the end of the numerator");
+  await press("Tab");
+  await press("Tab");
+  assert.equal(await js(`document.activeElement !== ${field}`), true, "no further braces: Tab leaves the field");
+  await js(`${field}.focus()`);
+  await press("Enter");
+  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), ["\\frac{3}{4}"]);
+
+  await open();
+  await js(`document.querySelector('[popover] [role=toolbar] button').focus()`);
+  await press("ArrowRight");
+  assert.equal(await js(focused), "Power");
+  await press("End");
+  assert.equal(await js(focused), "Chemistry");
+  await press("Home");
+  assert.equal(await js(focused), "Fraction");
+  await press("Tab");
+  assert.equal(await js(`document.activeElement.value`), "basic", "one Tab stop for the pieces");
+  await press("ArrowRight");
+  await press("Tab");
+  assert.equal(await js(focused), "alpha");
+  await press("Enter");
+  assert.equal(await js(`${field}.value`), "\\alpha ");
+  assert.equal(await js(`document.activeElement === ${field}`), true);
+  await press$("Vector"); // its arrow must not trip the content security policy
+  await type("AB");
+  await js(`${field}.select()`);
+  await type("x = ");
+  await press$("Fraction");
+  await type("-b ");
+  await js(`document.querySelector('[popover] input[value=basic]').click()`);
+  await sleep(100);
+  await press$("Plus or minus");
+  await press$("Square root");
+  await type("b^2 - 4ac");
+  await press("Tab");
+  await type("2a");
+  assert.equal(await js(`${field}.value`), "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
+  assert.deepEqual(await js(`[...document.querySelectorAll("[popover] mark")].map((m) => m.textContent)`), ["\\frac{", "}{", "}"]);
+  for (const [width, height] of [[1440, 900], [600, 640]]) {
+    for (const scheme of ["light", "dark"]) {
+      await size(width, height);
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      // A change of the window's size closes the box.
+      if (!(await js(`!!${field}`))) {
+        await open();
+        await type("x = ");
+        await press$("Fraction");
+        await type("-b");
+        await press("Tab");
+        await type("2a");
+      }
+      await sleep(300);
+      const box = await js(`(() => { const b = document.querySelector("[popover] form").closest("[popover]"); const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, over: b.scrollWidth - b.clientWidth }; })()`);
+      assert(box.left >= 0 && box.right <= width && box.over <= 0, `the box does not fit at ${width}: ${JSON.stringify(box)}`);
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(pictures, `${width}-${scheme}.png`), Buffer.from(data, "base64"));
+    }
+  }
+  await type("{");
+  assert.match(await js(`document.querySelector("[popover] [aria-live]").textContent`), /cannot be shown yet/);
+  await press("Escape");
+  console.log("ok formula");
+}, true);
 
 withApp(at("in-lesson"), media, true);
 
