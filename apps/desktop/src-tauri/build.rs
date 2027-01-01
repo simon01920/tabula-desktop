@@ -94,6 +94,7 @@ fn main() {
             "delete_page",
             "restore_page",
             "purge_page",
+            "changed_files",
             "open_note",
             "write_note",
             "create_note_task",

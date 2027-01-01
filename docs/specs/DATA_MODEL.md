@@ -519,8 +519,11 @@ Mobile golden files `android/golden/*.results.json` already pin week, block and 
 | `note_ops.part`, `note_snapshots.part` | **Built** (M1 N4, schema version 3). TEXT NOT NULL DEFAULT `''`. The unique key becomes (`page_id`, `part`, `device_id`, `device_seq`), "newest two" counts per page and part. SQLite cannot change a UNIQUE rule, so the step builds the table again; no code has written to it so far. Like `seen`, `part` must be in the columns that a backup or migration compares | **authoritative** |
 | `note_ops.seen` | **Built** (M1 N4, schema version 3). TEXT NOT NULL, canonical JSON (§3.6). `void` rows of both kinds keep it. The migration needs a default (`{}`). It is content that backups must compare, but the store compares only columns present in every version, so that list needs a rule for added columns | **authoritative** |
 | `note_ops.checked_at_ms` | **Built** (M1 N4, schema version 3). Own operations get the time of storing. NULL = came from outside and is not checked yet: **never shown**, and checked at the next start at the latest. An import or restore stores NULL (ADR-0003) | device-local |
+| `attachments` | **Built** (M1 N12, schema version 4). `id`; `kind`, `sha256`, `byte_count`, `mime_type`, `file_name`, `owner_type`, `owner_id`, `copy_of`, `web_mark`, `pixel_width`, `pixel_height`, `generated`, `derived`, `state`, `server_seq` | **authoritative** |
+| `unplaced_attachments` | **Built** (M1 N12, schema version 4). `attachment_id`; `age_ms` (age clock). Records that no note has named yet | device-local, never synced |
+| `run_allowed` | **Built** (M1 N12, schema version 4). (`sha256`, `ending`): what the student has let run here. Emptied by a restore | device-local, never synced |
 | | **Planned** | |
-| `reviews`, `quiz_attempts`, `attachments` | `id`; `server_seq`; attachments also `kind`, `copyOf`, `generated`, `derived`, `webMark`, `pixelWidth`, `pixelHeight` | **authoritative** |
+| `reviews`, `quiz_attempts` | `id`; `server_seq` | **authoritative** |
 | `lesson_recording`, `lesson_notes_draft` | §3.7a | device-local |
 | `deferred_records` | rows from a newer app version, stored raw | kept until understood |
 | `overwritten_values` | losing values of real conflicts | device-local journal |

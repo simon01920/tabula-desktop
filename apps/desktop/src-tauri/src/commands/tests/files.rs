@@ -134,6 +134,15 @@ impl Desk {
     }
 }
 
+/// Without changed files.
+fn purge_page(state: &AppState, id: &str) -> Result<PageAnswer, super::CommandError> {
+    Ok(match super::super::notes::purge_page(state, id, &[])? {
+        PurgeAnswer::Saved(saved) => PageAnswer::Saved(saved),
+        PurgeAnswer::Refused { reason } => PageAnswer::Refused { reason },
+        unconfirmed => panic!("{unconfirmed:?}"),
+    })
+}
+
 fn new_page(state: &AppState) -> String {
     let form = PageInput {
         title: "Vektory".to_owned(),
@@ -787,16 +796,10 @@ fn another_program_gets_a_copy_and_its_changes_are_offered() {
     desk.open(&third.id);
     assert_eq!(fs::read(opened()).expect("copy"), b"third, and longer");
 
-    // A purge takes the unchanged copies with it. Nobody but the student throws away what was changed.
-    let unchanged = opened();
-    desk.open(&first.id);
-    let changed = opened();
-    assert_ne!(unchanged, changed);
-    fs::write(&changed, "FIRST").expect("saved");
+    // A purge takes the unchanged copies with it.
     delete_page(&desk.run, &desk.page).expect("deleted");
     purge_page(&desk.run, &desk.page).expect("purged");
-    assert!(!unchanged.exists());
-    assert_eq!(fs::read(&changed).expect("kept"), b"FIRST");
+    assert!(!opened().exists());
 }
 
 /// Same length, same time: only the hash tells.
@@ -1166,7 +1169,14 @@ fn random_requests_never_panic_and_lose_no_file() {
             79 => (take_back(state, Step::Redo).is_ok(), "redo").1,
             80 if random(4) == 0 => {
                 let _ = delete_page(state, &page);
-                if let Ok(PageAnswer::Saved(_)) = purge_page(state, &page) {
+                let confirmed = match changed_files(state, &page) {
+                    Ok(files) if random(2) == 0 => {
+                        files.into_iter().filter_map(|file| file.change).collect()
+                    }
+                    _ => vec![id],
+                };
+                let purged = super::super::notes::purge_page(state, &page, &confirmed);
+                if let Ok(PurgeAnswer::Saved(_)) = purged {
                     kept.retain(|(_, of, _)| *of != page);
                     pages.retain(|other| *other != page);
                 }
@@ -1617,9 +1627,212 @@ fn review_three_versions_keep_their_copies_over_a_restart_and_a_purge() {
         .collect();
     assert_eq!(changed, [true, false, true]);
     delete_page(&state, &page).expect("deleted");
-    purge_page(&state, &page).expect("purged");
+    // Since the rule of the re-review a purge is refused until the student confirms both.
+    let PurgeAnswer::Unconfirmed { files } = purge(&state, &page, &[]) else {
+        panic!("purged")
+    };
+    assert_eq!(files.len(), 2);
     state.close();
     drop(start());
     assert_eq!(fs::read(first).expect("kept"), b"work A");
     assert_eq!(fs::read(last).expect("kept"), b"work C");
+}
+
+fn purge(state: &AppState, page: &str, confirmed: &[String]) -> PurgeAnswer {
+    super::super::notes::purge_page(state, page, confirmed).expect("no failure")
+}
+
+/// A page and its subpage, each with a file that was changed, and one that was only opened.
+struct Changed {
+    desk: Desk,
+    below: String,
+    /// "essay.docx" of the page, "plan.txt" of the subpage, "same.txt".
+    copies: [PathBuf; 3],
+}
+
+impl Changed {
+    fn new() -> Self {
+        let desk = Desk::new();
+        let form = PageInput {
+            title: "Below".to_owned(),
+            icon: None,
+            paper: None,
+            subject_id: None,
+            parent_page_id: Some(desk.page.clone()),
+            spell_language: "sk".to_owned(),
+        };
+        let PageAnswer::Saved(below) = create_page(&desk.run, &form).expect("no failure") else {
+            panic!("refused")
+        };
+        let below = below.id;
+        let copies = [
+            ("essay.docx", &desk.page),
+            ("plan.txt", &below),
+            ("same.txt", &below),
+        ]
+        .map(|(name, page)| {
+            let file = upload(&desk.run, page, name, name.as_bytes());
+            open_file(&desk.run, page, &file.id, "sk").expect("opened");
+            desk.student.screen().opened.last().expect("opened").clone()
+        });
+        for copy in &copies[..2] {
+            fs::write(copy, "my work").expect("saved");
+        }
+        delete_page(&desk.run, &desk.page).expect("deleted");
+        Changed {
+            desk,
+            below,
+            copies,
+        }
+    }
+
+    fn list(&self) -> Vec<ChangedFileView> {
+        changed_files(&self.desk.run, &self.desk.page).expect("answer")
+    }
+
+    fn is_there(&self, page: &str) -> bool {
+        let data = self.desk.run.data().expect("data");
+        data.notebook().page(page.parse().expect("id")).is_some()
+    }
+}
+
+#[test]
+fn a_page_with_changed_files_goes_only_when_exactly_these_are_confirmed() {
+    let it = Changed::new();
+    let (run, page) = (&*it.desk.run, &*it.desk.page);
+    let files = it.list();
+    let names: Vec<_> = files
+        .iter()
+        .map(|file| (&*file.file_name, &*file.page_id))
+        .collect();
+    assert_eq!(names, [("essay.docx", page), ("plan.txt", &*it.below)]);
+    let changes: Vec<String> = files
+        .iter()
+        .map(|file| file.change.clone().expect("free"))
+        .collect();
+    // Nothing, one of them, and something else: refused with the whole list, and nothing has changed.
+    for confirmed in [
+        vec![],
+        changes[..1].to_vec(),
+        vec!["x".to_owned(), files[0].id.clone()],
+    ] {
+        assert_eq!(
+            purge(run, page, &confirmed),
+            PurgeAnswer::Unconfirmed {
+                files: files.clone()
+            }
+        );
+        assert!(it.is_there(page) && it.is_there(&it.below));
+        assert!(it.copies.iter().all(|copy| copy.exists()));
+    }
+    // Saved once more since the question: that is not what was confirmed.
+    fs::write(&it.copies[1], "my later work").expect("saved");
+    let PurgeAnswer::Unconfirmed { files } = purge(run, page, &changes) else {
+        panic!("purged")
+    };
+    assert_ne!(files[1].change.as_ref(), Some(&changes[1]));
+    assert_eq!(fs::read(&it.copies[1]).expect("kept"), b"my later work");
+
+    let beside = it.copies[0].with_file_name("essay.pdf");
+    fs::write(&beside, "exported").expect("saved");
+    let changes: Vec<String> = files.into_iter().filter_map(|file| file.change).collect();
+    assert!(matches!(purge(run, page, &changes), PurgeAnswer::Saved(_)));
+    assert!(!it.is_there(page) && !it.is_there(&it.below));
+    assert!(!it.copies.iter().any(|copy| copy.exists()));
+    assert!(beside.exists(), "another file of the student");
+    assert_eq!(it.list(), []);
+}
+
+/// The app ends between the purge and the deletion of the copy, or another program holds the copy: the next start goes on.
+#[test]
+fn a_start_finishes_what_was_confirmed() {
+    use crate::files::working;
+    let root = tempfile::tempdir().expect("directory");
+    let source = root.path().join("source");
+    fs::write(&source, "first").expect("file");
+    let id = new_id().expect("id");
+    let original = || working::Original {
+        id,
+        name: "a.txt".to_owned(),
+        sha256: working::hash(b"first"),
+        file: fs::File::open(&source).expect("file"),
+    };
+    let opened = root.path().join("opened");
+    let copy = working::make(&opened, original(), &|_| Ok(())).expect("copy");
+    fs::write(&copy, "mine").expect("saved");
+    let content = working::changed(&opened, id)
+        .expect("changed")
+        .content
+        .expect("free");
+    working::give_up(&opened, id, content).expect("written");
+    // Not while the record is there: the purge did not happen.
+    working::tidy(&opened, |_| true, |_| false).expect("tidied");
+    assert_eq!(fs::read(&copy).expect("kept"), b"mine");
+    assert!(working::changed(&opened, id).is_some());
+    // Nor what was saved after the yes.
+    fs::write(&copy, "more").expect("saved");
+    working::tidy(&opened, |_| true, |_| true).expect("tidied");
+    assert_eq!(fs::read(&copy).expect("kept"), b"more");
+    fs::write(&copy, "mine").expect("saved");
+    working::tidy(&opened, |_| false, |_| true).expect("tidied");
+    assert!(!copy.exists());
+}
+
+/// Re-review 2: another program holds the changed file and lets nobody read it. The page stays, with the whole family, until
+/// the file is free; no confirmation counts before.
+#[cfg(windows)]
+#[test]
+fn review_a_held_file_stops_the_purge_until_it_is_free() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let it = Changed::new();
+    let (run, page) = (&*it.desk.run, &*it.desk.page);
+    let confirmed: Vec<String> = it
+        .list()
+        .into_iter()
+        .filter_map(|file| file.change)
+        .collect();
+    let held = fs::File::options()
+        .read(true)
+        .write(true)
+        .share_mode(0)
+        .open(&it.copies[0])
+        .expect("held");
+    let PurgeAnswer::Unconfirmed { files } = purge(run, page, &confirmed) else {
+        panic!("purged")
+    };
+    assert_eq!((files.len(), files[0].change.as_ref()), (2, None));
+    assert!(it.is_there(page) && it.is_there(&it.below));
+    drop(held);
+    assert!(matches!(
+        purge(run, page, &confirmed),
+        PurgeAnswer::Saved(_)
+    ));
+    assert!(!it.copies.iter().any(|copy| copy.exists()));
+}
+
+/// Re-review 2: after the yes and before the next start the program saves again. The page is gone, the later work is not.
+#[test]
+fn review_a_start_keeps_what_was_saved_after_the_purge() {
+    use crate::files::working;
+    let root = tempfile::tempdir().expect("directory");
+    let source = root.path().join("source");
+    fs::write(&source, "first").expect("file");
+    let id = new_id().expect("id");
+    let original = working::Original {
+        id,
+        name: "a.txt".to_owned(),
+        sha256: working::hash(b"first"),
+        file: fs::File::open(&source).expect("file"),
+    };
+    let opened = root.path().join("opened");
+    let copy = working::make(&opened, original, &|_| Ok(())).expect("copy");
+    fs::write(&copy, "mine").expect("saved");
+    let content = working::changed(&opened, id).expect("changed").content;
+    working::give_up(&opened, id, content.expect("free")).expect("written");
+    fs::write(&copy, "later work").expect("saved");
+    working::forget(&opened, id).expect("no failure");
+    for _ in 0..3 {
+        working::tidy(&opened, |_| false, |_| true).expect("tidied");
+        assert_eq!(fs::read(&copy).expect("kept"), b"later work");
+    }
 }

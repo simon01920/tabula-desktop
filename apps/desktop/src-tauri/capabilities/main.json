@@ -90,6 +90,7 @@
     "allow-delete-page",
     "allow-restore-page",
     "allow-purge-page",
+    "allow-changed-files",
     "allow-open-note",
     "allow-write-note",
     "allow-create-note-task",

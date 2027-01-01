@@ -36,9 +36,9 @@ use forms::{
     TimetableInput,
 };
 use notes::{
-    DeletedPageList, DictionaryWords, NoteContent, NoteHistory, NoteOperationInput, NoteTaskAnswer,
-    OpenedNote, PageAnswer, PageInput, PageList, PageScope, RecoveredTexts, SinglePage,
-    WriteAnswer,
+    ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
+    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageInput, PageList, PageScope,
+    PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
 pub use types::*;
 pub use views::today_view;
@@ -114,6 +114,7 @@ macro_rules! commands {
             NoteOperationInput::export_all(config).expect("NoteOperationInput");
             // In a list, which has no file of its own.
             FileView::export_all(config).expect("FileView");
+            ChangedFileView::export_all(config).expect("ChangedFileView");
             // Arguments and an event of the updates.
             NotesEntry::export_all(config).expect("NotesEntry");
             PreparedResult::export_all(config).expect("PreparedResult");
@@ -357,8 +358,11 @@ commands! {
     restore_page(state, id: String) -> PageAnswer {
         notes::restore_page(state, &id)
     }
-    purge_page(state, id: String) -> PageAnswer {
-        notes::purge_page(state, &id)
+    changed_files(state, page_id: String) -> Vec<ChangedFileView> {
+        notes::changed_files(state, &page_id)
+    }
+    purge_page(state, id: String, confirmed: Vec<String>) -> PurgeAnswer {
+        notes::purge_page(state, &id, &confirmed)
     }
     open_note(state, id: String) -> OpenedNote {
         notes::open_note(state, &id)

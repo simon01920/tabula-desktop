@@ -147,7 +147,7 @@ pub enum Step<'a> {
         Option<&'static str>,
         &'a dyn Fn(&mut NotebookEdit) -> Result<(), PageError>,
     ),
-    /// Deletes a page in "Recently deleted" for good.
+    /// Deletes a page in "Recently deleted" for good. Only for [`AppState::purge`], which looks after changed files first.
     Purge(Uuid),
     /// Stores a file that is copied already, and its record.
     /// Not a step of undo: the picture would stay in the note, and only the editor can take it out.
@@ -353,15 +353,6 @@ impl AppState {
     /// The only way to change the records. Runs one step on the newest ones, stores it, and then makes the result what
     /// [`AppState::data`] gives and tells the reminders. After an error this step has changed nothing.
     pub fn change(&self, step: Step<'_>) -> Result<Changed, ChangeError> {
-        let is_purge = matches!(step, Step::Purge(_));
-        let changed = self.change_records(step)?;
-        if is_purge {
-            self.forget_copies(&changed.changed);
-        }
-        Ok(changed)
-    }
-
-    fn change_records(&self, step: Step<'_>) -> Result<Changed, ChangeError> {
         let mut store = self.store();
         let before = self.data().map_err(ChangeError::Failed)?;
         let store = self.writable(&mut store).map_err(ChangeError::Failed)?;
@@ -533,8 +524,12 @@ impl AppState {
             }
         }
         if is_new {
-            if let Err(error) = self.empty_trash() {
-                log(&error);
+            match self.empty_trash() {
+                Ok(kept) if !kept.is_empty() => {
+                    eprintln!("trash: {} pages kept, they have changed files", kept.len());
+                }
+                Ok(_) => {}
+                Err(error) => log(&error),
             }
             self.clean_files();
         }

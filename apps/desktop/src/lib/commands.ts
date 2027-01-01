@@ -197,6 +197,8 @@ import type { PageAnswer } from "./bindings/PageAnswer";
 import type { PageInput } from "./bindings/PageInput";
 import type { PageList } from "./bindings/PageList";
 import type { PageScope } from "./bindings/PageScope";
+import type { ChangedFileView } from "./bindings/ChangedFileView";
+import type { PurgeAnswer } from "./bindings/PurgeAnswer";
 import type { RecoveredTexts } from "./bindings/RecoveredTexts";
 import type { SinglePage } from "./bindings/SinglePage";
 import type { WriteAnswer } from "./bindings/WriteAnswer";
@@ -226,8 +228,13 @@ export const deletePage = (id: string) =>
 export const restorePage = (id: string) =>
   invoke<PageAnswer>("restore_page", { id });
 // For good, with its subpages. Ask first; `backups` of the deleted page says how many backups still have it.
-export const purgePage = (id: string) =>
-  invoke<PageAnswer>("purge_page", { id });
+// Before that, `changedFiles`: files of the page and its subpages that were changed in another program and not kept. Ask for each with
+// `pages.purge.changed`, and send the `change` of each as `confirmed`. `unconfirmed`: something else was changed meanwhile, ask again.
+export const purgePage = (id: string, confirmed: Array<string>) =>
+  invoke<PurgeAnswer>("purge_page", { id, confirmed });
+// Of a page in "Recently deleted". While there are any, the page also stays there after its thirty days.
+export const changedFiles = (pageId: string) =>
+  invoke<Array<ChangedFileView>>("changed_files", { pageId });
 // Every `editor` answer is a new session: end it with `closeNote`.
 export const openNote = (id: string) =>
   invoke<OpenedNote>("open_note", { id });

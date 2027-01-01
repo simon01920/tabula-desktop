@@ -58,6 +58,15 @@ fn input(update: &[u8]) -> NoteOperationInput {
     }
 }
 
+/// Without changed files.
+fn purge_page(state: &AppState, id: &str) -> Result<PageAnswer, super::CommandError> {
+    Ok(match super::super::notes::purge_page(state, id, &[])? {
+        PurgeAnswer::Saved(saved) => PageAnswer::Saved(saved),
+        PurgeAnswer::Refused { reason } => PageAnswer::Refused { reason },
+        unconfirmed => panic!("{unconfirmed:?}"),
+    })
+}
+
 fn some_id() -> String {
     new_id().expect("id").to_string()
 }

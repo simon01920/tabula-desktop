@@ -1,21 +1,22 @@
 # Desktop-only interface texts
 
-416 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+417 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
-| sk, cs | proposed, awaiting the owner's review |
-| de | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 411 show the English text |
+| sk | proposed, awaiting the owner's review |
+| cs | proposed, awaiting the owner's review; **untranslated**: 1 shows the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 412 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -456,6 +457,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.preparing` | Preparing the update | Pripravuje sa aktualizácia |
 | `updates.head.manual` | Update by hand | Aktualizujte ručne |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. | Toto pripojenie môže byť spoplatnené, preto Tabula čaká na vás. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. | Súbor „%@“ ste zmenili v inom programe a novú verziu ste si neponechali. Ak túto stránku natrvalo odstránite, odstránia sa aj vaše zmeny. |
 
 ## cs (awaiting review)
 
@@ -875,6 +877,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.head.manual` | Update by hand | Aktualizujte ručně |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. | Toto připojení může být zpoplatněné, proto Tabula čeká na vás. |
 
+## cs (untranslated)
+
+| Key | English |
+|---|---|
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+
 ## de (untranslated)
 
 | Key | English |
@@ -1290,6 +1298,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## fr (untranslated)
 
@@ -1706,6 +1715,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## hu (untranslated)
 
@@ -2122,6 +2132,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## ja (untranslated)
 
@@ -2538,6 +2549,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## pl (untranslated)
 
@@ -2954,6 +2966,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## ro (untranslated)
 
@@ -3370,6 +3383,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## sr (untranslated)
 
@@ -3786,6 +3800,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## sr-Latn (untranslated)
 
@@ -4202,6 +4217,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## uk (untranslated)
 
@@ -4618,6 +4634,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
 
 ## zh-Hans (untranslated)
 
@@ -5034,3 +5051,4 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `updates.unsaved.keep` | Keep editing |
 | `updates.head.manual` | Update by hand |
 | `updates.text.metered` | This connection may cost money, so Tabula waits for you. |
+| `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |

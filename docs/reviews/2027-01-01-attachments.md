@@ -181,3 +181,43 @@ Remove `attachments` from the row of planned tables. SECURITY §5.1 should say t
 | Rust, crate by crate | app 226, store 134, core 210, notes 47 (release); 0 failed. One more in app and store than claimed: my two new tests |
 | Kills while copying, random requests | 60 and 6,000 (seed 4444): nothing lost, no panic |
 | Not checked | real web view and dialogs, real USB stick, macOS, power cut, time of the walk through all notes at a purge |
+
+# Re-review 2, 2027-01-01
+
+Reviewed: the uncommitted rule for changed working copies on top of `006fc2b`. Same limits as before.
+
+## Verdict: PASS
+
+**The lead may commit this and merge it into `feature/shell`.** That branch has moved on since the last merge; take it in first and run the gates on the result. Two points below are conditions for the first trash screen, not for the merge.
+
+| Question | Result |
+|---|---|
+| **A save between `changed_files` and `purge_page`** | **safe.** `purge_page` reads every copy again and compares the exact content. Another content is answered with `unconfirmed` and the new list; nothing has changed then. No copy can be opened, kept or discarded through the app meanwhile, because one lock is held to the end |
+| A save during the purge itself | the later content is not the confirmed one, so it stays on the disk. The page is gone by then and the app does not lead to it any more. A matter of milliseconds; accepted |
+| **A file held by another program (`change: null`)** | **the page is not purged and the question cannot be answered with yes.** The answer is `unconfirmed`; after the program is closed the earlier confirmation counts again, if the content is the same. Tried with a really locked file: `review_a_held_file_stops_the_purge_until_it_is_free` |
+| **A purge cut off by a kill** | **cannot take later work.** The yes is stored as the hash of the content. A start deletes a copy only if it has exactly this hash **and** the record is gone. Killed before the purge: everything is there and the app asks again. Tests: `a_start_finishes_what_was_confirmed`, `review_a_start_keeps_what_was_saved_after_the_purge` |
+| **The automatic purge** | keeps the whole family, as often as it looks; after a discard the family goes. **The student is not told yet:** the list of skipped pages ends as one line in the error output, and `DeletedPage` does not carry the reason. No screen shows the trash today |
+| The changed `review_three_versions…` | not weakened: it expects the refusal and still finds both changed copies |
+| One way to purge | yes, `AppState::purge`; a test looks for a second one |
+
+## Before the first trash screen
+
+1. **Say why a page stays.** For a page past its thirty days ask `changedFiles` and show: "Not deleted yet: you have unsaved changes in "essay.docx"." This text is not in the catalogue yet.
+2. **A second sentence for `change: null`.** `pages.purge.changed` is wrong there, because nobody knows whether the file was changed: ""essay.docx" is open in another program. Close it, then delete the page." Offer no "Delete" while one file has `null`.
+
+## Small, no condition
+
+An **unchanged** copy that a program holds during the purge is tried again at the next start, but only goes if its stored file is still there. If not, it stays in the profile for good (by reading). `tidy` could also let an unchanged copy go when its record is gone.
+
+## The documents
+
+They match what is built: the three rows of DATA_MODEL §6.1 and the planned row without `attachments`; KI-43 (S5) and KI-44; PLAN; SECURITY §4, §5 and §5.1 with "exact content"; the limits in EDITOR §2.5. EDITOR §2.5 still says "asks once per file"; SECURITY defines "file" as its content, so this is no contradiction.
+
+## Evidence
+
+| Run | Result |
+|---|---|
+| Rust, changed crates | app 231 (claimed 229, and my two new tests), store 134; 0 failed |
+| Format, Clippy for the workspace | passed |
+| Secrets | passed |
+| Not run again | core, notes, frontend, licences: claimed by the author |

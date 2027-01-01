@@ -1480,7 +1480,8 @@ fn bypasses(file: Source, text: &str) -> Vec<String> {
             ("clean_attachments(", 1),
             ("self.store()", 0),
             ("&mut Store", 0),
-            ("self.change(", 2),
+            ("self.change(", 3),
+            ("Step::Purge(", 1),
         ],
         _ => &[
             ("undo(", 1),
@@ -1489,6 +1490,10 @@ fn bypasses(file: Source, text: &str) -> Vec<String> {
             ("&mut Store", 1),
         ],
     };
+    // A page goes for good only through `AppState::purge`, which looks after changed files.
+    if file != Source::Files && code.contains("change(Step::Purge(") {
+        found.push("a purge past the question".to_owned());
+    }
     let in_state = usize::from(file == Source::State);
     for (word, times) in [
         ("save_edit", in_state),

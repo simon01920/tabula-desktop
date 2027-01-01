@@ -17,7 +17,7 @@ use tabula_core::Uuid;
 use tabula_store::{Attachment, AttachmentError, Incoming, IncomingFile, NewAttachment, Reader};
 
 use super::notes::{NoteRefusal, PageError, RecordType};
-use super::{AppState, ChangeError, Step, StoreError, lock, log, save_error, store_error};
+use super::{AppState, ChangeError, Changed, Step, StoreError, lock, log, save_error, store_error};
 use crate::commands::{CommandError, FileRefusal, new_id};
 use crate::files::system::{Choice, Desktop, is_from_the_web};
 use crate::files::working::{self, Copy, CopyError, Original, hash_of};
@@ -195,6 +195,36 @@ pub struct Found {
     pub is_missing: bool,
     /// Another program has changed the working copy.
     pub has_new_version: bool,
+}
+
+/// A working copy that was changed and not kept.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangedFile {
+    pub page: Uuid,
+    pub id: Uuid,
+    pub copy: working::Changed,
+}
+
+impl ChangedFile {
+    /// Names exactly this change; `None` while another program holds the file.
+    pub fn change(&self) -> Option<String> {
+        let content = self.copy.content.as_ref()?;
+        Some(format!("{}:{content}", self.id))
+    }
+}
+
+/// Why a page was not deleted for good.
+#[derive(Debug)]
+pub enum PurgeStop {
+    /// These changes were not confirmed.
+    Unconfirmed(Vec<ChangedFile>),
+    Failed(ChangeError),
+}
+
+impl From<ChangeError> for PurgeStop {
+    fn from(error: ChangeError) -> Self {
+        PurgeStop::Failed(error)
+    }
 }
 
 /// What [`AppState::open_file`] did.
@@ -543,16 +573,55 @@ impl AppState {
         working::discard(&self.copies(), record.id).map_err(|_| FileRefusal::InUse.into())
     }
 
-    /// The unchanged copies of purged files. A changed one stays: only the student throws work away.
-    pub(super) fn forget_copies(&self, changed: &[(RecordType, Uuid)]) {
-        let _copies = lock(&self.files.are_tidied);
-        for (kind, id) in changed {
+    /// The changed copies that would go with a page in "Recently deleted" and the subpages deleted with it.
+    pub fn changed_files(&self, page: Uuid) -> Result<Vec<ChangedFile>, CommandError> {
+        let data = self.data()?;
+        let reader = self.file_reader()?;
+        let mut changed = Vec::new();
+        for page in data.notebook().deleted_family(page) {
+            for record in reader.attachments_of(page).map_err(store_error)? {
+                if let Some(copy) = working::changed(&self.copies(), record.id) {
+                    changed.push(ChangedFile {
+                        page,
+                        id: record.id,
+                        copy,
+                    });
+                }
+            }
+        }
+        changed.sort_by(|a, b| (&a.copy.name, a.id).cmp(&(&b.copy.name, b.id)));
+        Ok(changed)
+    }
+
+    /// The only way to delete a page for good. Refuses while there is a changed copy that is not in `confirmed`, with the
+    /// content that it has now: the student may have saved again since the question.
+    pub fn purge(&self, page: Uuid, confirmed: &[String]) -> Result<Changed, PurgeStop> {
+        // Held to the end, so that no copy is made or handed over in between.
+        let _copies = self.tidied_copies();
+        let changed = self.changed_files(page).map_err(ChangeError::Failed)?;
+        let is_confirmed = |file: &ChangedFile| {
+            let change = file.change();
+            change.is_some_and(|change| confirmed.contains(&change))
+        };
+        if !changed.iter().all(is_confirmed) {
+            return Err(PurgeStop::Unconfirmed(changed));
+        }
+        for file in changed {
+            if let Some(content) = file.copy.content {
+                working::give_up(&self.copies(), file.id, content)
+                    .map_err(|error| ChangeError::from(StoreError::from(error)))?;
+            }
+        }
+        let done = self.change(Step::Purge(page))?;
+        for (kind, id) in &done.changed {
             if *kind == RecordType::Attachment
                 && let Err(error) = working::forget(&self.copies(), *id)
             {
+                // The next start tries again.
                 log(&error.into());
             }
         }
+        Ok(done)
     }
 
     /// Once in each run, before the first copy is opened: deletes the unchanged ones of earlier runs.
@@ -569,7 +638,8 @@ impl AppState {
             let file = reader.content(&hash).ok().flatten();
             file.is_some_and(|mut file| hash_of(&mut file).is_ok_and(|found| found == hash))
         };
-        if let Err(error) = working::tidy(&self.copies(), is_stored) {
+        let is_gone = |id| reader.attachment(id).is_ok_and(|record| record.is_none());
+        if let Err(error) = working::tidy(&self.copies(), is_stored, is_gone) {
             log(&error.into());
         }
         *are_tidied = true;
@@ -639,10 +709,81 @@ mod tests {
         let delete = |edit: &mut super::super::NotebookEdit| edit.delete_page(gone);
         let step = Step::Notebook(Some("page.delete"), &delete);
         state.change(step).expect("deleted");
-        state.change(Step::Purge(gone)).expect("purged");
+        state.purge(gone, &[]).expect("purged");
         assert_eq!(count(), 2, "not before the backup of the day");
         assert!(state.keep_a_day());
         assert_eq!(count(), 1);
+        state.close();
+    }
+
+    /// Nobody is at the screen.
+    struct Nobody;
+
+    impl Desktop for Nobody {
+        fn pick(&self, _only_pictures: bool) -> Vec<PathBuf> {
+            Vec::new()
+        }
+        fn save_as(&self, _name: &str) -> Option<PathBuf> {
+            None
+        }
+        fn ask(&self, _name: &str, _danger: files::Danger, _language: &str) -> Choice {
+            Choice::Cancel
+        }
+        fn open(&self, _path: &Path) -> std::io::Result<()> {
+            Ok(())
+        }
+        fn show(&self, _path: &Path) -> std::io::Result<()> {
+            Ok(())
+        }
+        fn mark(&self, _path: &Path) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// The purge without a question passes a whole family over while one page of it has a changed file, and says so.
+    #[test]
+    fn the_trash_keeps_a_page_with_changed_files_and_says_so() {
+        const DAY: i64 = 24 * 60 * 60 * 1000;
+        let dir = tempfile::tempdir().expect("directory");
+        let mut state = AppState::open(dir.path(), Dev::default());
+        // A clock that stands is only for data that is thrown away.
+        state.temporary = vec![dir.path().to_path_buf()];
+        let start = state.now();
+        state.fixed_now = Some(start);
+        state.set_desktop(Box::new(Nobody));
+        let (top, below, other) = (page(&state), page(&state), page(&state));
+        let change = |edit: &mut super::super::NotebookEdit| {
+            edit.move_page(below, None, Some(top), None)?;
+            edit.delete_page(top)?;
+            edit.delete_page(other)
+        };
+        let upload = state.begin_upload(below, "essay.txt").expect("begun");
+        state.upload_piece(upload, 0, b"first").expect("copied");
+        let id = state.finish_upload(upload).expect("stored").record.id;
+        let (_, copy) = state.working_copy(below, id).expect("copy");
+        std::fs::write(&copy, "my work").expect("saved");
+        let step = Step::Notebook(Some("page.delete"), &change);
+        state.change(step).expect("deleted");
+        for day in [0, 14, 28] {
+            state.fixed_now = Some(start + day * DAY + 1);
+            state.back_up(Duration::ZERO).expect("a backup");
+            assert_eq!(state.empty_trash().expect("looked"), [], "day {day}");
+        }
+        let is_there = |state: &AppState, page| {
+            let data = state.data().expect("data");
+            data.notebook().page(page).is_some()
+        };
+        assert!(is_there(&state, other));
+        state.fixed_now = Some(start + 42 * DAY);
+        for _ in 0..2 {
+            assert_eq!(state.empty_trash().expect("looked"), [top]);
+            assert!(is_there(&state, top) && is_there(&state, below));
+            assert!(!is_there(&state, other));
+            assert_eq!(std::fs::read(&copy).expect("kept"), b"my work");
+        }
+        state.discard_new_version(below, id).expect("discarded");
+        assert_eq!(state.empty_trash().expect("looked"), []);
+        assert!(!is_there(&state, top) && !is_there(&state, below));
         state.close();
     }
 

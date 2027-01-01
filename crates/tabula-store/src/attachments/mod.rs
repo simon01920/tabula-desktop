@@ -525,6 +525,18 @@ impl Reader {
         }
     }
 
+    /// The records of a page.
+    pub fn attachments_of(&self, page: Uuid) -> Result<Vec<Attachment>> {
+        let condition = "owner_type = 'page' AND owner_id = ?1 ORDER BY file_name, id";
+        let mut statement = self.conn.prepare(&format!("{SELECT} AND {condition}"))?;
+        let mut rows = statement.query([page.to_string()])?;
+        let mut found = Vec::new();
+        while let Some(row) = rows.next()? {
+            found.push(read(row)?);
+        }
+        Ok(found)
+    }
+
     /// The stored file, to read. Only its size is compared; whoever reads all of it compares the hash too.
     pub fn attachment_file(&self, attachment: &Attachment) -> Result<File> {
         let file = match File::open(path(&self.dir, &attachment.sha256)) {

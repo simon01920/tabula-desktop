@@ -13444,5 +13444,36 @@
       "uk",
       "zh-Hans"
     ]
+  },
+  "pages.purge.changed": {
+    "en": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "sk": "Súbor „%@“ ste zmenili v inom programe a novú verziu ste si neponechali. Ak túto stránku natrvalo odstránite, odstránia sa aj vaše zmeny.",
+    "cs": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "de": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "fr": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "hu": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "ja": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "pl": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "ro": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "sr": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "sr-Latn": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "uk": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "zh-Hans": "You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
   }
 }
