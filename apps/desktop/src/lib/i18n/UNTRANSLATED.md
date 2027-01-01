@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-793 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+853 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 383 texts of the note editor, the pages, media and Markdown show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| cs | proposed, awaiting the owner's review; 443 texts of the note editor, the pages, media and Markdown show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 848 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -494,6 +494,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX | Vzorec v zápise LaTeX |
 | `editor.formula.inline` | In the line of text | V riadku textu |
 | `editor.formula.empty` | Write a formula first. | Najprv napíš vzorec. |
+| `editor.formula.structures` | Formula pieces | Časti vzorca |
+| `editor.formula.symbols` | Symbols | Symboly |
+| `editor.formula.fraction` | Fraction | Zlomok |
+| `editor.formula.power` | Power | Mocnina |
+| `editor.formula.index` | Index | Dolný index |
+| `editor.formula.sqrt` | Square root | Druhá odmocnina |
+| `editor.formula.root` | n-th root | n-tá odmocnina |
+| `editor.formula.brackets` | Brackets | Zátvorky |
+| `editor.formula.sum` | Sum | Suma |
+| `editor.formula.integral` | Integral | Integrál |
+| `editor.formula.limit` | Limit | Limita |
+| `editor.formula.vector` | Vector | Vektor |
+| `editor.formula.matrix` | Matrix 2 × 2 | Matica 2 × 2 |
+| `editor.formula.chemistry` | Chemistry | Chémia |
+| `editor.formula.preview` | Preview | Náhľad |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. | Tento vzorec sa ešte nedá zobraziť. Skontroluj, či sú všetky zátvorky uzavreté. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. | Tab skočí do ďalších zložených zátvoriek, Shift+Tab do predošlých. |
+| `editor.formula.group.basic` | Basic | Základné |
+| `editor.formula.group.greek` | Greek | Grécke |
+| `editor.formula.group.sets` | Sets | Množiny |
+| `editor.formula.group.arrows` | Arrows | Šípky |
+| `editor.formula.group.geometry` | Geometry | Geometria |
+| `editor.formula.symbol.plusMinus` | Plus or minus | Plus mínus |
+| `editor.formula.symbol.times` | Times | Krát |
+| `editor.formula.symbol.divide` | Divided by | Delené |
+| `editor.formula.symbol.dot` | Dot | Bodka (krát) |
+| `editor.formula.symbol.notEqual` | Not equal | Nerovná sa |
+| `editor.formula.symbol.atMost` | Less than or equal | Menšie alebo rovné |
+| `editor.formula.symbol.atLeast` | Greater than or equal | Väčšie alebo rovné |
+| `editor.formula.symbol.approximately` | Approximately equal | Približne sa rovná |
+| `editor.formula.symbol.infinity` | Infinity | Nekonečno |
+| `editor.formula.symbol.degree` | Degree | Stupeň |
+| `editor.formula.symbol.percent` | Percent | Percento |
+| `editor.formula.symbol.in` | Element of | Patrí |
+| `editor.formula.symbol.notIn` | Not an element of | Nepatrí |
+| `editor.formula.symbol.subset` | Subset | Vlastná podmnožina |
+| `editor.formula.symbol.subsetEqual` | Subset or equal | Podmnožina |
+| `editor.formula.symbol.union` | Union | Zjednotenie |
+| `editor.formula.symbol.intersection` | Intersection | Prienik |
+| `editor.formula.symbol.setMinus` | Set difference | Rozdiel množín |
+| `editor.formula.symbol.emptySet` | Empty set | Prázdna množina |
+| `editor.formula.symbol.naturals` | Natural numbers | Prirodzené čísla |
+| `editor.formula.symbol.integers` | Integers | Celé čísla |
+| `editor.formula.symbol.rationals` | Rational numbers | Racionálne čísla |
+| `editor.formula.symbol.reals` | Real numbers | Reálne čísla |
+| `editor.formula.symbol.forAll` | For all | Pre všetky |
+| `editor.formula.symbol.exists` | There exists | Existuje |
+| `editor.formula.symbol.to` | Arrow to the right | Šípka doprava |
+| `editor.formula.symbol.from` | Arrow to the left | Šípka doľava |
+| `editor.formula.symbol.both` | Arrow both ways | Obojstranná šípka |
+| `editor.formula.symbol.implies` | Implies | Vyplýva |
+| `editor.formula.symbol.iff` | If and only if | Práve vtedy, keď |
+| `editor.formula.symbol.mapsTo` | Maps to | Zobrazí sa na |
+| `editor.formula.symbol.equilibrium` | Equilibrium | Rovnováha |
+| `editor.formula.symbol.angle` | Angle | Uhol |
+| `editor.formula.symbol.triangle` | Triangle | Trojuholník |
+| `editor.formula.symbol.perpendicular` | Perpendicular | Kolmé |
+| `editor.formula.symbol.parallel` | Parallel | Rovnobežné |
+| `editor.formula.symbol.congruent` | Congruent | Zhodné |
+| `editor.formula.symbol.similar` | Similar | Podobné |
 | `editor.style` | Text style | Štýl textu |
 | `editor.style.mixed` | Mixed | Rôzne |
 | `editor.lists` | List | Zoznam |
@@ -1695,6 +1755,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -2488,6 +2608,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -3281,6 +3461,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -4074,6 +4314,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -4867,6 +5167,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -5660,6 +6020,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -6453,6 +6873,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -7246,6 +7726,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -8039,6 +8579,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -8832,6 +9432,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -9230,6 +9890,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |

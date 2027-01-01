@@ -368,6 +368,17 @@ Owner, 2026-12-31: pictures "placed there in the document and shown there"; a fi
 
 No separate subtitle files in M1. What this rule cannot do: "card instead of player" cannot be remembered; that would need an attribute.
 
+### 2.6 Formulas: the formula box
+
+Built (2027-01-01). The box holds, from the top: a row of structure buttons (fraction, power, index, square root, n-th root, brackets, sum, integral, limit, vector, 2 × 2 matrix, chemistry `\ce{}`), symbol groups (Basic, Greek, Sets, Arrows, Geometry) with one row of symbols, the LaTeX field, the preview, "In the line of text", Cancel and Insert (Save for an existing formula). The note still stores only `latex` in `inlineMath` or `blockMath`.
+
+- A button writes its piece at the caret, with the caret in the first empty place. A selection becomes the first argument and the caret goes to the second. Three differ: for Power and Index the selection is the base; for the n-th root it is what stands under the root and the caret goes to the degree; for sum, integral and limit it is the body and the caret goes to the first limit. Ctrl+Z in the field takes a button’s piece back; when a selection was replaced, a second Ctrl+Z brings the selected text back (seen with simulated keys; to be confirmed on a real keyboard).
+- Tab goes to the next pair of braces (and, in an integral, to the integrand before `\,`), Shift+Tab to the one before; where there is none further, Tab leaves the field as usual. Enter saves from the field, Escape leaves everything as it was.
+- The command and braces of the piece around the caret are marked behind the text.
+- A formula that cannot be shown yet says so in one line instead of an error.
+- Each row of buttons is one Tab stop (arrows, Home, End). A visual field as a second tab is a later step.
+- Code: `editor/FieldForm.svelte`, `editor/formula-input.ts`.
+
 ## 3. Toolbar
 
 One row, always visible, styles first, no ribbon tabs (grouping informed by O: word; no code or icons reused).

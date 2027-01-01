@@ -72,6 +72,8 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Move the block up, down | Alt+Shift+↑, Alt+Shift+↓ | Control+Cmd+↑, Control+Cmd+↓ | also "Move block up/down" in the palette and the context menu; the keyboard alternative to dragging (WCAG 2.5.7) |
 | Indent, outdent a list item | Tab, Shift+Tab | Tab, Shift+Tab | |
 | Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Formula box, in the LaTeX field: next, previous pair of braces; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | Enter saves, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
+| Formula box, a row of buttons (one Tab stop) | ← →, Home, End; Enter or Space presses | same | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
 | Embedded website or video, selected: go into the page; a card opens in the browser. **Proposed** | Enter; out again with Tab past the last control or Shift+Tab before the first | same | keys inside a page of another site do not reach the app ([EDITOR §2.4](EDITOR.md#24-websites-and-online-videos-embedblock)) |
