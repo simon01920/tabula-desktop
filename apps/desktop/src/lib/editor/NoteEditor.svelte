@@ -2,13 +2,16 @@
   import "katex/dist/katex.min.css";
   import { Extension } from "@tiptap/core";
   import Suggestion, { exitSuggestion } from "@tiptap/suggestion";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
   import { deleteTask } from "../commands";
   import { clickedAddress } from "./embed.ts";
   import { openAddress } from "./open.ts";
   import { whyNot } from "./actions.ts";
+  import Drop from "./blocks/media/Drop.svelte";
+  import { Uploads } from "./blocks/media/uploads.svelte.ts";
+  import { mediaExtension, mediaViews, recordsOf } from "./blocks/media/view.ts";
   import BlockMenu from "./BlockMenu.svelte";
   import { views } from "./cards.ts";
   import "./editor.css";
@@ -65,11 +68,16 @@
 
   // Untracked: a changed title or star must not make a new editor, which would forget the caret and the history.
   const mount = (element: HTMLElement) => untrack(() => {
+    const uploads = (note.uploads = note.store.files && new Uploads(note.store.files, note.page.id));
+    if (uploads) {
+      uploads.onrefused = (reason) => say(`media.refused.${reason}`);
+      uploads.onlost = (names) => (planner.toast = { text: t("media.lost", names.join(", ")), lang: langOf("media.lost"), isLong: true });
+    }
     const editor = createEditor(
       session.doc,
       {
         words: t,
-        views: views(note.store, openAddress),
+        views: { ...views(openAddress), ...mediaViews(note) },
         open: openAddress,
         onformula: note.formula,
         page: note.page.id,
@@ -84,7 +92,7 @@
       },
       {
         element,
-        extensions: [slashes],
+        extensions: [slashes, ...(uploads ? [mediaExtension(uploads, note)] : [])],
         // The toolbar floats over the first 50 px: the line with the caret stays below it.
         editorProps: { scrollMargin: ROOM, scrollThreshold: ROOM, attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
         onTransaction: note.touch,
@@ -94,12 +102,22 @@
       },
     );
     note.editor = editor;
+    // Unseen until the records of its files are here, so that every block has its size in the first picture of it.
+    const records = recordsOf(note);
+    if (records) {
+      element.style.opacity = "0";
+      void Promise.race([records, new Promise((later) => setTimeout(later, 1_000))]).then(() => tick()).then(() => (element.style.opacity = ""));
+    }
     if (note.stopped) note.stop({});
     if (note.isFrozen) note.freeze(true);
     return () => {
+      uploads?.close();
       note.editor = undefined;
       note.ask = undefined;
-      void note.rest.then(() => editor.destroy());
+      void note.rest.then(() => {
+        uploads?.settle();
+        editor.destroy();
+      });
     };
   });
   function contextMenu(event: MouseEvent) {
@@ -121,6 +139,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (the text inside has the keys) -->
 <div class="host" bind:this={host} oncontextmenu={contextMenu} onclick={guard} onauxclick={guard}>
   <div {@attach mount}></div>
+  {#if host && note.editor}<Drop {note} {host} />{/if}
   {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} />{/if}
 </div>
 {#if slash && note.editor}<SlashMenu bind:this={menu} {note} {slash} onclose={() => note.editor && exitSuggestion(note.editor.view)} />{/if}

@@ -160,7 +160,7 @@ test("one switch for less motion: only the launch script and motion.svelte.ts as
   // Svelte's own answer counts too, and by any other way to a media query.
   assert.deepEqual(having(/prefers-reduced-motion|prefersReducedMotion|\bMediaQuery\b/), ["src/lib/shell/motion.svelte.ts", "static/launch.js"]);
   // Motion from a script, which the rule in launch.css cannot stop: only where motionNow() is asked.
-  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/shell/Frame.svelte"]);
+  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/editor/blocks/media/stage.ts", "src/lib/shell/Frame.svelte"]);
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {

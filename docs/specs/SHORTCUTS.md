@@ -76,10 +76,10 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
 | Embedded website or video, selected: go into the page; a card opens in the browser. **Proposed** | Enter; out again with Tab past the last control or Shift+Tab before the first | same | keys inside a page of another site do not reach the app ([EDITOR §2.4](EDITOR.md#24-websites-and-online-videos-embedblock)) |
 | Menu after pasting an address: Embed, Link card, Plain link. **Proposed** | ↓ enters it, Enter chooses, Esc or typing keeps the link | same | |
-| Picture, selected. **Proposed** | Enter goes into its bar (← → inside, Esc back to the picture); Space shows it larger, Space or Esc closes | same | the look is approved, the keys are not final; ↑ ↓ leave the block, as for every block ([EDITOR §2.5](EDITOR.md#25-pictures-and-files-in-the-page)) |
-| File card, selected. **Proposed** | Enter opens it | same | before a program the question comes first |
-| Sound or video, selected. **Proposed** | Space plays or pauses; ← → 5 seconds back, forward; Enter opens the file | same | |
-| Handle of a picture or video (Tab from the selected block). **Proposed** | ← → 1 %, with Shift 10 % | same | written once, when the key is released or when the handle loses the focus |
+| Picture, selected. | Enter goes into its bar (← → inside, Esc back to the picture); Space shows it larger, Space or Esc closes | same | built (N13); ↑ ↓ leave the block, as for every block ([EDITOR §2.5](EDITOR.md#25-pictures-and-files-in-the-page)) |
+| File card, selected. | Enter opens it | same | before a program the question comes first |
+| Sound or video, selected. | Space plays or pauses; ← → 5 seconds back, forward; Enter opens the file | same | |
+| Handle of a picture or video (Tab from the selected block). | ← → 1 %, with Shift 10 % | same | written once, when the key is released or when the handle loses the focus |
 | Handle of a website's height (Tab from the selected block). **Proposed** | ↑ ↓ 80 px | same | the step of Smaller and Larger |
 | Slash menu | / at the start of a line or after a space | same | |
 | Clear formatting (character formatting only; never changes the block type) | no shortcut: toolbar or palette | same | |
