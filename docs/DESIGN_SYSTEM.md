@@ -331,7 +331,8 @@ A **fox** folded from squared notebook paper is the main character and the face 
 | Exams: none ahead | tile, reading |
 | Absences: none | tile, hello |
 | Launch screen: takes long · failed or network silent | tile, waiting · tile, offline |
-| Notes (not wired yet): empty note · subject without pages, All notes empty · trash · nothing found · page found or restored | fox: writing · hello · bin · search · found |
+| Notes: All notes empty · trash empty · a search that finds nothing | fox: hello · bin · search |
+| Notes (not wired yet): empty note · subject without pages · page found or restored | fox: writing · hello · found |
 
 - **Only** in empty and waiting states. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast.
 - It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side, never more than 160.

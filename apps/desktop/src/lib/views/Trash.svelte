@@ -9,6 +9,8 @@
   import Button from "../ui/Button.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import SubjectTile from "../ui/SubjectTile.svelte";
   import Failure from "./Failure.svelte";
   import { load } from "./load.svelte";
@@ -99,7 +101,7 @@
       {/each}
     </ul>
   {:else if trash.data}
-    <div class="empty"><Icon name="trash" size={24} /><p lang={langOf("pages.trash.none")}>{t("pages.trash.none")}</p></div>
+    <div class="empty"><Character {...states.trashEmpty} /><p lang={langOf("pages.trash.none")}>{t("pages.trash.none")}</p></div>
   {:else if !trash.error}
     <div class="loading" aria-busy="true"><span></span><span></span></div>
   {/if}
@@ -134,7 +136,7 @@
   .file { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; overflow-wrap: anywhere; }
   .file > :global(svg) { color: var(--red); margin-top: 2px; }
   .file p { min-width: 200px; }
-  .empty { display: grid; justify-items: center; gap: 8px; padding: 12vh 0; color: var(--pencil); text-align: center; }
+  .empty { display: grid; justify-items: center; gap: 10px; padding: 12vh 0; color: var(--pencil); text-align: center; }
   .loading { display: grid; gap: 8px; margin-top: 14px; }
   .loading span { height: 52px; border-radius: 12px; background: var(--nested); }
   /* Narrow: the words give way, the names stay for a screen reader and the tooltip. */

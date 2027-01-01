@@ -4,6 +4,8 @@
   import { page } from "$app/state";
   import { langOf, t } from "../i18n/index.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import Failure from "./Failure.svelte";
   import Marked from "./Marked.svelte";
   import { arrows } from "./nav";
@@ -40,7 +42,7 @@
   {:else if !found.hits}
     <p class="q" lang={langOf("pages.search.busy")}>{t("pages.search.busy")}</p>
   {:else if !found.hits.length}
-    <div class="empty"><Icon name="search" size={24} /><p lang={langOf("pages.search.none")}>{t("pages.search.none", found.of)}</p></div>
+    <div class="empty"><Character {...states.notesNotFound} /><p lang={langOf("pages.search.none")}>{t("pages.search.none", found.of)}</p></div>
   {:else}
     <div {@attach arrows}>
       {#each groups as group (group.kind)}
@@ -69,7 +71,7 @@
   .field { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; margin-bottom: 14px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--edge); color: var(--pencil); }
   .field:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
   input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--text); }
-  .empty { display: grid; justify-items: center; gap: 8px; padding: 12vh 0; color: var(--pencil); text-align: center; overflow-wrap: anywhere; }
+  .empty { display: grid; justify-items: center; gap: 10px; padding: 12vh 0; color: var(--pencil); text-align: center; overflow-wrap: anywhere; }
   li a { display: flex; align-items: flex-start; gap: 11px; padding: 8px 12px; margin: 0 -12px; border-radius: 12px; }
   li a:hover { background: var(--hover); }
   li a:focus-visible { outline-offset: -2px; }

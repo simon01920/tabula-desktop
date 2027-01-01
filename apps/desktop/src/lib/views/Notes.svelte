@@ -6,6 +6,8 @@
   import Popover from "../ui/Popover.svelte";
   import Card from "../ui/Card.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import PlusTile from "../ui/PlusTile.svelte";
   import Segmented from "../ui/Segmented.svelte";
   import Failure from "./Failure.svelte";
@@ -73,7 +75,7 @@
   {:else if notes.data}
     <Card>
       <div class="empty">
-        <span class="q"><Icon name="notes" size={24} /></span>
+        <Character {...states.notesNone} />
         <p class="q" lang={langOf("today.recent.none")}>{t("today.recent.none")}</p>
         <Button icon="plus" lang={langOf("nav.newPage")} onclick={() => newPage()}>{t("nav.newPage")}</Button>
       </div>
