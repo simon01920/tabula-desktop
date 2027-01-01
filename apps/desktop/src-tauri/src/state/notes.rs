@@ -18,10 +18,11 @@ use tabula_core::Uuid;
 use tabula_notes::{Note, NoteError, Replica, is_update, news, text_of_operations};
 use tabula_store::{
     Bytes, Gate, MAIN, MAX_BATCH, NOTE_ENGINE, NewOperation, NoteBlock, Reader, Recovered,
-    RecoveredText, Seen, Store, StoreError, StoredNote, backups, newest_good_backup, normal_word,
+    RecoveredText, Seen, Store, StoreError, StoredNote, backups, newest_good_backup,
 };
 pub use tabula_store::{
-    NewPage, NoteRefusal, Notebook, NotebookEdit, OperationState, Page, PageError, RecordType,
+    LANGUAGES, MAX_WORD, NO_LANGUAGE, NewPage, NoteRefusal, Notebook, NotebookEdit, OperationState,
+    Page, PageError, RecordType, normal_word,
 };
 
 /// The ID of a word however it was typed, if it is one.

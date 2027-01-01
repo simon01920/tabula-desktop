@@ -138,7 +138,7 @@ impl Asking {
 
     /// The last answer after the redirects. Every step is checked like the first one.
     async fn ask(&self, mut url: Url) -> Result<Response, EmbedVerdict> {
-        crate::updates::install_tls();
+        crate::updates::net::provide_tls();
         let aim = Arc::new(Aim::default());
         let agent = concat!(
             "Mozilla/5.0 (compatible; TabulaDesktop/",

@@ -29,12 +29,12 @@ type Answer = (String, Vec<u8>);
 
 impl Site {
     fn new(answer: impl Fn(&str, u16) -> Answer + Send + Sync + 'static) -> Site {
-        crate::updates::install_tls();
+        crate::updates::net::provide_tls();
         let names = ["site.example", "other.example", "127.0.0.1"].map(str::to_owned);
         let CertifiedKey { cert, signing_key } =
             rcgen::generate_simple_self_signed(names).expect("certificate");
         let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(signing_key.serialize_der()));
-        #[allow(deprecated, reason = "with the provider of `install_tls`")]
+        #[allow(deprecated, reason = "with the provider of `provide_tls`")]
         let config = rustls::ServerConfig::builder()
             .with_no_client_auth()
             .with_single_cert(vec![cert.der().clone()], key)

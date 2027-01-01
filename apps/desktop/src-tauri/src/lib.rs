@@ -2,8 +2,10 @@ mod commands;
 mod embed;
 mod files;
 mod links;
+mod packs;
 mod quit;
 mod reminders;
+mod spell;
 mod state;
 mod tray;
 mod updates;
@@ -50,6 +52,10 @@ fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 }
 
 pub fn run() {
+    // Before anything else: the worker has no window, no store, and is not a second start of the app.
+    if spell::is_worker() {
+        spell::worker::run();
+    }
     if updates::guard::is_one() {
         return;
     }
@@ -91,7 +97,7 @@ pub fn run() {
             let version = app.package_info().version.clone();
             site::break_at(site::Point::Migration, &directory, &version);
             let state = AppState::open(&profile, dev);
-            app.manage(state.with_updates(updates));
+            app.manage(state.with_updates(updates).with_dictionaries(&directory));
             // Before the window: creating a web view whose process dies can hang for good.
             watch::start(app.handle().clone());
             // The window has `"create": false`: created by Tauri itself, a web

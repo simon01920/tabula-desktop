@@ -10,8 +10,8 @@ mod core;
 mod fake;
 pub mod guard;
 mod manifest;
-mod net;
-mod record;
+pub(crate) mod net;
+pub(crate) mod record;
 mod recovery;
 pub mod site;
 mod start;
@@ -447,7 +447,7 @@ impl Updates {
             return Updates::with(Kind::Off, core, tell, lock);
         };
         // The plugin's own `check` would do this, but it is not used.
-        install_tls();
+        net::provide_tls();
 
         let mut record = Record::load(&setup.directory);
         if !record.stage.is_some_and(|stage| (1..=100).contains(&stage)) {
@@ -1145,14 +1145,4 @@ fn is_installer(bytes: &[u8]) -> bool {
 
 fn random() -> u32 {
     getrandom::u32().unwrap_or(99)
-}
-
-/// Before the first HTTPS request. Does nothing if it was done before.
-pub fn install_tls() {
-    #[allow(
-        deprecated,
-        reason = "the provider the plugin itself installs in its `check`"
-    )]
-    let provider = rustls::crypto::ring::default_provider();
-    let _ = provider.install_default();
 }
