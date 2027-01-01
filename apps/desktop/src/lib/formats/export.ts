@@ -156,7 +156,9 @@ function htmlTable(node: Node, out: Writer): string {
 /** A bar would end the cell of a GFM table, and marked keeps no backslash before it in a formula. These look the same. */
 const noBars = (latex: string) => latex.replace(/\\\|/g, "\\Vert{}").replace(/\|/g, "\\vert{}");
 function table(node: Node, out: Writer): string {
-  const simple = isSimple(node);
+  let isBarred = false; // an array's column lines and "\\|" cannot be written without a bar
+  node.descendants((child) => void (isBarred ||= child.type.name === "inlineMath" && /array\}|\\\\\|/.test(child.attrs.latex)));
+  const simple = !isBarred && isSimple(node);
   node.descendants((child) => {
     if (child.attrs.background || child.attrs.colwidth) out.lost.add("look");
     // The paste cleaning that reads HTML tables knows no formulas and no highlighting.

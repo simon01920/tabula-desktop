@@ -20362,6 +20362,37 @@
       "zh-Hans"
     ]
   },
+  "formats.reading": {
+    "en": "Reading the file…",
+    "sk": "Číta sa súbor…",
+    "cs": "Reading the file…",
+    "de": "Reading the file…",
+    "fr": "Reading the file…",
+    "hu": "Reading the file…",
+    "ja": "Reading the file…",
+    "pl": "Reading the file…",
+    "ro": "Reading the file…",
+    "sr": "Reading the file…",
+    "sr-Latn": "Reading the file…",
+    "uk": "Reading the file…",
+    "zh-Hans": "Reading the file…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "pages.actions": {
     "en": "Actions for %@",
     "sk": "Akcie pre %@",

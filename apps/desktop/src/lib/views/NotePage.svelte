@@ -54,8 +54,9 @@
    * toolbar (back to the text), then to focus mode. The editor still sees it: Escape, then Tab, leaves the text as before.
    */
   function chrome(event: KeyboardEvent) {
-    const isOpen = () => !!document.querySelector("dialog[open], [popover]:popover-open, [role=toolbar]:focus-within");
-    const action = chromeKey(event, { isFocusMode: focusMode.isOn, isMac: /Mac/.test(navigator.userAgent), isOpen });
+    const isOpen = () => !!document.querySelector("dialog[open], [popover]:popover-open:not([aria-hidden])"); // not a tooltip
+    const inToolbar = () => !!document.querySelector("[role=toolbar]:focus-within");
+    const action = chromeKey(event, { isFocusMode: focusMode.isOn, isMac: /Mac/.test(navigator.userAgent), isOpen, inToolbar });
     if (!action) return;
     if (action !== "leave") event.preventDefault();
     if (action === "leave") setFocusMode(false);

@@ -17,6 +17,9 @@ export function fenceAfter(open: string, line: string): string {
   return found[1][0] === open[0] && found[1].length >= open.length && !found[2].trim() ? "" : open;
 }
 
+/** An opening toggle on a line of its own, also inside a list or a quote: its closing tag is counted there too. */
+const OPENS = /^(?:[ \t>]|(?:[-*+]|\d{1,9}[.)]) |\[[ xX]\] )*<details>(?=[ \t]*$|<summary>)/;
+
 const marked = new Marked({
   gfm: true,
   extensions: [
@@ -32,14 +35,14 @@ const marked = new Marked({
         for (let found = line.exec(source); found; found = line.exec(source)) {
           const [text] = found;
           fence = fenceAfter(fence, text);
-          if (!fence) depth += (text.match(/^<details>/) ? 1 : 0) - (/(?<!\\)<\/details>[ \t]*$/.test(text) ? 1 : 0);
+          if (!fence) depth += (OPENS.test(text) ? 1 : 0) - (/(?<!\\)<\/details>[ \t]*$/.test(text) ? 1 : 0);
           if (depth) {
             if (found.index === line.lastIndex) line.lastIndex++;
             continue;
           }
           const close = found.index + text.lastIndexOf("</details>");
           const inside = source.slice("<details>".length, close).trim();
-          const [, summary = "", body = inside] = /^<summary>([\s\S]*?)(?<!\\)<\/summary>[ \t]*(?=\n|$)([\s\S]*)$/.exec(inside) ?? [];
+          const [, summary = "", body = inside] = /^<summary>([\s\S]*?)(?<!\\)<\/summary>([\s\S]*)$/.exec(inside) ?? [];
           const raw = source.slice(0, close + "</details>".length);
           return { type: "details", raw, summary: this.lexer.inline(summary.trim()), tokens: this.lexer.blockTokens(body.trim(), []) };
         }

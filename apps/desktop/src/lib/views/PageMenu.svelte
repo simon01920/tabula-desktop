@@ -26,7 +26,7 @@
     {@render item("pages.subpage", "plus", () => newPage({ subjectId: page.subjectId ?? undefined, parentPageId: page.id }))}
     {@render item("pages.move", "moveOn", () => (asked.value = { kind: "move", page, all }))}
     {#if focusMode.note?.page.id === page.id}
-      {@const note = focusMode.note}
+      {const note = $derived(focusMode.note)}
       {@render item("formats.export", "page", () => exportMarkdown(note))}
       {@render item("editor.focus", "sidebar", () => { setFocusMode(!focusMode.isOn); note.editor?.commands.focus(); })}
     {/if}

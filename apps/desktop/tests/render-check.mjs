@@ -1373,6 +1373,22 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Escape");
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
+  // The page's menu and the palette have the note's commands.
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  await press("Escape");
+  await sleep(300);
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(300);
+  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
+  await sleep(500);
+  assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
+  await press("Escape");
+  await sleep(300);
+  assert(!(await js(`document.documentElement.dataset.focus`)), "Escape leaves focus mode");
   // Homework from the whole note selected: the task and its block are there together, and Ctrl+Z takes both.
   const count = async () => [(await ask("tasks")).groups.flatMap((group) => group.tasks).filter((item) => item.title.endsWith("Read page 42")).length, await js(`document.querySelectorAll(".ProseMirror .homework").length`)];
   await js(`${text}.focus()`);

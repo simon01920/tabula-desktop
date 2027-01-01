@@ -39,7 +39,9 @@ const marking = (marks: Marks, type: string, attrs?: Record<string, unknown>): M
 function linkOf(href: string, label: Json[], marks: Marks): Json[] {
   const safe = safeLink(href);
   if (safe) return label.map((node) => (node.type === "text" ? { ...node, marks: marking(node.marks ?? [], "link", { href: safe }) } : node));
-  // A plain http address is not followed either, but it is not thrown away.
+  // A plain http address is not followed either, but it is not thrown away; written out already, it is not added.
+  const shown = label.map((node) => node.text ?? "").join("");
+  if (shown === href || `http://${shown}` === href) return label;
   const isPath = !/^(?!http:)[a-z][\w+.-]+:/i.test(href.trim()) && href.length <= LONGEST;
   return isPath && href && !href.startsWith("#") ? [...label, ...words(` (${href})`, marks)] : label;
 }

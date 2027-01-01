@@ -210,6 +210,31 @@ test("inline formatting, formulas and leading space come back as they were", asy
   assert.deepEqual((await read(out(table).text)).content![0].content![0].content![0].content![0].content, [{ type: "inlineMath", attrs: { latex: "\\vert{}x\\vert{} \\Vert{} y" } }]);
 });
 
+test("toggles inside lists and quotes inside toggles come back, three deep", async () => {
+  const toggle = (title: string, ...content: Json[]) => node("details", undefined, node("detailsSummary", undefined, text(title)), node("detailsContent", undefined, ...content));
+  const list = (...content: Json[]) => node("bulletList", undefined, node("listItem", undefined, p("item"), ...content));
+  const cases: [string, Json][] = [
+    ["toggle, list, toggle", toggle("a", list(toggle("b", p("inside"))), p("after"))],
+    ["toggle, quote, toggle", toggle("a", node("blockquote", undefined, toggle("b", p("inside"))), p("after"))],
+    ["three deep", toggle("a", list(node("blockquote", undefined, toggle("b", list(toggle("c", p("deep"))), p("middle")))), p("after"))],
+  ];
+  for (const [name, content] of cases) {
+    const doc = docOf(content);
+    const { text: markdown } = out(doc);
+    assert.deepEqual(plain(await read(markdown)), plain(doc.toJSON()), `${name}: ${markdown}`);
+  }
+  // Written on one line by other programs.
+  assert.deepEqual(plain(await read("<details><summary>a</summary>b</details>")), plain(docOf(toggle("a", p("b"))).toJSON()));
+});
+
+test("an array in a table keeps its bars, and an address is written once", async () => {
+  const latex = "\\begin{array}{c|c}a&b\\end{array}";
+  const doc = docOf(node("table", undefined, node("tableRow", undefined, node("tableHeader", undefined, p(node("inlineMath", { latex }))))));
+  const { text: markdown, lost } = out(doc);
+  assert.ok(markdown.includes("{c|c}") && lost.includes("tables"), markdown);
+  assert.deepEqual(plain(await read("http://example.org www.example.org")), plain(docOf(p("http://example.org www.example.org")).toJSON()));
+});
+
 test("a picture in a table is linked and copied, and every loss is named", async () => {
   const cell = (...content: Json[]) => node("tableCell", undefined, ...content);
   const doc = docOf(

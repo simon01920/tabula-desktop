@@ -5,15 +5,17 @@ export type Chrome = "leave" | "toggle" | "export" | "swallow";
 export type State = {
   isFocusMode: boolean;
   isMac: boolean;
-  /** A dialog, a menu or the slash menu is open, or the focus is in the toolbar: Escape is theirs first. */
+  /** A dialog, a menu or the slash menu is open: the keys are theirs. */
   isOpen: () => boolean;
+  /** The focus is in the toolbar: Escape goes back to the text first. */
+  inToolbar?: () => boolean;
 };
 
-export function chromeKey(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "isComposing">, { isFocusMode, isMac, isOpen }: State): Chrome | undefined {
+export function chromeKey(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "isComposing">, { isFocusMode, isMac, isOpen, inToolbar }: State): Chrome | undefined {
   if (event.isComposing) return;
   const main = isMac ? event.metaKey : event.ctrlKey;
   const key = event.key.toLowerCase();
-  if (key === "escape") return isFocusMode && !isOpen() ? "leave" : undefined;
+  if (key === "escape") return isFocusMode && !isOpen() && !inToolbar?.() ? "leave" : undefined;
   if (!main || event.altKey) return;
   // Never the web view's own print window, also when nothing can be exported right now.
   if (key === "p" && !event.shiftKey) return isOpen() ? "swallow" : "export";
