@@ -1,4 +1,5 @@
 mod commands;
+mod files;
 mod reminders;
 mod state;
 mod tray;
@@ -61,6 +62,7 @@ pub fn run() {
         }));
     }
     let result = builder
+        .register_asynchronous_uri_scheme_protocol(files::protocol::SCHEME, files::protocol::handle)
         .setup(move |app| {
             // Before the store is opened: a refusal must leave nothing behind.
             let position = window_at.map(|at| {
@@ -128,6 +130,11 @@ pub fn run() {
             match window.build() {
                 Ok(window) => {
                     watch::window_is_there();
+                    if position.is_none() {
+                        // A test run must not open a dialog or another program.
+                        let desktop = files::system::System(window.clone());
+                        app.state::<AppState>().set_desktop(Box::new(desktop));
+                    }
                     // Behind the page, should a frame of it be late. Best effort.
                     let light = window.theme().is_ok_and(|theme| theme == Theme::Light);
                     let _ = window.set_background_color(Some(launch_colour(light)));

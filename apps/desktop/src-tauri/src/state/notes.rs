@@ -339,7 +339,7 @@ fn whole(stored: &StoredNote, replica: Option<Replica>, device: &str) -> Reading
 }
 
 impl AppState {
-    fn reader(&self) -> Result<(Reader, String), CommandError> {
+    pub(super) fn reader(&self) -> Result<(Reader, String), CommandError> {
         self.data()?;
         let store = self.store();
         let store = store.as_ref().ok_or(StoreError::Missing);
@@ -440,7 +440,7 @@ impl AppState {
 
     /// The only way to the functions of the store that write notes. Those that also change a record are steps of
     /// [`AppState::change`].
-    fn write_note<T>(
+    pub(super) fn write_note<T>(
         &self,
         write: impl FnOnce(&mut Store) -> Result<T, StoreError>,
     ) -> Result<T, Unwritten> {
@@ -799,7 +799,7 @@ enum Stop<E> {
 }
 
 /// Why nothing was written.
-enum Unwritten {
+pub(super) enum Unwritten {
     Store(StoreError),
     /// Nothing may be written now.
     Closed(CommandError),

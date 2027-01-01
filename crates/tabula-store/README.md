@@ -17,6 +17,10 @@ Licence: AGPL-3.0-only.
 | Read a note | `reader.note(page, MAIN, Bytes::ToOpen)`: the newest sound snapshot and what it does not cover; `gate(NOTE_ENGINE)` first |
 | Snapshot, damage, lost text | `put_note_snapshot`, `quarantine_operation`, `retry_quarantined`, `offer_recovered`, `reader.recovered`, `settle_recovered` |
 | Delete a page for good | `purge_page(&session, page, now_ms)`; `expired_pages(backup_ms, now_ms)` says which are due |
+| Copy a file in | `Incoming::begin(dir)`, `write(piece)` or `copy(path, go_on)`, `finish()`: no store needed. Then `store.add_attachment(&session, new, now_ms)` |
+| Paste a file into another page | `store.copy_attachments(&session, page, &ids, now_ms)` |
+| Read files | `reader.attachment_in(page, id)` for a block, `reader.attachment(id)`, `attachment_file(&record)`, `missing_attachments()` after a restore |
+| Clean up files | `clean_attachments(now_ms)` once a day, after the backup and never beside one |
 | A task written in a note | `store.create_linked_task(edited, Some(block), label, now_ms)` |
 | Values that an import replaced | `overwritten_values()`, `restore_overwritten(&session, number, label, now_ms)`, `clear_overwritten_values()` |
 | Store merged records of another device | `store.apply(&[Change::new(&record), …], &clock)`; no undo |
@@ -105,6 +109,16 @@ Both belong to this device and are never synced.
 - **The thirty days in "Recently deleted"** begin at the first look after the last deletion, and again after a restore: the dates in a backup are old, and the page may be what the student is looking for.
 - **Damage.** `quarantine_operation` gets a reason that names the build. `retry_quarantined` at the start lets another build try again.
 
+## Attachments
+
+- **The file first, then its record.** A file is hashed while it is written to `attachments/partial-…`, flushed, renamed to its SHA-256, and only then named by a row of `attachments`. A process that ends at any moment leaves at most a file without a row. Rows never change; equal files are stored once.
+- **A file is deleted only when nobody needs it:** no record of a live or deleted page, no kept backup, no readable database in `set-aside`. A backup that cannot be read stops the clean-up. The list of hashes in a backup is its table `attachments`.
+- **A record stays as long as its page**, because every operation is kept and any version of the note can come back. A purge removes it. A record that no operation ever named goes after thirty days. A kind that this build does not know is never released.
+- **Adding is no step of undo.** Taking the block out is the undo of the editor; the record stays, because the history names it.
+- **A page that names the record of another page**, without `copy_attachments`, gets a record of its own when that page is purged. It costs a walk through all notes, so the editor should still ask for the copy.
+- **Nothing in a record is trusted.** The path comes from the hash, the type from the bytes each time they are used.
+- **After a restore** `missing_attachments()` says which files are not here. The files of notes that nobody has checked stay (KI-41), and the answers "may be run" are forgotten.
+
 ## Files
 
 ```text
@@ -112,6 +126,7 @@ Both belong to this device and are never synced.
   tabula.db, tabula.db-wal, tabula.db-shm    the database
   tabula.lock                                the writer's lock, number of writes, "check everything" mark, age clock
   backups/<milliseconds>-<reason>.db         complete copies; reason = daily, migration, import, manual
+  attachments/<SHA-256>                      the files in pages, each once; partial-* = on its way in, cleared at a start
   set-aside/<milliseconds>/tabula.db*        what a restore or repair replaced; 30 days, the newest 10
 ```
 
@@ -132,8 +147,9 @@ Damage outside the records (search index, unused pages) loses nothing: the recor
 
 | Tables | Status |
 |---|---|
-| `entities` (canonical mobile JSON), `root_values` (root keys of newer versions), `note_ops`, `note_snapshots`, `recovered_texts`, `purged_pages` | **authoritative** |
-| `page_trash` | since when a page is in "Recently deleted"; begins again if it is lost |
+| `entities` (canonical mobile JSON), `root_values` (root keys of newer versions), `note_ops`, `note_snapshots`, `recovered_texts`, `purged_pages`, `attachments` with its folder | **authoritative** |
+| `page_trash`, `unplaced_attachments` | since when a page is in "Recently deleted", and a file is named by no note; begins again if it is lost |
+| `run_allowed` | programs and scripts that the student has let run on this computer |
 | `edit_journal`, `import_batches`, `overwritten_values`, `import_created` | journals of this device; nothing else depends on them |
 | `sync_state` | device ID and clock are kept; the rest comes from the server |
 | `search_docs`, `search_fts`, `search_pending`, `search_state` | rebuildable at any time |

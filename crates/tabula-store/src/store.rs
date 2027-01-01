@@ -20,6 +20,7 @@ use tabula_core::{
     Object, SourceNote, Uuid, Weekday,
 };
 
+use crate::attachments;
 use crate::backup::{self, BackupFile, Reason, Retention};
 use crate::error::{Result, StoreError};
 use crate::files::{self, Lock, State};
@@ -320,6 +321,7 @@ impl Store {
         journal::prune(&conn, age_ms)?;
         // Not worth failing a start: a program may hold one of the files.
         let _ = files::tidy_set_aside(dir, age_ms);
+        let _ = attachments::clear_partial(dir);
 
         let mut index = Connection::open(&path)?;
         configure(&index)?;
@@ -613,13 +615,13 @@ impl Store {
 
     /// Deletes a page in "Recently deleted" for good, with the subpages that were deleted with it: records, content of all
     /// parts, history, and every other place of the database that has their text. **This cannot be undone.** Older backups
-    /// still have them. Gives the IDs too.
+    /// still have them. Their attachments are released. Gives everything that is gone.
     pub fn purge_page(
         &mut self,
         session: &Session,
         page: Uuid,
         now_ms: i64,
-    ) -> Result<(Session, Vec<Uuid>)> {
+    ) -> Result<(Session, Vec<(RecordType, Uuid)>)> {
         self.require_current(session)?;
         match session.notebook.page(page) {
             None => return Err(PageError::NotFound.into()),
@@ -628,22 +630,33 @@ impl Store {
         }
         let family = session.notebook.deleted_family(page);
         self.wal_has_old_text = true;
+        let mut files = Vec::new();
         self.write(&[], &Object::new(), Hlc::ZERO, |tx| {
-            family
-                .iter()
-                .try_for_each(|page| notes::purge(tx, *page, now_ms))
+            for page in &family {
+                files.extend(notes::purge(tx, *page, now_ms)?);
+            }
+            Ok(())
         })?;
         let ids: Vec<String> = family.iter().map(Uuid::to_string).collect();
         let gone = ids.iter().map(|id| (RecordType::Page.as_str(), &**id));
         let indexed = search::index(&mut self.index, gone);
         let _ = self.note_index_failure(indexed);
         let _ = self.empty_wal();
-        let mut session = session.clone();
+        let mut session = self.renewed(session);
         family
             .iter()
             .for_each(|page| session.notebook.remove_page(*page));
-        session.writes = self.record_writes;
-        Ok((session, family))
+        let pages = family.into_iter().map(|id| (RecordType::Page, id));
+        let files = files.into_iter().map(|id| (RecordType::Attachment, id));
+        Ok((session, pages.chain(files).collect()))
+    }
+
+    /// The same records after a write that changed none of those in a session.
+    pub(crate) fn renewed(&self, session: &Session) -> Session {
+        Session {
+            writes: self.record_writes,
+            ..session.clone()
+        }
     }
 
     /// Deletes the undo journal and its text from the file. Older backups, freed pages of the search index and the
@@ -727,7 +740,7 @@ impl Store {
         self.empty_wal()
     }
 
-    fn require_current(&self, session: &Session) -> Result<()> {
+    pub(crate) fn require_current(&self, session: &Session) -> Result<()> {
         if session.store == self.token && session.writes == self.record_writes {
             Ok(())
         } else {
@@ -840,7 +853,7 @@ impl Store {
     }
 
     /// The only way to change the records. `journal` runs in the same transaction, before they change.
-    fn write(
+    pub(crate) fn write(
         &mut self,
         changes: &[Change],
         root_values: &Object,
@@ -992,7 +1005,7 @@ impl Store {
 /// A read-only connection. It also opens a database of a newer version, as far as that still has the known tables.
 pub struct Reader {
     pub(crate) conn: Connection,
-    dir: PathBuf,
+    pub(crate) dir: PathBuf,
 }
 
 impl Reader {

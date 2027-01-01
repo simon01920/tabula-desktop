@@ -370,7 +370,7 @@ fn run_step(state: &AppState, step: Step<'_>, id: Uuid) -> Result<PageAnswer, Co
         }),
         Err(ChangeError::Failed(error)) => Err(error),
         // Only steps of the planner and of notes answer like this.
-        Err(ChangeError::Refused(_) | ChangeError::Note(_)) => {
+        Err(ChangeError::Refused(_) | ChangeError::Note(_) | ChangeError::File(_)) => {
             let message = "The change was not saved.";
             Err(CommandError::new(ErrorCode::StorageUnavailable, message))
         }

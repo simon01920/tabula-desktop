@@ -18,7 +18,7 @@ use crate::store::{FILE, open_read_only};
 const LOCK: &str = "tabula.lock";
 const BUILDING: &str = "building.tmp";
 const READY: &str = "ready.db";
-const SET_ASIDE: &str = "set-aside";
+pub(crate) const SET_ASIDE: &str = "set-aside";
 const SINCE: &str = "since";
 /// A database and the files SQLite puts beside it. The database is first: see `finish_replacement`.
 const SUFFIXES: [&str; 4] = ["", "-wal", "-shm", "-journal"];

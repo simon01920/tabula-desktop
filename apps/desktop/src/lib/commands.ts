@@ -257,3 +257,51 @@ export const addDictionaryWord = (word: string, language: string) =>
   invoke<PageAnswer>("add_dictionary_word", { word, language });
 export const removeDictionaryWord = (id: string) =>
   invoke<PageAnswer>("remove_dictionary_word", { id });
+
+// Files in pages (docs/specs/EDITOR.md §2.5). A block may name a file only after `added`: file and record are on the disk then.
+// A refusal is an answer with its reason. Adding is no step of `undo`: taking the block out again is that of the editor.
+import type { AddFileAnswer } from "./bindings/AddFileAnswer";
+import type { BeginAnswer } from "./bindings/BeginAnswer";
+import type { CopyFilesAnswer } from "./bindings/CopyFilesAnswer";
+import type { DiscardAnswer } from "./bindings/DiscardAnswer";
+import type { FileAnswer } from "./bindings/FileAnswer";
+import type { FileView } from "./bindings/FileView";
+import type { OpenFileAnswer } from "./bindings/OpenFileAnswer";
+import type { PickAnswer } from "./bindings/PickAnswer";
+import type { PieceAnswer } from "./bindings/PieceAnswer";
+
+// `/image` and `/file`: Rust shows the dialog. Then `finishUpload` for each file, one after the other, with `uploadProgress` beside it.
+export const pickFiles = (pageId: string, onlyPictures: boolean) =>
+  invoke<PickAnswer>("pick_files", { pageId, onlyPictures });
+// Dropped or pasted: `uploadPiece` with at most 4 MB each, in base64, `at` = the bytes before it; then `finishUpload`. Sixteen files at a
+// time. After a refused piece the upload is over, except after `wrongPlace`.
+export const beginUpload = (pageId: string, fileName: string) =>
+  invoke<BeginAnswer>("begin_upload", { pageId, fileName });
+export const uploadPiece = (upload: string, at: number, piece: string) =>
+  invoke<PieceAnswer>("upload_piece", { upload, at, piece });
+export const uploadProgress = (upload: string) =>
+  invoke<PieceAnswer>("upload_progress", { upload });
+export const finishUpload = (upload: string) =>
+  invoke<AddFileAnswer>("finish_upload", { upload });
+// Also when the note is closed. Files of `pickFiles` that are not wanted any more, too.
+export const cancelUpload = (upload: string) =>
+  invoke<null>("cancel_upload", { upload });
+// What the blocks of a page mean with their IDs, in the same order; `null` = no such record here.
+export const pageFiles = (pageId: string, ids: Array<string>) =>
+  invoke<Array<FileView | null>>("page_files", { pageId, ids });
+// Before blocks from another page are pasted: the page gets records of its own, and the blocks have to name those.
+export const copyFiles = (pageId: string, ids: Array<string>) =>
+  invoke<CopyFilesAnswer>("copy_files", { pageId, ids });
+// In its default program. Rust asks before programs, scripts and shortcuts, in the language of the interface.
+export const openFile = (pageId: string, id: string, language: string) =>
+  invoke<OpenFileAnswer>("open_file", { pageId, id, language });
+export const showFile = (pageId: string, id: string) =>
+  invoke<FileAnswer>("show_file", { pageId, id });
+// "Save a copy": Rust shows the dialog.
+export const saveFile = (pageId: string, id: string) =>
+  invoke<FileAnswer>("save_file", { pageId, id });
+// For `hasNewVersion`. `discarded` names files beside the copy that are still there: say so. After `added` put the new ID into the block, as one step of the editor's undo.
+export const keepNewVersion = (pageId: string, id: string) =>
+  invoke<AddFileAnswer>("keep_new_version", { pageId, id });
+export const discardNewVersion = (pageId: string, id: string) =>
+  invoke<DiscardAnswer>("discard_new_version", { pageId, id });

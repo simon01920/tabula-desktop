@@ -11,12 +11,52 @@ use crate::backup::{self, Reason};
 use crate::error::{Result, StoreError};
 
 /// Applied in order, never changed after a release.
-pub(crate) const MIGRATIONS: &[&str] = &[V1, V2, V3];
+pub(crate) const MIGRATIONS: &[&str] = &[V1, V2, V3, V4];
 
 /// The first version with the journals.
 const JOURNALS: usize = 2;
 /// The first version with parts of pages.
 pub(crate) const PARTS: usize = 3;
+/// The first version with files in pages.
+pub(crate) const ATTACHMENTS: usize = 4;
+
+const V4: &str = "
+-- What each file in a page is (DATA_MODEL §3.6). A row never changes, except the two sync columns at its end. The bytes
+-- are in the folder `attachments`, named by their hash.
+CREATE TABLE attachments (
+    id         TEXT NOT NULL PRIMARY KEY,
+    kind       TEXT NOT NULL DEFAULT 'file',  -- open
+    sha256     BLOB NOT NULL CHECK (length(sha256) = 32),
+    byte_count INTEGER NOT NULL,
+    mime_type  TEXT NOT NULL,
+    file_name  TEXT NOT NULL,                 -- for display only
+    owner_type TEXT NOT NULL CHECK (owner_type IN ('task', 'page')),
+    owner_id   TEXT NOT NULL,
+    copy_of    TEXT,                          -- the first original, never a copy
+    web_mark   INTEGER NOT NULL DEFAULT 0,    -- 1: it came from the internet
+    pixel_width  INTEGER,                     -- of a picture as it stands upright; both or neither
+    pixel_height INTEGER,
+    generated  TEXT,                          -- canonical JSON
+    derived    TEXT,                          -- canonical JSON
+    state      TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'ready', 'released')),
+    server_seq INTEGER                        -- NULL = not sent
+) STRICT;
+CREATE INDEX attachments_by_owner ON attachments (owner_type, owner_id);
+CREATE INDEX attachments_by_file ON attachments (sha256);
+
+-- Of this device: records that no note has named yet, since when by the age clock of tabula.lock.
+CREATE TABLE unplaced_attachments (
+    attachment_id TEXT NOT NULL PRIMARY KEY,
+    age_ms        INTEGER NOT NULL
+) STRICT;
+
+-- Of this device: programs, scripts and shortcuts that the student has let run, by content and ending of the name.
+CREATE TABLE run_allowed (
+    sha256 BLOB NOT NULL,
+    ending TEXT NOT NULL,
+    PRIMARY KEY (sha256, ending)
+) STRICT, WITHOUT ROWID;
+";
 
 const V3: &str = "
 -- The unique key gets the part, which SQLite can only do in a new table. `bytes` is last, so that reading the other
@@ -305,6 +345,19 @@ const CONTENT: &[(usize, &str, &str)] = &[
     ),
     (PARTS, "page_trash", "SELECT page_id, age_ms FROM page_trash ORDER BY page_id"),
     (PARTS, "purged_pages", "SELECT page_id, purged_at_ms FROM purged_pages ORDER BY page_id"),
+    (
+        ATTACHMENTS,
+        "attachments",
+        "SELECT id, kind, sha256, byte_count, mime_type, file_name, owner_type, owner_id, copy_of, web_mark, pixel_width,
+                pixel_height, generated, derived, state
+         FROM attachments ORDER BY id",
+    ),
+    (
+        ATTACHMENTS,
+        "unplaced_attachments",
+        "SELECT attachment_id, age_ms FROM unplaced_attachments ORDER BY attachment_id",
+    ),
+    (ATTACHMENTS, "run_allowed", "SELECT sha256, ending FROM run_allowed ORDER BY sha256, ending"),
 ];
 
 fn content(version: usize) -> impl Iterator<Item = (&'static str, &'static str)> {
@@ -583,7 +636,7 @@ mod tests {
     fn a_new_version_is_applied_after_a_backup() {
         let dir = tempfile::tempdir().unwrap();
         let before = filled(dir.path());
-        let steps = [V1, V2, V3, "CREATE TABLE later (a TEXT) STRICT"];
+        let steps = [V1, V2, V3, V4, "CREATE TABLE later (a TEXT) STRICT"];
         let store = Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap();
         assert_eq!(version(&store.conn).unwrap(), NOW + 1);
         assert_eq!(fingerprint(&store.conn, NOW).unwrap(), before);
@@ -599,12 +652,93 @@ mod tests {
         assert_eq!(fingerprint(&copy, NOW).unwrap(), before);
     }
 
+    /// The way of a student's file from the build before: with a page, an operation, an edit to undo and a daily backup.
+    #[test]
+    fn version_3_gets_the_attachments_and_keeps_everything() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open_with(dir.path(), DEVICE, 1_000, &MIGRATIONS[..3]).unwrap();
+        store.import(&golden(), 1_000).unwrap();
+        let page = Uuid::from_random([5; 16]);
+        let session = store.session().unwrap();
+        let new = crate::NewPage {
+            id: page,
+            title: "Vektory".to_owned(),
+            icon: None,
+            paper: None,
+            subject_id: None,
+            parent_page_id: None,
+            spell_language: "sk".to_owned(),
+        };
+        let edit = session.edit_notebook(1_000, |edit| edit.create_page(&new).map(|_| ()));
+        store
+            .save_notebook(edit.unwrap(), Some("page.create"), 1_000)
+            .unwrap();
+        let operation = crate::NewOperation {
+            op_id: Uuid::from_random([6; 16]),
+            seen: crate::Seen::new(),
+            bytes: vec![1, 2, 3],
+        };
+        let engine = crate::NOTE_ENGINE;
+        store
+            .append_note(page, crate::MAIN, engine, &[operation], 1_000)
+            .unwrap();
+        store.backup(Reason::Manual, 1_100).unwrap();
+        let before = fingerprint(&store.conn, 3).unwrap();
+        drop(store);
+
+        // Broken off at its end first: nothing has changed, and there is a copy.
+        let broken = format!("{V4} INSERT INTO nowhere VALUES (1);");
+        let failed = Store::open_with(dir.path(), DEVICE, 1_500, &[V1, V2, V3, &broken]);
+        let Some(StoreError::Migration {
+            from: 3,
+            to: 4,
+            backup: Some(copy),
+            ..
+        }) = failed.err()
+        else {
+            panic!("not a failed migration");
+        };
+        for path in [dir.path().join("tabula.db"), copy] {
+            let conn = Connection::open(path).unwrap();
+            assert_eq!(version(&conn).unwrap(), 3);
+            assert_eq!(fingerprint(&conn, 3).unwrap(), before);
+            assert!(conn.prepare("SELECT * FROM attachments").is_err());
+        }
+
+        // Then twice for real: the second start finds nothing to do.
+        for _ in 0..2 {
+            let mut store = Store::open(dir.path(), DEVICE, 2_000).unwrap();
+            assert_eq!(version(&store.conn).unwrap(), NOW);
+            assert_eq!(fingerprint(&store.conn, 3).unwrap(), before);
+            let (undo, _) = store.undo_labels().unwrap();
+            assert_eq!(undo.as_deref(), Some("page.create"));
+            // A backup of version 3 is no obstacle for the clean-up, which looks into all of them.
+            assert_eq!(store.clean_attachments(2_000).unwrap(), 0);
+        }
+        let reasons: Vec<_> = backups(dir.path()).unwrap();
+        let steps = reasons.iter().filter(|b| b.reason == Reason::Migration);
+        assert_eq!(
+            steps.count(),
+            2,
+            "one for each attempt that had something to do"
+        );
+        // The older app does not touch the new file.
+        let old = Store::open_with(dir.path(), DEVICE, 3_000, &MIGRATIONS[..3]);
+        assert!(matches!(
+            old.err(),
+            Some(StoreError::NewerSchema {
+                found: NOW,
+                supported: 3
+            })
+        ));
+    }
+
     const MIGRATING: &str = "TABULA_MIGRATING_DIR";
 
     /// Not a test: the process that the next one kills.
     #[test]
     #[ignore = "helper process"]
-    fn one_step_to_version_3() {
+    fn a_start_that_migrates() {
         if let Ok(dir) = std::env::var(MIGRATING) {
             eprintln!("go");
             Store::open(Path::new(&dir), DEVICE, 2_000).unwrap();
@@ -612,9 +746,15 @@ mod tests {
         }
     }
 
-    /// Review 2026-12-31. A file of version 2 with records and operations stays whole, wherever the step ends.
+    /// Review 2026-12-31. A file of version 2 or 3 with records and operations stays whole, wherever the step ends.
     #[test]
-    fn killing_the_step_to_version_3_changes_no_content() {
+    fn killing_the_step_to_this_version_changes_no_content() {
+        for from in [2, 3] {
+            kill_the_step(from);
+        }
+    }
+
+    fn kill_the_step(from: usize) {
         use std::io::{BufRead, BufReader};
         use std::process::{Command, Stdio};
         use std::time::Duration;
@@ -633,7 +773,10 @@ mod tests {
              INSERT INTO note_snapshots VALUES ('s', 'page1', '{}', NULL, 'yjs-note', 1, 1, x'01', x'02', 5);",
         )
         .unwrap();
-        let before = fingerprint(&conn, 2).unwrap();
+        if from > 2 {
+            apply(&mut conn, &MIGRATIONS[..from], 2).unwrap();
+        }
+        let before = fingerprint(&conn, from).unwrap();
         crate::files::close(conn, &file).unwrap();
         let start = std::fs::read(&file).unwrap();
         let (mut old, mut new) = (0, 0);
@@ -649,7 +792,7 @@ mod tests {
             std::fs::write(&file, &start).unwrap();
             let mut child = Command::new(std::env::current_exe().unwrap())
                 .args([
-                    "schema::tests::one_step_to_version_3",
+                    "schema::tests::a_start_that_migrates",
                     "--exact",
                     "--ignored",
                     "--nocapture",
@@ -665,20 +808,20 @@ mod tests {
             let _ = child.kill();
             child.wait().unwrap();
             let conn = Connection::open(&file).unwrap();
-            assert_eq!(fingerprint(&conn, 2).unwrap(), before, "kill {kill}");
+            assert_eq!(fingerprint(&conn, from).unwrap(), before, "kill {kill}");
             match version(&conn).unwrap() {
-                2 => old += 1,
                 NOW => new += 1,
+                version if version == from => old += 1,
                 other => panic!("version {other}"),
             }
             drop(conn);
             // The next start finishes the step.
             let store = Store::open(dir.path(), DEVICE, 3_000).unwrap();
             assert_eq!(version(&store.conn).unwrap(), NOW);
-            assert_eq!(fingerprint(&store.conn, 2).unwrap(), before);
+            assert_eq!(fingerprint(&store.conn, from).unwrap(), before);
             assert!(problems(&store.conn).unwrap().is_empty());
         }
-        println!("{old} kills before the end of the step, {new} after it");
+        println!("version {from}: {old} kills before the end of the step, {new} after it");
     }
 
     #[test]
@@ -692,6 +835,7 @@ mod tests {
             V1,
             V2,
             V3,
+            V4,
             "ALTER TABLE entities ADD COLUMN more TEXT; CREATE TABLE later (a TEXT) STRICT",
         ];
         drop(Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap());
@@ -710,13 +854,13 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let before = filled(dir.path());
             // A good step before the bad one is rolled back as well.
-            let steps = [V1, V2, V3, "CREATE TABLE good (a TEXT)", bad];
+            let steps = [V1, V2, V3, V4, "CREATE TABLE good (a TEXT)", bad];
             let error = Store::open_with(dir.path(), DEVICE, 2_000, &steps)
                 .err()
                 .unwrap();
             let StoreError::Migration {
                 from: NOW,
-                to: 5,
+                to: 6,
                 backup: Some(backup),
                 ..
             } = error
@@ -747,7 +891,7 @@ mod tests {
     fn a_newer_database_is_only_readable() {
         let dir = tempfile::tempdir().unwrap();
         let before = filled(dir.path());
-        let steps = [V1, V2, V3, "CREATE TABLE later (a TEXT)"];
+        let steps = [V1, V2, V3, V4, "CREATE TABLE later (a TEXT)"];
         let store = Store::open_with(dir.path(), DEVICE, 2_000, &steps).unwrap();
         // A backup of the newer version cannot be put back either.
         let newer = store.backup(Reason::Manual, 3_000).unwrap();
@@ -762,7 +906,7 @@ mod tests {
             assert!(matches!(
                 result.err(),
                 Some(StoreError::NewerSchema {
-                    found: 4,
+                    found: 5,
                     supported: NOW
                 })
             ));

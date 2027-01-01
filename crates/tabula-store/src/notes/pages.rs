@@ -35,6 +35,8 @@ pub enum RecordType {
     Planner(EntityType),
     Page,
     DictionaryWord,
+    /// The description of a file. Not among the records of a document: it has a table of its own.
+    Attachment,
 }
 
 impl RecordType {
@@ -45,6 +47,7 @@ impl RecordType {
             RecordType::Planner(entity) => entity.as_str(),
             RecordType::Page => "page",
             RecordType::DictionaryWord => "dictionaryWord",
+            RecordType::Attachment => "attachment",
         }
     }
 
@@ -59,6 +62,7 @@ impl RecordType {
             RecordType::Planner(entity) => entity.root_key(),
             RecordType::Page => "pages",
             RecordType::DictionaryWord => "dictionaryWords",
+            RecordType::Attachment => "attachments",
         }
     }
 
@@ -239,7 +243,7 @@ impl Notebook {
         match kind {
             RecordType::Page => self.pages.get(&id).map(|page| &*page.record),
             RecordType::DictionaryWord => self.words.get(&id).map(|word| &*word.record),
-            RecordType::Planner(_) => None,
+            RecordType::Planner(_) | RecordType::Attachment => None,
         }
     }
 
@@ -253,7 +257,7 @@ impl Notebook {
                 let word = DictionaryWord::read(record)?;
                 self.words.insert(word.id, word);
             }
-            RecordType::Planner(_) => return Err(invalid("type")),
+            RecordType::Planner(_) | RecordType::Attachment => return Err(invalid("type")),
         }
         Ok(())
     }

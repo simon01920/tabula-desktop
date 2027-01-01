@@ -6,6 +6,7 @@ use rusqlite::ErrorCode;
 use tabula_core::DecodeError;
 use tabula_core::mutations::EditError;
 
+use crate::attachments::AttachmentError;
 use crate::notes::NoteRefusal;
 use crate::notes::pages::{PageError, RecordType};
 
@@ -53,6 +54,8 @@ pub enum StoreError {
     Page(PageError),
     /// The content of a page is not changed, and why.
     Note(NoteRefusal),
+    /// A file is not stored, or not given out, and why.
+    Attachment(AttachmentError),
     /// `create_linked_task` got an edit that does not create one task with a `source_note`.
     NotALinkedTask,
     /// A journal has no entry with this number any more, or its record is gone.
@@ -146,6 +149,7 @@ impl fmt::Display for StoreError {
             Self::Edit(error) => error.fmt(f),
             Self::Page(error) => error.fmt(f),
             Self::Note(refusal) => write!(f, "the note was not changed: {refusal:?}"),
+            Self::Attachment(error) => write!(f, "the file: {error:?}"),
             Self::NotALinkedTask => f.write_str("the edit does not create one linked task"),
             Self::NoSuchEntry(number) => write!(f, "no journal entry {number}"),
             Self::Duplicate { entity, id } => {

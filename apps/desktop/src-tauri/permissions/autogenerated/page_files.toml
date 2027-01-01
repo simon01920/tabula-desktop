@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-page-files"
+description = "Enables the page_files command without any pre-configured scope."
+commands.allow = ["page_files"]
+
+[[permission]]
+identifier = "deny-page-files"
+description = "Denies the page_files command without any pre-configured scope."
+commands.deny = ["page_files"]
