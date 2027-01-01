@@ -13,7 +13,7 @@ import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { apply, dropItems, fold, indentCode, isTyping, move, newId, openList, tabText, toggleKind, touched, turnInto, unitOfSelection, withIds, type Lifted } from "./actions.ts";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { colours } from "./code.ts";
-import { embedOf } from "./embed.ts";
+import { addressOf, embedOf } from "./embed.ts";
 import { isTooMuch, pasteLarge } from "./large.ts";
 import { sanitise } from "./paste.ts";
 import { CALLOUTS, LONGEST, startsItem } from "./schema.ts";
@@ -111,6 +111,8 @@ export type Hooks = {
   open: (address: string) => void;
   /** A large paste has begun, and how much of it is done. */
   onpaste: (paste: { all: Promise<void> } | { done: number }) => void;
+  /** The address of a website was pasted. */
+  onaddress: () => void;
 };
 
 const isMac = () => /Mac/.test(navigator.userAgent);
@@ -119,7 +121,7 @@ const isMac = () => /Mac/.test(navigator.userAgent);
 export const Keys = Extension.create<Hooks>({
   name: "noteKeys",
   priority: 1_100,
-  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, retask: () => {}, open: () => {}, onpaste: () => {} }),
+  addOptions: () => ({ page: "", say: () => {}, quietly: (run) => run(), restructured: () => {}, hint: () => "", homework: () => {}, link: () => {}, retask: () => {}, open: () => {}, onpaste: () => {}, onaddress: () => {} }),
   // For note.svelte.ts, which has the editor but not its options.
   addStorage() {
     return { retask: this.options.retask };
@@ -315,7 +317,7 @@ function takeLarge(editor: Editor, slice: Slice, { say, onpaste }: Pick<Hooks, "
   return answer !== "small";
 }
 
-function clipboard(editor: Editor, { page, say, onpaste }: Pick<Hooks, "page" | "say" | "onpaste">) {
+function clipboard(editor: Editor, { page, say, onpaste, onaddress }: Pick<Hooks, "page" | "say" | "onpaste" | "onaddress">) {
   let copied: Slice | undefined;
   let own: unknown;
   /** After ProseMirror has filled the clipboard: its own hint for pasting holds the attributes of the blocks around, IDs too. */
@@ -358,6 +360,7 @@ function clipboard(editor: Editor, { page, say, onpaste }: Pick<Hooks, "page" | 
         // One paste = one undo (EDITOR §4), apart from the typing before and after it.
         ownStep();
         queueMicrotask(ownStep);
+        if (addressOf(slice.content.textBetween(0, slice.content.size, " "))) queueMicrotask(onaddress);
         return false;
       },
       transformPastedHTML(html) {

@@ -41,6 +41,10 @@ base64 = "0.23"
 minisign-verify = "0.3"
 reqwest = { version = "0.13", default-features = false }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
+# For the title of a page that is being embedded (docs/specs/EDITOR.md §2.4). The parser is the one tauri-build brings; the table of the
+# encodings is Firefox's, and nothing smaller reads a page in windows-1250.
+encoding_rs = "0.8"
+html5ever = "0.40"
 semver = { version = "1", features = ["serde"] }
 serde_json = "1"
 # As in tabula-store: whether a working copy was changed, and whether a file is still the one of its record.
@@ -67,6 +71,8 @@ windows-registry = "0.6"
 [dev-dependencies]
 # As in tabula-store: a test makes a database that a newer app has written.
 rusqlite = { version = "=0.44.0", default-features = false }
+# The certificate of a local test server.
+rcgen = { version = "0.14", default-features = false, features = ["ring"] }
 tabula-dictionaries = { path = "../../../tools/dictionaries" }
 tabula-update-server = { path = "../../../tools/update-server" }
 tauri = { version = "2", features = ["test"] }

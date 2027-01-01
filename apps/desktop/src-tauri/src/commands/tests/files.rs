@@ -989,6 +989,11 @@ fn the_policy_of_the_page_is_that_of_the_specification() {
         assert!(parts.contains(&&*format!("media-src {own}")), "{policy}");
         assert_eq!(policy.matches("tabula-file:").count(), 2, "only there");
         assert!(!policy.contains("asset"), "{policy}");
+        // Websites in a note, and no website around the app (SECURITY §4.2). Nothing else of the policy knows an outside address.
+        assert!(parts.contains(&"frame-src https:"), "{policy}");
+        assert!(parts.contains(&"frame-ancestors 'none'"), "{policy}");
+        assert!(parts.contains(&"script-src 'self'"), "{policy}");
+        assert_eq!(policy.matches("https:").count(), 1, "{policy}");
     }
     assert!(security.get("assetProtocol").is_none());
     // With it the app itself would be an address that a frame may show (SECURITY §4.2).

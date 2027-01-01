@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-887 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+930 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 477 texts of the note editor, the pages, media, Markdown, tables and formulas show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 882 show the English text |
+| cs | proposed, awaiting the owner's review; 520 texts of the note editor, the pages, media, Markdown, tables, formulas and embeds show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -924,6 +924,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. | Ešte neodstránené: v súbore „%@“ máte neuložené zmeny. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. | Súbor „%@“ je otvorený v inom programe. Zavrite ho a potom odstráňte stránku. |
 | `pages.purge.show` | Show in folder | Zobraziť v priečinku |
+| `editor.kind.embed` | Website or video | Web alebo video |
+| `editor.hint.embed` | A page or an online video in the note | Stránka alebo online video v poznámke |
+| `editor.embed.offer` | What to do with this link | Čo s týmto odkazom |
+| `editor.embed.as.page` | Embed | Vložiť |
+| `editor.embed.as.page.text` | The page itself, in your note | Samotná stránka v tvojej poznámke |
+| `editor.embed.as.card` | Link card | Karta odkazu |
+| `editor.embed.as.card.text` | Its title and address | Jej názov a adresa |
+| `editor.embed.as.link` | Plain link | Obyčajný odkaz |
+| `editor.embed.as.link.text` | Keep the text as it is | Text zostane, ako je |
+| `editor.embed.choose` | ↓ Choose | ↓ Vybrať |
+| `editor.embed.keep` | Esc Keep the link | Esc Nechať odkaz |
+| `editor.embed.address` | Address of a website or video | Adresa webu alebo videa |
+| `editor.embed.hint` | Nothing is loaded before you choose. | Kým si nevyberieš, nič sa nenačíta. |
+| `editor.embed.wrong` | This is not the address of a website. | Toto nie je adresa webu. |
+| `editor.embed.checking` | Checking… | Overuje sa… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. | Táto stránka sa nedá zobraziť v inej aplikácii, preto je tu karta odkazu. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. | Túto stránku sa nepodarilo overiť, preto je tu karta odkazu. |
+| `editor.embed.local` | Pages in your own network open only in the browser. | Stránky vo vlastnej sieti sa otvárajú len v prehliadači. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. | Názov stránky sa nepodarilo zistiť. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. | Táto stránka si stále brala klávesnicu, preto ju Tabula zavrela. |
+| `editor.embed.offline` | You're offline | Si offline |
+| `editor.embed.load` | Load | Načítať |
+| `editor.embed.browser` | Open in browser | Otvoriť v prehliadači |
+| `editor.embed.asCard` | Show as card | Zobraziť ako kartu |
+| `editor.embed.asPage` | Show as page | Zobraziť ako stránku |
+| `editor.embed.more` | More | Viac |
+| `editor.embed.address.copy` | Copy address | Kopírovať adresu |
+| `editor.embed.refresh` | Refresh title | Obnoviť názov |
+| `editor.embed.smaller` | Smaller | Nižšie |
+| `editor.embed.larger` | Larger | Vyššie |
+| `editor.embed.auto` | Automatic height | Automatická výška |
+| `editor.embed.height` | Height of the page | Výška stránky |
+| `editor.embed.inside` | You're in the page. | Si v stránke. |
+| `editor.embed.way` | Tab past its end to leave. | Von sa dostaneš klávesom Tab za jej koniec. |
+| `editor.embed.way.other` | Or switch to another window and back. | Alebo prepni na iné okno a späť. |
+| `editor.embed.leave` | Leave | Odísť |
+| `editor.embed.wants` | This page wants to open %@ | Táto stránka chce otvoriť %@ |
+| `editor.embed.allow` | Open | Otvoriť |
+| `editor.embed.deny` | Not now | Teraz nie |
+| `editor.embed.drop` | Drops land beside this page | Pustené veci pristanú vedľa stránky |
+| `editor.embed.drop.text` | The website never gets your file. | Web tvoj súbor nikdy nedostane. |
+| `settings.embeds` | Load embedded pages only when I click them | Vložené stránky načítať, až keď na ne kliknem |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. | Stránka v poznámke sa spojí so svojím webom, keď ju poznámka zobrazí, ako v prehliadači. Tvoju poznámku web nevidí. |
 
 ## cs (awaiting review)
 
@@ -2223,6 +2266,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## fr (untranslated)
 
@@ -3110,6 +3196,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## hu (untranslated)
 
@@ -3997,6 +4126,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## ja (untranslated)
 
@@ -4884,6 +5056,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## pl (untranslated)
 
@@ -5771,6 +5986,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## ro (untranslated)
 
@@ -6658,6 +6916,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## sr (untranslated)
 
@@ -7545,6 +7846,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## sr-Latn (untranslated)
 
@@ -8432,6 +8776,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## uk (untranslated)
 
@@ -9319,6 +9706,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## zh-Hans (untranslated)
 
@@ -10206,6 +10636,49 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
 
 ## sk (untranslated)
 
@@ -10698,3 +11171,46 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
 | `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
 | `pages.purge.show` | Show in folder |
+| `editor.kind.embed` | Website or video |
+| `editor.hint.embed` | A page or an online video in the note |
+| `editor.embed.offer` | What to do with this link |
+| `editor.embed.as.page` | Embed |
+| `editor.embed.as.page.text` | The page itself, in your note |
+| `editor.embed.as.card` | Link card |
+| `editor.embed.as.card.text` | Its title and address |
+| `editor.embed.as.link` | Plain link |
+| `editor.embed.as.link.text` | Keep the text as it is |
+| `editor.embed.choose` | ↓ Choose |
+| `editor.embed.keep` | Esc Keep the link |
+| `editor.embed.address` | Address of a website or video |
+| `editor.embed.hint` | Nothing is loaded before you choose. |
+| `editor.embed.wrong` | This is not the address of a website. |
+| `editor.embed.checking` | Checking… |
+| `editor.embed.refused` | This site can't be shown inside another app, so it's a link card. |
+| `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
+| `editor.embed.local` | Pages in your own network open only in the browser. |
+| `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
+| `editor.embed.offline` | You're offline |
+| `editor.embed.load` | Load |
+| `editor.embed.browser` | Open in browser |
+| `editor.embed.asCard` | Show as card |
+| `editor.embed.asPage` | Show as page |
+| `editor.embed.more` | More |
+| `editor.embed.address.copy` | Copy address |
+| `editor.embed.refresh` | Refresh title |
+| `editor.embed.smaller` | Smaller |
+| `editor.embed.larger` | Larger |
+| `editor.embed.auto` | Automatic height |
+| `editor.embed.height` | Height of the page |
+| `editor.embed.inside` | You're in the page. |
+| `editor.embed.way` | Tab past its end to leave. |
+| `editor.embed.way.other` | Or switch to another window and back. |
+| `editor.embed.leave` | Leave |
+| `editor.embed.wants` | This page wants to open %@ |
+| `editor.embed.allow` | Open |
+| `editor.embed.deny` | Not now |
+| `editor.embed.drop` | Drops land beside this page |
+| `editor.embed.drop.text` | The website never gets your file. |
+| `settings.embeds` | Load embedded pages only when I click them |
+| `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |

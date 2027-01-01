@@ -83,8 +83,8 @@ export async function endComposition({ view }: Editor) {
 }
 
 export function createEditor(doc: Y.Doc, options: Options & Partial<Hooks>, more: Partial<EditorOptions> = {}): Editor {
-  const { page, hint, homework, link, say, quietly, restructured, retask, open, onpaste } = options;
-  const hooks = Object.fromEntries(Object.entries({ page, hint, homework, link, say, quietly, restructured, retask, open, onpaste }).filter(([, value]) => value));
+  const { page, hint, homework, link, say, quietly, restructured, retask, open, onpaste, onaddress } = options;
+  const hooks = Object.fromEntries(Object.entries({ page, hint, homework, link, say, quietly, restructured, retask, open, onpaste, onaddress }).filter(([, value]) => value));
   const editor = new Editor({
     injectCSS: false, // the CSP refuses it; editor.css has what is needed
     enableContentCheck: true, // content that does not fit is kept and nothing is written (spike, defect 7)

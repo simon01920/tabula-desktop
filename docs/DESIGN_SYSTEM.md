@@ -861,7 +861,7 @@ Checked on 2026-12-30 against the core, the commands of `feature/shell`, and [DA
 
 ### 8.26 Pictures, files and embeds in a note
 
-Drawn and approved by the owner on 2027-01-01. **Pictures, files, sound and video are built** (N13, [review](reviews/2027-01-01-media.md)); link cards, websites and online videos are not. Behaviour, limits and what is stored: [EDITOR §2.4 and §2.5](specs/EDITOR.md#24-websites-and-online-videos-embedblock). Movement: §3.5. Every component here is **new**; it reuses the card, menu, toolbar, chip and progress bar above.
+Drawn and approved by the owner on 2027-01-01. **Built:** pictures, files, sound and video (N13, [review](reviews/2027-01-01-media.md)); link cards, websites and online videos (N14, [review](reviews/2027-01-01-embeds.md)). Behaviour, limits and what is stored: [EDITOR §2.4 and §2.5](specs/EDITOR.md#24-websites-and-online-videos-embedblock). Movement: §3.5. Every component here is **new**; it reuses the card, menu, toolbar, chip and progress bar above.
 
 **Shared by all**
 
@@ -956,7 +956,7 @@ Drawn and approved by the owner on 2027-01-01. **Pictures, files, sound and vide
 | Under the pointer | a small `float` card, radius 14, with the picture (62 wide) or the file sheet, the name, and the size or "and 1 more"; turned −2°. When the system draws its own picture of a dragged file, that one stays and ours is left out | A, last sentence P |
 | Over a website | the frame is covered with `card` at 94 % and the words "Drops land beside this page", "The website never gets your file."; the line stands above or below the block, never in it | A |
 
-Keyboard: [SHORTCUTS §4](specs/SHORTCUTS.md#4-editor). A handle is a `slider` (width) or a `separator` (height) with its value; the picture bar is a `toolbar` with one tab stop; each block is a group named "Picture: " and its description, else "Picture without a description"; "File: ", "Sound: ", "Video: " and the file's name. The caption belongs to the picture (`figure`, `figcaption`). "Copied", a refusal with its reason and "Waiting for sync" are announced politely, the progress is not. Tab from the selected block goes through its controls in their order, then to its handle, then on. Esc goes back to the block. In a table cell the Tab after the last handle goes to the next cell. Everything a drag does is also in a menu.
+Keyboard: [SHORTCUTS §4](specs/SHORTCUTS.md#4-editor). A handle is a `slider` with its value, for the width as for the height; the picture bar is a `toolbar` with one tab stop; each block is a group named "Picture: " and its description, else "Picture without a description"; "File: ", "Sound: ", "Video: " and the file's name. The caption belongs to the picture (`figure`, `figcaption`). "Copied", a refusal with its reason and "Waiting for sync" are announced politely, the progress is not. Tab from the selected block goes through its controls in their order, then to its handle, then on. Esc goes back to the block. In a table cell the Tab after the last handle goes to the next cell. Everything a drag does is also in a menu.
 
 Not drawn: full screen, the volume control, the choice of the speed, the player on macOS, the blocks on the Cream, Subject tint and Dark papers, and under `forced-colors`. On a paper whose tokens switch (§8.12) the same tokens apply (P).
 

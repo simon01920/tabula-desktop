@@ -77,6 +77,7 @@
     "core:event:allow-unlisten",
     "allow-reopen-store",
     "allow-open-link",
+    "allow-embed-check",
     "allow-answer-quit",
     "allow-window-settings",
     "allow-update-window-settings",

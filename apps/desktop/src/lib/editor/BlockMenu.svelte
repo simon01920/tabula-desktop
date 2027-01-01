@@ -6,7 +6,10 @@
   import { addLine, apply, duplicate, kindOf, move, paint, remove, span, turnInto, unitAt, type Kind } from "./actions.ts";
   import At from "./At.svelte";
   import Colours from "./Colours.svelte";
+  import { copy, erase as take, HEIGHT, lineAt, set, unmake } from "./blocks/embed/change.ts";
+  import { embedOf } from "./embed.ts";
   import type { Ask, Note } from "./note.svelte.ts";
+  import { openAddress } from "./open.ts";
   import { CALLOUTS, LANGUAGES } from "./schema.ts";
   import { KEYS } from "./shortcuts.ts";
   import { insertLines, mergeCells, placeOf, splitCells, whyNotMerge, whyNotSplit } from "./table/grid.ts";
@@ -14,7 +17,14 @@
   let { note, ask }: { note: Note; ask: Extract<Ask, { kind: "block" }> } = $props();
   // svelte-ignore state_referenced_locally (it closes when either changes)
   const { editor, pos } = { editor: note.editor!, pos: ask.pos };
-  const unit = unitAt(editor.state.doc, pos)!;
+  const here = editor.state.doc.nodeAt(pos);
+  /** An embed has a menu of its own, also inside a callout, which is moved and deleted as a whole. */
+  const site = here?.type.name === "embedBlock" ? here : undefined;
+  const embed = site && embedOf(site.attrs);
+  const isPage = !!embed && !embed.isLocal && site.attrs.view === "frame";
+  const unit = site ? { pos, node: site } : unitAt(editor.state.doc, pos)!;
+  /** A line with nothing but the address of a website. */
+  const line = site ? undefined : lineAt(editor.state, pos);
   const kind = kindOf(editor.state);
   const isText = !unit.node.isAtom && unit.node.type.name !== "table";
   const inner = unit.node.type.name === "callout" ? "callout" : unit.node.type.name === "codeBlock" ? "language" : undefined;
@@ -38,6 +48,21 @@
     apply(editor, remove(pos));
     // The task is not the block (EDITOR §2, "Shared rules for school blocks").
     if (isTask) planner.toast = { text: t("editor.homework.kept"), lang: langOf("editor.homework.kept") };
+  }
+  /** From the height that is shown. */
+  function resize(step: number) {
+    const box = (editor.view.nodeDOM(pos) as HTMLElement).querySelector<HTMLElement>(".box");
+    const most = Math.min(HEIGHT.most, parseFloat(box?.style.maxHeight ?? "") || HEIGHT.most);
+    if (box) apply(editor, set(pos, { height: Math.min(most, Math.max(HEIGHT.least, box.offsetHeight + step)) }));
+  }
+  const forms = ["page", "card", "link"] as const;
+  const form = site ? (isPage ? "page" : "card") : line ? "link" : undefined;
+  function become(name: (typeof forms)[number]) {
+    if (name === form) return;
+    if (line) void note.embeds.make(line, name === "page" ? "frame" : "card", true);
+    else if (name === "page") void note.embeds.showPage(pos);
+    else if (name === "card") apply(editor, set(pos, { view: "card" }));
+    else apply(editor, unmake(pos, embed!.href, embed!.title === embed!.host ? embed!.href : embed!.title));
   }
   const attribute = (key: string, value: string | null) => act(() => apply(editor, (_, tr) => !!tr.setNodeAttribute(pos, key, value)));
   const kinds: Kind[] = ["text", "heading1", "heading2", "heading3", "bullets", "numbers", "checklist", "toggle", "quote", "callout", "code"];
@@ -89,9 +114,32 @@
   <div data-opens={name} onpointerenter={() => (sub = name)}><MenuItem {icon} opens={sub === name} lang={langOf(key)} onpick={() => open(name)}>{t(key)}</MenuItem></div>
 {/snippet}
 
-<At box={ask.box} label={t("editor.menu")} role="group" bare end onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
+<At box={ask.box} label={t("editor.menu")} role="group" bare end={!ask.isStart} onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
   <div class="both" bind:this={panels}>
     <div class="panel" role="menu" aria-label={t("editor.menu")} data-panel>
+      {#if site}
+        {#if embed}
+          {@render row("out", "editor.embed.browser", () => openAddress(embed.href))}
+          {@render row("link", "editor.embed.address.copy", () => navigator.clipboard.writeText(embed.href).catch(() => {}))}
+          {@render row("refresh", "editor.embed.refresh", () => note.embeds.refresh(pos), { reason: embed.isLocal ? "editor.embed.local" : undefined })}
+          <hr />
+          {#if isPage}
+            {@render row("minimise", "editor.embed.smaller", () => resize(-HEIGHT.step), { keys: "−80 px" })}
+            {@render row("plus", "editor.embed.larger", () => resize(HEIGHT.step), { keys: "+80 px" })}
+            {@render row("height", "editor.embed.auto", () => apply(editor, set(pos, { height: null })))}
+          {:else}
+            {@render row("window", "editor.embed.asPage", () => become("page"), { reason: embed.isLocal ? "editor.embed.local" : undefined })}
+          {/if}
+          <hr />
+          {@render into("turnInto", "editor.menu.turnInto", "kind")}
+        {:else}
+          {@render row("link", "editor.embed.copy", () => navigator.clipboard.writeText(String(site.attrs.url ?? "")).catch(() => {}))}
+        {/if}
+        {@render row("copy", "editor.menu.duplicate", () => apply(editor, copy(pos)))}
+        {@render row("moveOn", "editor.menu.page", () => {}, { reason: "editor.soon" })}
+        <hr />
+        {@render row("trash", "editor.menu.delete", () => apply(editor, take(pos)), { danger: true })}
+      {:else}
       {#if isText}{@render into("turnInto", "editor.menu.turnInto", "kind")}{/if}
       {#if inner}{@render into(inner === "callout" ? "callout" : "code", `editor.menu.${inner}`, inner)}{/if}
       {#if !unit.node.isAtom}{@render into("colour", "editor.menu.colour", "colour")}<hr />{/if}
@@ -115,11 +163,16 @@
       {@render row("moveOn", "editor.menu.page", () => {}, { reason: "editor.soon" })}
       <hr />
       {@render row("trash", "editor.menu.delete", erase, { danger: true })}
+      {/if}
     </div>
     {#if sub}
       <div class="panel side" role="menu" aria-label={t(sub === "kind" ? "editor.menu.turnInto" : `editor.menu.${sub}`)} data-panel data-sub>
         {#if sub === "kind"}
-          {#each kinds as name (name)}<MenuItem icon={name} checked={name === kind} lang={langOf(`editor.kind.${name}`)} onpick={() => act(() => turnInto(editor, name))}>{t(`editor.kind.${name}`)}</MenuItem>{/each}
+          {#if form}
+            {#each forms as name (name)}<MenuItem icon={name === "page" ? "window" : name === "card" ? "linkCard" : "link"} checked={name === form} lang={langOf(`editor.embed.as.${name}`)} onpick={() => act(() => become(name))}>{t(`editor.embed.as.${name}`)}</MenuItem>{/each}
+            {#if !site}<hr />{/if}
+          {/if}
+          {#if !site}{#each kinds as name (name)}<MenuItem icon={name} checked={name === kind} lang={langOf(`editor.kind.${name}`)} onpick={() => act(() => turnInto(editor, name))}>{t(`editor.kind.${name}`)}</MenuItem>{/each}{/if}
         {:else if sub === "colour"}
           <Colours onpick={(mark, color) => act(() => apply(editor, paint(mark, color, pos)))} />
         {:else if sub === "callout"}

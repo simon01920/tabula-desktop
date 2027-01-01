@@ -108,10 +108,12 @@
 .note-text .homework .link, .note-text .card .link { font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; line-height: 24px; }
 .note-text .inside { margin-top: 6px; font-size: 14px; }
 .note-text .homework-holder > .inside { padding: 0 15px 11px 45px; }
-.note-text .embed { padding: 0 !important; margin: 4px 0 !important; }
-.note-text .site { width: 100%; text-align: start; cursor: pointer; margin: 0 !important; }
-.note-text .site:hover { box-shadow: 0 0 0 1px var(--line2), var(--lift); }
-.note-text .site .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.note-text .embed { padding: 0 !important; margin: 10px 0 !important; border-radius: 14px; }
+.note-text .embed.ProseMirror-selectednode { outline-offset: 3px; }
+.note-text .embed.ProseMirror-selectednode:has(.entered) { outline: 0; }
+.note-text .checking { display: inline-flex; align-items: center; gap: 7px; margin-inline-start: 12px; font-size: 13px; color: var(--pencil); user-select: none; }
+.note-text .turning { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--sel); border-top-color: var(--btn); flex: none; animation: turn 0.8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
 .note-text .page-break { display: flex; align-items: center; gap: 12px; padding: 8px; font-size: 12px; color: var(--pencil); }
 .note-text .page-break::before, .note-text .page-break::after { content: ""; flex: 1; border-top: 1px dashed var(--line2); }
 .note-chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 8px; background: var(--nested); font-size: 0.9em; }

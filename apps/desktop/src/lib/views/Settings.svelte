@@ -5,6 +5,7 @@
   import { getLocale, langOf, setLocale, t } from "../i18n/index.svelte";
   import type { Motion } from "../shell/entrance";
   import { getMotion, setMotion, systemAsksForLess } from "../shell/motion.svelte";
+  import { remember, remembered } from "../shell/shell.svelte";
   import { getMaterial, getTheme, setMaterial, setTheme, type Material, type Theme } from "../shell/theme.svelte";
   import Card from "../ui/Card.svelte";
   import Icon from "../ui/Icon.svelte";
@@ -13,6 +14,11 @@
   import { load } from "./load.svelte";
   import { trackAbsences } from "./planner.svelte";
 
+  let onClick = $state(remembered("embedsOnClick") === "yes");
+  function loadOnClick() {
+    onClick = !onClick;
+    remember("embedsOnClick", onClick ? "yes" : "no");
+  }
   const absent = load(absences, 60_000);
   const info = load(appInfo, 3_600_000);
   const tracks = $derived(absent.data?.summary?.trackingEnabled);
@@ -40,6 +46,7 @@
           {#each Object.entries(languages) as [code, [name]] (code)}<option value={code} lang={code}>{name}</option>{/each}
         </select>
       </label>
+      <div class="setting"><span class="grow"><b id="embeds" lang={langOf("settings.embeds")}>{t("settings.embeds")}</b><span class="q" lang={langOf("settings.embeds.text")}>{t("settings.embeds.text")}</span></span><Switch isOn={onClick} labelledby="embeds" onclick={loadOnClick} /></div>
       {#if tracks !== undefined}
         <div class="setting"><b class="grow" id="track" lang={langOf("absences.track")}>{t("absences.track")}</b><Switch isOn={tracks} labelledby="track" onclick={() => trackAbsences(!tracks)} /></div>
       {/if}
