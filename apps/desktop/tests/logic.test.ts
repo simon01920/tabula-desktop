@@ -8,7 +8,7 @@ import type { WeekView } from "../src/lib/bindings/WeekView.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
-import { steady } from "../src/lib/channel.ts";
+import { asOneCall, steady } from "../src/lib/channel.ts";
 import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
 import { change, Entrance, mayCopy, MOST_COPIED } from "../src/lib/shell/entrance.ts";
@@ -179,6 +179,24 @@ test("a command that did not get to Rust is sent again; nothing else is, and a r
     await assert.rejects(failing(9)(other), TypeError);
     assert.equal(sent.splice(0).length, 1, other);
   }
+});
+
+test("each call has an ID of its own, which stays when it is sent again; only commands.ts calls Rust", async () => {
+  const [id, other] = [asOneCall(), asOneCall()].map(({ headers }) => headers["Tabula-Call"]);
+  assert.match(id, /^[0-9a-f-]{36}$/);
+  assert.notEqual(id, other);
+  const sent: unknown[] = [];
+  await steady((async (_: string, init: RequestInit) => {
+    if (sent.push(init.headers) < 3) throw new TypeError("Failed to fetch");
+  }) as unknown as typeof fetch)("http://ipc.localhost/undo", asOneCall());
+  assert.equal(sent.length, 3);
+  assert(sent.every((headers) => headers === sent[0]));
+  const commands = readFileSync(new URL("../src/lib/commands.ts", import.meta.url), "utf8");
+  assert.equal(commands.match(/\bsend[<(]/g)?.length, 1, "the one place that gives the ID");
+  assert.match(commands, /=> send<T>\(command, args, asOneCall\(\)\);/);
+  const source = new URL("../src/", import.meta.url);
+  const others = readdirSync(source, { recursive: true, encoding: "utf8" }).filter((name) => /\.(svelte|ts)$/.test(name) && /\binvoke\b/.test(readFileSync(new URL(name.replaceAll("\\", "/"), source), "utf8")));
+  assert.deepEqual(others.map((name) => name.replaceAll("\\", "/")), ["lib/commands.ts"]);
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {

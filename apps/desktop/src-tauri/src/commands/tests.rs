@@ -14,6 +14,7 @@ use crate::state::{AppState, Dev, calendar, fixture, zone};
 mod edits;
 mod files;
 mod notes;
+mod once;
 pub use edits::one_at_a_time;
 
 /// The reference instant of the scenarios: Tuesday 2026-10-13 10:20 in Bratislava, a week B.

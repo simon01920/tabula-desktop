@@ -24,6 +24,7 @@ use tabula_store::{
 };
 
 use crate::commands::{CommandError, ErrorCode};
+use crate::once::Once;
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
 use crate::spell::{Accepted, SpellStatus, Spelling};
@@ -240,6 +241,7 @@ pub struct AppState {
     files: files::Files,
     spelling: Spelling,
     dictionaries: Option<PathBuf>,
+    once: Once,
 }
 
 impl AppState {
@@ -293,6 +295,7 @@ impl AppState {
             zone_read: Mutex::new(Instant::now()),
             webview: dev.webview.or_else(|| own_webview.clone()),
             quit: Quit::default(),
+            once: Once::default(),
             perf: AtomicBool::new(dev.perf),
             launch_slow: AtomicU64::new(dev.launch_slow),
             launch_fail: AtomicBool::new(dev.launch_fail),
@@ -691,6 +694,10 @@ impl AppState {
         }
         let _ = self.mark(TOLD);
         Some(self.reminders.words_for_staying().join(". "))
+    }
+
+    pub fn once(&self) -> &Once {
+        &self.once
     }
 
     pub fn quit(&self) -> &Quit {

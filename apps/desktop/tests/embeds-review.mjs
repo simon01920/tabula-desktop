@@ -82,7 +82,7 @@ const plain = createPlain((request, response) => {
 });
 await new Promise((done) => plain.listen(0, "127.0.0.1", done));
 // `shipped`: only the switches that the app itself gives to WebView2. Then no check may load a site by name.
-const rules = process.argv[2] === "shipped" ? "" : `--ignore-certificate-errors --host-resolver-rules="MAP *.example 127.0.0.1:${server.address().port}, ${process.argv[2] === "twice" ? "" : `MAP ipc.localhost 127.0.0.1:${plain.address().port}, `}MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"`;
+const rules = process.argv[2] === "shipped" ? "" : `--ignore-certificate-errors --host-resolver-rules="MAP *.example 127.0.0.1:${server.address().port}, ${/^(twice|saves)/.test(process.argv[2]) ? "" : `MAP ipc.localhost 127.0.0.1:${plain.address().port}, `}MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"`;
 const port = 9341;
 const heard = (what) => said.filter((item) => item.what === what).map(({ value }) => value);
 const line = (blockId, text) => ({ type: "paragraph", attrs: { blockId }, content: [{ type: "text", text }] });
@@ -239,7 +239,7 @@ try {
     const answers = await js(`(async () => {
       const all = [];
       for (let i = 0; i < 300; i++) {
-        all.push(window.__TAURI_INTERNALS__.invoke("create_page", { form: { title: "Twin " + i, icon: null, paper: null, subjectId: null, parentPageId: null, spellLanguage: "en" } }).then((a) => a.id ?? JSON.stringify(a), (e) => "failed " + JSON.stringify(e)));
+        all.push(window.__TAURI_INTERNALS__.invoke("create_page", { form: { title: "Twin " + i, icon: null, paper: null, subjectId: null, parentPageId: null, spellLanguage: "en" } }, { headers: { "Tabula-Call": crypto.randomUUID() } }).then((a) => a.id ?? JSON.stringify(a), (e) => "failed " + JSON.stringify(e)));
         await new Promise((done) => setTimeout(done, 10));
       }
       return Promise.all(all);
@@ -256,6 +256,51 @@ try {
     await js(`window.__TAURI_INTERNALS__.invoke("app_info")`);
     show("afterwards a command goes", [...requests.values()].slice(before).some((url) => url.endsWith("/app_info")) ? "by request" : "by message");
     frame.close();
+  });
+  // The answers that are kept are pushed out by others while websites open windows and the student writes.
+  await attempt("twice, or saves: writing while answers are pushed out", async () => {
+    await open("Saves", line("A", "Before"), embed("E", "https://quiet.example/"));
+    await sleep(700);
+    const path = await js("location.pathname");
+    const frame = await inFrame("quiet.example");
+    await js(`(() => {
+      window.seen = { sent: 0, bytes: 0, gone: 0, writes: 0, writesFailed: 0, writesRefused: 0 };
+      const real = window.fetch;
+      window.fetch = async (address, init) => {
+        const isWrite = String(address).endsWith("/write_note");
+        seen.writes += isWrite;
+        try { const answer = await real(address, init); if (isWrite && answer.headers.get("Tauri-Response") !== "ok") seen.writesRefused++; return answer; } catch (error) { seen.writesFailed += isWrite; throw error; }
+      };
+      const { invoke } = window.__TAURI_INTERNALS__;
+      window.push = setInterval(() => { for (let i = 0; i < 4; i++) { seen.sent++; invoke("timetable_week", {}, { headers: { "Tabula-Call": crypto.randomUUID() } }).then((a) => (seen.bytes += JSON.stringify(a).length), (e) => (seen.gone += /answer is gone/.test(JSON.stringify(e)))); } }, 10);
+    })()`);
+    await frame.js(`window.flood = setInterval(() => window.open("https://evil.example/flood"), 15); 1`, true);
+    await js(`(() => { const p = document.querySelector(".ProseMirror p"); document.querySelector(".ProseMirror").focus(); getSelection().collapse(p, 1); })()`);
+    const words = [...Array(40).keys()].map((n) => "w" + n + " ").join("");
+    for (const key of words) { await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key }); await send("Input.dispatchKeyEvent", { type: "keyUp", key }); await sleep(70); }
+    await frame.js("clearInterval(flood); 1");
+    await js("clearInterval(push)");
+    const before = (await state()).blocks[0];
+    for (let i = 0; i < 100 && (await js(`document.querySelector("[data-saved]").dataset.saved`)) !== "saved"; i++) await sleep(100);
+    const end = { saved: await js(`document.querySelector("[data-saved]").dataset.saved`), ...(await js("seen")), lostRequestsOfAnyKind: trouble.filter((text) => text.startsWith("failed net::ERR_NAME")).length, alerts: await js(`[...document.querySelectorAll("[role=alert], [data-region=toast]")].map((e) => e.textContent.trim())`) };
+    await visit(path);
+    const after = (await state()).blocks[0];
+    show("written during it", { ...end, letters: words.length, onTheScreen: before.length, equalAfterLoadingAgain: before === after, hasAll: after.includes(words.trim()) });
+    frame.close();
+  });
+  // What the student sees when Rust has done a command but answers that the first answer is gone.
+  await attempt("refused: a repeat whose answer was dropped", async () => {
+    await open("Refused", line("A", "Before"));
+    const path = await js("location.pathname");
+    await js(`(() => { const real = window.fetch; window.refuse = "write_note"; window.refused = 0; window.fetch = async (address, init) => { const answer = await real(address, init); if (!String(address).endsWith("/" + window.refuse) || refused >= 1) return answer; refused++; return new Response(JSON.stringify({ code: "storageUnavailable", message: "The command was sent twice, and its answer is gone." }), { headers: { "content-type": "application/json", "Tauri-Response": "error" } }); }; })()`);
+    await js(`(() => { const p = document.querySelector(".ProseMirror p"); document.querySelector(".ProseMirror").focus(); getSelection().collapse(p, 1); })()`);
+    await type("kept words");
+    const states = [];
+    for (let i = 0; i < 80; i++) { const now = await js(`document.querySelector("[data-saved]").dataset.saved`); if (states.at(-1) !== now) states.push(now); await sleep(100); }
+    const told = await js(`[...document.querySelectorAll("[role=alert], [data-region=toast]")].map((e) => e.textContent.trim())`);
+    const refused = await js("refused");
+    await visit(path);
+    show("write_note refused once after it was done", { refused, states, told, after: (await state()).blocks });
   });
   const pressIn = async (part) => {
     const at = await box();

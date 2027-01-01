@@ -1,7 +1,7 @@
 // The only place the interface calls into Rust. One function per command: first those that only read, then those that change the planner.
 // A rejected call carries a CommandError; only an argument of the wrong type is refused by Tauri with a plain text.
-import { invoke } from "@tauri-apps/api/core";
-import { steady } from "./channel";
+import { invoke as send } from "@tauri-apps/api/core";
+import { asOneCall, steady } from "./channel";
 import { read } from "./kept";
 import type { AbsenceAnswer } from "./bindings/AbsenceAnswer";
 import type { AppInfo } from "./bindings/AppInfo";
@@ -15,6 +15,8 @@ import type { Today } from "./bindings/Today";
 import type { WeekAnswer } from "./bindings/WeekAnswer";
 
 window.fetch = steady(window.fetch.bind(window));
+
+const invoke = <T>(command: string, args?: Record<string, unknown>) => send<T>(command, args, asOneCall());
 
 /** For what the views show: the last answer is kept (kept.ts). */
 const ask = <T>(command: string, args?: Record<string, unknown>) => read(command + JSON.stringify(args ?? {}), () => invoke<T>(command, args));
