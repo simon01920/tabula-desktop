@@ -275,8 +275,8 @@ export const TextTab = Extension.create({
       const { selection } = this.editor.state;
       if (!(selection instanceof TextSelection || selection instanceof AllSelection)) return false;
       const { $from } = selection;
-      // The first item of a list has nothing to go under.
-      const isItem = selection.empty && Array.from({ length: $from.depth }, (_, depth) => $from.node(depth).type.name).some((name) => /^(list|task)Item$/.test(name));
+      // The first item of a list has nothing to go under; several chosen items neither: no tab characters in a list.
+      const isItem = Array.from({ length: $from.depth }, (_, depth) => $from.node(depth).type.name).some((name) => /^(list|task)Item$/.test(name));
       return isItem || apply(this.editor, tabText(isIn));
     };
     return { Tab: press(true), "Shift-Tab": press(false) };

@@ -1,6 +1,6 @@
 /* The text of a note (docs/DESIGN_SYSTEM.md §8.12). The first rules are what ProseMirror and its tables need: the CSP refuses the ones they
    would add by themselves. */
-.ProseMirror { position: relative; outline: 0; white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; font-variant-ligatures: none; font-feature-settings: "liga" 0; font-size: 16px; line-height: 1.6; padding-bottom: 140px; min-height: 40vh; caret-color: var(--ink); tab-size: 4; }
+.ProseMirror { position: relative; outline: 0; tab-size: 40px; white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; font-variant-ligatures: none; font-feature-settings: "liga" 0; font-size: 16px; line-height: 1.6; padding-bottom: 140px; min-height: 40vh; caret-color: var(--ink); tab-size: 4; }
 /* A key changes one block: the others need no new layout. */
 .ProseMirror > * { contain: layout style; }
 .ProseMirror pre { white-space: pre-wrap; }
