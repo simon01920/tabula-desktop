@@ -119,6 +119,7 @@ fn main() {
             "open_file",
             "show_file",
             "save_file",
+            "export_markdown",
             "keep_new_version",
             "discard_new_version",
         ]),

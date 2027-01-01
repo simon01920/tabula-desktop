@@ -108,6 +108,8 @@ Libraries in the interface (bundled into the app; versions in pnpm-lock.yaml)
     Copyright (c) 2013-2020 Khan Academy and other contributors. https://katex.org
   lowlight 3.3.0 and devlop 1.1.0
     Copyright (c) Titus Wormer <tituswormer@gmail.com>. https://github.com/wooorm/lowlight, https://github.com/wooorm/devlop
+  marked 18.4.5
+    Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/), copyright (c) 2011-2018, Christopher Jeffrey. https://marked.js.org
   linkifyjs 4.4.0
     Copyright (c) 2024 Nick Frasser. https://linkify.js.org
   Floating UI (@floating-ui/core 1.8.1, dom 1.8.1, utils 0.2.13)

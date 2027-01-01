@@ -25,6 +25,36 @@ use crate::files::{self, Show, clean_name};
 
 /// One piece of the page (EDITOR §2.5).
 pub const MAX_PIECE: usize = 4 * 1024 * 1024;
+/// The text of one note as Markdown; an imported file has at most 6 MB.
+const MAX_EXPORT: usize = 16 * 1024 * 1024;
+/// A folder for the files of an export that was not there before: "Tides assets", else "Tides assets 2".
+fn new_folder(text: &Path) -> std::io::Result<(String, PathBuf)> {
+    let stem = text.file_stem().unwrap_or_default().to_string_lossy();
+    for number in 1..100 {
+        let name = match number {
+            1 => format!("{stem} assets"),
+            _ => format!("{stem} assets {number}"),
+        };
+        let folder = text.with_file_name(&name);
+        match std::fs::create_dir(&folder) {
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            made => return made.map(|()| (name, folder)),
+        }
+    }
+    Err(std::io::ErrorKind::AlreadyExists.into())
+}
+
+/// A name inside a Markdown or HTML link: what would end or change the link is written as its code.
+fn in_a_link(name: &str) -> String {
+    let code = |sign: char| match sign {
+        ' ' | '"' | '#' | '%' | '&' | '(' | ')' | '<' | '>' | '?' => {
+            format!("%{:02X}", sign as u32)
+        }
+        _ => sign.to_string(),
+    };
+    name.chars().map(code).collect()
+}
+
 /// Uploads from the page at the same time: each has a file open.
 const MAX_UPLOADS: usize = 16;
 /// Without a piece for this long the page has forgotten it.
@@ -540,6 +570,57 @@ impl AppState {
             }
             Ok(())
         })?;
+        Ok(true)
+    }
+
+    /// Writes the Markdown of a note to a place that the student chooses, and the files that it links into a new folder
+    /// beside it, named after it: nothing that is there is ever replaced. The text names that folder `folder`, a random
+    /// word of the page. False: cancelled. The page gives the names, so each must be a plain name of a file.
+    pub fn export_markdown(
+        &self,
+        page: Uuid,
+        name: &str,
+        text: &str,
+        folder: Uuid,
+        files: &[(Uuid, &str)],
+    ) -> Outcome<bool> {
+        let is_plain = |name: &str| clean_name(name, files::MAX_NAME + 16) == name;
+        if text.len() > MAX_EXPORT || !files.iter().all(|(_, name)| is_plain(name)) {
+            return Err(FileRefusal::Malformed.into());
+        }
+        let desktop = self.desktop()?;
+        // Before the dialog: a file that cannot be given refuses the whole export.
+        let mut originals = Vec::new();
+        for (id, name) in files {
+            originals.push((*name, self.original_in(page, *id)?));
+        }
+        let to = {
+            let _open = self
+                .files
+                .dialog
+                .try_lock()
+                .map_err(|_| FileRefusal::Busy)?;
+            desktop.save_as(&format!("{}.md", clean_name(name, 100)))
+        };
+        let Some(to) = to else {
+            return Ok(false);
+        };
+        let mut text = text.to_owned();
+        if !originals.is_empty() {
+            let (folder_name, made) = new_folder(&to)?;
+            text = text.replace(&folder.to_string().to_lowercase(), &in_a_link(&folder_name));
+            text = text.replace(&folder.to_string().to_uppercase(), &in_a_link(&folder_name));
+            for (name, (record, mut original)) in originals {
+                working::save(&mut original, &made.join(name), &|path| {
+                    if record.web_mark {
+                        let _ = desktop.mark(path);
+                    }
+                    Ok(())
+                })?;
+            }
+        }
+        // Last: a text whose files are missing is not left behind.
+        working::save_text(&text, &to)?;
         Ok(true)
     }
 

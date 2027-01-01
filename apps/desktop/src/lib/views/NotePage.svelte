@@ -13,6 +13,10 @@
   import { NoteSession, type Listener } from "../editor/session.ts";
   import type { OpenedNote, Stored } from "../editor/store.ts";
   import Toolbar from "../editor/Toolbar.svelte";
+  import "../formats/focus.css";
+  import { focusMode, setFocusMode } from "../formats/focus.svelte";
+  import { chromeKey } from "../formats/keys.ts";
+  import { exportMarkdown } from "../formats/ui.ts";
   import { langOf, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import PageBar from "../shell/PageBar.svelte";
@@ -40,6 +44,21 @@
   function keepShut(event: KeyboardEvent) {
     if (note.locked && event.target === document.body) keepUndo(event);
   }
+  /**
+   * In the capture phase, before the editor. Escape belongs first to what is open (dialog, menu, slash menu), then to the
+   * toolbar (back to the text), then to focus mode. The editor still sees it: Escape, then Tab, leaves the text as before.
+   */
+  function chrome(event: KeyboardEvent) {
+    const isOpen = () => !!document.querySelector("dialog[open], [popover]:popover-open, [role=toolbar]:focus-within");
+    const action = chromeKey(event, { isFocusMode: focusMode.isOn, isMac: /Mac/.test(navigator.userAgent), isOpen });
+    if (!action) return;
+    if (action !== "leave") event.preventDefault();
+    if (action === "leave") setFocusMode(false);
+    else if (action === "toggle") setFocusMode(!focusMode.isOn);
+    else if (action === "export") void exportMarkdown(note);
+  }
+  // It belongs to the open note: leaving the page ends it.
+  $effect(() => () => setFocusMode(false));
   function discard() {
     note.discard();
     onreopen();
@@ -115,7 +134,7 @@
   const title = $derived(note.page.title.trim() || t("editor.untitled"));
 </script>
 
-<svelte:window onkeydowncapture={keepShut} />
+<svelte:window onkeydowncapture={(event) => (keepShut(event), chrome(event))} />
 <svelte:head><title>{title} – Tabula</title></svelte:head>
 
 <PageBar>

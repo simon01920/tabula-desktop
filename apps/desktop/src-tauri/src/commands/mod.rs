@@ -446,6 +446,9 @@ commands! {
     save_file(state, page_id: String, id: String) -> FileAnswer {
         files::save_file(state, &page_id, &id)
     }
+    export_markdown(state, page_id: String, file_name: String, text: String, folder: String, ids: Vec<String>, names: Vec<String>) -> FileAnswer {
+        files::export_markdown(state, &page_id, &file_name, &text, &folder, &ids, &names)
+    }
     keep_new_version(state, page_id: String, id: String) -> AddFileAnswer {
         files::keep_new_version(state, &page_id, &id)
     }

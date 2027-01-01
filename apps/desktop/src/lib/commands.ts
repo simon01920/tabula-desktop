@@ -317,3 +317,8 @@ export const keepNewVersion = (pageId: string, id: string) =>
   invoke<AddFileAnswer>("keep_new_version", { pageId, id });
 export const discardNewVersion = (pageId: string, id: string) =>
   invoke<DiscardAnswer>("discard_new_version", { pageId, id });
+
+// Export of a note (lib/formats): Rust asks where, writes the text there and the named files into a new folder beside
+// it, whose name replaces `folder` in the text.
+export const exportMarkdown = (pageId: string, fileName: string, text: string, folder: string, ids: Array<string>, names: Array<string>) =>
+  invoke<FileAnswer>("export_markdown", { pageId, fileName, text, folder, ids, names });

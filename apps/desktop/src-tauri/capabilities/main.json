@@ -115,6 +115,7 @@
     "allow-open-file",
     "allow-show-file",
     "allow-save-file",
+    "allow-export-markdown",
     "allow-keep-new-version",
     "allow-discard-new-version",
     "core:window:allow-start-dragging",
