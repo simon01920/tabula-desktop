@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
@@ -1929,9 +1930,15 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   console.log("ok characters");
 });
 
+withApp(at("in-lesson"), media, true);
+
+/** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
+const only = process.argv[2];
+const skipped = only?.startsWith("-") ? only.slice(1).split(",") : [];
+const isWanted = (runs) => !only || (skipped.length ? !runs.some((run) => skipped.includes(run.name)) : runs.some((run) => run.name === only));
 // ONLY=pages runs the checks that print "ok pages", and no others.
 for (const [key, runs] of checks) {
-  if (process.env.ONLY && !runs.some((run) => run.toString().includes(`ok ${process.env.ONLY}`))) continue;
+  if (!isWanted(runs) || (process.env.ONLY && !runs.some((run) => run.toString().includes(`ok ${process.env.ONLY}`)))) continue;
   await startApp(JSON.parse(key)[0], runs);
 }
 if (process.env.ONLY) process.exit(process.exitCode);
@@ -1971,7 +1978,7 @@ async function trayAndUndo({ js, click, press, sleep }) {
 }
 
 // The data cannot be opened, and then it can; midnight; into the tray and back; a write that fails.
-{
+if (!only || (skipped.length && !skipped.includes("recovery"))) {
   const blocked = join(tmpdir(), `tabula-blocked-${process.pid}`);
   const webview = join(tmpdir(), `tabula-recovered-${process.pid}`);
   writeFileSync(blocked, ""); // a file where the folder of the data should be

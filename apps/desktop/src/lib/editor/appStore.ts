@@ -10,6 +10,5 @@ export const appStore: NoteStore = {
       (error: CommandError) => (error.code === "notFound" ? undefined : Promise.reject(error)),
     ),
   createNoteTask: (session, first, operation, { taskId, pageId, blockId, form }) => commands.createNoteTask(session, first, operation, taskId, pageId, blockId, form),
-  // No command keeps files yet: every image and file is "not here".
-  attachment: async () => null,
+  files: commands,
 };

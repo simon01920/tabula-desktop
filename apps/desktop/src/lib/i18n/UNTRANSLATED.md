@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-694 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+793 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 284 texts of the note editor, the pages and Markdown show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 689 show the English text |
+| cs | proposed, awaiting the owner's review; 383 texts of the note editor, the pages, media and Markdown show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -535,7 +535,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code | Kód |
 | `editor.kind.table` | Table | Tabuľka |
 | `editor.kind.formula` | Formula | Vzorec |
-| `editor.kind.image` | Image | Obrázok |
+| `editor.kind.image` | Picture | Obrázok |
 | `editor.kind.file` | File | Súbor |
 | `editor.kind.divider` | Divider | Oddeľovač |
 | `editor.hint.homework` | A task due next lesson | Úloha na ďalšiu hodinu |
@@ -640,7 +640,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula | Tento blok potrebuje novšiu verziu Tabuly |
 | `editor.block.taskItem` | To-do | Úloha na odškrtnutie |
 | `editor.block.homeworkBlock` | Homework | Domáca úloha |
-| `editor.block.image` | Image | Obrázok |
+| `editor.block.image` | Picture | Obrázok |
 | `editor.block.fileAttachment` | File | Súbor |
 | `editor.block.pageBreak` | Page break | Zlom strany |
 | `editor.block.cueBlock` | Question and notes | Otázka a poznámky |
@@ -703,6 +703,104 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted | Presunuté do Nedávno odstránených |
 | `edit.done.page.restore` | Page restored | Stránka obnovená |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. | Súbor „%@“ ste zmenili v inom programe a novú verziu ste si neponechali. Ak túto stránku natrvalo odstránite, odstránia sa aj vaše zmeny. |
+| `media.picture` | Picture: %@ | Obrázok: %@ |
+| `media.picture.none` | Picture without a description | Obrázok bez opisu |
+| `media.group.file` | File: %@ | Súbor: %@ |
+| `media.group.sound` | Sound: %@ | Zvuk: %@ |
+| `media.bar` | Picture | Obrázok |
+| `media.describe` | Describe | Opísať |
+| `media.describe.title` | Describe this picture | Opíšte tento obrázok |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. | Prečíta ho čítačka obrazovky. V poznámke sa nezobrazuje. |
+| `media.caption` | Caption | Popisok |
+| `media.caption.add` | Add a caption | Pridajte popisok |
+| `media.align.left` | Align left | Zarovnať vľavo |
+| `media.align.center` | Align centre | Zarovnať na stred |
+| `media.align.right` | Align right | Zarovnať vpravo |
+| `media.width` | Width | Šírka |
+| `media.size` | Size | Veľkosť |
+| `media.size.quarter` | Quarter | Štvrtina |
+| `media.size.half` | Half | Polovica |
+| `media.size.three` | Three quarters | Tri štvrtiny |
+| `media.size.full` | Full width | Celá šírka |
+| `media.size.natural` | Natural size | Pôvodná veľkosť |
+| `media.replace` | Replace | Nahradiť |
+| `media.replace.kind` | This is not a picture the page can show. | Toto nie je obrázok, ktorý sa dá na stránke zobraziť. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). | Tento obrázok je na zobrazenie na stránke príliš veľký (viac ako 100 megapixelov alebo 200 MB). |
+| `media.save` | Save a copy | Uložiť kópiu |
+| `media.saved` | Copy saved | Kópia je uložená |
+| `media.more` | More | Ďalšie |
+| `media.remove` | Remove | Odstrániť |
+| `media.larger` | Show larger | Zväčšiť |
+| `media.larger.title` | Larger picture | Zväčšený obrázok |
+| `media.close` | Close | Zavrieť |
+| `media.other` | Open in another program | Otvoriť v inom programe |
+| `media.folder` | Show in folder | Zobraziť v priečinku |
+| `media.open` | Open | Otvoriť |
+| `media.wait` | Waiting for sync | Čaká na synchronizáciu |
+| `media.wait.picture` | This picture is still on another computer. | Tento obrázok je ešte na inom počítači. |
+| `media.wait.reason` | This file is still on another computer. | Tento súbor je ešte na inom počítači. |
+| `media.wait.size` | Waiting for sync, %@ | Čaká na synchronizáciu, %@ |
+| `media.broken` | This picture can’t be shown | Tento obrázok sa nedá zobraziť |
+| `media.broken.line` | The file is still in your note. | Súbor je stále v poznámke. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). | Na zobrazenie na stránke je príliš veľký (%@ megapixelov). |
+| `media.toolarge.size` | Too large to show in the page (%@). | Na zobrazenie na stránke je príliš veľký (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ | Kopíruje sa, %1$@ z %2$@ |
+| `media.waiting` | Waiting | Čaká |
+| `media.cancel` | Cancel copying | Zrušiť kopírovanie |
+| `media.dismiss` | Dismiss | Zavrieť |
+| `media.copied` | Copied | Skopírované |
+| `media.failed` | That did not work. Try again. | Nepodarilo sa. Skúste to znova. |
+| `media.lands.picture` | Picture lands here | Obrázok bude tu |
+| `media.lands.file` | File lands here | Súbor bude tu |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here | one: %lld súbor bude tu / few: %lld súbory budú tu / many: %lld súboru bude tu / other: %lld súborov bude tu |
+| `media.play` | Play | Prehrať |
+| `media.pause` | Pause | Pozastaviť |
+| `media.position` | Position | Pozícia |
+| `media.mute` | Mute | Stlmiť |
+| `media.unmute` | Unmute | Zapnúť zvuk |
+| `media.fullscreen` | Full screen | Celá obrazovka |
+| `media.speed` | Speed | Rýchlosť |
+| `media.changed` | Changed in another program. | Zmenené v inom programe. |
+| `media.keep` | Keep the new version | Ponechať novú verziu |
+| `media.discard` | Discard | Zahodiť |
+| `media.discard.title` | Discard the changes to “%1$@”? | Zahodiť zmeny v súbore „%1$@“? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. | Čo sa zmenilo v inom programe, sa vymaže. Nedá sa to vrátiť. |
+| `media.lost` | Not put into the note: %1$@ | Do poznámky sa nevložilo: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. | Zmeny boli zahodené. Ostatné súbory, ktoré ste uložili do toho istého priečinka, tam zostali: %@. |
+| `media.kind.picture` | %@ picture | Obrázok %@ |
+| `media.kind.sound` | %@ sound | Zvuk %@ |
+| `media.kind.video` | %@ video | Video %@ |
+| `media.kind.archive` | %@ archive | Archív %@ |
+| `media.kind.document` | %@ document | Dokument %@ |
+| `media.kind.slides` | %@ presentation | Prezentácia %@ |
+| `media.kind.sheet` | %@ spreadsheet | Tabuľka %@ |
+| `media.kind.program` | %@ program | Program %@ |
+| `media.kind.text` | %@ text | Text %@ |
+| `media.kind.file` | %@ file | Súbor %@ |
+| `media.kind.none` | File | Súbor |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. | %@. Súbor môže mať najviac 2 GB. Skráťte ho alebo vložte odkaz naň. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. | Súbor môže mať najviac 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. | Súbor je prázdny, nie je čo uložiť. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. | Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. | Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. | V počítači nie je dosť miesta. Nič sa neskopírovalo. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. | Súbor sa nedá prečítať. Možno už neexistuje alebo ho drží iný program. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. | Iný program zmenil súbor počas kopírovania. Skúste to znova. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.malformed` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. | Priveľa súborov naraz. Počkajte a skúste to znova. |
+| `media.refused.pageMissing` | This page is gone. | Táto stránka už neexistuje. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. | Táto stránka je v Nedávno vymazaných. |
+| `media.refused.notANote` | Files can be added to notes only. | Súbory sa dajú pridávať len do poznámok. |
+| `media.refused.notFound` | This file is no longer here. | Tento súbor tu už nie je. |
+| `media.refused.fileMissing` | This file is not on this computer. | Tento súbor nie je v tomto počítači. |
+| `media.refused.fileDamaged` | This file is damaged. | Tento súbor je poškodený. |
+| `media.refused.notOpenable` | Update Tabula to open this. | Na otvorenie aktualizujte Tabulu. |
+| `media.refused.nothingNew` | There is no new version. | Nová verzia neexistuje. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. | Súbor je otvorený v inom programe. Najprv ho tam zavrite. |
+| `media.refused.busy` | A dialog is open already. | Dialógové okno je už otvorené. |
+| `media.refused.notAvailable` | That is not possible here. | Tu to nie je možné. |
 | `formats.export` | Export as Markdown | Exportovať ako Markdown |
 | `formats.import` | Import Markdown file | Importovať súbor Markdown |
 | `formats.saved` | Saved as Markdown. | Uložené ako Markdown. |
@@ -1639,7 +1737,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -1746,7 +1844,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -1809,6 +1907,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -2333,7 +2530,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -2440,7 +2637,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -2503,6 +2700,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -3027,7 +3323,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -3134,7 +3430,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -3197,6 +3493,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -3721,7 +4116,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -3828,7 +4223,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -3891,6 +4286,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -4415,7 +4909,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -4522,7 +5016,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -4585,6 +5079,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -5109,7 +5702,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -5216,7 +5809,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -5279,6 +5872,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -5803,7 +6495,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -5910,7 +6602,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -5973,6 +6665,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -6497,7 +7288,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -6604,7 +7395,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -6667,6 +7458,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -7191,7 +8081,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -7298,7 +8188,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -7361,6 +8251,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -7885,7 +8874,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -7992,7 +8981,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -8055,6 +9044,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |
@@ -8093,6 +9181,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.group.text` | Text |
 | `editor.embed.video` | Video |
 | `editor.tab.info` | Info |
+| `media.group.video` | Video: %@ |
 
 ## cs (untranslated)
 
@@ -8183,7 +9272,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -8290,7 +9379,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -8353,6 +9442,105 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `edit.done.page.delete` | Moved to Recently deleted |
 | `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
 | `formats.saved` | Saved as Markdown. |

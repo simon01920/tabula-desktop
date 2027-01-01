@@ -36,7 +36,7 @@
     event.currentTarget.querySelectorAll("button")[at].focus();
   }
   const why = (item: Item) => {
-    const reason = locked ?? note.read(({ state }) => whyNotHere(item, state, !!note.store.attach));
+    const reason = locked ?? note.read(({ state }) => whyNotHere(item, state, !!note.store.files));
     return reason && t(reason);
   };
   const kind = $derived(note.read(({ state }) => kindOf(state)));
