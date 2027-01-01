@@ -15,6 +15,9 @@
     <div id="launch" data-tauri-drag-region="deep">
       <div class="mark" role="progressbar" aria-label="Loading…"><i class="bar"><i class="swipe"></i></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>
       <p aria-hidden="true">Tabula</p>
+      <!-- Loaded with the page, so there is no flash when launch.js shows one of them. -->
+      <div class="who waiting loop loop-three"><img src="%sveltekit.assets%/characters/tile-waiting.webp" alt="" width="102" height="120" /><img src="%sveltekit.assets%/characters/tile-waiting-2.webp" alt="" width="102" height="120" /><img src="%sveltekit.assets%/characters/tile-waiting-3.webp" alt="" width="102" height="120" /></div>
+      <div class="who offline loop loop-two"><img src="%sveltekit.assets%/characters/tile-offline.webp" alt="" width="120" height="111" /><img src="%sveltekit.assets%/characters/tile-offline-2.webp" alt="" width="120" height="111" /></div>
       <div class="help"><p class="line" role="status"></p><div class="told" role="status"><p class="what"></p><p class="why"></p><p class="do"></p></div><div class="ways"></div></div>
     </div>
     <div>%sveltekit.body%</div>

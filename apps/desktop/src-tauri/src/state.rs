@@ -476,6 +476,13 @@ impl AppState {
         })
     }
 
+    pub fn page_texts(&self) -> Result<Vec<(String, String)>, CommandError> {
+        self.data()?;
+        let store = self.store();
+        let texts = store.as_ref().map(Store::page_texts);
+        texts.unwrap_or_else(|| Ok(Vec::new())).map_err(store_error)
+    }
+
     /// As they are in the file.
     #[cfg(test)]
     pub fn stored(&self) -> Database {

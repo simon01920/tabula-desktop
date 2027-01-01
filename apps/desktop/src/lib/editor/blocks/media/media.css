@@ -1,0 +1,133 @@
+/* Pictures and files in a note (docs/DESIGN_SYSTEM.md §8.26). */
+.note-text :is(.media, .pending) { margin: 10px 0 !important; padding: 0 !important; white-space: normal; line-height: 1.4; }
+.note-text :is(.media, .pending) figure { margin: 0; }
+.note-text .media.ProseMirror-selectednode { outline: 0; position: relative; z-index: 4; }
+.note-text :is(.media, .pending).aloft { position: relative; z-index: 5; }
+.note-text .media.ProseMirror-selectednode :is(.frame, .fcard), .note-text .media .fcard:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ProseMirror-focused.all > .media :is(.frame, .fcard) { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.note-text .frame { position: relative; max-width: 100%; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 14px; color: var(--pencil); }
+.note-text .frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--line); pointer-events: none; }
+.note-text .frame > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.note-text .frame:is(.loading, .broken) { background: var(--nested); }
+.note-text .frame.waiting::after { border: 1.5px dashed var(--edge); }
+.note-text .frame strong { color: var(--text); }
+.note-text [data-align="center"] :is(.frame, figcaption) { margin-inline: auto; }
+.note-text [data-align="right"] :is(.frame, figcaption) { margin-inline-start: auto; }
+.note-text [data-align="center"] figcaption { text-align: center; }
+.note-text [data-align="right"] figcaption { text-align: end; }
+.note-text figcaption { position: relative; max-width: 100%; padding: 9px 2px 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; min-height: 20px; }
+.note-text figcaption .unseen { visibility: hidden; }
+/* Out of the flow: the field never moves the text. */
+.note-text .caption-field { position: absolute; z-index: 2; left: 0; top: 6px; width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; text-align: inherit; }
+.note-text figcaption:has(.caption-field) { min-height: 0; }
+/* Without a caption the field lies on the picture's lower edge: the text under it neither moves nor goes under the field. */
+.note-text figcaption.empty { height: 0; min-height: 0; padding: 0; }
+.note-text figcaption.empty .caption-field { top: auto; bottom: 6px; left: 6px; width: calc(100% - 12px); }
+/* No bar over the guides while the width is dragged. */
+.note-text figure:has(.grip.on) .picture-bar { visibility: hidden !important; }
+
+.spinner.late { width: 16px; height: 16px; border: 2px solid var(--line2); border-top-color: var(--btn); border-radius: 50%; opacity: 0; animation: media-in 0.01s 0.3s forwards, media-turn 0.8s linear 0.3s infinite; }
+[data-motion="none"] .spinner.late { opacity: 1; }
+@keyframes media-in { to { opacity: 1; } }
+@keyframes media-turn { to { transform: rotate(1turn); } }
+.note-text .grip { position: absolute; z-index: 2; top: 50%; width: 28px; height: 72px; margin-top: -36px; display: grid; place-items: center; opacity: 0; cursor: ew-resize; touch-action: none; transition: opacity 0.12s; }
+.note-text .grip.left { left: -14px; }
+.note-text .grip.right { right: -14px; }
+.note-text .grip i { width: 10px; height: 48px; border-radius: 6px; background: var(--btn); box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(10, 14, 40, 0.45); }
+.note-text .frame:hover > .grip, .note-text .ProseMirror-selectednode .grip, .note-text .grip:is(:focus-visible, .on) { opacity: 1; }
+.note-text .grip:focus-visible i { outline: 2px solid var(--ink); outline-offset: 3px; }
+.note-text .number { position: absolute; z-index: 3; right: 14px; bottom: 14px; height: 28px; padding: 0 11px; display: grid; place-items: center; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note-text .guides { position: absolute; inset: 0; pointer-events: none; }
+.note-text .guides i { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--line2); }
+.note-text .guides i.on { border-left: 2px solid var(--ink); }
+.note-text .guides b { position: absolute; top: -17px; transform: translateX(-50%); font-size: 12px; font-style: normal; font-weight: 500; color: var(--pencil); }
+.note-text .guides i.on b { color: var(--ink); }
+
+.note-text .fcard { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 10px 8px 10px 14px; border: 1px solid var(--line2); border-radius: 14px; background: var(--card); box-shadow: var(--lift); }
+.note-text .fcard:hover { box-shadow: var(--pop); }
+.note-text .pending .fcard + .fcard, .note-text .pending > * + * { margin-top: 10px; }
+.note-text :is(.fcard, .vline) .about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.note-text :is(.fcard, .vline) .name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; color: var(--text); }
+.note-text :is(.fcard, .vline) .line { font-size: 13px; font-weight: 400; color: var(--pencil); }
+.note-text .fcard span.line { display: flex; align-items: center; gap: 10px; }
+.note-text .fcard .name > .line { display: inline; margin-inline-start: 6px; }
+.note-text .fcard.refused > svg { color: var(--red); margin-inline: 8px; }
+.note-text .fcard.refused .line { display: block; }
+.note-text .media .link, .note-text .under .link { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.note-text .link[aria-disabled="true"] { color: var(--pencil); }
+.note-text .quiet { min-height: 28px; padding: 0 10px; color: var(--pencil); font-weight: 500; font-size: 14px; }
+.note-text .under { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 2px 0; font-size: 13px; color: var(--pencil); }
+.note-text .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 16px; background: var(--card); color: var(--text); font-weight: 500; }
+.media .ib, .pending .ib, .picture-bar .ib { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; }
+.media .ib:hover, .pending .ib:hover, .picture-bar button:hover { background: var(--hover); }
+
+.sheet { position: relative; flex: none; width: 38px; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid var(--line2); border-radius: 5px; background: var(--card); color: var(--ink); }
+.sheet::after { content: ""; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-left: 1px solid var(--line2); border-bottom: 1px solid var(--line2); border-bottom-left-radius: 4px; background: linear-gradient(225deg, var(--paper) 50%, var(--nested) 50%); }
+.sheet b { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1; }
+.sheet.kept { border: 1.5px dashed var(--edge); background: none; color: var(--pencil); }
+.sheet.kept::after { display: none; }
+.sheet.kept b { color: var(--pencil); }
+
+.note-text .round { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--btn); color: var(--on-btn); }
+.note-text .round svg:first-child, .note-text .bigplay svg { fill: currentColor; }
+.note-text .row { display: flex; align-items: center; gap: 10px; }
+.note-text .time { font-size: 13px; color: var(--pencil); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note-text .speed { flex: none; min-width: 40px; height: 28px; border: 1px solid var(--line2); border-radius: 14px; font-size: 13px; font-weight: 600; text-align: center; padding: 0 8px; }
+.track { appearance: none; flex: 1; min-width: 0; height: 24px; margin: 0; background: none; cursor: pointer; }
+.track::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--btn) var(--played, 0%), var(--sel) var(--played, 0%)); }
+.track::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -3px; border-radius: 50%; background: var(--btn); }
+.note-text .media { container-type: inline-size; }
+@container (max-width: 600px) { .note-text .fcard .name > .line { display: none; } }
+
+.note-text .frame.video { background: #000; display: block; }
+.note-text .video > video { cursor: pointer; }
+.note-text .bigplay { position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px; display: grid; place-items: center; border-radius: 50%; background: var(--media-bar); color: #fff; }
+.note-text .controls { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 5px; border-radius: 14px; background: var(--media-bar); color: #fff; }
+.note-text .controls button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; }
+.note-text .controls button:hover { background: rgba(255, 255, 255, 0.18); }
+.note-text .controls :focus-visible { outline: 2px solid #fff; }
+.note-text .controls .time { color: #fff; padding: 0 7px; }
+.note-text .controls .track { margin-left: 7px; }
+.note-text .controls .track::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fff var(--played, 0%), rgba(255, 255, 255, 0.32) var(--played, 0%)); }
+.note-text .controls .track::-webkit-slider-thumb { background: #fff; }
+.note-text .video.resting:not(:has(:focus-visible)) .controls { opacity: 0; pointer-events: none; }
+.note-text .vline { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; }
+.note-text .vline .name { font-size: 13px; }
+
+.picture-bar { position: fixed; inset: auto; margin: 0; display: flex; align-items: center; gap: 1px; height: 40px; padding: 0 6px; overflow: visible; color: var(--text); font-size: 14px; background: var(--float); backdrop-filter: var(--blur); border: 0; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), var(--pop); }
+.picture-bar:popover-open { animation: media-pop 0.12s var(--out); }
+@keyframes media-pop { from { opacity: 0; transform: translateY(4px); } }
+.picture-bar > span { display: contents; }
+.picture-bar .wb { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px; border-radius: 9px; white-space: nowrap; font-weight: 500; }
+.picture-bar svg { color: var(--pencil); }
+.picture-bar [aria-pressed="true"] { color: var(--ink); background: var(--ink-soft); }
+.picture-bar [aria-pressed="true"] svg { color: var(--ink); }
+.picture-bar .wb.num { min-width: 66px; justify-content: center; }
+.picture-bar.tight .wb:not(.num) span { display: none; }
+.note-text .controls button:first-child svg { fill: currentColor; }
+.note-text .picture-bar > hr { flex: none; border: 0; width: 1px; height: 18px; margin: 0 5px; background: var(--line2); }
+.note-text .media [role="menu"] hr { height: 0; margin: 7px 10px; background: none; border-top: 1px solid var(--line); }
+.note-text .picture-bar, .note-text .larger { user-select: none; }
+.describe { color: var(--text); display: grid; gap: 8px; padding: 6px; }
+.describe label { display: grid; gap: 8px; font-weight: 600; font-size: 14px; }
+.describe input { height: 36px; padding: 0 11px; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 400; }
+.describe p { font-size: 12px; color: var(--pencil); }
+
+.larger { position: fixed; margin: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; padding: 12px 28px 16px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); color: var(--text); overflow: hidden; }
+.larger[open] { display: flex; flex-direction: column; gap: 10px; }
+.larger::backdrop { background: transparent; }
+.larger .tools { display: flex; justify-content: flex-end; gap: 8px; }
+.larger .ib { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--pencil); }
+.larger .ib:hover { background: var(--hover); }
+.larger img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.larger p { text-align: center; color: var(--pencil); font-size: 14px; }
+
+.paper.dropping { outline: 2px solid var(--ink); outline-offset: -2px; }
+.dropline { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; height: 28px; background: none; overflow: visible; pointer-events: none; }
+.dropline:popover-open { display: flex; align-items: center; animation: media-in 0.12s var(--out); }
+.dropline .ring { width: 14px; height: 14px; border: 3px solid var(--btn); border-radius: 50%; background: var(--card); }
+.dropline .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--btn); }
+.dropline span { height: 28px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+@media (forced-colors: active) { .note-text .fcard, .note-text .controls, .picture-bar { border: 1px solid; } .dropline .bar, .dropline span { background: Highlight; color: HighlightText; } }

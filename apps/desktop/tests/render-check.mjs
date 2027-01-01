@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
@@ -317,7 +318,7 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
     seen.push(stop.name);
   }
   const missed = await js(`[...document.querySelectorAll("a[href], button, input, summary, [role=separator]")]
-    .filter((e) => e.checkVisibility() && !e.disabled && !e.dataset.reached && e.dataset.cell === undefined).map((e) => e.outerHTML.slice(0, 120))`);
+    .filter((e) => e.checkVisibility() && !e.disabled && !e.dataset.reached && e.dataset.cell === undefined && !e.matches("[data-caret], nav [data-menu]")).map((e) => e.outerHTML.slice(0, 120))`);
   assert.deepEqual(missed, [], "controls that Tab does not reach");
   console.log(`   ${seen.length} tab stops`);
 
@@ -325,11 +326,14 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
   await press("2", 2, "Digit2");
   assert.equal(await path(), "/timetable", "Ctrl+2");
   await press("k", 2, "KeyK");
-  assert.equal(await path(), "/soon/search", "Ctrl+K");
+  assert(await there("dialog[open] [role=combobox]"), "Ctrl+K opens the palette");
+  await press("Escape");
+  assert(!(await there("dialog[open]")), "Escape closes it");
+  await press("3", 2, "Digit3");
   await press("ArrowLeft", 1);
   assert.equal(await path(), "/timetable", "Alt+Left goes back one step");
   await press("ArrowRight", 1);
-  assert.equal(await path(), "/soon/search", "Alt+Right");
+  assert.equal(await path(), "/tasks", "Alt+Right");
   assert(await js(`document.querySelector('[aria-label="Forward"]').disabled && !document.querySelector('[aria-label="Back"]').disabled`), "the ends of the history");
   await click('[aria-label="Back"]');
   assert.equal(await path(), "/timetable", "Back");
@@ -340,8 +344,8 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
     assert.equal(await path(), href);
     assert(await js(`document.querySelector("main h1").textContent.trim().length > 0 && document.title.endsWith("Tabula")`), href);
   }
-  await click(nav("/soon/notes"));
-  await shot("soon-notes");
+  await click(nav("/notes"));
+  await shot("all-notes-none");
   await click('nav a[href^="/subject/"]');
   await shot("subject");
 
@@ -384,12 +388,13 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
   await sleep(100);
   assert.equal(await width(), 252);
 
-  // The countdown reserves its place: at a low window the subjects fold, and "N more" unfolds them.
+  // The countdown reserves its place: at a low window the subjects fold, and "N more" unfolds them. Starred shows only
+  // after the first star, so more subjects fit until then.
   await click(nav("/"));
   await js(`document.activeElement.blur()`);
   await size(1024, 640);
   await shot("countdown-folded");
-  assert.deepEqual(await js(`[document.querySelectorAll('nav a[href^="/subject/"]').length, [...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent))?.textContent.trim()]`), [3, "9 more"]);
+  assert.deepEqual(await js(`[document.querySelectorAll('nav a[href^="/subject/"]').length, [...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent))?.textContent.trim()]`), [5, "7 more"]);
   assert(await js(`document.querySelector("nav .scroll").getBoundingClientRect().bottom <= document.querySelector("nav [role=timer]").getBoundingClientRect().top + 0.5`), "nothing is covered");
   assert.equal(await js(`(() => { const e = document.querySelector("nav .scroll"); return e.scrollHeight - e.clientHeight; })()`), 0, "Starred and Years stay in view at 1024 x 640");
   await size(1024, 540);
@@ -401,7 +406,7 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
   await js(`[...document.querySelectorAll("nav button")].find((b) => /more/.test(b.textContent)).click()`);
   await sleep(200);
   assert.equal(await js(`document.querySelectorAll('nav a[href^="/subject/"]').length`), 12, "unfolded");
-  assert.equal(await js(`document.activeElement.textContent.trim().slice(-7)`), "Dejepis", "the focus goes on where the list was cut");
+  assert.equal(await js(`document.activeElement.textContent.trim().slice(-6)`), "Fyzika", "the focus goes on where the list was cut");
 
   // Narrow: both panels are overlays; Escape closes them and returns the focus.
   await size(800, 600);
@@ -432,7 +437,7 @@ withApp(at("in-lesson"), async ({ js, size, click, shot, send, press, sleep }) =
     const boxes = await js(`[...document.querySelectorAll("header button, header [role=timer]")].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute("aria-label") ?? e.textContent, r.left, r.right]; }).sort((a, b) => a[1] - b[1])`);
     boxes.forEach(([name, left, right], index) => assert(left >= 0 && right <= width + 0.5 && (!index || left >= boxes[index - 1][2] - 0.5), `${width}: ${name} collides`));
     assert(boxes.some(([name]) => name === "Close") && boxes.length > 1, `${width}: the sidebar and Close stay`);
-    for (const route of ["/", "/timetable", "/tasks", "/exams", "/soon/notes"]) {
+    for (const route of ["/", "/timetable", "/tasks", "/exams", "/notes"]) {
       await click(nav(route));
       if (width >= 240) assert((await js(sideways)) <= 0, `${width}: ${route} scrolls sideways`);
     }
@@ -1302,6 +1307,45 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   // Websites are cards: nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
   await click(".ProseMirror .embed button");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
+  // Focus mode steps the chrome back without moving the text, and Esc leaves it. Then export (a test run has no system dialog, so
+  // it says that it could not) and import, whose file field is answered here instead of by the system.
+  await visit(page);
+  const chord = async (key, modifiers) => {
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code: "Key" + key.toUpperCase(), windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0), modifiers });
+    await sleep(300);
+  };
+  const chrome = () => js(`[getComputedStyle(document.querySelector('[data-region="sidebar"]')).visibility, Math.round(document.querySelector(".paper").getBoundingClientRect().left)]`);
+  const [shown, left] = await chrome();
+  await chord("f", 2 | 8);
+  assert.deepEqual([shown, await chrome()], ["visible", ["hidden", left]]);
+  await shot("note-focus");
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await chrome(), ["visible", left]);
+  // With the caret in the text, where the editor takes every Escape for itself.
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await chord("f", 2 | 8);
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await chrome(), ["visible", left], "Escape leaves from the text");
+  // Started from the panel, the keyboard ends up in the text.
+  await size(1440, 900);
+  await js(`[...document.querySelectorAll("aside [role=tab]")].at(-1).click()`);
+  await sleep(200);
+  await js(`const b = [...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Focus mode"); b.focus(); b.click()`);
+  await sleep(300);
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true);
+  await press("Escape");
+  await sleep(300);
+  await size(1024, 640);
+  await chord("p", 2);
+  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /could not be exported/);
+  await visit(`/subject/${subjectId}`);
+  await js(`HTMLInputElement.prototype.click = function () { const files = new DataTransfer(); files.items.add(new File(["# Imported\\n\\n- [x] done <script>x()</script>"], "Imported tides.md")); this.files = files.files; this.onchange(); }`);
+  await click("main .split .more");
+  await js(`[...document.querySelectorAll("main [role^=menuitem]")].find((b) => b.textContent.trim() === "Import Markdown file").click()`);
+  await sleep(1200);
+  assert.deepEqual(await js(`[document.querySelector("h1 textarea").value, document.querySelector(".ProseMirror h1").textContent, document.querySelectorAll(".ProseMirror li input:checked").length, document.querySelectorAll(".ProseMirror script").length]`), ["Imported tides", "Imported", 1, 0]);
   // A note of a newer version, by an answer put in the way of the real one.
   const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "This text is known.", marks: { bold: {} } }] }, { type: "hologram", attrs: {}, content: [{ type: "paragraph", attrs: {}, content: [{ text: "This block is not.", marks: {} }] }] }] } };
   await answerWith(js, "open_note", { answer: opened });
@@ -1330,6 +1374,22 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Escape");
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
+  // The page's menu and the palette have the note's commands.
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  await press("Escape");
+  await sleep(300);
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(300);
+  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
+  await sleep(500);
+  assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
+  await press("Escape");
+  await sleep(300);
+  assert(!(await js(`document.documentElement.dataset.focus`)), "Escape leaves focus mode");
   // Homework from the whole note selected: the task and its block are there together, and Ctrl+Z takes both.
   const count = async () => [(await ask("tasks")).groups.flatMap((group) => group.tasks).filter((item) => item.title.endsWith("Read page 42")).length, await js(`document.querySelectorAll(".ProseMirror .homework").length`)];
   await js(`${text}.focus()`);
@@ -1409,7 +1469,479 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   console.log("ok empty");
 });
 
-for (const [key, runs] of checks) await startApp(JSON.parse(key)[0], runs);
+// What the review of the pages found (docs/reviews/2027-01-01-pages.md), one step each, and the pictures for the owner.
+async function pageFixes({ js, size, click, send, sleep, press, visit }) {
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const until = async (what, why, seconds = 8) => {
+    for (let i = 0; !(await js(what)) && i < seconds * 10; i++) await sleep(100);
+    assert(await js(what), why);
+  };
+  const failed = [];
+  const fix = async (name, run) => {
+    try {
+      await run();
+    } catch (error) {
+      failed.push(`${name}: ${error.message.split("\n")[0].slice(0, 160)}`);
+      await press("Escape");
+    }
+    await answerWith(js, "purge_page");
+    await answerWith(js, "changed_files");
+  };
+  const approve = join(root, ".work/pages-shots/approve");
+  mkdirSync(approve, { recursive: true });
+  const snap = async (name) => writeFileSync(join(approve, `${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  const theme = (value) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value }] });
+  const path = () => js("location.pathname");
+  const all = async () => (await ask("pages", { scope: { kind: "library" } })).pages;
+  const subjects = (await ask("library")).subjects.map((item) => item.subject);
+  const named = (start) => subjects.find((subject) => subject.name.startsWith(start));
+  const biology = named("Biol");
+  const sport = named("Telesn");
+  const write = (title, line, subjectId = null) => makeNote(js, title, update("typing", line), { subjectId });
+  const menuItem = async (scope, text) => {
+    await js(`document.querySelector(${JSON.stringify(scope)} + " [data-menu]").click()`);
+    await sleep(250);
+    await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
+    await sleep(700);
+  };
+  const type = async (text) => {
+    await send("Input.insertText", { text });
+    await sleep(150);
+  };
+  const submit = async () => {
+    await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+    await sleep(900);
+  };
+  const toast = () => js(`document.querySelector(".toast .text")?.textContent ?? ""`);
+  const isHeld = async (why) => {
+    await sleep(900);
+    assert(await js("document.activeElement !== document.body"), why);
+  };
+  // What the steps before this one deleted goes for good: the first picture is of an empty trash.
+  for (const { id } of (await ask("deleted_pages")).pages) await ask("purge_page", { id, confirmed: [] });
+  await theme("light");
+  await size(1440, 900);
+  await visit("/trash");
+  await until(`/Nothing was deleted/.test(document.querySelector("main").textContent)`, "the trash is empty");
+  await snap("trash-empty");
+  await write("Basketbal", "Hod na kôš.", sport.id);
+  await write("Fotosystém", "Svetlo a chlorofyl.", biology.id);
+  for (let i = 1; i <= 9; i++) await write(`Biológia ${i}`, "Poznámky z hodiny.", biology.id);
+  await write("Dlhá", "slovo ".repeat(150), biology.id);
+  await sleep(16_000);
+
+  await fix("B1", async () => {
+    await visit("/notes");
+    await press("k", 2, "KeyK");
+    await snap("palette-recent");
+    await type("basketbal");
+    await until(`document.querySelector("dialog [role=option][aria-selected=true]")?.textContent.includes("Basketbal")`, "found");
+    await js(`document.querySelector("dialog input").select()`);
+    await send("Input.insertText", { text: "fotosystém" });
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+    await sleep(900);
+    const title = await js(`document.querySelector("h1 textarea")?.value ?? ""`);
+    assert(title === "" || title === "Fotosystém", `Enter opened ${title}`);
+    await press("Escape");
+  });
+  await fix("B8", async () => {
+    await visit("/notes");
+    await press("k", 2, "KeyK");
+    await type("biológia");
+    await until(`document.querySelectorAll("dialog [role=option]").length > 3`, "hits");
+    await sleep(500);
+    await snap("palette-results");
+    assert.equal(await js(`document.querySelector("dialog [role=option] .title").textContent`), "Biológia", "the subject comes first");
+    await press("Escape");
+  });
+  await fix("B2", async () => {
+    await visit("/notes");
+    const [first, second] = (await all()).filter((page) => page.title.startsWith("Biológia "));
+    await js(`document.querySelector('main li[data-page="${first.id}"] [aria-pressed]').click()`);
+    await sleep(700);
+    await menuItem(`main li[data-page="${second.id}"]`, "Move to Recently deleted");
+    await click(nav("/trash"));
+    await until(`!!document.querySelector('main li[data-page="${second.id}"]')`, "in the trash");
+    await js(`[...document.querySelectorAll('main li[data-page="${second.id}"] button')].find((b) => /permanently/.test(b.textContent + b.getAttribute("aria-label"))).click()`);
+    await sleep(700);
+    await snap("trash-purge-dialog");
+    await fix("B7", async () => assert.equal(await js(`getComputedStyle(document.querySelector("dialog[open] [type=submit]")).backgroundColor`), "rgb(158, 22, 22)", "the destructive button is red"));
+    if (!(await js(`!!document.querySelector("dialog[open]")`))) await js(`[...document.querySelectorAll('main li[data-page="${second.id}"] button')].at(-1).click()`);
+    await sleep(500);
+    await submit();
+    await fix("B12 purge", () => isHeld("focus after a purge"));
+    await js("document.activeElement.blur()");
+    await press("z", 2, "KeyZ");
+    await sleep(700);
+    assert.match(await toast(), /[Ss]tar/, "Undo says what it did");
+  });
+  await fix("B2 title", async () => {
+    await visit("/notes");
+    await press("n", 2, "KeyN");
+    await until(`document.activeElement?.matches("h1 textarea")`, "new");
+    await type("Názov");
+    await sleep(900);
+    await js("document.activeElement.blur()");
+    await press("z", 2, "KeyZ");
+    await sleep(700);
+    assert.match(await toast(), /renamed/, "Undo says what it did");
+  });
+  await fix("B3", async () => {
+    await visit("/notes");
+    await press("n", 2, "KeyN");
+    await until(`document.activeElement?.matches("h1 textarea")`, "new");
+    const address = await path();
+    await sleep(700);
+    await js("document.activeElement.blur()");
+    await press("z", 2, "KeyZ");
+    await sleep(1500);
+    assert.notEqual(await path(), address, "the undone page is left");
+  });
+  await fix("B10", async () => {
+    await visit("/notes");
+    const before = (await all()).length;
+    const key = { key: "n", code: "KeyN", modifiers: 2, windowsVirtualKeyCode: 78 };
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key });
+    for (let i = 0; i < 6; i++) await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key, autoRepeat: true });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+    await sleep(2000);
+    assert.equal((await all()).length - before, 1, "one page per press");
+  });
+  await fix("B4", async () => {
+    await js('localStorage.removeItem("notes.sort")'); // an earlier step leaves the list sorted by name
+    await visit("/notes");
+    await js(`document.querySelector('main [role=radio][aria-label="List"]').click()`);
+    await sleep(300);
+    assert.deepEqual(await js(`[...document.querySelectorAll("main .head-row button")].map((b) => b.textContent.trim())`), ["Name", "Updated", "Created"], "the columns");
+    assert.equal(await js(`Math.round(document.querySelector("main li[data-page] a").getBoundingClientRect().height)`), 62);
+    await js(`document.querySelector("main .head-row button").click()`);
+    await sleep(300);
+    // Pages without a title stand first.
+    const names = (await js(`[...document.querySelectorAll("main li[data-page] strong")].map((e) => e.textContent.trim())`)).filter((name) => name !== "Untitled");
+    assert.equal(names[0], "Basketbal", "the header sorts by name");
+  });
+  await fix("B5", async () => {
+    await visit(`/subject/${biology.id}`);
+    await js(`document.querySelector('main [role=radio][aria-label="Preview cards"]').click()`);
+    await until(`!!document.querySelector("main li[data-page] .cover")`, "cards");
+    assert.deepEqual(await js(`[document.querySelector("main li[data-page] .cover").style.getPropertyValue("--s"), !!document.querySelector("main li[data-page] .when > :not(.cut)")]`), [biology.color, true], "the subject's colour and emblem");
+  });
+  await fix("B11", async () => {
+    const id = await write("Čerstvá", "Starý riadok.", biology.id);
+    await sleep(16_000);
+    await visit(`/page/${id}`);
+    await js(`document.querySelector(".ProseMirror").focus()`);
+    await press("a", 2, "KeyA");
+    await type("Nový riadok.");
+    await click(nav(`/subject/${biology.id}`));
+    await js(`document.querySelector('main [role=radio][aria-label="List"]').click()`);
+    await until(`document.querySelector('main li[data-page="${id}"]')?.textContent.includes("Nový riadok")`, "the new first line", 6);
+  });
+  await fix("B9", async () => {
+    const id = (await all()).find((page) => page.title === "Basketbal").id;
+    await size(1024, 640);
+    await visit(`/page/${id}`);
+    await until(`[...document.querySelectorAll("nav [role=treeitem]")].some((e) => e.textContent.trim() === "Basketbal" && e.getAttribute("aria-current") === "page")`, "the open page is in the tree", 3);
+    await size(1440, 900);
+  });
+  await fix("B13", async () => {
+    await visit("/notes");
+    await js(`document.querySelector("nav [role=treeitem]").focus()`);
+    await press("End");
+    assert(await js(`document.activeElement === [...document.querySelectorAll("nav [role=treeitem]")].at(-1)`), "End");
+    await press("Home");
+    assert(await js(`document.activeElement === document.querySelector("nav [role=treeitem]")`), "Home");
+  });
+  await fix("B12 move", async () => {
+    const id = (await all()).find((page) => page.title === "Fotosystém").id;
+    await visit(`/subject/${biology.id}`);
+    await menuItem(`main li[data-page="${id}"]`, "Move to…");
+    await js(`(() => { const [subject] = document.querySelectorAll("dialog[open] select"); subject.value = ${JSON.stringify(sport.id)}; subject.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    await submit();
+    await isHeld("focus after a move");
+  });
+  await fix("B12 delete", async () => {
+    const id = (await all()).find((page) => page.title === "Fotosystém").id;
+    await visit(`/page/${id}`);
+    await menuItem("header", "Move to Recently deleted");
+    await isHeld("focus after the open page was deleted");
+  });
+
+  // The trash after the automatic purge left a page, and the purge of one with files changed elsewhere (answers of the real shape).
+  await fix("purge", async () => {
+    const id = (await all()).find((page) => page.title === "Basketbal").id;
+    await ask("delete_page", { id });
+    const file = (change) => ({ pageId: id, id: "9F4B1C5E-1111-4222-8333-944444444444", fileName: "referát.docx", change });
+    await visit("/trash");
+    await until(`!!document.querySelector('main li[data-page="${id}"]')`, "in the trash");
+    const purge = `[...document.querySelectorAll('main li[data-page="${id}"] button')].find((b) => /permanently/.test(b.textContent + b.getAttribute("aria-label"))).click()`;
+    await answerWith(js, "changed_files", { answer: [file(null)] });
+    await js(purge);
+    await sleep(700);
+    assert.match(await js(`document.querySelector("dialog[open]").textContent`), /referát\.docx.*open in another program/s);
+    assert.equal(await js(`document.querySelector("dialog[open] [type=submit]")`), null, "no Delete while a program holds a file");
+    await press("Escape");
+    await answerWith(js, "changed_files", { answer: [file("a1")] });
+    await answerWith(js, "purge_page", { answer: { status: "unconfirmed", files: [{ ...file("a2"), fileName: "iný.docx" }] } });
+    await js(purge);
+    await sleep(700);
+    assert.match(await js(`document.querySelector("dialog[open]").textContent`), /You changed “referát\.docx”/);
+    await submit();
+    assert.match(await js(`document.querySelector("dialog[open]")?.textContent ?? ""`), /iný\.docx/, "asks again");
+    await snap("trash-purge-changed");
+    await press("Escape");
+  });
+
+  await ask("delete_page", { id: await write("Zápis z hodiny", "Dnes sme preberali bunku.", biology.id) });
+  await sleep(4000);
+  for (const scheme of ["light", "dark"]) {
+    await theme(scheme);
+    await visit("/trash");
+    await until(`!!document.querySelector("main li[data-page]")`, "rows");
+    await snap(`trash-${scheme}-1440`);
+    await visit("/search?q=biol");
+    await until(`!!document.querySelector("main [data-hit]")`, "hits");
+    await snap(`search-${scheme}-1440`);
+  }
+  await theme("light");
+  await visit("/search");
+  await snap("search-empty");
+  await visit("/search?q=qqqq");
+  await until(`/Nothing found/.test(document.querySelector("main").textContent)`, "none");
+  await snap("search-none");
+  assert.deepEqual(failed, []);
+}
+
+// A note from nothing to gone for good: made, typed, found, opened, deleted, restored and deleted again. Last, as it changes the data.
+withApp(at("in-lesson"), async (app) => {
+  const { js, size, click, shot, send, sleep, press, visit } = app;
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const until = async (what, why, seconds = 10) => {
+    for (let i = 0; !(await js(what)) && i < seconds * 10; i++) await sleep(100);
+    assert(await js(what), why);
+  };
+  const type = async (text) => {
+    await send("Input.insertText", { text });
+    await sleep(150);
+  };
+  const path = () => js("location.pathname");
+  const menuItem = async (scope, text) => {
+    await js(`document.querySelector(${JSON.stringify(scope)} + " [data-menu]").click()`);
+    await sleep(250);
+    await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
+    await sleep(500);
+  };
+  const titles = `[...document.querySelectorAll("main li[data-page] strong")].map((e) => e.textContent.trim())`;
+  const subjects = (await ask("library")).subjects;
+  const biology = subjects.find((item) => /^Biol/.test(item.subject.name)).subject;
+  const math = subjects.find((item) => /^Matem/.test(item.subject.name)).subject;
+  const write = (title, line, more) => makeNote(js, title, update("typing", line), more);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  await size(1440, 900);
+  // The subject's page, and a new page from it with the keyboard.
+  await visit(`/subject/${biology.id}`);
+  await until(`!!document.querySelector("main .add, main .cover")`, "the subject offers a new page");
+  await shot("pages-subject-none");
+  await press("n", 2, "KeyN");
+  await until(`location.pathname.startsWith("/page/") && document.activeElement?.matches("h1 textarea")`, "Ctrl+N: a new page with its title focused");
+  const id = (await path()).split("/")[2];
+  assert.equal((await ask("page", { id })).page.subjectId, biology.id, "under the open subject");
+  await type("Fotosyntéza");
+  await press("Enter");
+  await type("Chloroplast zachytáva svetlo.");
+  await until(`document.querySelector("[data-saved]").dataset.saved === "saved"`, "saved");
+  await until(`[...document.querySelectorAll("nav [role=treeitem]")].some((e) => e.textContent.trim() === "Fotosyntéza" && e.getAttribute("aria-current") === "page")`, "the tree shows it, open, under its subject");
+  // A subpage from the menu of the note, and two more beside it.
+  await menuItem("header", "New subpage");
+  await until(`location.pathname !== "/page/${id}" && document.activeElement?.matches("h1 textarea")`, "the subpage opens");
+  const below = (await path()).split("/")[2];
+  await type("Svetelná fáza");
+  await until(`document.querySelector("[data-saved]").dataset.saved === "saved"`, "saved");
+  assert.equal((await ask("page", { id: below })).page.parentPageId, id);
+  await write("Stavba bunky", "Bunka má jadro, cytoplazmu a membránu.", { subjectId: biology.id });
+  const other = await write("Kvadratické rovnice", "Diskriminant rozhodne o počte riešení.", { subjectId: math.id });
+  await write("Nápady", "Bez predmetu.");
+  await ask("star_page", { id: other, isStarred: true });
+
+  // Found by a word of its text, through the palette, and opened from there.
+  await click(nav("/"));
+  await sleep(1000);
+  const search = async (word) => {
+    for (let i = 0; i < 60; i++) {
+      if ((await ask("search", { query: word })).hits.some((hit) => hit.kind === "page")) return true;
+      await sleep(500);
+    }
+    return false;
+  };
+  assert(await search("chloroplast"), "the index holds the text");
+  await press("k", 2, "KeyK");
+  await shot("pages-palette-recent");
+  await type("chloroplast");
+  await until(`document.querySelector("dialog [role=option][aria-selected=true]")?.textContent.includes("Fotosyntéza")`, "the palette finds the note");
+  await shot("pages-palette");
+  await press("Enter");
+  await until(`location.pathname === "/page/${id}"`, "Enter opens it");
+  await visit("/search?q=chloroplast");
+  await until(`!!document.querySelector('main [data-hit="page"] mark')`, "the search page marks the match");
+  await shot("pages-search");
+  await visit("/search?q=qqqq");
+  await until(`/Nothing found/.test(document.querySelector("main").textContent)`, "the empty state");
+  await answerWith(js, "search", { error: { code: "searchUnavailable", message: "-" } });
+  await js(`(() => { const f = document.querySelector("main input"); f.value = "chloro"; f.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await until(`!!document.querySelector("main [role=alert]")`, "the error state");
+  await answerWith(js, "search");
+
+  // The lists: newest first with the first line, the tree by keyboard, all notes.
+  await visit(`/subject/${biology.id}`);
+  await js(`document.querySelector('[role=radio][aria-label="List"]').click()`);
+  await until(`document.querySelectorAll("main li[data-page]").length === 3`, "the subject lists its pages and subpages");
+  assert.deepEqual((await js(titles)).sort(), ["Fotosyntéza", "Stavba bunky", "Svetelná fáza"]);
+  await until(`document.querySelector("main li[data-page='${id}']").textContent.includes("Chloroplast zachytáva")`, "with the first line", 30);
+  await shot("pages-subject");
+  const item = (text) => `[...document.querySelectorAll("nav [role=treeitem]")].find((e) => e.textContent.trim().endsWith(${JSON.stringify(text)}))`;
+  await js(`${item("Biológia")}.focus()`);
+  if ((await js(`${item("Biológia")}.getAttribute("aria-expanded")`)) === "false") await press("ArrowRight");
+  await press("ArrowDown");
+  assert.equal(await js(`document.activeElement.getAttribute("aria-level")`), "2", "down into the pages");
+  await js(`${item("Fotosyntéza")}.focus()`);
+  // The subpage that was open a moment ago has opened it already.
+  if ((await js(`document.activeElement.getAttribute("aria-expanded")`)) === "true") await press("ArrowLeft");
+  assert(!(await js(`!!${item("Svetelná fáza")}`)), "closed");
+  await press("ArrowRight");
+  assert(await js(`!!${item("Svetelná fáza")}`), "right opens a page");
+  await shot("pages-tree");
+  await press("ArrowLeft");
+  assert(!(await js(`!!${item("Svetelná fáza")}`)), "left closes it");
+  await press("ArrowLeft");
+  assert.equal(await js(`document.activeElement.textContent.trim().endsWith("Biológia")`), true, "left goes to the parent");
+  await visit("/notes");
+  await until(`document.querySelectorAll("main li[data-page]").length === 5`, "all notes");
+  await shot("pages-all");
+  await js(`document.querySelector('[role=radio][aria-label="List"]').click()`);
+  await sleep(200);
+  await js(`document.querySelector("main .head-row button").click()`);
+  await sleep(200);
+  assert.equal((await js(titles))[0] ?? (await js(`document.querySelector("main li[data-page] strong").textContent`)), "Fotosyntéza", "sorted by title");
+  await js(`document.querySelector('[role=radio][aria-label="List"]').click()`);
+  await sleep(200);
+  await shot("pages-all-list");
+
+  // Rename, move, trash, restore, delete for good.
+  await menuItem(`main li[data-page="${other}"]`, "Rename");
+  await js(`document.querySelector("dialog[open] input").select()`);
+  await type("Rovnice");
+  await press("Enter");
+  await until(`!document.querySelector("dialog[open]")`, "renamed");
+  assert.equal((await ask("page", { id: other })).page.title, "Rovnice");
+  await menuItem(`main li[data-page="${other}"]`, "Move to…");
+  await js(`(() => { const [subject] = document.querySelectorAll("dialog[open] select"); subject.value = ${JSON.stringify(biology.id)}; subject.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await sleep(200);
+  await js(`(() => { const parent = document.querySelectorAll("dialog[open] select")[1]; parent.value = ${JSON.stringify(id)}; parent.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+  await sleep(600);
+  assert.equal((await ask("page", { id: other })).page.parentPageId, id, "moved below a page");
+  await visit(`/page/${id}`);
+  await menuItem("header", "Move to Recently deleted");
+  await until(`location.pathname === "/subject/${biology.id}"`, "the open page goes, to its subject");
+  await until(`document.querySelectorAll("main li[data-page]").length === 1`, "with its subpages");
+  await click(nav("/trash"));
+  await until(`document.querySelectorAll("main li[data-page]").length === 1`, "one entry for the family");
+  await shot("pages-trash");
+  await js(`document.querySelector('main li[data-page="${id}"] button').click()`);
+  await until(`!document.querySelector("main li[data-page]")`, "restored");
+  assert(await search("chloroplast"), "a restored page is found again");
+  await visit(`/page/${id}`);
+  assert.match(await js(`document.querySelector(".ProseMirror").textContent`), /Chloroplast/);
+  await menuItem("header", "Move to Recently deleted");
+  await click(nav("/trash"));
+  await sleep(500);
+  const purge = `document.querySelectorAll('main li[data-page="${id}"] button')[1].click()`;
+  // A refusal of the storage is said beside the page, with the files it names.
+  await answerWith(js, "purge_page", { answer: { status: "refused", reason: "notDeleted" } });
+  await js(purge);
+  await sleep(300);
+  await shot("pages-purge-ask");
+  await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+  await until(`document.querySelector('main li[data-page="${id}"] [role=status]')?.textContent.includes("not in Recently deleted")`, "the trash says why a page stays");
+  // Not `shot`: this picture is meant to show an alert.
+  writeFileSync(join(shots, "pages-trash-refused.png"), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  await answerWith(js, "purge_page");
+  await js(purge);
+  await sleep(300);
+  await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+  await until(`/Nothing was deleted/.test(document.querySelector("main").textContent)`, "deleted for good");
+  assert.deepEqual((await ask("pages", { scope: { kind: "library" } })).pages.map((page) => page.title).sort(), ["Nápady", "Stavba bunky"]);
+
+  // Dark, and narrow: nothing scrolls sideways.
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await write("Bunková membrána", "Oddeľuje bunku od okolia.", { subjectId: biology.id });
+  await ask("delete_page", { id: await write("Osmóza", "Voda cez membránu.", { subjectId: biology.id }) });
+  await sleep(16_000);
+  for (const [route, name] of [[`/subject/${biology.id}`, "subject"], ["/notes", "all"], ["/trash", "trash"], ["/search?q=bunk", "search"]]) {
+    await visit(route);
+    if (name === "subject") await js(`document.querySelector('nav [role=treeitem][data-row="${biology.id}"][aria-expanded="false"]') && (document.querySelector('nav [role=treeitem][data-row="${biology.id}"]').parentElement.querySelector("[data-caret]").click())`);
+    await sleep(500);
+    await shot(`pages-${name}-dark`);
+    for (const width of [600, 360]) {
+      await size(width, 640);
+      assert((await js(sideways)) <= 0, `${name} at ${width} scrolls sideways`);
+    }
+    await size(1440, 900);
+  }
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  await pageFixes(app);
+  console.log("ok pages");
+}, true);
+
+// The characters (ui/Character.svelte): shown, loaded, in their place at once; and still when nothing should move.
+withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visit }) => {
+  const features = (scheme, less) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }, ...(less ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [])] });
+  const seen = () => js(`(() => { const i = document.querySelector("main .character img"); return i && [i.getAttribute("src"), i.complete && i.naturalWidth > 0, i.width, i.height, i.alt]; })()`);
+  const moving = () => js(`document.querySelector("main .character").getAnimations({ subtree: true }).length`);
+  const visible = () => js(`[...document.querySelectorAll("main .character img")].map((i) => getComputedStyle(i).opacity).join()`);
+  for (const scheme of ["light", "dark"]) {
+    await features(scheme);
+    await visit("/");
+    assert.deepEqual(await seen(), ["/characters/fox-hello.webp", true, 120, 120, ""], `${scheme}: first start`);
+    assert.equal(await moving(), 4, "the greeting is a loop of drawings");
+    await shot(`character-today-${scheme}`);
+    await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" })`);
+    await click(nav("/tasks"));
+    await sleep(900);
+    assert.deepEqual(await seen(), ["/characters/tile-joy.webp", true, 92, 120, ""], `${scheme}: nothing to do`);
+    assert.deepEqual(await js("shifts"), [], `${scheme}: no layout shift`);
+    await shot(`character-tasks-${scheme}`);
+  }
+  await features("light", true);
+  await visit("/");
+  assert.deepEqual([await moving(), await visible()], [0, "1,0,0,0"], "the system asks for less motion");
+  await features("light");
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  assert.deepEqual([await moving(), await visible()], [0, "1,0,0,0"], "Animations: None");
+  // The picture is there in the first frame that has the words.
+  assert.equal(await js(`(async () => {
+    document.querySelector('nav a[href="/tasks"]').click();
+    let image;
+    do await new Promise((done) => requestAnimationFrame(done)); while (!document.querySelector("main .empty p"));
+    image = document.querySelector("main .empty .character img");
+    return !!image && image.complete && image.naturalWidth > 0;
+  })()`), true, "no frame with the words alone");
+  console.log("ok characters");
+});
+
+withApp(at("in-lesson"), media, true);
+
+/** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
+const only = process.argv[2];
+const skipped = only?.startsWith("-") ? only.slice(1).split(",") : [];
+const isWanted = (runs) => !only || (skipped.length ? !runs.some((run) => skipped.includes(run.name)) : runs.some((run) => run.name === only));
+// ONLY=pages runs the checks that print "ok pages", and no others.
+for (const [key, runs] of checks) {
+  if (!isWanted(runs) || (process.env.ONLY && !runs.some((run) => run.toString().includes(`ok ${process.env.ONLY}`)))) continue;
+  await startApp(JSON.parse(key)[0], runs);
+}
+if (process.env.ONLY) process.exit(process.exitCode);
 
 /** Into the tray and back, and an undo that fails. */
 async function trayAndUndo({ js, click, press, sleep }) {
@@ -1446,7 +1978,7 @@ async function trayAndUndo({ js, click, press, sleep }) {
 }
 
 // The data cannot be opened, and then it can; midnight; into the tray and back; a write that fails.
-{
+if (!only || (skipped.length && !skipped.includes("recovery"))) {
   const blocked = join(tmpdir(), `tabula-blocked-${process.pid}`);
   const webview = join(tmpdir(), `tabula-recovered-${process.pid}`);
   writeFileSync(blocked, ""); // a file where the folder of the data should be

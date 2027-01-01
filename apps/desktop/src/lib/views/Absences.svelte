@@ -13,6 +13,8 @@
   import Chip from "../ui/Chip.svelte";
   import Command from "../ui/Command.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import type { IconName } from "../ui/icons";
   import ListRow from "../ui/ListRow.svelte";
   import PlusTile from "../ui/PlusTile.svelte";
@@ -26,6 +28,7 @@
   import { formatDate, formatTime, upperFirst } from "./format";
   import { missedLessons, type Missed } from "./asks";
   import { load } from "./load.svelte";
+  import { newPage } from "./pageActions.svelte";
   import { bySeverity, bySubject } from "./logic";
   import { arrows, focusList } from "./nav";
   import { planner, trackAbsences } from "./planner.svelte";
@@ -110,8 +113,8 @@
       </div>
       <div class="none">
         <Icon name="page" size={24} />
-        <p lang={langOf("soon.catchUp")}>{t("soon.catchUp")}</p>
-        <Button icon="plus" reason={t("soon.new")} lang={langOf("nav.newPage")}>{t("nav.newPage")}</Button>
+        <p lang={langOf("today.page.none")}>{t("today.page.none")}</p>
+        <Button icon="plus" lang={langOf("nav.newPage")} onclick={() => newPage({ subjectId: opened.subject?.id })}>{t("nav.newPage")}</Button>
       </div>
     </div>
   </div>
@@ -184,7 +187,7 @@
                 {#if !isOverall}<span class="state" {lang}><Icon name={icon} />{words}</span>{/if}
               </button>
             </li>
-          {:else}<li class="none"><Icon name="absences" size={24} /><p lang={langOf("absences.empty.none")}>{t("absences.empty.none")}</p></li>{/each}
+          {:else}<li class="none"><Character {...states.absencesNone} /><p lang={langOf("absences.empty.none")}>{t("absences.empty.none")}</p></li>{/each}
         </ul>
         {#if groups.some((group) => group.allowance !== null)}<p class="q legend" lang={langOf("absences.bar")}>{t("absences.bar")}</p>{/if}
         {#if summary.untracked}<p class="q legend" lang={langOf("absences.untracked")}>{t("absences.untracked", summary.untracked)}</p>{/if}
@@ -207,7 +210,7 @@
             </div>
           {/each}
         {/each}
-        {#if found.data && !days.length}<div class="none"><Icon name="absences" size={24} /><p lang={langOf("absences.empty.none")}>{t("absences.empty.none")}</p></div>{/if}
+        {#if found.data && !days.length}<div class="none"><Character {...states.absencesNone} /><p lang={langOf("absences.empty.none")}>{t("absences.empty.none")}</p></div>{/if}
         {#if dayCount > shownDays}<div class="more"><Button kind="quiet" icon="down" lang={langOf("subject.lessons.earlier")} onclick={() => (shownDays += 20)}>{t("subject.lessons.earlier")}</Button></div>{/if}
       {/if}
     {/if}

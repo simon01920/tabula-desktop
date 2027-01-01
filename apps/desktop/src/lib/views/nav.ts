@@ -95,3 +95,19 @@ export function arrows(node: HTMLElement) {
     node.removeEventListener("focusin", onFocus);
   };
 }
+
+/**
+ * For an action that takes its own control away: as soon as the focus has fallen to the document, it goes to what `find`
+ * gives, else to the heading of the list. While the focus is somewhere, nothing happens.
+ */
+export function rescueFocus(find: () => HTMLElement | null | undefined) {
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (document.activeElement === document.body) {
+      const to = find();
+      if (to) to.focus();
+      else if (tries > 8) focusList();
+    }
+    if (++tries > 20) clearInterval(timer);
+  }, 50);
+}

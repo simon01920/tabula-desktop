@@ -8,6 +8,7 @@ import type { PageView } from "../bindings/PageView";
 import type { RecoveredText } from "../bindings/RecoveredText";
 import type { TaskInput } from "../bindings/TaskInput";
 import type { WriteAnswer } from "../bindings/WriteAnswer";
+import type * as Commands from "../commands";
 
 export type { ReadOnlyReason } from "../bindings/ReadOnlyReason";
 export type { WriteRefusal } from "../bindings/WriteRefusal";
@@ -26,11 +27,8 @@ export type Stored = { type: string; attrs: Record<string, unknown>; content: St
 export type PageAnswer = { status: "saved" } | { status: "refused"; reason: PageRefusal };
 /** A task that is written in a note: `taskId` and `blockId` are the editor's own. */
 export type NoteTask = { taskId: string; pageId: string; blockId: string; form: TaskInput };
-export type Attachment = {
-  name: string;
-  /** A `blob:` or `asset:` address of an image. Without it the file is not on this computer. */
-  url?: string;
-};
+/** The commands of files in pages (commands.ts); a block may name a file only after `added`. */
+export type FileStore = Pick<typeof Commands, "pageFiles" | "copyFiles" | "pickFiles" | "beginUpload" | "uploadPiece" | "uploadProgress" | "finishUpload" | "cancelUpload" | "openFile" | "showFile" | "saveFile" | "keepNewVersion" | "discardNewVersion">;
 /** Something came in from outside while the note is open. */
 export type News = {
   /** Operations of other devices that are ready, as in `OpenedNote`. */
@@ -59,10 +57,8 @@ export interface NoteStore {
   settleRecoveredText(id: string, number: number, isInserted: boolean): Promise<unknown>;
   /** Only once notes sync. Returns the function that stops it. */
   subscribe?(id: string, hear: (news: News) => void): () => void;
-  /** Null: no such record here (yet). */
-  attachment(id: string): Promise<Attachment | null>;
-  /** Keeps a file and gives its attachment ID. Absent while files cannot be kept: Image and File are then offered as disabled. */
-  attach?(pageId: string, file: File): Promise<string>;
+  /** Absent while files cannot be kept: Image and File are then offered as disabled. */
+  files?: FileStore;
 }
 
 export function toBase64(bytes: Uint8Array): string {

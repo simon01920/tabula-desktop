@@ -40,8 +40,8 @@ use forms::{
 };
 use notes::{
     ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
-    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageInput, PageList, PageScope,
-    PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
+    NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageExcerpts, PageInput, PageList,
+    PageScope, PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
 pub use types::*;
 pub use views::today_view;
@@ -348,6 +348,9 @@ commands! {
     page(state, id: String) -> SinglePage {
         notes::page(state, &id)
     }
+    page_excerpts(state) -> PageExcerpts {
+        notes::page_excerpts(state)
+    }
     deleted_pages(state) -> DeletedPageList {
         notes::deleted_pages(state)
     }
@@ -486,6 +489,9 @@ commands! {
     }
     save_file(state, page_id: String, id: String) -> FileAnswer {
         files::save_file(state, &page_id, &id)
+    }
+    export_markdown(state, page_id: String, file_name: String, text: String, folder: String, ids: Vec<String>, names: Vec<String>) -> FileAnswer {
+        files::export_markdown(state, &page_id, &file_name, &text, &folder, &ids, &names)
     }
     keep_new_version(state, page_id: String, id: String) -> AddFileAnswer {
         files::keep_new_version(state, &page_id, &id)

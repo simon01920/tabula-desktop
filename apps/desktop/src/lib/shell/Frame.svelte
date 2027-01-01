@@ -5,6 +5,9 @@
   import { getLocale, region as place, t } from "../i18n/index.svelte";
   import Panel from "../ui/Panel.svelte";
   import Toast from "../ui/Toast.svelte";
+  import PageDialogs from "../views/PageDialogs.svelte";
+  import { newPage } from "../views/pageActions.svelte";
+  import Palette from "./Palette.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
   import type { LessonView } from "../bindings/LessonView";
   import { timetableWeek, today } from "../commands";
@@ -236,13 +239,15 @@
     if (code === "Digit2") return () => goto(resolve("/timetable"));
     if (code === "Digit3") return () => goto(resolve("/tasks"));
     if (code === "Digit4") return () => goto(resolve("/exams"));
-    if (key === "k") return () => goto(resolve("/soon/[what]", { what: "search" }));
-    if (key === "n") return () => goto(resolve("/soon/[what]", { what: "new" }));
+    if (key === "k") return () => (shell.palette = true);
+    if (key === "n") return () => event.repeat || newPage(); // one page for one press
     if (key === ",") return () => goto(resolve("/settings/[[what]]", {}));
   }
   const ownUndo = new OwnUndo();
   function onkeydown(event: KeyboardEvent) {
     isKeyboard = true;
+    // On every page: the web view would show its own print window (lib/formats/keys.ts has the note's).
+    if ((mac ? event.metaKey : event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p") event.preventDefault();
     // Nothing under the launch screen: its own buttons are ordinary ones.
     const run = launch === "loading" || event.defaultPrevented || document.querySelector("dialog[open]") ? undefined : command(event);
     if (!run) return;
@@ -284,6 +289,8 @@
   {#if updates.status?.security}<SecurityBanner status={updates.status} security={updates.status.security} bind:height={banner} />{/if}
   <p class="hidden" role="status">{spoken}</p>
   <Unsaved />
+  <PageDialogs />
+  {#if shell.palette}<Palette />{/if}
   <Quit />
   <!-- After the launch screen: its time to be read must not run out beneath it. -->
   {#if launch !== "loading"}<Toast />{/if}

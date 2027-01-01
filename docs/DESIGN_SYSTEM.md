@@ -196,15 +196,15 @@ Rules: sentence case everywhere; the word NOW is the only capitals; no text unde
 | Sidebar or inspector opening | 200 ms, `cubic-bezier(.32,.72,0,1)`; the text column does not change width during it | P |
 | Toast | opacity and 8 px, 160 ms | P |
 | **Changing the page** (subject, planner screen, note; asked for by the owner, 2026-12-31; built) | the new page slides in from the right, 56 px in 500 ms, and fades in on the way; the old one gives way 24 px in the same direction and is gone after 130 ms. Both on one curve, `--move` `cubic-bezier(.2,.08,.2,1)`, Apple's default spring without a bounce. Going back (Back, or the link with a back arrow above a page) is the mirror image. **Faster** (Settings): the same in 320 ms, 40 px and 12 px. The new page is whole at half the time. A page of more than 1,500 elements leaves at once instead, so that the click stays quick. Only opacity and position, so text stays sharp. Sidebar, title bar and inspector stay still, and the new page can be used from its first frame. No movement at a cold start, for tabs, from the keyboard, within 250 ms of the last navigation, with None or with reduced motion. Reasons: [the study](research/2026-12-31-page-transitions.md) | V |
-| **Media landing** (**new**): a picture or file the student drops, or puts in with the pointer; a link that becomes a page | 500 ms on `--move`, **Faster** 320 ms. The blocks below make room in the same movement. A dropped picture grows out of its thumbnail under the pointer into its place; a page unrolls downwards out of the link's own line, and the website fades in within 200 ms once it is loaded; a file card fades in and comes down 14 px | A |
-| **Drop line**, width and height handles, number, veil over a website (**new**) | in 120 ms; the drop line leaves in 80 ms | A |
-| **Resizing** (**new**) | follows the pointer, without easing. It catches at 25, 50, 75 and 100 % and closes the last pixels in 80 ms. A size chosen in the menu takes 200 ms, `cubic-bezier(.32,.72,0,1)` | A |
-| **Copying a file** (**new**) | the bar moves for 200 ms, linear, from one report to the next; the change to the finished card takes 200 ms | A |
+| **Media landing** (**new**): a picture or file the student drops, or puts in with the pointer; a link that becomes a page | 500 ms on `--move`, **Faster** 320 ms, **None** 0. The blocks below make room in the same movement. A dropped picture grows out of a thumbnail 160 wide under the pointer into its place, from 92 % opacity, on top of the text that moves; a file card fades in and comes down 14 px. Built for pictures and files. Not built: a page unrolling downwards out of the link's own line, its website fading in within 200 ms once loaded | A |
+| **Drop line**, width and height handles, number, veil over a website (**new**) | in 120 ms; the drop line leaves in 80 ms. Built: the drop line (it leaves at once) and the width handle | A |
+| **Resizing** (**new**) | follows the pointer, without easing. It catches at 25, 50, 75 and 100 % and closes the last pixels in 80 ms. A size chosen in the menu takes 200 ms, `cubic-bezier(.32,.72,0,1)`. Built for the width; **None**: both at once | A |
+| **Copying a file** (**new**) | the bar moves for 200 ms, linear, from one report to the next; the change to the finished card takes 200 ms. Not built: the card changes at once | A |
 | **Start-up** (decided by the owner, 2026-12-30; in progress on `feature/launch`) | while the app loads, the Tabula mark plays the mobile launch animation once: the highlighter swipes in, the three tiles light up in turn. Then the parts of the window enter once, quietly. It has a purpose: behind it Today, the week, the subject list and the font are made ready, and the other views are loaded ahead, so that nothing pops in afterwards. The app waits for the swipe (0.3 s, accepted by the owner) and for what the first view needs, and can be used from then on, while the mark fades and the parts enter. When it takes long, the tiles go on, quiet words come under the name after 1.5 s and change every 3 s, and after 10.5 s it offers Try again, Open anyway (for the network: Continue offline) and Close. Only data that cannot be opened keeps the app closed: then the screen says why and what to do at once, with Try again and Quit Tabula. It is to become the recovery screen of RECOVERY_AND_MIGRATION §4. Only a new process plays it: a window that comes back from the tray is as it was left. The mark is also the icon of the app, the window, the taskbar and the tray | P |
 
-**Never moves by itself:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. Blocks of a note move only to make room for what the student just put in or resizes with the pointer. A picture or page that loads, a change that arrives by sync, undo, redo and everything done from the keyboard, paste with its keys included, are there at once (A). The now-line, the marker and numbers come in with their page when the page changes, and stay still after that. Nothing blinks, loops or shimmers except a spinner while work is running.
+**Never moves by itself:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. Blocks of a note move only to make room for what the student just put in or resizes with the pointer. A picture or page that loads, a change that arrives by sync, undo, redo and everything done from the keyboard, paste with its keys included, are there at once (A). The now-line, the marker and numbers come in with their page when the page changes, and stay still after that. Nothing blinks, loops or shimmers except a spinner while work is running and the drawn loop of a character in an empty or waiting state (§7.1).
 
-**Animations, a setting** (owner, 2026-12-31; built): Settings, under Transparency, a segmented control with **Default**, **Faster** and **None**. Default and Faster differ only in the change of a page and in media landing in a note (the second A, not built); everything else is short already. The choice counts at once, on this computer only, and is not synced. When the system asks for reduced motion, that always wins and counts as None; the row then says so.
+**Animations, a setting** (owner, 2026-12-31; built): Settings, under Transparency, a segmented control with **Default**, **Faster** and **None**. Default and Faster differ only in the change of a page and in media landing in a note (the second A, built for pictures and files); everything else is short already. The choice counts at once, on this computer only, and is not synced. When the system asks for reduced motion, that always wins and counts as None; the row then says so.
 
 **None and reduced motion are one state:** every transition is instant, media stands in its place at once, handles, numbers, the drop line and the veil still appear because they inform, the spinner becomes a static ring with its text, scrolling jumps, the start-up mark stands still, a pressed button does not shrink. It is `data-motion="none"` on the root element, set by `static/launch.js` before the first paint and by `shell/motion.svelte.ts` afterwards. One rule in `static/launch.css` stops every animation and transition; scripts ask `motionNow()`. So a component simply writes its motion, and nothing else may ask for `prefers-reduced-motion` (a test checks it).
 
@@ -313,11 +313,38 @@ A component section names only what differs.
 | Disabled | text `pencil` on `nested`, no border or shadow; icon buttons at 45 %. Two kinds: **inactive** (native `disabled`, not operable, no focus) where the missing input is directly above it, as on the sign-in card; **unavailable** (`aria-disabled`, stays focusable, tooltip with the reason) everywhere else. Only the first may fall under 4.5:1 | look V, behaviour P |
 | Loading, short | nothing for 300 ms, then the last content stays with a spinner in the control that started the work, whose label says what is happening ("Sending the code") | spinner and label V, delay P |
 | Loading, first time | blocks of `nested` in the shape of the content, no shimmer | P |
-| Empty | in the content column: one icon at 24 px in `pencil`, one sentence, one button. No illustration is required | P |
+| Empty | in the content column: one icon at 24 px in `pencil` (or a character, §7.1), one sentence, one button. No illustration is required | P |
 | Error | a card where the content would be: warning icon in `red`, what happened, what to do, one button. The label stays in `text`. Never a toast alone | P; the sign-in error is V |
 | Offline | local work shows nothing. A control that needs the network stays visible, disabled, with the reason. The sidebar footer says "Offline, saved locally" | P |
 
 Colour is never the only sign: selected has weight or outline, error and overdue have an icon and words, changed has its icon, done has a tick and a line through the text.
+
+### 7.1 The two characters (approved by the owner on 2027-01-01; built)
+
+A **fox** folded from squared notebook paper is the main character and the face for marketing. It belongs to notes and greets at the first start. A blue **tile** come alive (a tile of the logo) is the planner's helper. Pictures: `static/characters/`, made by `tools/characters/cut.mjs`; component `ui/Character.svelte`; which state shows which pose: `ui/characters.ts`.
+
+| State | Character, pose |
+|---|---|
+| First start (Today without a timetable) | fox, hello |
+| Tasks: nothing to do · a search or filter with no match | tile, joy · tile, search |
+| Today with no lessons (day off, holiday) | tile, asleep |
+| Exams: none ahead | tile, reading |
+| Absences: none | tile, hello |
+| Launch screen: takes long · failed or network silent | tile, waiting · tile, offline |
+| Notes: All notes empty · trash empty · a search that finds nothing | fox: hello · bin · search |
+| Notes (not wired yet): empty note · subject without pages · page found or restored | fox: writing · hello · found |
+
+- **Only** in empty and waiting states. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast.
+- It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side, never more than 160.
+- It carries no information: its text alternative is empty, and the sentence says what is so.
+- Movement: **drawn frames**, as in classic 2D animation (approved by the owner on 2027-01-01): further drawings in which one small part changes, stacked and shown in turn with hard changes (opacity only; rhythm in `static/launch.css`). Only that part's box comes from the edited sheet; the rest is the first drawing.
+  - **Fox hello:** tail middle, up, middle, down, 0.4 s each, then 1.6 s rest in the middle.
+  - **Tile waiting:** the juggling, three drawings of 0.4 s.
+  - **Fox in the bin:** up 2.2 s, ducked 0.5 s.
+  - **Offline, reading, pointing, joy:** two drawings of 1.5 s. The joyful tile also hops 10 px with each fall of the confetti.
+  - **Still pictures** that move as a whole: asleep sways ±3° (4 s), search rises 5 px (3.2 s), the others breathe (3 px, 5 s). Tile hello, search and asleep and fox search, writing, found and yawn wait for redrawn pictures; fox asleep and joy are not shipped.
+  - Default and Faster move; None and reduced motion show the first drawing, still (§3.5). The pictures are decoded at launch, so they come with their text. This is the one exception to "nothing loops" there.
+- Both themes: the drawing has its own black outline, so on light paper it needs nothing; on dark a 1 px light shadow (`--art-edge`) keeps the black lines (cable, "z") visible.
 
 ## 8. Components
 
@@ -833,7 +860,7 @@ Checked on 2026-12-30 against the core, the commands of `feature/shell`, and [DA
 
 ### 8.26 Pictures, files and embeds in a note
 
-Drawn and approved by the owner on 2027-01-01; **not built**. Behaviour, limits and what is stored: [EDITOR §2.4 and §2.5](specs/EDITOR.md#24-websites-and-online-videos-embedblock). Movement: §3.5. Every component here is **new**; it reuses the card, menu, toolbar, chip and progress bar above.
+Drawn and approved by the owner on 2027-01-01. **Pictures, files, sound and video are built** (N13, [review](reviews/2027-01-01-media.md)); link cards, websites and online videos are not. Behaviour, limits and what is stored: [EDITOR §2.4 and §2.5](specs/EDITOR.md#24-websites-and-online-videos-embedblock). Movement: §3.5. Every component here is **new**; it reuses the card, menu, toolbar, chip and progress bar above.
 
 **Shared by all**
 
@@ -897,7 +924,7 @@ Drawn and approved by the owner on 2027-01-01; **not built**. Behaviour, limits 
 | Menu after pasting an address | 300 wide, slash rows, 6 under the link: **Embed** "The page itself, in your note", **Link card** "Its title and address", **Plain link** "Keep the text as it is" with a tick; footer "↓ Choose", "Esc Keep the link" | A |
 | `/embed` | panel 344 wide, padding 14: "Address of a website or video", a text field, "Nothing is loaded before you choose.", **Link card** and, as the primary, **Embed** | A |
 
-**States.** A block takes its final size at once and keeps it.
+**States.** A block takes its final size at once and keeps it. One exception: a video has no stored dimensions, so its place changes once when its metadata arrives.
 
 | State | Look | Mark |
 |---|---|---|
