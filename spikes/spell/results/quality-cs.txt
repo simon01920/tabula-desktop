@@ -1,0 +1,26 @@
+
+## cs
+right words: 200, refused 0: []
+note: 1731 words, 1188 different; marked 5 (5 different): {"Hooke", "atd", "např", "resp", "temnostní"}
+intended words of the typo list refused: {"nashledanou"}
+typos: 200, not noticed 1: ["zrychleni>zrychlení"]
+suggestions, D: 62 typos; first 90.3 %, first three 100.0 %, first five 100.0 %
+suggestions, I: 31 typos; first 54.8 %, first three 87.1 %, first five 93.5 %
+suggestions, U: 9 typos; first 55.6 %, first three 77.8 %, first five 88.9 %
+suggestions, K: 80 typos; first 90.0 %, first three 100.0 %, first five 100.0 %
+suggestions, G: 17 typos; first 64.7 %, first three 64.7 %, first five 64.7 %
+suggestions, all: 199 typos; first 80.9 %, first three 94.0 %, first five 95.5 %
+  not among five: [
+    "víška>výška@10:viska,víska,víská,Víška,víčka",
+    "mlíny>mlýny@6:klíny,líny,slíny,hlíny,blíny",
+    "půvút>původ@-:pův.",
+    "bjeh>běh@-:jeh,břeh",
+    "dítje>dítě@-:díte,dít je,dít-je,Dítěte",
+    "naschledanou>nashledanou@-:shledanou,naslouchanou,dohledanou,ohledanou,hledanou",
+    "abysme>abychom@-:abyste",
+    "kdybysme>kdybychom@-:kdybyste,kdybys",
+    "bysme>bychom@-:byste,byznysmen",
+]
+suggestions, all, without the search by likeness: 199 typos; first 79.4 %, first three 92.5 %, first five 94.0 %
+suggestions, generated swaps: 236 typos; first 96.2 %, first three 99.6 %, first five 99.6 %
+faults: []

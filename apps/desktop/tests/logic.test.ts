@@ -310,7 +310,10 @@ test("every key the views use exists", () => {
     "edit.refused": "invalid notFound deleted inUse lastTimetable archived rejected",
     // Looked up with `has`: a code without a text falls back.
     "edit.problem": "titleMissing nameMissing subjectMissing nothingChanged endNotAfterStart notStarted invalid",
-    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear",
+    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear page.create page.rename page.move page.star page.unstar page.delete page.restore",
+    "pages.sort": "updated created title",
+    "pages.refused": "deleted circle tooDeep textTooLong",
+    "pages.purge.refused": "notDeleted",
   };
   const keys = Object.entries(families).flatMap(([family, values]) => values.split(" ").map((value) => `${family}.${value}`));
   const source = new URL("../src/", import.meta.url);

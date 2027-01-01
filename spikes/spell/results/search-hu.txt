@@ -1,0 +1,3 @@
+hu: 40 letters made of stems, one check, ms: p50 0.507  p95 3.353  p99 11.099  max 141.059  (n=20000)
+  over the limit: 0 of 20000; slowest: [(141.0586, 0, "tőrtőrtőrtőrtőrtőrtőrtőrtőrtőrtőrtőrtőra"), (111.9087, 0, "őskőkoriőskőkoriőskőkoriőskőkoriőskőkora"), (97.7087, 0, "őskőkoriőskőkoriőskőkoriőskőkoriőskőkora")]
+  suggestions for some of them, ms: p50 543.396  p95 737.559  p99 3213.954  max 3213.954  (n=40); over the limit 1

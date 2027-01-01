@@ -2,9 +2,9 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import type { Today } from "../bindings/Today";
-  import { absences, library } from "../commands";
+  import { absences, library, pages } from "../commands";
   import { langOf, t } from "../i18n/index.svelte";
   import Button from "../ui/Button.svelte";
   import Icon from "../ui/Icon.svelte";
@@ -14,6 +14,10 @@
   import Popover from "../ui/Popover.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { load } from "../views/load.svelte";
+  import { arrows } from "../views/nav";
+  import { asked, newPage, pageHref, trashPage } from "../views/pageActions.svelte";
+  import PageMenu from "../views/PageMenu.svelte";
+  import { treeRows, type TreeRow } from "../views/pages.ts";
   import { workspaceMark } from "../views/logic";
   import { subjectsThatFit, type Countdown } from "./countdown";
   import LessonCountdown from "./LessonCountdown.svelte";
@@ -37,7 +41,7 @@
     { href: resolve("/exams"), icon: "exams", key: "exams.title" },
     // As on mobile: only when absences are tracked.
     ...(absent.data?.summary?.trackingEnabled ? [{ href: resolve("/absences"), icon: "absences" as const, key: "settings.absences.title" }] : []),
-    { href: soon("notes"), icon: "notes", key: "nav.allNotes" },
+    { href: resolve("/notes"), icon: "notes", key: "nav.allNotes" },
   ]);
   const here = (href: string) => page.url.pathname === href;
 
@@ -59,14 +63,63 @@
   const shown = $derived.by(() => {
     const fit = folds && !shell.unfolded && list ? subjectsThatFit(subjects.length, list - above - below - 8) : subjects.length;
     const first = subjects.slice(0, fit);
-    const open = subjects.findIndex((subject) => here(resolve("/subject/[id]", { id: subject.id })));
+    // The subject that is open, or that of the open page, is always shown (DESIGN_SYSTEM §8.20).
+    const current = page.route.id === "/page/[id]" ? notes.find((item) => item.id === page.params.id)?.subjectId : page.route.id === "/subject/[id]" ? page.params.id : undefined;
+    const open = subjects.findIndex((subject) => subject.id === current);
     return open >= fit ? [...first.slice(0, -1), subjects[open]] : first;
   });
+  const library_ = load(() => pages({ kind: "library" }), 30_000);
+  const notes = $derived(library_.data?.pages ?? []);
+  const starred = $derived(notes.filter((item) => item.isStarred));
+  const rows = $derived(treeRows(shown, notes, shell.tree));
+  const title = (text: string) => text.trim() || t("editor.untitled");
+
+  // Where the student is shows in the tree. Once per place: what is closed afterwards stays closed.
+  let revealed = "";
+  $effect(() => {
+    const id = page.route.id === "/page/[id]" ? page.params.id : undefined;
+    const here = notes.find((item) => item.id === id);
+    const place = here && [here.id, here.parentPageId, here.subjectId].join();
+    if (!here || revealed === place) return;
+    revealed = place!;
+    void tick().then(() => subjectList?.querySelector(`[data-row="${here.id}"]`)?.scrollIntoView({ block: "nearest" }));
+    untrack(() => {
+      for (let item: typeof here | undefined = here; item; item = notes.find((other) => other.id === item!.parentPageId)) {
+        if (item.parentPageId) shell.setOpen(item.parentPageId, true);
+        else if (item.subjectId) shell.setOpen(item.subjectId, true);
+      }
+    });
+  });
+
+  function ontreekey(event: KeyboardEvent, row: TreeRow) {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    const node = event.currentTarget as HTMLElement;
+    const all = [...node.closest("[role=tree]")!.querySelectorAll<HTMLElement>("[role=treeitem]")];
+    if (event.key === "Home") all[0]?.focus();
+    else if (event.key === "End") all.at(-1)?.focus();
+    else if (event.key === "ArrowRight" && row.hasChildren) {
+      if (row.isOpen) all[all.indexOf(node) + 1]?.focus();
+      else shell.setOpen(row.id, true);
+    } else if (event.key === "ArrowLeft") {
+      if (row.isOpen) shell.setOpen(row.id, false);
+      else if (row.parent) all.find((item) => item.dataset.row === row.parent)?.focus();
+    } else if (event.key === "F2" && row.page) asked.value = { kind: "rename", page: row.page, all: notes };
+    else if (event.key === "Delete" && row.page) trashPage(row.page, notes);
+    else return;
+    event.preventDefault();
+  }
+  /** The menu key, Shift+F10 and the right button open the row's own menu. */
+  function onmenu(event: MouseEvent) {
+    const menu = (event.currentTarget as HTMLElement).parentElement!.querySelector<HTMLElement>("[data-menu]");
+    if (!menu) return;
+    event.preventDefault();
+    menu.click();
+  }
   async function unfold() {
     const at = shown.length;
     shell.unfolded = true;
     await tick();
-    subjectList?.querySelectorAll("a")[at]?.focus();
+    subjectList?.querySelectorAll<HTMLElement>('a[href*="/subject/"]')[at]?.focus();
   }
 </script>
 
@@ -94,27 +147,43 @@
 
   <div class={["scroll", { ends: countdown && !overflows }]} bind:clientHeight={list}>
     <div bind:offsetHeight={above}>
-      {@render link(soon("new"), "newPage", "nav.newPage")}
+      <ListRow kind="nav" lang={langOf("nav.newPage")} aria-keyshortcuts="Control+N" onclick={() => newPage()}><Icon name="newPage" /><span class="grow cut">{t("nav.newPage")}</span></ListRow>
       <div class="gap"></div>
       {#each links as item (item.href)}{@render link(item.href, item.icon, item.key)}{/each}
 
       <h2 lang={langOf("nav.subjects")}>{t("nav.subjects")}</h2>
     </div>
     <div bind:this={subjectList} bind:offsetHeight={middle}>
-      {#each shown as subject (subject.id)}
-        {const href = $derived(resolve("/subject/[id]", { id: subject.id }))}
-        <ListRow kind="nav" {href} selected={here(href)} aria-current={here(href) ? "page" : undefined}>
-          <SubjectTile {subject} size={18} /><span class="cut grow">{subject.name}</span>
-        </ListRow>
-      {/each}
+      <div role="tree" aria-label={t("nav.subjects")} {@attach arrows}>
+        {#each rows as row, index (row.id)}
+          {const href = $derived(row.subject ? resolve("/subject/[id]", { id: row.id }) : pageHref(row.id))}
+          <div class={["node", { sub: row.page }]} role="none">
+            <ListRow kind="nav" {href} selected={here(href)} aria-current={here(href) ? "page" : undefined} role="treeitem" aria-level={row.level} aria-expanded={row.hasChildren ? row.isOpen : undefined} data-row={row.id} data-cell="{index},0,1,1" onkeydown={(event: KeyboardEvent) => ontreekey(event, row)} oncontextmenu={onmenu}>
+              {#if row.subject}<SubjectTile subject={row.subject} size={18} /><span class="cut grow">{row.subject.name}</span>
+              {:else}<span class="indent" style:width="{(row.level - 2) * 14 + 18}px"></span><span class="cut grow">{title(row.page.title)}</span>{/if}
+            </ListRow>
+            {#if row.hasChildren}
+              <button type="button" class={["caret", { open: row.isOpen }]} tabindex="-1" aria-hidden="true" data-caret onclick={() => shell.setOpen(row.id, !row.isOpen)}><Icon name="forward" size={16} /></button>
+            {/if}
+            {#if row.page}<span class="menu"><PageMenu page={row.page} all={notes} quiet /></span>{/if}
+          </div>
+        {/each}
+      </div>
       {#if shown.length < subjects.length}
         <ListRow kind="nav" lang={langOf("nav.more")} onclick={unfold}><Icon name="more" /><span class="grow">{t("nav.more", subjects.length - shown.length)}</span></ListRow>
       {/if}
     </div>
 
     <div bind:offsetHeight={below}>
-      <h2 lang={langOf("nav.starred")}>{t("nav.starred")}</h2>
-      {@render link(soon("starred"), "star", "nav.starred.none")}
+      {#if starred.length}
+        <h2 lang={langOf("nav.starred")}>{t("nav.starred")}</h2>
+        {#each starred as item (item.id)}
+          {const subject = $derived(subjects.find((other) => other.id === item.subjectId))}
+          <ListRow kind="nav" href={pageHref(item.id)}>
+            {#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name="page" />{/if}<span class="cut grow">{title(item.title)}</span>
+          </ListRow>
+        {/each}
+      {/if}
 
       <h2 lang={langOf("nav.years")}>{t("nav.years")}</h2>
       {#each others as item (item.id)}
@@ -128,7 +197,7 @@
   {#if countdown}<LessonCountdown now={countdown} />{/if}
   <div class="foot" data-foot>
     <Button kind="icon" icon="settings" id="settings" label={updates.foot?.isAsking ? `${t("settings.title")}, ${t(updates.foot.key)}` : t("settings.title")} lang={langOf("settings.title")} href={resolve("/settings/[[what]]", {})} aria-current={page.url.pathname.startsWith("/settings") ? "page" : undefined} aria-keyshortcuts="Control+,">{#if updates.foot?.isAsking}<Dot corner />{/if}</Button>
-    <Button kind="icon" icon="trash" label={t("nav.trash")} lang={langOf("nav.trash")} href={soon("trash")} />
+    <Button kind="icon" icon="trash" label={t("nav.trash")} lang={langOf("nav.trash")} href={resolve("/trash")} aria-current={here(resolve("/trash")) ? "page" : undefined} />
     <UpdateFoot><span class="saved cut" lang={langOf("nav.saved")}>{t("nav.saved")}</span></UpdateFoot>
   </div>
 </nav>
@@ -146,6 +215,19 @@
   .ends { mask-image: none; padding-bottom: 8px; scroll-padding-bottom: 8px; }
   h2 { font-size: 13px; font-weight: 650; letter-spacing: 0; padding: 13px 9px 5px; }
   .gap { height: 9px; }
+  .node { position: relative; }
+  .sub > :global(.row) { color: var(--pencil); }
+  .sub > :global(.row:hover), .sub > :global(.row.selected) { color: var(--text); }
+  .indent { flex: none; }
+  .caret, .menu { position: absolute; top: 0; right: 2px; height: 28px; display: grid; place-items: center; opacity: 0; }
+  .caret { width: 24px; color: var(--pencil); }
+  .caret > :global(svg) { transition: transform 0.12s var(--out); }
+  .caret.open > :global(svg) { transform: rotate(90deg); }
+  .node:hover > .caret, .node:focus-within > .caret, .caret.open { opacity: 1; }
+  .sub > .caret { left: 8px; right: auto; }
+  .menu > :global(.button) { width: 26px; height: 26px; }
+  .node:hover > .menu, .menu:focus-within, .node:focus-within > .menu, .menu:has(:global([aria-expanded="true"])) { opacity: 1; }
+  @media (hover: none) { .caret, .menu { opacity: 1; } }
   .count { font-size: 12px; color: var(--pencil); font-weight: 500; }
   .year { width: 18px; height: 18px; border-radius: 5px; background: var(--sel); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--pencil); }
   .foot { border-top: 1px solid var(--line); margin: 0 12px; padding: 7px 0 9px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--pencil); }

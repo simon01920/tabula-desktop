@@ -199,6 +199,7 @@ import type { NoteOperationInput } from "./bindings/NoteOperationInput";
 import type { NoteTaskAnswer } from "./bindings/NoteTaskAnswer";
 import type { OpenedNote } from "./bindings/OpenedNote";
 import type { PageAnswer } from "./bindings/PageAnswer";
+import type { PageExcerpts } from "./bindings/PageExcerpts";
 import type { PageInput } from "./bindings/PageInput";
 import type { PageList } from "./bindings/PageList";
 import type { PageScope } from "./bindings/PageScope";
@@ -210,6 +211,8 @@ import type { WriteAnswer } from "./bindings/WriteAnswer";
 
 export const pages = (scope: PageScope) =>
   ask<PageList>("pages", { scope });
+// How each page's text begins; it follows the search index, so it can be a moment old.
+export const pageExcerpts = () => ask<PageExcerpts>("page_excerpts");
 // Also one in "Recently deleted". Read it before `openNote`, which has the content.
 export const page = (id: string) =>
   invoke<SinglePage>("page", { id });
