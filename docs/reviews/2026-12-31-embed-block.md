@@ -168,3 +168,34 @@ A probe in the copy put an embed into eleven containers (list and to-do item, to
 ## Not checked
 
 The full set of four gates and the count of 520 tests were not run again. Removal from the index after deleting an embed was checked on the note's text, not through the app's search. No app was started.
+
+---
+
+# Stored dimensions, 2027-01-01
+
+Reviewed: the uncommitted change in `docs` on top of `c4e9eba`: `pixelWidth` and `pixelHeight` of the attachment record in DATA_MODEL, SYNC_CONTRACT, EDITOR, EDITOR_SCHEMA and PLAN. Text only: the table `attachments` and its code do not exist yet.
+
+## Verdict: PASS
+
+**The documents may be committed.** No blocking finding.
+
+| Question | Result |
+|---|---|
+| Every place | Consistent: record fields and rules, copy record, sync declaration, freeze list, its amendment note and the effects table (DATA_MODEL §3.6, §3.7c, §10); server columns and fixture F13 (SYNC_CONTRACT); placeholder rule and test row (EDITOR); implementer list (EDITOR_SCHEMA §6); N12 (PLAN) |
+| Block schema | Stays 1, rightly: the fields are on a record, not on a block. `cargo test -p tabula-notes the_list_is_the_specification` passes |
+| Phones | They never get an attachment record: it is not in the mobile document, and a task's attachment keeps its mobile form. So the phones have nothing to keep or pass on |
+| Who checks | Rust reads the size from the file and writes the record, not the editor. A lone or out-of-range value from outside counts as absent for display and stays stored |
+| Disagrees with the file | Stated: the real size is used once the file is here; the record is not corrected |
+| Merge | Stated: set once, immutable, union by ID. A copy has a derived ID and takes the values of a record that cannot change, so two devices make the same one. A restore brings back the stored row; it does not read the file again |
+
+## Small points, for N12; none blocks the commit
+
+1. **Say that Rust refuses to write one value alone or one outside the range.** "Both or neither" implies it for the own device; a test of the store should prove it.
+2. **The server columns must have no `CHECK` on range or pairing.** Otherwise "the stored value stays" fails there, and the item is refused. A value that is not a whole number, or does not fit the column, has no rule yet: treat it as absent.
+3. **Limit the height of the placeholder.** 1 × 100,000 is allowed; at the full column it would be tens of millions of pixels high. Proposal: beyond a set ratio, use 16:9.
+4. A picture above 100 megapixels is shown as a card (EDITOR §2.5), so its placeholder should have the size of the card too. The two values now tell this before the file arrives.
+5. Reading the size of a video in Rust means reading an untrusted container file. Choose the reader in N12 with limits on bytes and time; any failure means "absent".
+
+## Not checked
+
+No code for this exists, so nothing but the schema test ran.
