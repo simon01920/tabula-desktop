@@ -26,7 +26,9 @@ use tabula_store::{
 use crate::commands::{CommandError, ErrorCode};
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
+use crate::spell::{Accepted, SpellStatus, Spelling};
 use crate::updates::{UpdateError, Updates};
+use notes::LANGUAGES;
 
 /// Whether the development switches are compiled in.
 pub const DEV: bool = cfg!(any(debug_assertions, feature = "dev-switches"));
@@ -41,6 +43,9 @@ const NOTICE: &str = "watchdog.notice";
 /// Marks beside the data, of this computer only: closing the window quits; the student was told about the tray.
 const QUITS: &str = "close-quits";
 const TOLD: &str = "tray-told";
+/// The same for spell-check: it is switched off.
+const UNCHECKED: &str = "spelling-off";
+const DICTIONARIES: &str = "dictionaries";
 
 /// Development switches. Without [`DEV`] the environment is ignored: always the system clock and the real profile.
 #[derive(Default)]
@@ -64,6 +69,8 @@ pub struct Dev {
     pub window_at: Option<String>,
     /// `TABULA_UPDATE_FAKE`: a state of the updater to show, see `updates/fake.rs`.
     pub update_fake: Option<String>,
+    /// `TABULA_DICTIONARIES`: a folder with dictionary packs, as `tools/dictionaries` makes it, in place of the app's own.
+    pub dictionaries: Option<PathBuf>,
 }
 
 /// Where a test window opens.
@@ -108,6 +115,7 @@ impl Dev {
             launch_fail: var("TABULA_LAUNCH_FAIL").is_some(),
             window_at: var("TABULA_WINDOW_AT"),
             update_fake: var("TABULA_UPDATE_FAKE"),
+            dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
         }
     }
 }
@@ -230,6 +238,8 @@ pub struct AppState {
     updates: Updates,
     editors: notes::Editors,
     files: files::Files,
+    spelling: Spelling,
+    dictionaries: Option<PathBuf>,
 }
 
 impl AppState {
@@ -259,7 +269,13 @@ impl AppState {
         };
         let reminders = Scheduler::open(&dev);
         let folder = dir.to_path_buf();
+        // Until `with_dictionaries`, and always in a fixture run: a folder that goes with it.
+        let dictionaries = dev.dictionaries.clone();
+        let packs = dictionaries.clone().unwrap_or(folder.join(DICTIONARIES));
+        let spelling = Spelling::open(packs, !folder.join(UNCHECKED).exists());
         AppState {
+            spelling,
+            dictionaries,
             folder,
             fixture: dev.fixture,
             is_untold: AtomicBool::new(false),
@@ -288,6 +304,49 @@ impl AppState {
     /// Without this, updates are off.
     pub fn with_updates(self, updates: Updates) -> Self {
         AppState { updates, ..self }
+    }
+
+    /// `directory`: the app's local data. The packs lie beside the profile, so they are in no backup of it.
+    pub fn with_dictionaries(self, directory: &Path) -> Self {
+        if !self.temporary.is_empty() || self.dictionaries.is_some() {
+            return self;
+        }
+        let is_on = self.spelling.status().is_on;
+        let spelling = Spelling::open(directory.join(DICTIONARIES), is_on);
+        AppState { spelling, ..self }
+    }
+
+    pub fn spelling(&self) -> &Spelling {
+        &self.spelling
+    }
+
+    #[cfg(test)]
+    pub fn with_spelling(self, spelling: Spelling) -> Self {
+        AppState { spelling, ..self }
+    }
+
+    /// The student's own words of these languages (DATA_MODEL §3.5a). None while the data is not open.
+    pub fn own_words(&self, languages: &[String]) -> Accepted {
+        let Ok(data) = self.data() else {
+            return Accepted::default();
+        };
+        let words = data.notebook().words().into_iter();
+        words
+            .filter(|word| LANGUAGES.contains(&word.language.as_str()))
+            .filter(|word| languages.contains(&word.language))
+            .map(|word| word.word.as_str())
+            .collect()
+    }
+
+    /// Of this computer, not of the planner.
+    pub fn turn_spelling(&self, is_on: bool) -> std::io::Result<SpellStatus> {
+        if is_on {
+            self.unmark(UNCHECKED)?;
+        } else {
+            self.mark(UNCHECKED)?;
+        }
+        self.spelling.turn(is_on);
+        Ok(self.spelling.status())
     }
 
     pub fn updates(&self) -> &Updates {
@@ -334,6 +393,7 @@ impl AppState {
         match open_session(&self.folder, self.fixture.as_deref()) {
             Ok((opened, records)) => {
                 *store = Some(opened);
+                self.spelling.resume();
                 *lock(&self.records) = Ok(records);
                 self.reminders.data_changed();
                 Ok(())
@@ -592,14 +652,18 @@ impl AppState {
     }
 
     pub fn set_keeps_running(&self, keeps_running: bool) -> std::io::Result<()> {
-        match std::fs::remove_file(self.folder.join(QUITS)) {
-            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
+        self.unmark(QUITS)?;
         if keeps_running {
             return Ok(());
         }
         self.mark(QUITS)
+    }
+
+    fn unmark(&self, name: &str) -> std::io::Result<()> {
+        match std::fs::remove_file(self.folder.join(name)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
     }
 
     fn mark(&self, name: &str) -> std::io::Result<()> {
@@ -668,6 +732,7 @@ impl AppState {
     /// Closes everything as at the end, while the app still runs. [`AppState::reopen`] takes it back.
     pub fn pause(&self) {
         self.files.stop_uploads();
+        self.spelling.stop();
         self.reminders.finish(self);
         let mut store = self.store();
         let closed = CommandError::new(ErrorCode::StorageUnavailable, "Tabula is being updated.");
@@ -678,6 +743,7 @@ impl AppState {
     /// Closes the store, so that the next start does not count as one after a crash.
     pub fn close(&self) {
         self.files.stop_uploads();
+        self.spelling.stop();
         drop(self.store().take());
         // The web view's processes let go of its files a moment after the window is gone. Best effort: what stays
         // lies in the temporary directory and goes with [`remove_stale`].

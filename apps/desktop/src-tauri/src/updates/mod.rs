@@ -10,8 +10,8 @@ mod core;
 mod fake;
 pub mod guard;
 mod manifest;
-mod net;
-mod record;
+pub(crate) mod net;
+pub(crate) mod record;
 mod recovery;
 pub mod site;
 mod start;
@@ -446,13 +446,8 @@ impl Updates {
             let core = Core::new(current, Record::default(), UpdateState::Disabled, 0);
             return Updates::with(Kind::Off, core, tell, lock);
         };
-        // The plugin's own `check` would do this, but it is not used. Fails only if it was done before.
-        #[allow(
-            deprecated,
-            reason = "the provider the plugin itself installs in its `check`"
-        )]
-        let provider = rustls::crypto::ring::default_provider();
-        let _ = provider.install_default();
+        // The plugin's own `check` would do this, but it is not used.
+        net::provide_tls();
 
         let mut record = Record::load(&setup.directory);
         if !record.stage.is_some_and(|stage| (1..=100).contains(&stage)) {

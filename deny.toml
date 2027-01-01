@@ -22,6 +22,8 @@ allow = [
 # AGPL is allowed for our own crates only, not for dependencies.
 exceptions = [
     { crate = "tabula-desktop", allow = ["AGPL-3.0-only"] },
+    { crate = "tabula-dictionaries", allow = ["AGPL-3.0-only"] },
+    { crate = "tabula-helper", allow = ["AGPL-3.0-only"] },
     { crate = "tabula-notes", allow = ["AGPL-3.0-only"] },
     { crate = "tabula-store", allow = ["AGPL-3.0-only"] },
     { crate = "tabula-sync", allow = ["AGPL-3.0-only"] },

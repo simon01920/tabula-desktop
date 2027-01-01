@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! The two requests of the updater: the manifest, which the app fetches itself, and the file, which the plugin does.
+//! Dictionary packs (`packs/`) come through the same client and [`fetch`].
 
 use std::time::Duration;
 
@@ -95,12 +96,23 @@ impl Transport {
     }
 
     pub fn client(self) -> Result<Client, UpdateError> {
+        provide_tls();
         // No version: the check tells nobody what is installed here.
         let builder = Client::builder().user_agent("tabula-desktop");
         self.configure(builder)
             .build()
             .map_err(|_| UpdateError::Internal)
     }
+}
+
+/// Before the first client. Fails only if it was done before.
+pub fn provide_tls() {
+    #[allow(
+        deprecated,
+        reason = "the provider the updater plugin itself installs in its `check`"
+    )]
+    let provider = rustls::crypto::ring::default_provider();
+    let _ = provider.install_default();
 }
 
 /// Nobody answered. A refused certificate is something else: waiting does not help.
@@ -124,6 +136,21 @@ pub async fn manifest(
     url: &str,
     limit: Duration,
 ) -> Result<Option<String>, UpdateError> {
+    let Some(text) = fetch(client, url, LONGEST, limit, |_| {}).await? else {
+        return Ok(None);
+    };
+    let text = String::from_utf8(text).map_err(|_| UpdateError::Server)?;
+    Ok(Some(text))
+}
+
+/// At most `longest` bytes; one more is an error at once, whatever length was announced. `None`: there is no such file.
+pub async fn fetch(
+    client: &Client,
+    url: &str,
+    longest: usize,
+    limit: Duration,
+    mut progress: impl FnMut(usize),
+) -> Result<Option<Vec<u8>>, UpdateError> {
     let fetch = async {
         let failed = |error: reqwest::Error| {
             if is_offline(&error) {
@@ -137,15 +164,19 @@ pub async fn manifest(
             return Ok(None);
         }
         let mut response = response.error_for_status().map_err(failed)?;
-        let mut text = Vec::new();
+        // A redirect that is not followed (to `file:`) comes back as it is, and is no file.
+        if response.status() != StatusCode::OK {
+            return Err(UpdateError::Server);
+        }
+        let mut bytes = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(failed)? {
-            if text.len() + chunk.len() > LONGEST {
+            if bytes.len() + chunk.len() > longest {
                 return Err(UpdateError::Server);
             }
-            text.extend_from_slice(&chunk);
+            bytes.extend_from_slice(&chunk);
+            progress(bytes.len());
         }
-        let text = String::from_utf8(text).map_err(|_| UpdateError::Server)?;
-        Ok(Some(text))
+        Ok(Some(bytes))
     };
     timeout(limit, fetch)
         .await

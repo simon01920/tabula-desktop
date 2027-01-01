@@ -1,6 +1,6 @@
 # Repair of the Slovak dictionary
 
-`repair.txt` is applied to **copies** of the fetched files when the pack is made (`spell-spike pack`, function `repair` in `src/bench.rs`). Every line it takes out must be there exactly once; if not, the pack is not made. So it cannot be applied to another version by accident. The fetched files are never touched.
+`repair.txt` is applied to **copies** of the fetched files when the pack is made (`tools/dictionaries`, function `repair`). Every line it takes out must be there exactly once; if not, the pack is not made. So it cannot be applied to another version by accident. The fetched files are never touched.
 
 It fits hunspell-sk v2.4.9, commit `ee4ffc3`, only. A pack made with it is a changed work: it stays under the MPL-2.0, carries this folder, and says "based on hunspell-sk v2.4.9, changed by Tabula on (date)".
 

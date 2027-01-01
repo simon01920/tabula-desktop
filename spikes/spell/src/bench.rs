@@ -96,7 +96,7 @@ pub fn pack_all() {
         let out = format!("target/packs/{lang}");
         fs::create_dir_all(&out).expect("folder");
         if lang == "sk" {
-            let patch = fs::read_to_string("repair/sk/repair.txt").expect("the repair");
+            let patch = fs::read_to_string("../../tools/dictionaries/repair/sk/repair.txt").expect("the repair");
             let (aff, dic) = repair(&patch, &aff, &dic).expect("the repair fits this version");
             fs::create_dir_all("target/packs/sk-repaired").expect("folder");
             fs::write("target/packs/sk-repaired/a.aff", aff).expect("write");
