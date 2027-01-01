@@ -4,7 +4,7 @@
 - Version: release v2.4.9, commit `ee4ffc39c1955411293dc0cf6263daa344fd18a4`, 2026-09-25
 - Fetched: 2027-01-01, by `fetch.sh`
 - Licence: MPL-2.0 (`LICENSE` of the repository). The older file `doc/Copyright` names GPL-2.0, LGPL-2.1 and MPL-1.1 instead; to be cleared up with the project (REPORT.md §6). Redistribution allowed in either case, with the source
-- A pack must carry: `LICENSE`, `Copyright`, `AUTHORS`, and the list of our changes (`repair/sk/`), with the date
+- A pack must carry: `LICENSE`, `Copyright`, `AUTHORS`, and the list of our changes (`tools/dictionaries/repair/sk/`), with the date
 - Not committed here: only this note and the script are.
 
 | File | SHA-256 |

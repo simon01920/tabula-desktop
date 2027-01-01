@@ -1,0 +1,27 @@
+[package]
+name = "tabula-helper"
+version = "0.1.0"
+description = "Runs a second process of the same program under limits of the operating system and talks to it"
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+
+[target.'cfg(windows)'.dependencies]
+# Already in every build (tokio and others bring the same version).
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_JobObjects",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+# Not `workspace = true`: job objects and processor times have no safe interface. All of it is in `system.rs`.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

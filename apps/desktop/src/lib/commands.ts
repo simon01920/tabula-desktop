@@ -317,3 +317,32 @@ export const keepNewVersion = (pageId: string, id: string) =>
   invoke<AddFileAnswer>("keep_new_version", { pageId, id });
 export const discardNewVersion = (pageId: string, id: string) =>
   invoke<DiscardAnswer>("discard_new_version", { pageId, id });
+
+import type { PackError } from "./bindings/PackError";
+import type { SpellCheck } from "./bindings/SpellCheck";
+import type { SpellStatus } from "./bindings/SpellStatus";
+import type { Suggestions } from "./bindings/Suggestions";
+
+// Spell-check. `languages`: the note's first and, if it has one, its second. At most 2,000 words at a time, without code, formulas and
+// addresses; the answer names the wrong ones by their place, and as `unchecked` those it did not get to: show no mark there, and ask for them at most once more. Do not wait for it with anything: the first answer of a language comes after
+// its dictionary is loaded. Words of `addDictionaryWord` count from the next call on, in notes with their language; those of `spellIgnore` in all.
+export const spellCheck = (languages: Array<string>, words: Array<string>) =>
+  invoke<SpellCheck>("spell_check", { languages, words });
+// For one marked word, when its menu opens. Can take seconds on a busy computer: show the menu first.
+export const spellSuggest = (languages: Array<string>, word: string) =>
+  invoke<Suggestions>("spell_suggest", { languages, word });
+// Until the app is started again. False: that was no word.
+export const spellIgnore = (word: string) =>
+  invoke<boolean>("spell_ignore", { word });
+// For Settings. Ask again every half second while a pack is `downloading`.
+export const spellStatus = () => invoke<SpellStatus>("spell_status");
+export const spellTurn = (isOn: boolean) =>
+  invoke<SpellStatus>("spell_turn", { isOn });
+// Only after the student's own click, with the size shown.
+export const spellInstall = (language: string) =>
+  invoke<SpellStatus>("spell_install", { language });
+export const spellCancel = (language: string) =>
+  invoke<SpellStatus>("spell_cancel", { language });
+// The dictionary is not used any more in any case; an error says that its files are still there.
+export const spellRemove = (language: string) =>
+  invoke<PackError | null>("spell_remove", { language });

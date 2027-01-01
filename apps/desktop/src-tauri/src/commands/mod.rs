@@ -15,8 +15,10 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use crate::packs::PackError;
 use crate::quit::QuitAnswer;
 use crate::reminders::ReminderStatus;
+use crate::spell::{MAX_WORDS, SpellCheck, SpellStatus, Suggestions};
 use crate::state::{AppState, Step};
 use crate::updates::{
     Channel, NotesEntry, PreparedResult, UpdateOptions, UpdatePage, UpdateStatus,
@@ -117,6 +119,8 @@ macro_rules! commands {
             // In a list, which has no file of its own.
             FileView::export_all(config).expect("FileView");
             ChangedFileView::export_all(config).expect("ChangedFileView");
+            // In an answer that is `null` otherwise.
+            PackError::export_all(config).expect("PackError");
             // Arguments and an event of the updates.
             NotesEntry::export_all(config).expect("NotesEntry");
             PreparedResult::export_all(config).expect("PreparedResult");
@@ -411,6 +415,43 @@ commands! {
         notes::remove_dictionary_word(state, &id)
     }
 
+    // Spell-check (EDITOR §2.2). Words only, split by the editor; `languages`: the one or two of the note. Nothing but
+    // `spell_install` fetches anything. They answer when the worker has; no answer is kept.
+    spell_check(state, languages: Vec<String>, words: Vec<String>) -> SpellCheck {
+        if words.len() > MAX_WORDS {
+            return Err(CommandError::new(ErrorCode::InvalidArgument, "Too many words at once."));
+        }
+        let languages = two(&languages)?;
+        Ok(state.spelling().check(languages, &words, &state.own_words(languages)))
+    }
+    spell_suggest(state, languages: Vec<String>, word: String) -> Suggestions {
+        Ok(state.spelling().suggest(two(&languages)?, &word))
+    }
+    spell_ignore(state, word: String) -> bool {
+        Ok(state.spelling().ignore(&word))
+    }
+    spell_status(state) -> SpellStatus {
+        Ok(state.spelling().status())
+    }
+    spell_turn(state, is_on: bool) -> SpellStatus {
+        state.turn_spelling(is_on).map_err(|_| {
+            CommandError::new(ErrorCode::StorageUnavailable, "The setting could not be saved.")
+        })
+    }
+    spell_install(state, language: String) -> SpellStatus {
+        if !state.spelling().packs().install(&language) {
+            return Err(CommandError::new(ErrorCode::NotFound, "No such dictionary is offered."));
+        }
+        Ok(state.spelling().status())
+    }
+    spell_cancel(state, language: String) -> SpellStatus {
+        state.spelling().packs().cancel(&language);
+        Ok(state.spelling().status())
+    }
+    spell_remove(state, language: String) -> Option<PackError> {
+        Ok(state.spelling().remove(&language).err())
+    }
+
     // Files in pages (EDITOR §2.5). Bytes: `pick_files` or `begin_upload` with `upload_piece`, then `finish_upload`.
     pick_files(state, page_id: String, only_pictures: bool) -> PickAnswer {
         files::pick_files(state, &page_id, only_pictures)
@@ -490,5 +531,16 @@ commands! {
     }
 }
 
+/// The languages of a note.
+fn two(languages: &[String]) -> Result<&[String], CommandError> {
+    let message = "A note has one or two languages.";
+    let is_note = (1..=2).contains(&languages.len());
+    is_note
+        .then_some(languages)
+        .ok_or(CommandError::new(ErrorCode::InvalidArgument, message))
+}
+
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub use tests::one_at_a_time;

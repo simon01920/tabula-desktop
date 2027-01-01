@@ -65,7 +65,7 @@ Method: the driver starts the worker, sends the dictionary and the words through
 
 Still marked in the note: Sládkovič, Botto, Hurbanom, Hodžom, Newtonove, Pytagorova, Poloniny, Frankami, Hooke. Czech: temnostní, Hooke, and atd, např, resp, which the dictionary knows only with their full stop.
 
-**The causes in the Slovak dictionary** (each change, with its reason and the upstream report: [repair/sk/README.md](repair/sk/README.md)):
+**The causes in the Slovak dictionary** (each change, with its reason and the upstream report: [repair/sk/README.md](../../tools/dictionaries/repair/sk/README.md)):
 
 - **najlepší, najviac.** The rule for "naj-" carries the `CIRCUMFIX` mark, which demands an ending with the same mark, and "lepší" has no ending. `spellbook` applies that strictly. By its source and tracker C++ Hunspell does so since 1.7.4 ([issue 1060](https://github.com/hunspell/hunspell/issues/1060)), so the fallback should mark the same words; nobody has run it.
 - **našom, našou, nášmu.** The possessive pronouns have no pattern; their forms are listed one by one and these three were forgotten.
@@ -174,7 +174,7 @@ Crates of the spike: `spellbook` (MPL-2.0, weak copyleft, already allowed for th
 
 Build on `spellbook`. Falling back to C++ Hunspell would not help Slovak, adds a C++ build on three targets, and would still need the worker process. For Hungarian, hold the pack back until the engine accepts compounds with two endings (the report is in §4) or test C++ Hunspell or the system's checker for that one language.
 
-1. **Slovak pack:** take a newer upstream version once it has the repairs, and run the lists again: issue 66 reports words that got lost after v2.4.9. If there is none in time, ship v2.4.9 with `repair/sk/repair.txt`, a version of its own and the note of changes.
+1. **Slovak pack:** take a newer upstream version once it has the repairs, and run the lists again: issue 66 reports words that got lost after v2.4.9. If there is none in time, ship v2.4.9 with `tools/dictionaries/repair/sk/repair.txt`, a version of its own and the note of changes.
 2. **Suggestions in two steps:** first without the search by likeness (95th percentile 95 and 147 ms instead of 239 and 366 ms of processor time, 1 to 1.5 points fewer hits in Slovak and Czech), then the full search only if nothing was found.
 3. **Limits** as in §5; catch panics in the worker; a fixed hasher.
 4. **Words:** normalise to NFC (a decomposed "š" is marked wrong); try a word with its full stop before marking it; no suggestions for single letters.

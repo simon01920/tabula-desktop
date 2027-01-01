@@ -48,6 +48,13 @@ AFFiNE and BlockSuite (parts of the interface; files listed in docs/PROVENANCE.m
   available under the Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/,
   in source form in this repository.
 
+spellbook 0.4.2 (spell-check, in a process of its own)
+  Copyright (c) the spellbook authors
+  https://github.com/helix-editor/spellbook
+  Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/. Used unchanged; the source is at the address above and at
+  https://crates.io/crates/spellbook/0.4.2.
+  Dictionaries are not part of Tabula Desktop. Each pack that can be downloaded carries its own licence and source.
+
 Lucide 1.57.0 (icons in apps/desktop/src/lib/ui/icons.ts)
   Copyright (c) 2026 Lucide Icons and Contributors
   https://lucide.dev
