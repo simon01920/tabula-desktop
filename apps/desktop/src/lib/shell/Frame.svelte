@@ -246,6 +246,8 @@
   const ownUndo = new OwnUndo();
   function onkeydown(event: KeyboardEvent) {
     isKeyboard = true;
+    // On every page: the web view would show its own print window (lib/formats/keys.ts has the note's).
+    if ((mac ? event.metaKey : event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p") event.preventDefault();
     // Nothing under the launch screen: its own buttons are ordinary ones.
     const run = launch === "loading" || event.defaultPrevented || document.querySelector("dialog[open]") ? undefined : command(event);
     if (!run) return;

@@ -1,0 +1,6 @@
+/* Hidden, not removed: nothing jumps, and nothing hidden takes the keyboard. */
+:root[data-focus] .app :is([data-region="sidebar"], [data-region="inspector"], [role="separator"][aria-orientation="vertical"], header [data-toggle], header [data-bar], header .middle, header .countdown) { visibility: hidden; opacity: 0; }
+:root[data-focus] .app .paper [role="toolbar"] { opacity: 0.25; }
+:root[data-focus] .app .paper [role="toolbar"]:is(:hover, :focus-within) { opacity: 1; }
+:root[data-focus="moving"] .app :is([data-region="sidebar"], [data-region="inspector"], header [data-toggle], header [data-bar], header .middle) { transition: opacity 0.16s var(--out), visibility 0.16s; }
+:root[data-focus="moving"] .app .paper [role="toolbar"] { transition: opacity 0.16s var(--out); }

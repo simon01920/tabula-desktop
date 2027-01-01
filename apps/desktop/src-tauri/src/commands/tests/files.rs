@@ -1836,3 +1836,73 @@ fn review_a_start_keeps_what_was_saved_after_the_purge() {
         assert_eq!(fs::read(&copy).expect("kept"), b"later work");
     }
 }
+
+#[test]
+fn markdown_is_written_with_its_files_beside_it() {
+    let desk = Desk::new();
+    let file = desk.add("a.txt", b"attached");
+    let to = desk.own.path().join("High tides.md");
+    let folder = new_id().expect("id").to_string();
+    let export = |names: &[&str]| {
+        let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+        let ids = vec![file.id.clone(); names.len()];
+        let text = format!("[a](<{folder}/1-a.txt>)\n");
+        export_markdown(
+            &desk.run,
+            &desk.page,
+            "Tides: 1/2",
+            &text,
+            &folder,
+            &ids,
+            &names,
+        )
+        .expect("answer")
+    };
+    // A name that would leave the folder, and a cancelled dialog: nothing is written.
+    desk.student.screen().save_as = Some(to.clone());
+    for name in ["../a.txt", "..", "a\\b", "C:x", "CON", ""] {
+        assert!(
+            matches!(export(&[name]), FileAnswer::Refused { .. }),
+            "{name}"
+        );
+    }
+    desk.student.screen().save_as = None;
+    assert_eq!(export(&["1-a.txt"]), FileAnswer::Cancelled {});
+    assert_eq!(fs::read_dir(desk.own.path()).expect("folder").count(), 0);
+    // A file of the student where an earlier export could have put one: it stays, and the export gets a folder of its own.
+    let theirs = desk.own.path().join("High tides assets");
+    fs::create_dir(&theirs).expect("folder");
+    fs::write(theirs.join("1-a.txt"), "edited since").expect("file");
+    desk.student.screen().save_as = Some(to.clone());
+    assert_eq!(export(&["1-a.txt"]), FileAnswer::Done {});
+    assert_eq!(
+        fs::read(theirs.join("1-a.txt")).expect("theirs"),
+        b"edited since"
+    );
+    assert_eq!(
+        fs::read_to_string(&to).expect("text"),
+        "[a](<High%20tides%20assets%202/1-a.txt>)\n"
+    );
+    let beside = desk.own.path().join("High tides assets 2").join("1-a.txt");
+    assert_eq!(fs::read(beside).expect("file"), b"attached");
+}
+
+#[test]
+fn an_exported_file_from_the_internet_stays_marked() {
+    let desk = Desk::new();
+    let source = desk.own.path().join("a.docm");
+    fs::write(&source, "text").expect("file");
+    mark_as_from_the_web(&source).expect("marked");
+    desk.student.screen().picks = vec![source];
+    let upload = picked(&desk.run, &desk.page).remove(0).upload;
+    let file = added(finish_upload(&desk.run, &upload));
+    desk.student.screen().save_as = Some(desk.own.path().join("Note.md"));
+    let folder = new_id().expect("id").to_string();
+    let ids = [file.id];
+    let names = ["b.docm".to_owned()];
+    let answer = export_markdown(&desk.run, &desk.page, "Note", "x", &folder, &ids, &names);
+    assert_eq!(answer.expect("answer"), FileAnswer::Done {});
+    assert!(is_from_the_web(
+        &desk.own.path().join("Note assets").join("b.docm")
+    ));
+}

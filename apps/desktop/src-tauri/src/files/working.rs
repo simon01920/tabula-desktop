@@ -230,6 +230,17 @@ fn write(
     Ok(fs::rename(&unfinished.0, to)?)
 }
 
+/// A text that the app made, at a place that the student chose: all of it or nothing.
+pub fn save_text(text: &str, to: &Path) -> io::Result<()> {
+    let unfinished = Unfinished::beside(to)?;
+    let mut options = File::options();
+    let mut target = options.write(true).create_new(true).open(&unfinished.0)?;
+    target.write_all(text.as_bytes())?;
+    target.sync_all()?;
+    drop(target);
+    fs::rename(&unfinished.0, to)
+}
+
 /// "Save a copy": all of it or nothing, at a place that the student chose.
 pub fn save(original: &mut Original, to: &Path, mark: Mark) -> Result<(), CopyError> {
     write(original, to, &Unfinished::beside(to)?, mark)

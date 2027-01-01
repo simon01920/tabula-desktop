@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { importMarkdown } from "../formats/ui.ts";
   import { resolve } from "$app/paths";
   import type { ExamView } from "../bindings/ExamView";
   import type { LessonView } from "../bindings/LessonView";
@@ -153,6 +154,7 @@
       <SplitButton onclick={create}>
         {#snippet menu(close)}
           <MenuItem icon="page" lang={langOf("nav.newPage")} onpick={() => { close(); create(); }}>{t("nav.newPage")}</MenuItem>
+          <MenuItem icon="page" lang={langOf("formats.import")} onpick={() => { close(); importMarkdown(id); }}>{t("formats.import")}</MenuItem>
           <MenuItem icon="tasks" onpick={() => { close(); goto(resolve(`/tasks?${asked}`)); }}>{t("tasks.kind.homework")}</MenuItem>
           <MenuItem icon="exams" onpick={() => { close(); goto(resolve(`/exams?new=exam&subject=${id}`)); }}>{t("lesson.badge.exam")}</MenuItem>
         {/snippet}

@@ -541,6 +541,8 @@ Offline merges, splits and moves **can lose typed text** with the shipped bindin
 
 Export warns once, listing what this page will lose.
 
+**Known limit of this step:** import does not read the files beside a Markdown file (`assets/` or any other folder). The system dialog gives the app that one file, and reading its neighbours needs rules of its own (which paths, what may leave the folder); until then a relative picture or file link comes in as its words and path.
+
 ### 7.3 Round-trip loss examples (A: from how the libraries work; turn into fixtures)
 
 | Feature | DOCX out → back | Markdown out → back | PDF (one way) |
