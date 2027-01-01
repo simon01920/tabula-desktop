@@ -28,6 +28,9 @@
   import type { Note } from "./note.svelte.ts";
   import type { NoteSession } from "./session.ts";
   import SlashMenu, { type Slash } from "./SlashMenu.svelte";
+  import Grips from "./table/Grips.svelte";
+  import "./table/table.css";
+  import TableMenu from "./table/TableMenu.svelte";
 
   /** The text of the note, with its menus. The session is there before the editor: nothing is ever written into an empty document. */
   let { note, session }: { note: Note; session: NoteSession } = $props();
@@ -35,6 +38,7 @@
   note.embeds = new Embeds(note);
   let host = $state<HTMLElement>();
   let handle = $state<Handle>();
+  let grips = $state<Grips>();
   let slash = $state.raw<Slash>();
   let menu = $state<SlashMenu>();
 
@@ -139,7 +143,7 @@
       const { left, right, top } = (editor.view.nodeDOM(selection.from) as HTMLElement).getBoundingClientRect();
       return void (note.ask = { kind: "block", pos: selection.from, box: { left, right, top, bottom: top + 32 } });
     }
-    handle?.open(at?.pos ?? editor.state.selection.from);
+    if (!grips?.open(at?.pos)) handle?.open(at?.pos ?? editor.state.selection.from);
   }
   /** A link is opened by a command of the app; the web view must not go there itself. */
   function guard(event: MouseEvent) {
@@ -153,7 +157,7 @@
 <div class="host" bind:this={host} oncontextmenu={contextMenu} onclick={guard} onauxclick={guard}>
   <div {@attach mount}></div>
   {#if host && note.editor}<Drop {note} {host} />{/if}
-  {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} />{/if}
+  {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} /><Grips bind:this={grips} {note} {host} />{/if}
 </div>
 {#if slash && note.editor}<SlashMenu bind:this={menu} {note} {slash} onclose={() => note.editor && exitSuggestion(note.editor.view)} />{/if}
 <div class="hidden" role="status">{note.embeds.told}</div>
@@ -162,6 +166,7 @@
     {#if note.ask.kind === "block"}<BlockMenu {note} ask={note.ask} />
     {:else if note.ask.kind === "embed"}<EmbedForm {note} ask={note.ask} />
     {:else if note.ask.kind === "address"}<LinkMenu {note} ask={note.ask} />
+    {:else if note.ask.kind === "table"}<TableMenu {note} ask={note.ask} onresize={(column) => grips?.resize(column)} onblock={(pos) => handle?.open(pos)} />
     {:else if note.ask.kind === "homework"}<HomeworkForm {note} ask={note.ask} />
     {:else}<FieldForm {note} ask={note.ask} />{/if}
   {/key}

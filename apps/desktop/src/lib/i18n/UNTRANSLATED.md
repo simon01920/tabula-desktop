@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-836 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+930 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 426 texts of the note editor, the pages, media and Markdown show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| cs | proposed, awaiting the owner's review; 520 texts of the note editor, the pages, media, Markdown, tables, formulas and embeds show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -494,6 +494,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX | Vzorec v zápise LaTeX |
 | `editor.formula.inline` | In the line of text | V riadku textu |
 | `editor.formula.empty` | Write a formula first. | Najprv napíš vzorec. |
+| `editor.formula.structures` | Formula pieces | Časti vzorca |
+| `editor.formula.symbols` | Symbols | Symboly |
+| `editor.formula.fraction` | Fraction | Zlomok |
+| `editor.formula.power` | Power | Mocnina |
+| `editor.formula.index` | Index | Dolný index |
+| `editor.formula.sqrt` | Square root | Druhá odmocnina |
+| `editor.formula.root` | n-th root | n-tá odmocnina |
+| `editor.formula.brackets` | Brackets | Zátvorky |
+| `editor.formula.sum` | Sum | Suma |
+| `editor.formula.integral` | Integral | Integrál |
+| `editor.formula.limit` | Limit | Limita |
+| `editor.formula.vector` | Vector | Vektor |
+| `editor.formula.matrix` | Matrix 2 × 2 | Matica 2 × 2 |
+| `editor.formula.chemistry` | Chemistry | Chémia |
+| `editor.formula.preview` | Preview | Náhľad |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. | Tento vzorec sa ešte nedá zobraziť. Skontroluj, či sú všetky zátvorky uzavreté. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. | Tab skočí do ďalších zložených zátvoriek, Shift+Tab do predošlých. |
+| `editor.formula.group.basic` | Basic | Základné |
+| `editor.formula.group.greek` | Greek | Grécke |
+| `editor.formula.group.sets` | Sets | Množiny |
+| `editor.formula.group.arrows` | Arrows | Šípky |
+| `editor.formula.group.geometry` | Geometry | Geometria |
+| `editor.formula.symbol.plusMinus` | Plus or minus | Plus mínus |
+| `editor.formula.symbol.times` | Times | Krát |
+| `editor.formula.symbol.divide` | Divided by | Delené |
+| `editor.formula.symbol.dot` | Dot | Bodka (krát) |
+| `editor.formula.symbol.notEqual` | Not equal | Nerovná sa |
+| `editor.formula.symbol.atMost` | Less than or equal | Menšie alebo rovné |
+| `editor.formula.symbol.atLeast` | Greater than or equal | Väčšie alebo rovné |
+| `editor.formula.symbol.approximately` | Approximately equal | Približne sa rovná |
+| `editor.formula.symbol.infinity` | Infinity | Nekonečno |
+| `editor.formula.symbol.degree` | Degree | Stupeň |
+| `editor.formula.symbol.percent` | Percent | Percento |
+| `editor.formula.symbol.in` | Element of | Patrí |
+| `editor.formula.symbol.notIn` | Not an element of | Nepatrí |
+| `editor.formula.symbol.subset` | Subset | Vlastná podmnožina |
+| `editor.formula.symbol.subsetEqual` | Subset or equal | Podmnožina |
+| `editor.formula.symbol.union` | Union | Zjednotenie |
+| `editor.formula.symbol.intersection` | Intersection | Prienik |
+| `editor.formula.symbol.setMinus` | Set difference | Rozdiel množín |
+| `editor.formula.symbol.emptySet` | Empty set | Prázdna množina |
+| `editor.formula.symbol.naturals` | Natural numbers | Prirodzené čísla |
+| `editor.formula.symbol.integers` | Integers | Celé čísla |
+| `editor.formula.symbol.rationals` | Rational numbers | Racionálne čísla |
+| `editor.formula.symbol.reals` | Real numbers | Reálne čísla |
+| `editor.formula.symbol.forAll` | For all | Pre všetky |
+| `editor.formula.symbol.exists` | There exists | Existuje |
+| `editor.formula.symbol.to` | Arrow to the right | Šípka doprava |
+| `editor.formula.symbol.from` | Arrow to the left | Šípka doľava |
+| `editor.formula.symbol.both` | Arrow both ways | Obojstranná šípka |
+| `editor.formula.symbol.implies` | Implies | Vyplýva |
+| `editor.formula.symbol.iff` | If and only if | Práve vtedy, keď |
+| `editor.formula.symbol.mapsTo` | Maps to | Zobrazí sa na |
+| `editor.formula.symbol.equilibrium` | Equilibrium | Rovnováha |
+| `editor.formula.symbol.angle` | Angle | Uhol |
+| `editor.formula.symbol.triangle` | Triangle | Trojuholník |
+| `editor.formula.symbol.perpendicular` | Perpendicular | Kolmé |
+| `editor.formula.symbol.parallel` | Parallel | Rovnobežné |
+| `editor.formula.symbol.congruent` | Congruent | Zhodné |
+| `editor.formula.symbol.similar` | Similar | Podobné |
 | `editor.style` | Text style | Štýl textu |
 | `editor.style.mixed` | Mixed | Rôzne |
 | `editor.lists` | List | Zoznam |
@@ -608,6 +668,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
 | `editor.info.linked` | Linked from | Odkazujú sem |
 | `editor.focus` | Focus mode | Režim sústredenia |
+| `editor.table.menu` | Table menu | Ponuka tabuľky |
+| `editor.table.row` | Row %lld | Riadok %lld |
+| `editor.table.column` | Column %lld | Stĺpec %lld |
+| `editor.table.rowMenu` | Row | Riadok |
+| `editor.table.columnMenu` | Column | Stĺpec |
+| `editor.table.headerRow` | Header row | Riadok s hlavičkou |
+| `editor.table.headerColumn` | Header column | Stĺpec s hlavičkou |
+| `editor.table.rowColour` | Row colour | Farba riadka |
+| `editor.table.columnColour` | Column colour | Farba stĺpca |
+| `editor.table.cellColour` | Cell colour | Farba buniek |
+| `editor.table.tableColour` | Table colour | Farba tabuľky |
+| `editor.table.headerColour` | Header row colour | Farba riadka s hlavičkou |
+| `editor.table.rowAbove` | Insert row above | Vložiť riadok nad |
+| `editor.table.rowBelow` | Insert row below | Vložiť riadok pod |
+| `editor.table.columnLeft` | Insert column left | Vložiť stĺpec vľavo |
+| `editor.table.columnRight` | Insert column right | Vložiť stĺpec vpravo |
+| `editor.table.duplicateRow` | Duplicate row | Duplikovať riadok |
+| `editor.table.duplicateColumn` | Duplicate column | Duplikovať stĺpec |
+| `editor.table.width` | Column width | Šírka stĺpca |
+| `editor.table.widthOf` | Width of column %lld | Šírka stĺpca %lld |
+| `editor.table.equal` | Equal widths | Rovnaké šírky |
+| `editor.table.merge` | Merge cells | Zlúčiť bunky |
+| `editor.table.split` | Split cell | Rozdeliť bunku |
+| `editor.table.clear` | Clear cells | Vymazať obsah buniek |
+| `editor.table.selectRow` | Select row | Vybrať riadok |
+| `editor.table.selectColumn` | Select column | Vybrať stĺpec |
+| `editor.table.selectTable` | Select table | Vybrať tabuľku |
+| `editor.table.deleteRow` | Delete row | Odstrániť riadok |
+| `editor.table.deleteColumn` | Delete column | Odstrániť stĺpec |
+| `editor.table.block` | Table as a block | Tabuľka ako blok |
+| `editor.table.delete` | Delete table | Odstrániť tabuľku |
+| `editor.table.why.merge` | Select at least two cells. | Vyberte aspoň dve bunky. |
+| `editor.table.why.split` | Only a merged cell can be split. | Rozdeliť sa dá len zlúčená bunka. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. | Zlúčená bunka z neho presahuje. |
 | `editor.why.code` | Not in a code block. | V bloku kódu sa to nedá. |
 | `editor.why.toggle` | Not in the title of a toggle. | V nadpise rozbaľovacieho textu sa to nedá. |
 | `editor.why.table` | Not inside a table. | V tabuľke sa to nedá. |
@@ -1738,6 +1832,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -1855,6 +2009,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -2574,6 +2762,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -2691,6 +2939,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -3410,6 +3692,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -3527,6 +3869,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -4246,6 +4622,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -4363,6 +4799,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -5082,6 +5552,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -5199,6 +5729,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -5918,6 +6482,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -6035,6 +6659,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -6754,6 +7412,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -6871,6 +7589,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -7590,6 +8342,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -7707,6 +8519,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -8426,6 +9272,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -8543,6 +9449,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -9262,6 +10202,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -9379,6 +10379,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -9703,6 +10737,66 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.source` | Formula in LaTeX |
 | `editor.formula.inline` | In the line of text |
 | `editor.formula.empty` | Write a formula first. |
+| `editor.formula.structures` | Formula pieces |
+| `editor.formula.symbols` | Symbols |
+| `editor.formula.fraction` | Fraction |
+| `editor.formula.power` | Power |
+| `editor.formula.index` | Index |
+| `editor.formula.sqrt` | Square root |
+| `editor.formula.root` | n-th root |
+| `editor.formula.brackets` | Brackets |
+| `editor.formula.sum` | Sum |
+| `editor.formula.integral` | Integral |
+| `editor.formula.limit` | Limit |
+| `editor.formula.vector` | Vector |
+| `editor.formula.matrix` | Matrix 2 × 2 |
+| `editor.formula.chemistry` | Chemistry |
+| `editor.formula.preview` | Preview |
+| `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
+| `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.group.basic` | Basic |
+| `editor.formula.group.greek` | Greek |
+| `editor.formula.group.sets` | Sets |
+| `editor.formula.group.arrows` | Arrows |
+| `editor.formula.group.geometry` | Geometry |
+| `editor.formula.symbol.plusMinus` | Plus or minus |
+| `editor.formula.symbol.times` | Times |
+| `editor.formula.symbol.divide` | Divided by |
+| `editor.formula.symbol.dot` | Dot |
+| `editor.formula.symbol.notEqual` | Not equal |
+| `editor.formula.symbol.atMost` | Less than or equal |
+| `editor.formula.symbol.atLeast` | Greater than or equal |
+| `editor.formula.symbol.approximately` | Approximately equal |
+| `editor.formula.symbol.infinity` | Infinity |
+| `editor.formula.symbol.degree` | Degree |
+| `editor.formula.symbol.percent` | Percent |
+| `editor.formula.symbol.in` | Element of |
+| `editor.formula.symbol.notIn` | Not an element of |
+| `editor.formula.symbol.subset` | Subset |
+| `editor.formula.symbol.subsetEqual` | Subset or equal |
+| `editor.formula.symbol.union` | Union |
+| `editor.formula.symbol.intersection` | Intersection |
+| `editor.formula.symbol.setMinus` | Set difference |
+| `editor.formula.symbol.emptySet` | Empty set |
+| `editor.formula.symbol.naturals` | Natural numbers |
+| `editor.formula.symbol.integers` | Integers |
+| `editor.formula.symbol.rationals` | Rational numbers |
+| `editor.formula.symbol.reals` | Real numbers |
+| `editor.formula.symbol.forAll` | For all |
+| `editor.formula.symbol.exists` | There exists |
+| `editor.formula.symbol.to` | Arrow to the right |
+| `editor.formula.symbol.from` | Arrow to the left |
+| `editor.formula.symbol.both` | Arrow both ways |
+| `editor.formula.symbol.implies` | Implies |
+| `editor.formula.symbol.iff` | If and only if |
+| `editor.formula.symbol.mapsTo` | Maps to |
+| `editor.formula.symbol.equilibrium` | Equilibrium |
+| `editor.formula.symbol.angle` | Angle |
+| `editor.formula.symbol.triangle` | Triangle |
+| `editor.formula.symbol.perpendicular` | Perpendicular |
+| `editor.formula.symbol.parallel` | Parallel |
+| `editor.formula.symbol.congruent` | Congruent |
+| `editor.formula.symbol.similar` | Similar |
 | `editor.style` | Text style |
 | `editor.style.mixed` | Mixed |
 | `editor.lists` | List |
@@ -9820,6 +10914,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |

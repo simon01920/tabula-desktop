@@ -7,7 +7,7 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
-import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
+import { TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
 import type { Node as Block, NodeSpec, ResolvedPos, Schema } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
@@ -15,6 +15,7 @@ import type { KatexOptions } from "katex";
 import { embedOf } from "./embed.ts";
 import { safeLink } from "./paste.ts";
 import type { Stored } from "./store.ts";
+import { NoteTable } from "./table/extension.ts";
 
 /** EDITOR §8 H14: a longer text attribute is refused by the check in Rust, and everything after it would wait behind it. */
 export const LONGEST = 4_096;
@@ -106,7 +107,7 @@ const BlockAttributes = Extension.create({
     const quiet = { default: null, rendered: false };
     return [
       { types, attributes: { blockId: quiet, aiMade: quiet, sourceBlockIds: quiet, sourceSegments: quiet } },
-      { types: ["tableCell", "tableHeader"], attributes: { background: quiet } },
+      { types: ["tableCell", "tableHeader"], attributes: { background: { ...quiet, rendered: true, renderHTML: ({ background }) => (background ? { "data-color": background } : {}) }, column: quiet } },
     ];
   },
 });
@@ -150,12 +151,7 @@ export function blocks(options: Options): AnyExtension[] {
     Details.configure({ renderToggleButton: ({ element, isOpen }) => { element.setAttribute("aria-label", words(isOpen ? "editor.toggle.close" : "editor.toggle.open")); element.setAttribute("aria-expanded", String(isOpen)); } }),
     DetailsSummary.extend({ content: "inline*" }),
     DetailsContent.extend({ content: "block*" }),
-    Table.extend({
-      // Deleting a selection of cells empties them; only a command removes the table (EDITOR §5.2).
-      addKeyboardShortcuts() {
-        return Object.fromEntries(Object.entries(this.parent?.() ?? {}).filter(([key]) => !/Backspace|Delete/.test(key)));
-      },
-    }).configure({ resizable: false }),
+    NoteTable,
     TableRow,
     TableHeader.extend({ content: "cell*" }),
     TableCell.extend({ content: "cell*" }),

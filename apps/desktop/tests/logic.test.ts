@@ -305,6 +305,7 @@ test("every key the views use exists", () => {
     "editor.hint": "homework exam flashcards text heading1 heading2 heading3 bullets numbers checklist quote callout toggle code table formula image file divider",
     "editor.slash": "none move insert close",
     "editor.menu": "turnInto colour callout language flashcard above below up down link duplicate page delete",
+    "editor.table": "menu row column rowMenu columnMenu headerRow headerColumn rowColour columnColour cellColour tableColour headerColour rowAbove rowBelow columnLeft columnRight duplicateRow duplicateColumn width widthOf equal merge split clear selectRow selectColumn selectTable deleteRow deleteColumn block delete why.merge why.split why.crossed",
     "editor.callout": "note definition formula exam-tip warning",
     "editor.tab": "insert format style info",
     "editor.paper": "plain cream tint dark",

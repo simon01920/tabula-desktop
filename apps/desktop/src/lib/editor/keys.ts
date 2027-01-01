@@ -9,9 +9,8 @@ declare module "@tiptap/core" {
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import { Fragment, Slice, type Node } from "@tiptap/pm/model";
 import { AllSelection, NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
-import { AddMarkStep, RemoveMarkStep, ReplaceStep, type Step } from "@tiptap/pm/transform";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { apply, dropItems, fold, move, newId, openList, toggleKind, touched, turnInto, unitOfSelection, withIds, type Lifted } from "./actions.ts";
+import { apply, dropItems, fold, indentCode, isTyping, move, newId, openList, tabText, toggleKind, touched, turnInto, unitOfSelection, withIds, type Lifted } from "./actions.ts";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { colours } from "./code.ts";
 import { addressOf, embedOf } from "./embed.ts";
@@ -19,13 +18,6 @@ import { isTooMuch, pasteLarge } from "./large.ts";
 import { sanitise } from "./paste.ts";
 import { CALLOUTS, LONGEST, startsItem } from "./schema.ts";
 
-/** Letters and marks in one line; `doc` is the document before the step. */
-function isTyping(step: Step, doc: Node) {
-  if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) return true;
-  if (!(step instanceof ReplaceStep) || step.slice.openStart || step.slice.openEnd || !step.slice.content.content.every((node) => node.isInline)) return false;
-  const $from = doc.resolve(step.from);
-  return $from.parent.inlineContent && $from.sameParent(doc.resolve(step.to));
-}
 /** May be empty in the schema, so that two devices emptying one cannot make the binding delete it (EDITOR_SCHEMA §2.1). */
 const FILLED = new Set(["detailsContent", "cueNotes", "tableCell", "tableHeader"]);
 const isHollow = (node: Node) => FILLED.has(node.type.name) && !node.childCount;
@@ -169,9 +161,9 @@ export const Keys = Extension.create<Hooks>({
         view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
         return true;
       },
-      // First, then the table's own Tab moves there.
-      Tab: () => (fillNext(editor, 1, options.quietly), false),
-      "Shift-Tab": () => (fillNext(editor, -1, options.quietly), false),
+      // Code comes before the list or table it may stand in. Then an empty cell gets its line, and the table's own Tab moves there.
+      Tab: () => inCode(editor, true) || (fillNext(editor, 1, options.quietly), false),
+      "Shift-Tab": () => inCode(editor, false) || (fillNext(editor, -1, options.quietly), false),
       "Mod-Shift-m": () => (options.homework(), true),
       "Mod-Shift-k": () => (options.link(), true),
       "Mod-z": back(false),
@@ -251,7 +243,7 @@ export const Keys = Extension.create<Hooks>({
             return true;
           },
           handleDOMEvents: {
-            // Escape, then Tab leaves the editor: Tab alone belongs to lists, tables and nothing else.
+            // Escape, then Tab leaves the editor: Tab alone never does while the caret is in the text (`TextTab`).
             keydown: (_, event) => {
               if (event.key === "Tab" && isLeaving) return true;
               isLeaving = event.key === "Escape" || (isLeaving && event.key === "Shift");
@@ -269,9 +261,33 @@ export const Keys = Extension.create<Hooks>({
   },
 });
 
+const inCode = (editor: Editor, isIn: boolean) => {
+  const { $from, $to } = editor.state.selection;
+  return !!$from.parent.type.spec.code && $from.sameParent($to) && apply(editor, indentCode(isIn));
+};
+/**
+ * The last to be asked about Tab: where no list, table or code has taken it, it is a tab in the text. So the focus never leaves the text while
+ * the caret blinks there; Escape, then Tab does that. A selected block is no caret: its own controls have the key.
+ */
+export const TextTab = Extension.create({
+  name: "textTab",
+  priority: 1,
+  addKeyboardShortcuts() {
+    const press = (isIn: boolean) => () => {
+      const { selection } = this.editor.state;
+      if (!(selection instanceof TextSelection || selection instanceof AllSelection)) return false;
+      const { $from } = selection;
+      // The first item of a list has nothing to go under; several chosen items neither: no tab characters in a list.
+      const isItem = Array.from({ length: $from.depth }, (_, depth) => $from.node(depth).type.name).some((name) => /^(list|task)Item$/.test(name));
+      return isItem || apply(this.editor, tabText(isIn));
+    };
+    return { Tab: press(true), "Shift-Tab": press(false) };
+  },
+});
+
 /** Without its IDs; the records that school blocks and files point to stay the same ones. */
 const withoutIds = (value: unknown): unknown =>
-  Array.isArray(value) ? value.map(withoutIds) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === "blockId" ? null : withoutIds(item)])) : value;
+  Array.isArray(value) ? value.map(withoutIds) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === "blockId" || key === "column" ? null : withoutIds(item)])) : value;
 
 /** What was copied last in this window. Its HTML carries only the ticket, so no ID leaves the app and none comes in with foreign HTML. */
 let kept: { ticket: string; page: string; isCut: boolean; slice: unknown } | undefined;

@@ -45,9 +45,9 @@ export const everyBlock = (): Json => {
           p("The sea rises."),
           node(
             "table", {},
-            // Every cell of a column has its width: the editor evens them out otherwise.
-            node("tableRow", {}, cell("tableHeader", { colwidth: [120], background: "blue" }, p("Name")), cell("tableHeader", { colspan: 2, colwidth: [80, 90], align: "center" }, p("Readings"))),
-            node("tableRow", {}, cell("tableCell", { rowspan: 2, colwidth: [120], background: "plum-new" }, p("Harbour")), cell("tableCell", { colwidth: [80], align: "right" }, node("bulletList", {}, node("listItem", {}, p("high ", node("inlineMath", { latex: "h_1" }))))), cell("tableCell", { colwidth: [90] }, node("blockMath", { latex: "x^2" }))),
+            // Cells that name their column, and some that do not.
+            node("tableRow", {}, cell("tableHeader", { colwidth: [120], background: "blue", column: id(700) }, p("Name")), cell("tableHeader", { colspan: 2, colwidth: [80, 90], align: "center", column: id(701) }, p("Readings"))),
+            node("tableRow", {}, cell("tableCell", { rowspan: 2, colwidth: [120], background: "plum-new", column: id(700) }, p("Harbour")), cell("tableCell", { colwidth: [80], align: "right" }, node("bulletList", {}, node("listItem", {}, p("high ", node("inlineMath", { latex: "h_1" }))))), cell("tableCell", { colwidth: [90] }, node("blockMath", { latex: "x^2" }))),
             node("tableRow", {}, cell("tableCell", { colwidth: [80] }, node("codeBlock", {}, text("a = 1"))), cell("tableCell", { colwidth: [90] }, p("low"))),
           ),
           node("table", {}, node("tableRow", {}, cell("tableHeader", { rowspan: 2 }, p("Tall")), cell("tableCell", {}, p("a"))), node("tableRow", {}, cell("tableCell", {}, p("b"))), node("tableRow", {}, cell("tableCell", { colspan: 2, align: "align-new" }, p("wide")))),

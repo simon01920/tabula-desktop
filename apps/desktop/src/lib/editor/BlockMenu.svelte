@@ -12,6 +12,7 @@
   import { openAddress } from "./open.ts";
   import { CALLOUTS, LANGUAGES } from "./schema.ts";
   import { KEYS } from "./shortcuts.ts";
+  import { insertLines, mergeCells, placeOf, splitCells, whyNotMerge, whyNotSplit } from "./table/grid.ts";
 
   let { note, ask }: { note: Note; ask: Extract<Ask, { kind: "block" }> } = $props();
   // svelte-ignore state_referenced_locally (it closes when either changes)
@@ -27,6 +28,8 @@
   const kind = kindOf(editor.state);
   const isText = !unit.node.isAtom && unit.node.type.name !== "table";
   const inner = unit.node.type.name === "callout" ? "callout" : unit.node.type.name === "codeBlock" ? "language" : undefined;
+  /** In a table the two "insert" are about its rows, and cells can be merged from here too. */
+  const isInTable = !!placeOf(editor.state);
   let sub = $state<"kind" | "colour" | "callout" | "language">();
   let panels: HTMLElement;
 
@@ -143,8 +146,15 @@
       {@render row("tasks", "editor.homework", () => note.homework(), { keys: KEYS.homework })}
       {@render row("flashcards", "editor.menu.flashcard", () => {}, { reason: "editor.soon" })}
       <hr />
-      {@render row("up", "editor.menu.above", () => apply(editor, addLine("above", pos)))}
-      {@render row("below", "editor.menu.below", () => apply(editor, addLine("below", pos)))}
+      {#if isInTable}
+        {@render row("merge", "editor.table.merge", () => apply(editor, mergeCells), { reason: whyNotMerge(editor.state) })}
+        {@render row("split", "editor.table.split", () => apply(editor, splitCells), { reason: whyNotSplit(editor.state) })}
+        {@render row("up", "editor.table.rowAbove", () => apply(editor, insertLines("row", "before")))}
+        {@render row("below", "editor.table.rowBelow", () => apply(editor, insertLines("row", "after")))}
+      {:else}
+        {@render row("up", "editor.menu.above", () => apply(editor, addLine("above", pos)))}
+        {@render row("below", "editor.menu.below", () => apply(editor, addLine("below", pos)))}
+      {/if}
       <hr />
       {@render row("up", "editor.menu.up", () => apply(editor, move(-1)), { keys: KEYS.up })}
       {@render row("below", "editor.menu.down", () => apply(editor, move(1)), { keys: KEYS.down })}

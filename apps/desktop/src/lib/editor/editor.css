@@ -1,6 +1,6 @@
 /* The text of a note (docs/DESIGN_SYSTEM.md §8.12). The first rules are what ProseMirror and its tables need: the CSP refuses the ones they
    would add by themselves. */
-.ProseMirror { position: relative; outline: 0; white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; font-variant-ligatures: none; font-feature-settings: "liga" 0; font-size: 16px; line-height: 1.6; padding-bottom: 140px; min-height: 40vh; caret-color: var(--ink); }
+.ProseMirror { position: relative; outline: 0; tab-size: 40px; white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; font-variant-ligatures: none; font-feature-settings: "liga" 0; font-size: 16px; line-height: 1.6; padding-bottom: 140px; min-height: 40vh; caret-color: var(--ink); tab-size: 4; }
 /* A key changes one block: the others need no new layout. */
 .ProseMirror > * { contain: layout style; }
 .ProseMirror pre { white-space: pre-wrap; }
@@ -90,7 +90,6 @@
 .note-text tr:first-child > :last-child { border-start-end-radius: 11px; }
 .note-text tr > :last-child { border-inline-end: 0; }
 .note-text tr:last-child > * { border-block-end: 0; }
-.note-text .selectedCell { background: var(--ink-soft); box-shadow: inset 0 0 0 2px var(--ink); }
 
 .note-text .homework-holder, .note-text .card { white-space: normal; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line2), var(--lift); }
 .note-text .homework, .note-text .card { display: flex; align-items: center; gap: 12px; padding: 11px 15px; line-height: 1.4; }

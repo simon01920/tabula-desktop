@@ -4,6 +4,7 @@
 // No website is ever asked: every name leads to the one on this computer (hostile-site.mjs), or nowhere.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
@@ -95,7 +96,7 @@ async function startApp(env, runs, early) {
     };
     // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
     const press = async (key, modifiers = 0, code = key) => {
-      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
       const text = key === "Enter" ? "\r" : undefined;
       await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
@@ -1473,6 +1474,169 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
 });
 
 withApp(at("in-lesson"), embeds, true);
+// The tools of a table, with the mouse and by keyboard alone; what they make is stored; a screen reader gets a real table.
+withApp(at("in-lesson"), async ({ js, send, shot, visit, press, size, sleep }) => {
+  const id = await makeNote(js, "Tables", notes.literature(""));
+  await size(1440, 900);
+  await visit(`/page/${id}`);
+  const middle = (selector, index = 0) => js(`(() => { const box = document.querySelectorAll(${JSON.stringify(selector)})[${index}].getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2, box.right]; })()`);
+  const mouse = async (type, x, y) => (await send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: type === "mouseMoved" ? 0 : 1 }), await sleep(120));
+  const drag = async ([x, y], [toX, toY]) => {
+    await mouse("mousePressed", x, y);
+    for (let step = 1; step <= 5; step++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + ((toX - x) * step) / 5, y: y + ((toY - y) * step) / 5, button: "left", buttons: 1 });
+    await mouse("mouseReleased", toX, toY);
+    await sleep(200);
+  };
+  const rows = () => js(`[...document.querySelectorAll(".ProseMirror tr")].map((row) => [...row.children].map((cell) => cell.innerText.trim().split("\\n")[0] + (cell.colSpan > 1 ? ">" + cell.colSpan : "")).join("|"))`);
+  const on = () => js(`document.activeElement.textContent.trim()`);
+  const choose = async (...letters) => { for (const letter of letters) await press(letter); };
+  const menu = () => js(`document.querySelector(".ProseMirror").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`).then(() => sleep(300));
+  // The grip of a row: its menu has the focus, and Escape gives it back with the row still selected.
+  const [x, y] = await middle(".ProseMirror td");
+  await mouse("mouseMoved", x, y);
+  await sleep(200);
+  assert.deepEqual(await js(`[...document.querySelectorAll("[data-grip]")].map((grip) => grip.ariaLabel)`), ["Row 2", "Column 1", "Width of column 1"]);
+  await js(`document.querySelector("[data-grip].row").click()`);
+  await sleep(300);
+  assert.deepEqual([await on(), await js(`document.activeElement.role + document.activeElement.ariaChecked`), await js(`document.querySelectorAll(".selectedCell").length`)], ["Header row", "menuitemcheckboxtrue", 3]);
+  await shot("table-row-menu");
+  await press("Escape");
+  await sleep(200);
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror-focused .selectedCell").length`), 3);
+  // Cells by mouse, merged and split by keyboard, one step of undo each.
+  const before = await rows();
+  await drag(await middle(".ProseMirror td", 1), await middle(".ProseMirror td", 5));
+  assert.equal(await js(`document.querySelectorAll(".selectedCell").length`), 4);
+  await menu();
+  await shot("table-cells-menu");
+  assert.equal(await on(), "Merge cells");
+  await press("Enter");
+  await sleep(200);
+  assert.equal((await rows())[1].endsWith(">2"), true);
+  await press("z", 2, "KeyZ");
+  assert.deepEqual(await rows(), before);
+  // A column by keyboard alone, and words in it.
+  await press("Escape");
+  await menu();
+  await choose("C", "C", "C");
+  assert.equal(await on(), "Column");
+  await press("ArrowRight");
+  await sleep(200);
+  await choose("I", "I");
+  assert.equal(await on(), "Insert column right");
+  await press("Enter");
+  await sleep(200);
+  assert.deepEqual((await rows()).map((row) => row.split("|").length), [4, 4, 4, 4]);
+  // An edge: dragged, then moved with the keys. Nothing else changes its width.
+  const widths = () => js(`[...document.querySelectorAll(".ProseMirror tr:first-child > *")].map((cell) => Math.round(cell.getBoundingClientRect().width))`);
+  const wide = await widths();
+  const [, line, edge] = await middle(".ProseMirror td", 1);
+  await mouse("mouseMoved", edge - 3, line);
+  await sleep(200);
+  await drag([edge, line], [edge - 40, line]);
+  const after = await widths();
+  assert.deepEqual(after.map((width, index) => Math.abs(width - wide[index]) > 2), [false, true, true, false], `${wide} became ${after}`);
+  assert(Math.abs(after.reduce((all, width) => all + width) - wide.reduce((all, width) => all + width)) <= 4);
+  assert.equal(await js(`(() => { const box = document.querySelector(".tableWrapper"); return box.scrollWidth - box.clientWidth; })()`), 0, "no scroll bar");
+  await js(`document.querySelector("[role=separator][data-grip]").focus()`);
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft"]) await press(key);
+  assert.deepEqual(await widths(), [after[0], after[1] + 10, after[2] - 10, after[3]]);
+  await press("Enter");
+  await sleep(200);
+  assert(await js(`document.activeElement === document.querySelector(".ProseMirror")`), "Enter on the edge leads back into the text");
+  const { nodes } = await send("Accessibility.getFullAXTree");
+  const count = (role) => nodes.filter((node) => node.role?.value === role).length;
+  assert.deepEqual(["table", "row", "columnheader", "cell"].map(count), [1, 4, 4, 12]);
+  for (const width of [800, 560, 320]) {
+    await size(width, 640);
+    await shot(`table-${width}`);
+  }
+  await size(1440, 900);
+  for (let i = 0; (await js(`document.querySelector("[data-saved]").dataset.saved`)) !== "saved" && i < 40; i++) await sleep(100);
+  const now = [await rows(), await widths()];
+  await visit(`/page/${id}`);
+  assert.deepEqual([await rows(), await widths()], now, "opened again");
+  // The owner's points of 2027-01-01. The button of the toolbar leads to the same menu; the whole table gets a colour in one step.
+  const pick = (text) => js(`[...document.querySelectorAll(":popover-open [role^=menuitem]")].find((item) => (item.ariaLabel ?? item.textContent).trim() === ${JSON.stringify(text)}).click()`).then(() => sleep(300));
+  const inCell = (index) => js(`(() => { const { editor } = document.querySelector(".ProseMirror"); const found = []; editor.state.doc.descendants((node, pos) => void (node.type.name === "tableCell" && found.push(pos))); editor.chain().focus().setTextSelection(found[${index}] + 2).run(); })()`).then(() => sleep(200));
+  await inCell(0);
+  await js(`document.querySelector("[role=toolbar] [aria-label='Table menu']").click()`);
+  await sleep(300);
+  await js(`document.querySelector(":popover-open [data-opens=colour] button").click()`);
+  await sleep(300);
+  await shot("table-colours");
+  await pick("Table colour: Blue");
+  assert.equal(await js(`document.querySelectorAll('.ProseMirror :is(th, td)[data-color="blue"]').length`), 16);
+  await press("z", 2, "KeyZ");
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror [data-color]").length`), 0);
+  // The menu of the block: in a table it merges cells and inserts rows, never lines around the table.
+  const blocks = () => js(`document.querySelector(".ProseMirror").children.length`);
+  const [lines, high] = [await blocks(), (await rows()).length];
+  for (const [item, more] of [["Insert row below", 1], ["Insert row above", 2]]) {
+    await inCell(0);
+    await menu();
+    await pick("Table as a block");
+    assert(await js(`[...document.querySelectorAll(":popover-open [role^=menuitem]")].some((row) => row.textContent.trim() === "Merge cells")`));
+    await pick(item);
+    assert.deepEqual([await blocks(), (await rows()).length], [lines, high + more], item);
+  }
+  for (let i = 0; i < 2; i++) await press("z", 2, "KeyZ");
+  assert.equal((await rows()).length, high);
+  // Merged with Shift and an arrow, split again from the same menu; the words stay.
+  const split = await rows();
+  await inCell(0);
+  await press("End");
+  await press("ArrowDown", 8);
+  await menu();
+  await pick("Merge cells");
+  assert.match(await js(`document.querySelector(".ProseMirror td[rowspan='2']").innerText`), /Lyrika\s+Epika/);
+  await menu();
+  await pick("Split cell");
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror td[rowspan]").length`), 0);
+  for (let i = 0; i < 2; i++) await press("z", 2, "KeyZ");
+  assert.deepEqual(await rows(), split);
+  // Tab stays in the text, also in code; Escape, then Tab leaves it.
+  const writing = await makeNote(js, "Tab", "");
+  await visit(`/page/${writing}`);
+  const inText = `document.activeElement === document.querySelector(".ProseMirror")`;
+  const body = () => js(`document.querySelector(".ProseMirror").editor.state.doc.textContent`);
+  await js(`(() => { const { editor } = document.querySelector(".ProseMirror"); editor.chain().focus().insertContent("one").run(); })()`);
+  await press("Tab");
+  assert.deepEqual([await body(), await js(inText)], ["one\t", true]);
+  await js(`(() => { const { editor } = document.querySelector(".ProseMirror"); editor.chain().focus().setCodeBlock().run(); })()`);
+  for (const modifiers of [0, 0, 8, 8, 8, 8]) await press("Tab", modifiers);
+  assert.deepEqual([await js(inText), await js(`document.querySelectorAll(".ProseMirror pre").length`)], [true, 1]);
+  await press("Escape");
+  await press("Tab");
+  assert(!(await js(inText)), "Escape, then Tab leaves the text");
+  await visit(`/page/${id}`);
+  // Shift and arrows, one by one: at the edge of the table what is selected stays so.
+  await js(`(() => { const { editor } = document.querySelector(".ProseMirror"); let at; editor.state.doc.descendants((node, pos) => void (node.type.name === "tableCell" && (at ??= pos))); editor.chain().focus().setTextSelection(at + 2).run(); })()`);
+  await press("End");
+  const counts = [];
+  for (const key of ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight"]) {
+    await press(key, 8);
+    counts.push(await js(`document.querySelectorAll(".selectedCell").length`));
+  }
+  assert.deepEqual(counts, [2, 3, 3, 3, 6]);
+  // Above 400 cells rows are drawn in another way: none may cut off its text, whether the columns have widths or not.
+  const large = await makeNote(js, "Large table", "");
+  await visit(`/page/${large}`);
+  await js(`(async () => { const { editor } = document.querySelector(".ProseMirror"); editor.commands.focus(); editor.view.pasteHTML("<table>" + Array.from({ length: 51 }, (_, row) => "<tr>" + Array.from({ length: 8 }, (_, column) => "<td>" + (column % 4 ? row + "." + column : "A long sentence about the tides of an invented harbour and its two piers") + "</td>").join("") + "</tr>").join("") + "</table>"); })()`);
+  await sleep(1500);
+  // Rows out of sight have a height that is only guessed, so each is looked at where it can be seen.
+  const cut = () => js(`(async () => { const rows = [...document.querySelectorAll(".ProseMirror tr")]; let bad = 0; for (const row of rows) { row.scrollIntoView({ block: "center" }); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); bad += [...row.children].filter((cell) => cell.scrollHeight > cell.clientHeight + 1 || cell.scrollWidth > cell.clientWidth + 1).length; } return [document.querySelectorAll("table[data-rows]").length, rows.length * rows[0].children.length, bad, rows[0].offsetHeight > 60]; })()`);
+  assert.deepEqual(await cut(), [1, 408, 0, true]);
+  await shot("table-large");
+  await js(`(() => { const { editor } = document.querySelector(".ProseMirror"); let at; editor.state.doc.descendants((node, pos) => void (node.type.name === "tableCell" && (at ??= pos))); editor.chain().setTextSelection(at + 2).scrollIntoView().run(); })()`);
+  await menu();
+  await js(`document.querySelector(":popover-open [data-opens=column] button").click()`);
+  await sleep(300);
+  await js(`[...document.querySelectorAll(":popover-open [data-sub] button")].find((item) => item.textContent.trim() === "Equal widths").click()`);
+  await sleep(500);
+  assert.deepEqual([await cut(), await js(`document.querySelectorAll("table[data-widths]").length`)], [[1, 408, 0, true], 1]);
+  console.log("ok tables");
+});
 
 withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   await shot("empty-today");
@@ -1944,6 +2108,105 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   console.log("ok characters");
 });
 
+// The formula box: buttons that write LaTeX, Tab between the braces, the rows by keyboard.
+withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
+  const pictures = join(root, ".work/formula-shots");
+  mkdirSync(pictures, { recursive: true });
+  const page = `/page/${await makeNote(js, "")}`;
+  const type = async (text) => {
+    for (const key of text) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    }
+    await sleep(200);
+  };
+  const press$ = async (name) => {
+    await js(`document.querySelector('[popover] button[aria-label="${name}"]').click()`);
+    await sleep(100);
+  };
+  const field = `document.querySelector("[popover] textarea")`;
+  const focused = `(document.activeElement.getAttribute("aria-label") ?? document.activeElement.value ?? document.activeElement.tagName)`;
+  const open = async () => {
+    await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").run()`);
+    await sleep(200); // the focus comes with the next frame
+    await type("/formula");
+    await press("Enter");
+    assert.equal(await js(`document.activeElement === ${field}`), true, "the formula box does not open with the caret in the field");
+  };
+  await size(1440, 900);
+  await visit(page);
+  await open();
+  await press$("Fraction");
+  await type("3");
+  await press("Tab");
+  await type("4");
+  assert.equal(await js(`${field}.value`), "\\frac{3}{4}");
+  await press("Tab", 8);
+  assert.equal(await js(`${field}.selectionStart`), 7, "Shift+Tab: the end of the numerator");
+  await press("Tab");
+  await press("Tab");
+  assert.equal(await js(`document.activeElement !== ${field}`), true, "no further braces: Tab leaves the field");
+  await js(`${field}.focus()`);
+  await press("Enter");
+  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), ["\\frac{3}{4}"]);
+
+  await open();
+  await js(`document.querySelector('[popover] [role=toolbar] button').focus()`);
+  await press("ArrowRight");
+  assert.equal(await js(focused), "Power");
+  await press("End");
+  assert.equal(await js(focused), "Chemistry");
+  await press("Home");
+  assert.equal(await js(focused), "Fraction");
+  await press("Tab");
+  assert.equal(await js(`document.activeElement.value`), "basic", "one Tab stop for the pieces");
+  await press("ArrowRight");
+  await press("Tab");
+  assert.equal(await js(focused), "alpha");
+  await press("Enter");
+  assert.equal(await js(`${field}.value`), "\\alpha ");
+  assert.equal(await js(`document.activeElement === ${field}`), true);
+  await press$("Vector"); // its arrow must not trip the content security policy
+  await type("AB");
+  await js(`${field}.select()`);
+  await type("x = ");
+  await press$("Fraction");
+  await type("-b ");
+  await js(`document.querySelector('[popover] input[value=basic]').click()`);
+  await sleep(100);
+  await press$("Plus or minus");
+  await press$("Square root");
+  await type("b^2 - 4ac");
+  await press("Tab");
+  await type("2a");
+  assert.equal(await js(`${field}.value`), "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
+  assert.deepEqual(await js(`[...document.querySelectorAll("[popover] mark")].map((m) => m.textContent)`), ["\\frac{", "}{", "}"]);
+  for (const [width, height] of [[1440, 900], [600, 640]]) {
+    for (const scheme of ["light", "dark"]) {
+      await size(width, height);
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      // A change of the window's size closes the box.
+      if (!(await js(`!!${field}`))) {
+        await open();
+        await type("x = ");
+        await press$("Fraction");
+        await type("-b");
+        await press("Tab");
+        await type("2a");
+      }
+      await sleep(300);
+      const box = await js(`(() => { const b = document.querySelector("[popover] form").closest("[popover]"); const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, over: b.scrollWidth - b.clientWidth }; })()`);
+      assert(box.left >= 0 && box.right <= width && box.over <= 0, `the box does not fit at ${width}: ${JSON.stringify(box)}`);
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(pictures, `${width}-${scheme}.png`), Buffer.from(data, "base64"));
+    }
+  }
+  await type("{");
+  assert.match(await js(`document.querySelector("[popover] [aria-live]").textContent`), /cannot be shown yet/);
+  await press("Escape");
+  console.log("ok formula");
+}, true);
+
 withApp(at("in-lesson"), media, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
@@ -2032,6 +2295,6 @@ if (!only || (skipped.length && !skipped.includes("recovery"))) {
     console.log("ok recovery");
   }], early);
   rmSync(blocked, { recursive: true, force: true });
-  rmSync(webview, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
+  await rm(webview, { recursive: true, force: true, maxRetries: 30, retryDelay: 200 }); // not rmSync: see scripts/test-copy.mjs
 }
 site.close();

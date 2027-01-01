@@ -34,6 +34,8 @@
 .note-text .grip { position: absolute; z-index: 2; top: 50%; width: 28px; height: 72px; margin-top: -36px; display: grid; place-items: center; opacity: 0; cursor: ew-resize; touch-action: none; transition: opacity 0.12s; }
 .note-text .grip.left { left: -14px; }
 .note-text .grip.right { right: -14px; }
+/* In a cell the handle must stay inside the table, or the last column gets a scroll bar. */
+.note-text :is(td, th) .grip.right { right: -12px; }
 .note-text .grip i { width: 10px; height: 48px; border-radius: 6px; background: var(--btn); box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(10, 14, 40, 0.45); }
 .note-text .frame:hover > .grip, .note-text .ProseMirror-selectednode .grip, .note-text .grip:is(:focus-visible, .on) { opacity: 1; }
 .note-text .grip:focus-visible i { outline: 2px solid var(--ink); outline-offset: 3px; }
