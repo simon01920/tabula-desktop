@@ -1,0 +1,24 @@
+processors busy before the run: 91 %
+a worker without dictionary: [4604, 4604, 2784, 4280] KiB (resident, peak resident, private, peak private)
+
+## sk-repaired
+load, all of it, ms: p50 169.329  p95 186.889  p99 206.482  max 206.482  (n=20)
+load, processor time of the worker, ms: p50 109.593  p95 109.775  p99 109.775  max 109.775  (n=5)
+load, engine only, ms: p50 99.751  p95 112.268  p99 116.139  max 116.139  (n=20)
+memory after loading, KiB: [17656, 17656, 15696, 15696]
+note, processor time of the worker, mean, ms: 27.59
+note (1770 words) with the pipe, ms: p50 29.162  p95 35.989  p99 43.148  max 43.148  (n=20); 59733 words per second
+10,000 words, processor time of the worker, mean, ms: 151.63
+10,000 words (10000 words) with the pipe, ms: p50 157.424  p95 200.244  p99 236.975  max 236.975  (n=20); 62598 words per second
+one right word, engine, microseconds: p50 10.300  p95 36.300  p99 66.400  max 106.900  (n=1201)
+  10,000 such words, engine: 129.3 ms
+one wrong word, engine, microseconds: p50 23.500  p95 57.900  p99 91.700  max 270.900  (n=449)
+  10,000 such words, engine: 263.5 ms
+one word, there and back, microseconds: p50 90.300  p95 178.200  p99 278.600  max 977.900  (n=1201)
+suggestions without the search by likeness, processor time, ms: p50 30.119  p95 94.673  p99 310.608  max 940.218  (n=449)
+suggestions, ms: p50 128.686  p95 267.012  p99 496.957  max 1444.288  (n=449)
+  processor time of the same, ms: p50 121.952  p95 238.645  p99 492.308  max 1280.185  (n=449)
+  slowest: ["polnohospodarstvo 1444", "skutočonsťou 695", "Prokaroytická 566", "Zákondoarnú 503", "rozpresiterajú 497"]
+  hand-written typos only: p50 108.106  p95 245.880  p99 369.724  max 1444.288  (n=201)
+memory after all that, KiB: [14684, 17656, 12940, 15696]
+faults: []; processors busy: 73 %

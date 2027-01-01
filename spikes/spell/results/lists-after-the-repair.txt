@@ -1,0 +1,22 @@
+sk-right.txt and sk-fresh-right.txt, all right; sk-fresh-bare.txt, all without diacritics (only "ceruzka" is a word)
+right, sk: 200 words, refused 0: 
+fresh-right, sk: 123 words, refused 11: našom nášmu klobúkom padákom majáku dotykom kiosku javu javy davu najviac
+fresh-bare, sk: 39 words, refused 31: hodim robim citam spravne ranajky vecera stvrtok obcas vsetko vsade dolezite slovicka ucim ucime tazke lahke chodim chodime hovorim posluchaj rozumies mozeme budes kniznica obrazok otazky rikam skola stolicka kruzok zaujimave
+right, sk-repaired: 200 words, refused 0: 
+fresh-right, sk-repaired: 123 words, refused 0: 
+fresh-bare, sk-repaired: 39 words, refused 38: hodim robim citam spravne ranajky vecera stvrtok obcas vsetko vsade dolezite slovicka ucim ucime tazke lahke chodim chodime hovorim hovorime hovorite tvorime varime verime merime posluchaj rozumies mozeme budes kniznica obrazok otazky nehovorite rikam skola stolicka kruzok zaujimave
+
+sk-repaired, hard: 50 words, accepted 50, refused 0
+   refused: []
+sk, everyday, as published: 61 words, accepted 50, refused 11
+   refused: ["našom", "našou", "nášmu", "najviac", "najmenej", "najskôr", "najneskôr", "najlepší", "najväčší", "najmenší", "najhorší"]
+sk-repaired, everyday: 61 words, accepted 61, refused 0
+   refused: []
+cs, hard: 50 words, accepted 50, refused 0
+   refused: []
+cs, everyday: 57 words, accepted 57, refused 0
+   refused: []
+sk-repaired, BARE, should be refused: 48 words, accepted 1, refused 47
+   accepted: ["pat"]
+cs, BARE, should be refused: 45 words, accepted 3, refused 42
+   accepted: ["vis", "porad", "lide"]

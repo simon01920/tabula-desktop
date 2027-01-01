@@ -1,0 +1,16 @@
+
+## de
+right words: 60, refused 0: []
+note: 307 words, 215 different; marked 1 (1 different): {"Prozentaufgaben"}
+intended words of the typo list refused: {}
+typos: 40, not noticed 0: []
+suggestions, D: 5 typos; first 80.0 %, first three 80.0 %, first five 100.0 %
+suggestions, K: 26 typos; first 88.5 %, first three 96.2 %, first five 96.2 %
+suggestions, G: 9 typos; first 88.9 %, first three 100.0 %, first five 100.0 %
+suggestions, all: 40 typos; first 87.5 %, first three 95.0 %, first five 97.5 %
+  not among five: [
+    "Mitschuler>Mitschüler@6:Mitschule,Mitschulter,Mitschulerz,Mitschulei,Mitschulen",
+]
+suggestions, all, without the search by likeness: 40 typos; first 85.0 %, first three 90.0 %, first five 92.5 %
+suggestions, generated swaps: 156 typos; first 97.4 %, first three 100.0 %, first five 100.0 %
+faults: []

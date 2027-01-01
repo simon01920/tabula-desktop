@@ -1,0 +1,31 @@
+cs: 106 notes, 318 suggestions (slowest 533 ms), processors busy 87 %, faults []
+de: 89 notes, 261 suggestions (slowest 444 ms), processors busy 80 %, faults []
+24 such runs at once on 16 logical processors, limits by the clock:
+cs: 86 notes, 258 suggestions (slowest 677 ms), processors busy 100 %, faults []
+cs: 68 notes, 204 suggestions (slowest 2249 ms), processors busy 100 %, faults []
+cs: 68 notes, 204 suggestions (slowest 1717 ms), processors busy 100 %, faults []
+cs: 85 notes, 255 suggestions (slowest 875 ms), processors busy 100 %, faults []
+cs: 70 notes, 210 suggestions (slowest 1814 ms), processors busy 100 %, faults []
+cs: 68 notes, 204 suggestions (slowest 1560 ms), processors busy 100 %, faults []
+cs: 84 notes, 252 suggestions (slowest 744 ms), processors busy 100 %, faults []
+cs: 68 notes, 204 suggestions (slowest 2268 ms), processors busy 100 %, faults []
+cs: 69 notes, 207 suggestions (slowest 2317 ms), processors busy 100 %, faults []
+cs: 69 notes, 207 suggestions (slowest 2100 ms), processors busy 100 %, faults []
+cs: 85 notes, 255 suggestions (slowest 694 ms), processors busy 100 %, faults []
+cs: 67 notes, 201 suggestions (slowest 1456 ms), processors busy 100 %, faults [
+    "Late after 546 ms; restarted Ready(586491) in 3150 ms",
+]
+cs: 86 notes, 258 suggestions (slowest 586 ms), processors busy 100 %, faults []
+cs: 74 notes, 222 suggestions (slowest 1248 ms), processors busy 100 %, faults [
+    "Late after 536 ms; restarted Ready(289142) in 2634 ms",
+]
+cs: 84 notes, 252 suggestions (slowest 638 ms), processors busy 100 %, faults []
+cs: 73 notes, 219 suggestions (slowest 1257 ms), processors busy 100 %, faults []
+cs: 73 notes, 219 suggestions (slowest 1133 ms), processors busy 100 %, faults []
+cs: 82 notes, 246 suggestions (slowest 722 ms), processors busy 100 %, faults []
+cs: 70 notes, 210 suggestions (slowest 1357 ms), processors busy 100 %, faults []
+cs: 68 notes, 204 suggestions (slowest 1048 ms), processors busy 100 %, faults []
+cs: 84 notes, 252 suggestions (slowest 558 ms), processors busy 100 %, faults []
+cs: 82 notes, 246 suggestions (slowest 678 ms), processors busy 100 %, faults []
+cs: 67 notes, 201 suggestions (slowest 1558 ms), processors busy 100 %, faults []
+cs: 69 notes, 207 suggestions (slowest 2991 ms), processors busy 100 %, faults []
