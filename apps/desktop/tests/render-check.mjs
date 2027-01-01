@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { answerWith, makeNote, update } from "./notes-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -1260,6 +1261,143 @@ withApp(at("in-lesson"), async ({ js, size, click, sleep }) => {
   await use("Delete exam", "aside", "Exam deleted", "Exams");
   await use("Undo", ".toast");
   console.log("ok focus");
+});
+
+// The note page, on notes made through the app's own commands: it opens, is written in and says "Saved" only then; no size cuts it.
+const notes = { literature: (task) => update("literature", task), every: () => update("every") };
+withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, start, sleep }) => {
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const task = (await ask("tasks")).groups.flatMap((group) => group.tasks)[0].id;
+  const subjectId = (await ask("library")).subjects.find((item) => /slov/i.test(item.subject.name)).subject.id;
+  const page = `/page/${await makeNote(js, "Literárne druhy", notes.literature(task), { subjectId, spellLanguage: "sk" })}`;
+  const every = await makeNote(js, "Every block", notes.every());
+  const empty = await makeNote(js, "");
+  const edits = async (id) => (await ask("note_history", { id })).points.reduce((all, point) => all + point.edits, 0);
+  const type = async (text) => {
+    for (const key of text) {
+      const code = /^[a-z0-9]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0;
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key, windowsVirtualKeyCode: code });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key, windowsVirtualKeyCode: code });
+    }
+    await sleep(200);
+  };
+  const saved = async () => {
+    for (let i = 0; (await js(`document.querySelector("[data-saved]").dataset.saved`)) !== "saved" && i < 40; i++) await sleep(100);
+    return js(`document.querySelector("[data-saved]").dataset.saved`);
+  };
+  const text = `document.querySelector(".ProseMirror")`;
+  const focused = `document.activeElement === ${text}`;
+  for (const [width, height] of [[1440, 900], [1024, 640], [800, 600], [560, 640], [320, 480]]) {
+    await size(width, height);
+    await visit(page);
+    await shot(`note-${width}`);
+    const bar = await js(`(() => { const bar = document.querySelector("[role=toolbar]").getBoundingClientRect(), sheet = document.querySelector(".paper").getBoundingClientRect(); return bar.left >= sheet.left && bar.right <= sheet.right; })()`);
+    assert(bar, `the toolbar fits at ${width}`);
+  }
+  await size(1024, 640);
+  await visit(`/page/${every}`);
+  assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
+  assert.equal(await edits(every), 1, "opening writes nothing");
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  // Websites are cards: nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
+  await click(".ProseMirror .embed button");
+  assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
+  // A note of a newer version, by an answer put in the way of the real one.
+  const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "This text is known.", marks: { bold: {} } }] }, { type: "hologram", attrs: {}, content: [{ type: "paragraph", attrs: {}, content: [{ text: "This block is not.", marks: {} }] }] }] } };
+  await answerWith(js, "open_note", { answer: opened });
+  await click('nav a[href="/tasks"]');
+  await js("history.back()");
+  await sleep(700);
+  assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror, [contenteditable]").length, document.querySelectorAll("main [role=toolbar] button:not([aria-disabled])").length, document.querySelector(".note-text .card").innerText.split("\\n")]`), [0, 1, ["This block needs a newer version of Tabula", "This block is not."]]);
+  // From the title into the text, a block by its command, its menu, and out again: all by keyboard.
+  await visit(`/page/${empty}`);
+  await js(`document.querySelector("h1 textarea").focus()`);
+  await type("Tides");
+  await press("Enter");
+  assert(await js(focused), "Enter in the title leads into the text");
+  await type("/todo");
+  assert.equal(await js(`document.getElementById(${text}.getAttribute("aria-activedescendant"))?.innerText.split("\\n")[0]`), "Checklist");
+  await press("Enter");
+  await type("read");
+  assert.equal(await js(`${text}.querySelector("ul[data-type=taskList] p").textContent`), "read");
+  assert.equal(await saved(), "saved");
+  await js(`${text}.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);
+  await sleep(300);
+  assert.equal(await js(`document.activeElement.innerText.trim()`), "Turn into");
+  await shot("note-menu");
+  await press("Escape");
+  assert(await js(focused), "Escape gives the focus back to the text");
+  await press("Escape");
+  await press("Tab");
+  assert(!(await js(focused)), "Escape, then Tab leaves the text");
+  // Homework from the whole note selected: the task and its block are there together, and Ctrl+Z takes both.
+  const count = async () => [(await ask("tasks")).groups.flatMap((group) => group.tasks).filter((item) => item.title.endsWith("Read page 42")).length, await js(`document.querySelectorAll(".ProseMirror .homework").length`)];
+  await js(`${text}.focus()`);
+  await press("a", 2, "KeyA");
+  await press("M", 10, "KeyM");
+  await type("Read page 42");
+  await press("Enter");
+  await sleep(700);
+  assert.deepEqual([await count(), await saved()], [[1, 1], "saved"]);
+  await press("z", 2, "KeyZ");
+  await sleep(700);
+  assert.deepEqual(await count(), [0, 0]);
+  await press("y", 2, "KeyY");
+  await sleep(700);
+  assert.deepEqual(await count(), [1, 1]);
+  // Ctrl+Z stays in the note, however often: the planner keeps its last edit.
+  const planner = (await ask("can_undo_redo")).undo;
+  for (let i = 0; i < 12; i++) await press("z", 2, "KeyZ");
+  assert.equal(await js(`${text}.textContent.trim()`), "");
+  assert.equal((await count())[0], 0);
+  assert.equal((await ask("can_undo_redo")).undo, planner === null ? null : "task.delete");
+  // Text that could not be stored survives leaving the page, and quitting asks about it.
+  const drafts = () => js(`document.querySelectorAll("form[data-draft]").length`);
+  await answerWith(js, "write_note", { error: { code: "storageUnavailable", message: "" } });
+  await js(`${text}.focus()`);
+  await type("x");
+  await click('nav a[href="/tasks"]');
+  await sleep(400);
+  assert.equal(await drafts(), 1);
+  await js(`dispatchEvent(new Event("quit-asked"))`);
+  await sleep(500);
+  assert.equal(await js(`document.querySelector("dialog[open] #quit")?.textContent`), "Not everything is saved");
+  await shot("note-quit");
+  await press("Escape");
+  await js("history.back()");
+  await sleep(700);
+  assert.match(await js(`${text}.textContent`), /x/);
+  await answerWith(js, "write_note");
+  assert.equal(await saved(), "saved");
+  assert.equal(await drafts(), 0);
+  // What storage refuses for good is said, and the student can go back to what is stored.
+  await answerWith(js, "write_note", { answer: { status: "refused", reason: "tooLarge" } });
+  await js(`${text}.focus()`);
+  await type("y");
+  await sleep(300);
+  assert.deepEqual(await js(`[${text}.isContentEditable, document.querySelectorAll(".notice button").length]`), [false, 1]);
+  await answerWith(js, "write_note");
+  await click(".notice button");
+  await sleep(700);
+  assert.deepEqual(await js(`[${text}.isContentEditable, ${text}.textContent.includes("x"), ${text}.textContent.includes("y")]`), [true, true, false]);
+  assert.equal(await drafts(), 0);
+  // The title bar belongs to the page: gone with it.
+  await js(`document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(400);
+  assert.equal(await js(`document.querySelectorAll("header .crumbs, header [data-saved]").length`), 0);
+  const failures = [];
+  for (const locale of ["sk", "de", "ja"]) {
+    await start(locale);
+    for (const width of [1440, 1024, 560]) {
+      await size(width, 640);
+      await visit(page);
+      const cut = await js(`[...document.querySelectorAll("header button, [role=toolbar] button, .chips > *, aside button")].filter((e) => e.clientWidth && !e.closest("[popover]") && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText.trim())`);
+      if (cut.length || (await js(sideways)) > 0) failures.push(`${locale} ${width}: ${cut.join(" | ")}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+  await start("en");
+  console.log("ok notes");
 });
 
 withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {

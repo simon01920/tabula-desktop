@@ -13,12 +13,13 @@
   import { untilMidnight } from "../views/logic";
   import { keepFocus } from "../views/nav";
   import { planner } from "../views/planner.svelte";
+  import Quit from "../editor/Quit.svelte";
   import SecurityBanner from "../updates/SecurityBanner.svelte";
   import Unsaved from "../updates/Unsaved.svelte";
   import { updates } from "../updates/updates.svelte";
   import Backdrop from "./Backdrop.svelte";
   import { countdown } from "./countdown";
-  import { change, Entrance, MOST_COPIED, pageOf } from "./entrance";
+  import { change, Entrance, mayCopy, pageOf } from "./entrance";
   import { loadAhead, start } from "./launch";
   import { motionNow } from "./motion.svelte";
   import { OwnUndo } from "./ownUndo";
@@ -156,7 +157,7 @@
     const { opacity, transform } = getComputedStyle(scroller);
     const steps = change(motion, isBack, getComputedStyle(document.documentElement).getPropertyValue("--move").trim(), { opacity, transform });
     // Counting costs no layout.
-    const [copy, placeIt] = scroller.getElementsByTagName("*").length > MOST_COPIED ? [] : copyOf(scroller);
+    const [copy, placeIt] = mayCopy(scroller) ? copyOf(scroller) : [];
     turnPage = () => {
       turnPage = stay; // or the copy stays in memory
       rest(...(copy ? [copy] : []));
@@ -283,6 +284,7 @@
   {#if updates.status?.security}<SecurityBanner status={updates.status} security={updates.status.security} bind:height={banner} />{/if}
   <p class="hidden" role="status">{spoken}</p>
   <Unsaved />
+  <Quit />
   <!-- After the launch screen: its time to be read must not run out beneath it. -->
   {#if launch !== "loading"}<Toast />{/if}
 </div>

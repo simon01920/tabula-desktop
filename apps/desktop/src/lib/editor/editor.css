@@ -1,0 +1,141 @@
+/* The text of a note (docs/DESIGN_SYSTEM.md §8.12). The first rules are what ProseMirror and its tables need: the CSP refuses the ones they
+   would add by themselves. */
+.ProseMirror { position: relative; outline: 0; white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; font-variant-ligatures: none; font-feature-settings: "liga" 0; font-size: 16px; line-height: 1.6; padding-bottom: 140px; min-height: 40vh; caret-color: var(--ink); }
+/* A key changes one block: the others need no new layout. */
+.ProseMirror > * { contain: layout style; }
+.ProseMirror pre { white-space: pre-wrap; }
+.ProseMirror .ProseMirror-separator { display: inline !important; border: 0 !important; margin: 0 !important; width: 0 !important; height: 0 !important; }
+.ProseMirror-hideselection *::selection { background: transparent; }
+.ProseMirror-hideselection { caret-color: transparent; }
+.ProseMirror-gapcursor { display: none; position: absolute; pointer-events: none; }
+.ProseMirror-gapcursor::after { content: ""; display: block; position: absolute; top: -2px; width: 24px; border-top: 2px solid var(--ink); }
+.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+.note-text ::selection { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+.drop-line { background: var(--ink); border-radius: 2px; }
+
+/* Text takes its direction from what it says (EDITOR §2.2); code and formulas stay left to right. */
+.note-text :is(p, h1, h2, h3, summary) { unicode-bidi: plaintext; }
+.note-text :is(pre, .katex) { direction: ltr; }
+.note-text pre { text-align: left; }
+.note-text > :is(p, h1, h2, h3, blockquote, ul, ol, pre, hr), .note-text > div { margin: 0 -8px; padding: 4px 8px; border-radius: 9px; }
+.note-text :is(h1, h2, h3) { font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; text-wrap: initial; }
+.note-text h1 { font-size: 28px; margin-top: 16px; }
+.note-text h2 { font-size: 23px; margin-top: 10px; }
+.note-text h3 { font-size: 18px; margin-top: 6px; }
+.note-text .hint::before { content: attr(data-hint); color: var(--pencil); float: left; height: 0; pointer-events: none; }
+.note-text:not(.ProseMirror-focused) .hint:not(.only)::before { content: none; }
+.note-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: text; }
+.note-text code { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 0.88em; background: var(--nested); border-radius: 5px; padding: 2px 5px; }
+.note-text .ProseMirror-selectednode:not(img) { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.note-text :is(ul, ol):not([data-type]) { padding-left: 32px; }
+.note-text > :is(ul, ol):not([data-type]) { padding-left: 34px; }
+.note-text ul:not([data-type]) { list-style: disc; }
+.note-text ul ul:not([data-type]) { list-style: circle; }
+.note-text ol { list-style: decimal; }
+.note-text ol[type="a" s] { list-style: lower-alpha; }
+.note-text ol[type="A" s] { list-style: upper-alpha; }
+.note-text ol[type="i" s] { list-style: lower-roman; }
+.note-text ol[type="I" s] { list-style: upper-roman; }
+.note-text li { padding: 2px 0; }
+.note-text li::marker { color: var(--pencil); font-variant-numeric: tabular-nums; }
+.note-text ul[data-type="taskList"] { list-style: none; padding-block: 0; }
+.note-text ul[data-type="taskList"] > li { display: flex; gap: 11px; padding: 4px 0; }
+.note-text ul[data-type="taskList"] > li > div { flex: 1; min-width: 0; }
+.note-text ul[data-type="taskList"] > li > label { flex: none; height: 25.6px; display: grid; place-items: center; user-select: none; }
+.note-text ul[data-type="taskList"] > li > label > span { position: absolute; }
+.note-text li input[type="checkbox"], .inside li input[type="checkbox"] { appearance: none; width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--edge); border-radius: 5px; display: grid; place-items: center; position: relative; }
+.note-text li input[type="checkbox"]::before { content: ""; position: absolute; inset: -5px; }
+.note-text li input[type="checkbox"]:hover { border-color: var(--ink); background: var(--ink-soft); }
+.note-text li input[type="checkbox"]:checked { background: var(--btn); border-color: var(--btn); }
+.note-text li input[type="checkbox"]:checked::after { content: ""; width: 9px; height: 5px; border: solid var(--on-btn); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(0.5px, -1px); }
+.note-text li[data-checked="true"] > div > p:first-child { color: var(--pencil); text-decoration: line-through; }
+
+.note-text blockquote { border-inline-start: 3px solid var(--line2); padding-inline-start: 15px !important; border-radius: 0 !important; margin-inline-start: 0 !important; }
+.note-text blockquote p { padding: 2px 0; }
+.note-text hr { border: 0; height: 21px; background: linear-gradient(var(--line2), var(--line2)) center / 100% 1px no-repeat content-box; }
+.note-text pre { position: relative; margin: 4px 0 !important; padding: 14px 16px !important; border-radius: 14px !important; background: var(--nested); font-size: 14px; line-height: 1.55; tab-size: 2; }
+.note-text pre code { background: none; padding: 0; font-size: inherit; }
+.note-text pre[data-language]::after { content: attr(data-language); position: absolute; top: 8px; inset-inline-end: 12px; font: 500 12px/1.4 var(--sans); color: var(--pencil); pointer-events: none; }
+.note-text .hljs-comment, .note-text .hljs-quote { color: var(--pencil); font-style: italic; }
+.note-text :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-tag, .hljs-name) { color: var(--ink); font-weight: 600; }
+.note-text :is(.hljs-string, .hljs-attr, .hljs-attribute, .hljs-regexp) { color: var(--changed); }
+.note-text :is(.hljs-number, .hljs-symbol, .hljs-meta) { color: var(--red); }
+
+.note-text .callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; margin: 4px 0; padding: 8px 15px; border-radius: 14px; background: var(--nested); }
+.callout > .sign { display: contents; color: var(--ink); user-select: none; }
+.callout > .sign > svg { margin-top: 7px; grid-row: 1 / span 2; }
+.callout > .sign > span { padding-top: 5px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.callout > .body { grid-column: 2; min-width: 0; }
+.callout > .body > p { padding: 4px 0; }
+.note-text svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.note-text .katex svg { fill: currentColor; stroke: none; }
+
+.note-text div[data-type="details"] { display: flex; gap: 6px; }
+.note-text div[data-type="details"] > button { flex: none; width: 24px; height: 26px; margin-top: 2px; border-radius: 7px; display: grid; place-items: center; }
+.note-text div[data-type="details"] > button::before { content: ""; border: solid transparent; border-width: 5px 0 5px 7px; border-left-color: var(--pencil); }
+.note-text div[data-type="details"] > button:hover { background: var(--hover); }
+.note-text div[data-type="details"].is-open > button::before { transform: rotate(90deg); }
+.note-text div[data-type="details"] > div { flex: 1; min-width: 0; }
+.note-text summary { display: block; font-weight: 600; padding: 2px 0; list-style: none; cursor: text; }
+.note-text div[data-type="detailsContent"] { padding: 2px 0 4px; }
+.note-text div[data-type="detailsContent"] > :is(p, h1, h2, h3) { padding: 3px 0; }
+
+.note-text .tableWrapper, .note-text > table { overflow-x: auto; margin: 4px 0; padding: 0; scrollbar-width: thin; }
+.note-text table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; line-height: 1.45; border: 1px solid var(--line2); border-radius: 12px; }
+.note-text :is(th, td) { position: relative; height: 38px; min-width: 60px; padding: 8px 12px; text-align: start; vertical-align: top; font-weight: 400; border-inline-end: 1px solid var(--line); border-block-end: 1px solid var(--line); }
+.note-text :is(th, td) > p { min-height: 1.45em; }
+.note-text th { background: var(--nested); font-weight: 600; }
+.note-text tr:first-child > :first-child { border-start-start-radius: 11px; }
+.note-text tr:first-child > :last-child { border-start-end-radius: 11px; }
+.note-text tr > :last-child { border-inline-end: 0; }
+.note-text tr:last-child > * { border-block-end: 0; }
+.note-text .selectedCell { background: var(--ink-soft); box-shadow: inset 0 0 0 2px var(--ink); }
+
+.note-text .homework-holder, .note-text .card { white-space: normal; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line2), var(--lift); }
+.note-text .homework, .note-text .card { display: flex; align-items: center; gap: 12px; padding: 11px 15px; line-height: 1.4; }
+.note-text :is(.card, .picture, .file, .homework-holder) { margin: 4px 0 !important; }
+/* As drawn: boxes that follow each other do not stick together. */
+.note-text > :is(.tableWrapper, .callout, .card, .picture, .file, .homework-holder, .embed) + :is(.tableWrapper, .callout, .card, .picture, .file, .homework-holder, .embed) { margin-top: 9px !important; }
+.ProseMirror-focused.all > :is(.card, .picture, .file, .homework-holder, .embed, hr) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.note-text :is(.picture, .file, .homework-holder) { padding: 0 !important; }
+.note-text .card { background: var(--nested); box-shadow: 0 0 0 1px var(--line); align-items: flex-start; }
+.note-text .card > svg { margin-top: 3px; color: var(--ink); }
+.note-text .words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.note-text .words > .name { display: block; font-weight: 600; }
+.note-text .words > .name.done { text-decoration: line-through; color: var(--pencil); font-weight: 500; }
+.note-text .words > .line { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--pencil); }
+.note-text .late { color: var(--red); }
+.note-text .homework .link, .note-text .card .link { font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; line-height: 24px; }
+.note-text .inside { margin-top: 6px; font-size: 14px; }
+.note-text .homework-holder > .inside { padding: 0 15px 11px 45px; }
+.note-text .picture > img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+.note-text .picture[data-align="center"] > img { margin-inline: auto; }
+.note-text .picture[data-align="right"] > img { margin-inline-start: auto; }
+.note-text :is(.picture, .file) > .card { margin: 0 !important; }
+.note-text .embed { padding: 0 !important; margin: 4px 0 !important; }
+.note-text .site { width: 100%; text-align: start; cursor: pointer; margin: 0 !important; }
+.note-text .site:hover { box-shadow: 0 0 0 1px var(--line2), var(--lift); }
+.note-text .site .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.note-text .caption { padding: 6px 2px 2px; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
+.note-text .picture[data-align="center"] > .caption { text-align: center; }
+.note-text .picture[data-align="right"] > .caption { text-align: end; }
+.note-text .page-break { display: flex; align-items: center; gap: 12px; padding: 8px; font-size: 12px; color: var(--pencil); }
+.note-text .page-break::before, .note-text .page-break::after { content: ""; flex: 1; border-top: 1px dashed var(--line2); }
+.note-chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 8px; background: var(--nested); font-size: 0.9em; }
+.note-chip svg { width: 14px; height: 14px; }
+
+.tiptap-mathematics-render { cursor: pointer; border-radius: 6px; }
+.tiptap-mathematics-render:hover { background: var(--hover); }
+.note-text > .tiptap-mathematics-render { min-height: 40px; max-height: 1200px; overflow-x: auto; overflow-y: hidden; }
+/* A formula can ask for any height, also downwards, and would push everything else off the page. */
+.note-text .katex { display: inline-block; max-width: 100%; max-height: 1200px; overflow: clip; overflow-clip-margin: 4px; }
+.tiptap-mathematics-render:is(.inline-math-error, .block-math-error) { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 14px; color: var(--red); text-decoration: underline wavy; text-underline-offset: 4px; }
+.tiptap-mathematics-render[data-latex=""]::before { content: "…"; color: var(--pencil); }
+
+/* The palette by name, by the recipe of the subject colours (§4): the text stays readable in both themes. */
+[data-color="red"] { --c: #e5383b; } [data-color="orange"] { --c: #f07a13; } [data-color="yellow"] { --c: #e0b100; } [data-color="green"] { --c: #2f9e44; }
+[data-color="blue"] { --c: #3b6ef0; } [data-color="purple"] { --c: #8f4fe0; } [data-color="gray"] { --c: #808593; }
+span[data-color] { color: color-mix(in srgb, var(--c, var(--text)) 45%, var(--toward)); }
+mark { color: inherit; background: color-mix(in srgb, var(--c, #e0b100) 30%, transparent); border-radius: 4px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (forced-colors: active) { mark { background: Mark; color: MarkText; } .note-text .homework-holder, .note-text .card, .callout { border: 1px solid; } }

@@ -608,6 +608,10 @@ impl AppState {
         }
     }
 
+    pub fn has_open_notes(&self) -> bool {
+        !lock(&self.editors.open).is_empty()
+    }
+
     /// Runs beside [`AppState::maintain`]: makes texts and snapshots of notes that nobody is writing into.
     pub fn keep_notes(&self) {
         let mut is_left = false;

@@ -1,4 +1,6 @@
 mod commands;
+mod links;
+mod quit;
 mod reminders;
 mod state;
 mod tray;
@@ -28,7 +30,7 @@ const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
         if !is_there {
             tray::remove(app);
         } else if tray::tray_wanted(is_test_window())
-            && let Err(error) = tray::create(app, open)
+            && let Err(error) = tray::create(app, open, leave)
         {
             eprintln!("tray: {error}");
         }
@@ -167,7 +169,7 @@ pub fn run() {
             }
             if !tray::tray_wanted(is_test_window()) {
                 eprintln!("tray: none in a test run");
-            } else if let Err(error) = tray::create(app.handle(), open) {
+            } else if let Err(error) = tray::create(app.handle(), open, leave) {
                 // The app works without it.
                 eprintln!("tray: {error}");
             }
@@ -195,15 +197,12 @@ pub fn run() {
                 // Without its data it is of no use in the tray, and only a new process or "Try again" helps.
                 let state = app.state::<AppState>();
                 let keeps_running = state.keeps_running() && state.data().is_ok();
-                let updates = state.updates().clone();
                 // Otherwise the only window goes, and with it the app. Quit in the tray does not come through here.
                 if hides(is_test_window(), tray::is_shown(app), keeps_running) {
                     api.prevent_close();
                     hide(app);
-                } else if updates.holds_quit() {
-                    // It ends by itself, once the update is under way or cannot be installed.
+                } else if leave(app) {
                     api.prevent_close();
-                    thread::spawn(move || updates.quit());
                 }
             }
             RunEvent::Exit => {
@@ -216,6 +215,59 @@ pub fn run() {
             _ => {}
         }),
         Err(error) => fail_to_start(&error),
+    }
+}
+
+/// What has to come before the end of the app.
+#[derive(Debug, PartialEq, Eq)]
+enum Before {
+    /// An update waits or is being prepared: it is installed on the way out, and asks the notes itself first.
+    Update,
+    /// Open notes store what they have, or the student decides.
+    Notes,
+    Nothing,
+}
+
+fn before_leaving(holds_quit: bool, has_open_notes: bool) -> Before {
+    match (holds_quit, has_open_notes) {
+        (true, _) => Before::Update,
+        (false, true) => Before::Notes,
+        (false, false) => Before::Nothing,
+    }
+}
+
+/// The one way out, for the closed window and for Quit in the tray. True: something comes first, and the app then ends by
+/// itself, or stays when the student says so.
+fn leave(app: &AppHandle) -> bool {
+    let state = app.state::<AppState>();
+    let updates = state.updates().clone();
+    match before_leaving(updates.holds_quit(), state.has_open_notes()) {
+        Before::Update => drop(thread::spawn(move || updates.quit())),
+        Before::Notes => ask_the_notes(app),
+        Before::Nothing => return false,
+    }
+    true
+}
+
+fn ask_the_notes(app: &AppHandle) {
+    if app.state::<AppState>().quit().begin() {
+        if let Some(window) = app.get_webview_window(MAIN) {
+            let _ = window.eval("dispatchEvent(new Event('quit-asked'))");
+        }
+        let app = app.clone();
+        thread::spawn(move || {
+            if app
+                .state::<AppState>()
+                .quit()
+                .wait(quit::DEAF, || focus_main(&app))
+            {
+                // The window goes first and the app with it, as when it is closed: its web view then lets go of its files.
+                let window = app.get_webview_window(MAIN);
+                if window.is_none_or(|window| window.destroy().is_err()) {
+                    app.exit(0);
+                }
+            }
+        });
     }
 }
 
@@ -452,6 +504,15 @@ mod tests {
         assert!(!is_apart(&dev(Some("second"), None)), "the real profile");
         assert!(!is_apart(&dev(None, Some("secondary"))));
         assert!(!is_apart(&Dev::default()));
+    }
+
+    #[test]
+    fn nothing_ends_the_app_past_an_update_or_an_open_note() {
+        assert_eq!(before_leaving(false, false), Before::Nothing);
+        assert_eq!(before_leaving(false, true), Before::Notes);
+        // Its preparation asks the notes too.
+        assert_eq!(before_leaving(true, true), Before::Update);
+        assert_eq!(before_leaving(true, false), Before::Update);
     }
 
     #[test]

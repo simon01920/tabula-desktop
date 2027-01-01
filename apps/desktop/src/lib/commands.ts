@@ -182,6 +182,11 @@ export const reopenStore = () => invoke<null>("reopen_store");
 
 import type { WindowSettings } from "./bindings/WindowSettings";
 // "When I close the window"; the settings screen for it is not built yet.
+// `https:` and `mailto:` only. False: the system did not take it.
+export const openLink = (address: string) => invoke<boolean>("open_link", { address });
+import type { QuitAnswer } from "./bindings/QuitAnswer";
+// To the event "quit-asked" (src-tauri/src/quit.rs), which comes only while a note is open.
+export const answerQuit = (answer: QuitAnswer) => invoke<null>("answer_quit", { answer });
 export const windowSettings = () => invoke<WindowSettings>("window_settings");
 export const updateWindowSettings = (form: WindowSettings) => invoke<WindowSettings>("update_window_settings", { form });
 

@@ -19,15 +19,16 @@
 </script>
 
 <!-- "deep": every spot of the bar that is not a control moves the window. -->
-<header class={{ mac }} data-tauri-drag-region="deep">
+<header class={{ mac, placed: !!shell.bar }} data-tauri-drag-region="deep">
   <div>
     <Button kind="icon" icon="sidebar" label={asking ? `${t("nav.sidebar")}, ${asking}` : t("nav.sidebar")} lang={langOf("nav.sidebar")} data-toggle="sidebar" aria-keyshortcuts={mac ? "Control+Meta+S" : "Alt+Shift+S"} onclick={() => shell.toggleSidebar()}>{#if asking}<Dot corner />{/if}</Button>
     {#if countdown && !shell.sidebarOpen}<span class="countdown"><LessonCountdown now={countdown} compact /></span>{/if}
     <Button kind="icon" icon="back" label={t("nav.back")} lang={langOf("nav.back")} data-bar="history" disabled={!shell.canGoBack} aria-keyshortcuts={mac ? "Meta+[" : "Alt+ArrowLeft"} onclick={() => history.back()} />
     <Button kind="icon" icon="forward" label={t("nav.forward")} lang={langOf("nav.forward")} data-bar="history" disabled={!shell.canGoForward} aria-keyshortcuts={mac ? "Meta+]" : "Alt+ArrowRight"} onclick={() => history.forward()} />
   </div>
-  <div class="middle"><SearchField text={t("nav.search")} lang={langOf("nav.search")} keys={mac ? "⌘ K" : "Ctrl K"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => goto(resolve("/soon/[what]", { what: "search" }))} /></div>
+  <div class="middle">{#if shell.bar}{@render shell.bar.place()}{:else}<SearchField text={t("nav.search")} lang={langOf("nav.search")} keys={mac ? "⌘ K" : "Ctrl K"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => goto(resolve("/soon/[what]", { what: "search" }))} />{/if}</div>
   <div>
+    {@render shell.bar?.state()}
     <Reminders />
     {#if shell.details}
       <Button kind="icon" icon="inspector" label={t("nav.details")} lang={langOf("nav.details")} data-toggle="inspector" aria-pressed={shell.inspectorOpen} aria-keyshortcuts={mac ? "Alt+Meta+I" : "Alt+Shift+I"} onclick={() => shell.toggleInspector()} />
@@ -42,6 +43,8 @@
   .mac { padding-left: 78px; padding-right: 12px; }
   div { display: flex; align-items: center; gap: 2px; min-width: 0; height: 100%; }
   div:last-child { justify-content: flex-end; }
+  /* Where a page is may take more room than the search field, and gives it back first. */
+  @media (min-width: 860px) { header.placed { grid-template-columns: minmax(max-content, 1fr) fit-content(620px) minmax(max-content, 1fr); } }
   @media (max-width: 1179px) { header { grid-template-columns: minmax(0, 1fr) minmax(180px, 330px) minmax(0, 1fr); } }
   @media (max-width: 859px) { header { grid-template-columns: auto minmax(0, 1fr) auto; } }
   @media (max-width: 599px) { header { gap: 6px; } .middle { justify-content: flex-end; } }

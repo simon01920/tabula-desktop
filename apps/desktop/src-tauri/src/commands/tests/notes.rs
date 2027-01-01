@@ -1350,6 +1350,103 @@ fn one_page_is_read() {
     assert_eq!(read("x").unwrap_err().code, ErrorCode::InvalidArgument);
 }
 
+/// What the editor does when undo takes a new homework out of the note, redo puts it back, and undo takes it out again.
+#[test]
+fn the_task_of_a_homework_goes_and_comes_with_its_block() {
+    use super::super::edits::delete_task_command;
+    let run = Run::new();
+    let id = saved(create_page(&run, &page("Vektory")));
+    let (session, doc) = open(&run, &id);
+    let block_id = new_id().expect("id").to_string();
+    let block = {
+        let root = doc.get_or_insert_xml_fragment("default");
+        let mut txn = doc.transact_mut();
+        let block = root.push_back(&mut txn, XmlElementPrelim::empty("homeworkBlock"));
+        yrs::Xml::insert_attribute(&block, &mut txn, "blockId", Any::from(&*block_id));
+        input(&txn.encode_update_v1())
+    };
+    let task_id = some_id();
+    let form = super::edits::task("Príklad 4");
+    let source = (&*task_id, &*id, &*block_id);
+    let done = create_note_task(&run, &session, 0, &block, source, &form).expect("answer");
+    assert!(matches!(done, NoteTaskAnswer::Stored { stored: 1, .. }));
+    let is_there = || {
+        let data = run.data().expect("data");
+        data.tasks
+            .iter()
+            .any(|task| task.id.to_string() == task_id && !tabula_core::Record::is_deleted(task))
+    };
+    let next = || history(&run).expect("history").undo;
+    let delete = || delete_task_command(&run, &task_id).expect("answer");
+    assert_eq!((is_there(), next().as_deref()), (true, Some("task.create")));
+    assert!(matches!(delete(), EditAnswer::Saved(_)));
+    assert_eq!(
+        (is_there(), next().as_deref()),
+        (false, Some("task.delete"))
+    );
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!((is_there(), next().as_deref()), (true, Some("task.create")));
+    assert!(matches!(delete(), EditAnswer::Saved(_)));
+    assert_eq!(
+        (is_there(), next().as_deref()),
+        (false, Some("task.delete"))
+    );
+}
+
+/// Not a test: storage for `apps/desktop/tests/kill-check.ts`, which kills this process while the real editor writes.
+/// A request is a line `{"command", …}`, an answer a line that begins with `@`.
+#[test]
+#[ignore = "helper process"]
+fn storage_over_a_pipe() {
+    use serde_json::{Value, json};
+    let Ok(dir) = std::env::var(KILL_DIR) else {
+        return;
+    };
+    let state = AppState::open(Path::new(&dir), Dev::default());
+    let answer = |request: &Value| -> Result<Value, crate::commands::CommandError> {
+        let text = |key: &str| request[key].as_str().expect("text").to_owned();
+        let first = || request["first"].as_u64().expect("number") as u32;
+        let take = |key: &str| request[key].clone();
+        Ok(match &*text("command") {
+            "create" => json!(saved(create_page(&state, &page("Vektory")))),
+            "open" => json!(open_note(&state, &text("page"))?),
+            "write" => {
+                let operations: Vec<NoteOperationInput> =
+                    serde_json::from_value(take("operations")).expect("operations");
+                json!(write_note(&state, &text("session"), first(), &operations)?)
+            }
+            "task" => {
+                let operation = serde_json::from_value(take("operation")).expect("operation");
+                let form = serde_json::from_value(take("form")).expect("form");
+                let source = (&*text("taskId"), &*text("pageId"), &*text("blockId"));
+                let session = text("session");
+                json!(create_note_task(
+                    &state,
+                    &session,
+                    first(),
+                    &operation,
+                    source,
+                    &form
+                )?)
+            }
+            "tasks" => {
+                let data = state.data()?;
+                let ids = data.tasks.iter().map(|task| task.id.to_string());
+                json!(ids.collect::<Vec<_>>())
+            }
+            _ => json!(null),
+        })
+    };
+    println!("\n@ready");
+    for line in std::io::stdin().lines() {
+        let request = serde_json::from_str(&line.expect("line")).expect("JSON");
+        match answer(&request) {
+            Ok(value) => println!("\n@{}", json!({ "ok": value })),
+            Err(error) => println!("\n@{}", json!({ "error": error })),
+        }
+    }
+}
+
 #[test]
 fn a_note_is_found_by_an_embed_and_by_a_caption() {
     let run = Run::new();

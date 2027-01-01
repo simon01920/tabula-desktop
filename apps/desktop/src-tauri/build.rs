@@ -80,6 +80,8 @@ fn main() {
             "update_open_page",
             "update_seen",
             "reopen_store",
+            "open_link",
+            "answer_quit",
             "window_settings",
             "update_window_settings",
             "pages",

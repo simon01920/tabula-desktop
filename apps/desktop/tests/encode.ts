@@ -1,0 +1,9 @@
+// Prints an invented note as one update: node encode.ts <every|literature|long> [argument]
+import "./dom.ts";
+
+const { encode, everyBlock, literature, longNote } = await import("./fixtures.ts");
+const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
+const { toBase64 } = await import("../src/lib/editor/store.ts");
+const [name, value] = process.argv.slice(2);
+const json = name === "every" ? everyBlock() : name === "literature" ? literature(value ?? "") : longNote(Number(value));
+process.stdout.write(toBase64(encode(schemaOf(blocks({ words: (key) => key })), json)), () => process.exit(0));

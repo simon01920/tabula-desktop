@@ -189,7 +189,12 @@ impl Items {
 }
 
 /// `open` shows the window, on a view if one is named (see `Frame.svelte`). Nothing else here takes the focus.
-pub fn create(app: &AppHandle, open: fn(&AppHandle, Option<&str>)) -> tauri::Result<()> {
+/// `leave` says whether something comes before the end; the app then ends by itself.
+pub fn create(
+    app: &AppHandle,
+    open: fn(&AppHandle, Option<&str>),
+    leave: fn(&AppHandle) -> bool,
+) -> tauri::Result<()> {
     let style = app.state::<AppState>().reminders().style();
     let item = |id: &str| -> tauri::Result<Option<MenuItemKind<Wry>>> {
         let label = word(style, id, vec![]);
@@ -227,7 +232,11 @@ pub fn create(app: &AppHandle, open: fn(&AppHandle, Option<&str>)) -> tauri::Res
             }
             "quit" => {
                 let app = app.clone();
-                thread::spawn(move || app.state::<AppState>().updates().quit());
+                thread::spawn(move || {
+                    if !leave(&app) {
+                        app.exit(0);
+                    }
+                });
             }
             view @ ("today" | "timetable" | "tasks" | "homework") => open(app, Some(view)),
             _ => {}
@@ -360,6 +369,9 @@ mod tests {
         // A second icon after a failed installation must not bring a second handler.
         assert_eq!(code.matches("on_menu_event(").count(), 1);
         assert!(code.contains("HANDLER.call_once"));
+        // Quit goes the way of the closed window, which knows of open notes and of an update that waits.
+        assert_eq!(code.matches("exit(").count(), 1);
+        assert!(code.contains("if !leave(&app)") && !code.contains("updates().quit()"));
         for holder in ["TrayIcon,", "TrayIcon<", "TrayIcon>", "= builder.build("] {
             assert!(!code.contains(holder), "{holder}");
         }

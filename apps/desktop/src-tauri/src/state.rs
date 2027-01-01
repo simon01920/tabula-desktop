@@ -23,6 +23,7 @@ use tabula_store::{
 };
 
 use crate::commands::{CommandError, ErrorCode};
+use crate::quit::Quit;
 use crate::reminders::Scheduler;
 use crate::updates::{UpdateError, Updates};
 
@@ -212,6 +213,7 @@ pub struct AppState {
     /// Since when the window is hidden in the tray.
     hidden: Mutex<Option<Instant>>,
     webview: Option<PathBuf>,
+    quit: Quit,
     perf: AtomicBool,
     launch_slow: AtomicU64,
     launch_fail: AtomicBool,
@@ -263,6 +265,7 @@ impl AppState {
             zone_override: dev.zone,
             zone_read: Mutex::new(Instant::now()),
             webview: dev.webview.or_else(|| own_webview.clone()),
+            quit: Quit::default(),
             perf: AtomicBool::new(dev.perf),
             launch_slow: AtomicU64::new(dev.launch_slow),
             launch_fail: AtomicBool::new(dev.launch_fail),
@@ -597,6 +600,10 @@ impl AppState {
         }
         let _ = self.mark(TOLD);
         Some(self.reminders.words_for_staying().join(". "))
+    }
+
+    pub fn quit(&self) -> &Quit {
+        &self.quit
     }
 
     pub fn set_hidden(&self, is_hidden: bool) {

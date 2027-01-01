@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use crate::quit::QuitAnswer;
 use crate::reminders::ReminderStatus;
 use crate::state::{AppState, Step};
 use crate::updates::{
@@ -102,6 +103,7 @@ macro_rules! commands {
             CommandError::export_all(config).expect("CommandError");
             // No command answers with this one.
             NewTimetableInput::export_all(config).expect("NewTimetableInput");
+            QuitAnswer::export_all(config).expect("QuitAnswer");
             // Arguments of the notes.
             PageScope::export_all(config).expect("PageScope");
             PageInput::export_all(config).expect("PageInput");
@@ -145,6 +147,17 @@ commands! {
     }
     reopen_store(state) -> () {
         state.reopen()
+    }
+    open_link(_state, address: String) -> bool {
+        let Some(url) = crate::links::checked(&address) else {
+            return Err(CommandError::new(ErrorCode::InvalidArgument, "That address is not opened."));
+        };
+        // A test copy brings nothing to the screen of the person who works beside it.
+        Ok(crate::is_test_window() || crate::links::open(&url))
+    }
+    answer_quit(state, answer: QuitAnswer) -> () {
+        state.quit().answer(answer);
+        Ok(())
     }
     window_settings(state) -> WindowSettings {
         Ok(WindowSettings { keeps_running: state.keeps_running() })
