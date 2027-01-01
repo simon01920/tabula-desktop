@@ -11,11 +11,15 @@ import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
 import type { NoteSession, SaveState, Stop } from "./session.ts";
 import type { NoteStore, Page, RecoveredText } from "./store.ts";
+import { withColumns } from "./table/columns.ts";
+import type { Axis, Lines } from "./table/grid.ts";
 
 export type Box = { left: number; right: number; top: number; bottom: number };
 /** A small form or menu beside its place in the text. */
 export type Ask =
   | { kind: "block"; pos: number; box: Box }
+  /** `lines`: the rows or columns that the grip was for. `cells`: those that are selected. */
+  | { kind: "table"; axis: Axis | "cells"; lines: Lines; box: Box }
   | { kind: "link"; href: string; box: Box }
   /** `at`: the formula to change; without it a new one. */
   | { kind: "formula"; latex: string; inline: boolean; at?: number; box: Box }
@@ -309,7 +313,7 @@ export class Note {
 function table({ schema }: Editor): Node {
   const { table, tableRow, tableCell, tableHeader, paragraph } = schema.nodes;
   const row = (type: typeof tableCell) => tableRow.create(null, Array.from({ length: 3 }, () => type.create(null, paragraph.create())));
-  return table.create(null, [row(tableHeader), row(tableCell), row(tableCell)]);
+  return withColumns(table.create(null, [row(tableHeader), row(tableCell), row(tableCell)]));
 }
 /** A new one starts open: what it holds comes next. Open or closed is not in the document. */
 function openToggle({ view, state }: Editor) {

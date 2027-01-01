@@ -77,8 +77,8 @@ The source opens through the page that owns the attachment. A number the file do
 | `pageBreak` | topBlock | - | +B | 1 | M1 |
 | `table` | block | `tableRow+` | +B | 1 | M1 |
 | `tableRow` | - | `(tableCell \| tableHeader)*` | +B | 1 | M1 |
-| `tableHeader` | - | `cell*` | +B `colspan:int?` `rowspan:int?` `colwidth:ints?` `align:name?` `background:name?` | 1 | M1 |
-| `tableCell` | - | `cell*` | +B `colspan:int?` `rowspan:int?` `colwidth:ints?` `align:name?` `background:name?` | 1 | M1 |
+| `tableHeader` | - | `cell*` | +B `colspan:int?` `rowspan:int?` `colwidth:ints?` `align:name?` `background:name?` `column:uuid?` | 1 | M1 |
+| `tableCell` | - | `cell*` | +B `colspan:int?` `rowspan:int?` `colwidth:ints?` `align:name?` `background:name?` `column:uuid?` | 1 | M1 |
 | `cueBlock` | topBlock | `cuePrompt cueNotes` | +B | 1 | M1 |
 | `cuePrompt` | - | `inline*` | +B | 1 | M1 |
 | `cueNotes` | - | `block*` | +B | 1 | M1 |
@@ -110,6 +110,7 @@ The source opens through the page that owns the attachment. A number the file do
 | `height` (embed) | height of the frame in CSS pixels, 160–2,000; absent = 16:9 of the block's width for a video site, else 480 |
 | `title` (embed) | the page's title when the block was made or last refreshed: at most 300 UTF-16 units, cut at a whole character, without control and text-direction characters; absent = none known |
 | `colspan`, `rowspan` | 1–1,000 |
+| `column` (cells) | the name of the cell's column: the same value in every cell of one column of a table, a different one in each column; a merged cell has that of its first column. **Absent = the column is taken from the cell's position.** It names nothing outside its table and is no reference to a block. Approved by the owner 2027-01-01 (below, "Tables") |
 | `background`; `color` of the marks | a palette **name**, never a colour value |
 | `targetBlockId` | the block in the target page to scroll to; missing there = the top of the page |
 | `targetPart` | a page **inside a document**: the name of its part, for example `pdf:<ATTACHMENT>:17` (DATA_MODEL §3.6a). The part need not have content. If the file was replaced since, the named file is opened while it is kept, else the same page number of the present one |
@@ -137,6 +138,17 @@ Two devices can each make a valid change that together break a rule. The editor 
 **The empty paragraph.** Because these elements may now be empty, our own extension puts one empty paragraph into every empty `detailsContent`, `cueNotes`, `tableCell` and `tableHeader` in two cases only: in the same transaction as a structural edit **the student makes** (inserting a table included), and when **the student's own click or key press** puts the caret into one. Never on opening, on a focus change, on a selection set or restored by the program, or on a remote change. It does not change `lastEditedAt`. `homeworkBlock` may stay empty.
 
 **Tables.** The rules allow a table inside a list inside a cell. The editor prevents it when inserting and pasting; readers accept it.
+
+**Why cells name their column** (approved by the owner 2027-01-01). A row is a list of cells. A column added on one device and a row added on the other meet in a row that is one cell short, and position alone cannot say which one is missing. Two devices, tried with the pinned binding in both orders:
+
+| One device | The other | Without `column` | With it |
+|---|---|---|---|
+| inserts a column | inserts a row | the cells of the new row stand one column off | every cell in its column, an empty one in the new place |
+| deletes a column | types in it | the column goes, the text is offered by recovery | the same |
+| merges cells | inserts a row or column through them | the table gets columns nobody made, more with every repair | the merged cell covers what is left |
+| both switch the header row, or merge the same cells | | every cell twice | once |
+
+Rules for writers: a new table gets one new `uuid` per column, or none at all; a copy of a table gets new ones; cells put into a table take those of its columns. A writer that leaves it out is right too: the editor names the columns before the first command that changes rows or columns, by the `blockId` of each column's first cell, so that two devices choose the same name. `blockId` of a cell is never touched by this.
 
 ### 2.2 The embed block
 
@@ -197,6 +209,7 @@ Needed wherever content is copied under new IDs (block copy, notebook import "Ad
 | Attribute | Names | On copy inside the workspace | On "Add as a copy" |
 |---|---|---|---|
 | `blockId` | the block | new | new |
+| `column` | a column of its own table | new, one for each column; cells pasted into a table take the names there | new, or unchanged: nothing outside the table names it |
 | `taskId`, `examId`, `cardId`, `quizId`, `lessonId` | planner or study record | same (a second view) | rewritten; no counterpart in the file = kept, shows the placeholder |
 | `pageId`, `targetBlockId` | page, block | same | rewritten |
 | `targetPart` | the first-original attachment ID or UUID inside the part name | same | rewritten |
@@ -236,6 +249,8 @@ The other blocks of later features hold only the ID of a record and are copied b
 
 **The one amendment before the first release, 2026-12-31.** After the freeze of the same day three things were added together and the number stayed 1: the node `embedBlock`, the attribute `caption` of `image`, and the attribute `width` of `fileAttachment`. (The same amendment covers two fields of the attachment **record**, `pixelWidth` and `pixelHeight`, DATA_MODEL §3.6; they are deliberately not attributes of a block and do not count for this number.) By the rule above it should have become 2. The lead decided otherwise, on the owner's request of 2026-12-31 ([DECISIONS.md](../DECISIONS.md), "pictures, files and embeds in the page"), because the reason for the rule is missing: no build with an editor has been given to anyone, so no note exists that an older build could damage. This is the only such exception. Notes written by development builds are not student data. From the first build that leaves the project, the rule has no exception.
 
+**Part of the same amendment, approved by the owner 2027-01-01.** The attribute `column` of `tableCell` and `tableHeader` (§2). The number stays 1 for the same reason. Notes without it stay valid.
+
 ## 6. The fixture with every block
 
 `every-block`, synthetic content, made by the real editor. It is the M1 acceptance of [PLAN.md](../PLAN.md) §5 and stays for every later build.
@@ -243,7 +258,7 @@ The other blocks of later features hold only the ID of a record and are copied b
 | Part | Content |
 |---|---|
 | Nodes | every row of §2 at least once; a toggle, a cue, a table cell, a mind map and a homework block with **no** content; a mind map with two lists; nested: list in list, table with merged cells inside a toggle, list with a formula in a cell, notes under a homework title |
-| Attributes | every attribute set once; every one with `?` absent once; `aiMade` with `sourceBlockIds` (64 entries), with `sourceSegments` (8 files, 64 ranges) and with both; `targetPart` with a point and with an area; one unknown value of each open list; three `embedBlock`s: every attribute set (`view` `frame`, `height` 160, a `title` of 300 units), `url` alone, and `view` unknown with `height` 2,000; an `image` with a `caption` of 500 units and one without; a `fileAttachment` of a video with `width` 10, one of a PDF with `width` 100 (ignored, kept) and one without |
+| Attributes | every attribute set once; every one with `?` absent once; `aiMade` with `sourceBlockIds` (64 entries), with `sourceSegments` (8 files, 64 ranges) and with both; `targetPart` with a point and with an area; one unknown value of each open list; three `embedBlock`s: every attribute set (`view` `frame`, `height` 160, a `title` of 300 units), `url` alone, and `view` unknown with `height` 2,000; an `image` with a `caption` of 500 units and one without; cells with `column` and cells without in one table; a `fileAttachment` of a video with `width` 10, one of a PDF with `width` 100 (ignored, kept) and one without |
 | Marks | every mark, all of them on one run of text, `code` with `bold` |
 | References | one ID with a record and one without for each ID attribute |
 
@@ -273,6 +288,7 @@ The other blocks of later features hold only the ID of a record and are copied b
 | the test that compares the three | nothing: it reads the tables |
 | editor fixture `every-block` | the embeds, pictures and files of the table above; every reader of the fixture (Rust check, reopen, export, "Add as a copy") runs over it |
 | Rust fixture `editor-schema.yjs` | made again once its generator uses the editor's real schema; until then a hand-made operation with an `embedBlock` in the Rust tests: accepted; with a fifth attribute: refused; with a `url` of 4,097 units: refused; an `image` with `caption` and a `fileAttachment` with `width`: accepted |
+| `column` of table cells (approved 2027-01-01) | `check.rs`: `"column"` in the lists of `tableHeader` and `tableCell`. Tiptap: default `null`, not rendered to HTML, no parse rule, taken out of copied content like `blockId`. Markdown import, templates and AI-made tables may leave it out. `recovery.rs`, `plain_text`: nothing |
 | attachment record, not a block: `crates/tabula-store`, table `attachments` | `pixelWidth`, `pixelHeight` = columns `pixel_width`, `pixel_height` (DATA_MODEL §3.6): read when the file is added, carried over by copy records, compared by backup and migration, given to the editor with name, size and kind. Nothing to do in `check.rs` or the Tiptap schema |
 | words | name of the block, its commands and the lines of EDITOR §2.4; "Add a caption" and the width commands for a video; in all languages |
 

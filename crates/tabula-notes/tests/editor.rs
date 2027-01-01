@@ -3,7 +3,7 @@
 //! `apps/desktop/tests/interop.test.ts`; here the real check has to take them and read the same content.
 
 use serde_json::Value;
-use tabula_notes::{Note, is_update};
+use tabula_notes::{Note, is_update, lost_content};
 
 #[test]
 fn what_the_editor_writes_is_accepted_and_read_as_it_shows_it() {
@@ -31,6 +31,46 @@ fn what_the_editor_writes_is_accepted_and_read_as_it_shows_it() {
         count += 1;
     }
     assert!(count >= 6, "{count} fixtures");
+}
+
+/// Two devices that changed one table apart (`apps/desktop/tests/tables.test.ts`): each side, the merge that both stored, and what one
+/// typed into cells that the other took away. Nobody deleted that on purpose, so it has to be offered back.
+#[test]
+fn tables_changed_on_two_devices_are_accepted_and_what_was_typed_is_offered_back() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/notes/tables/pairs.json"
+    );
+    let cases: Value =
+        serde_json::from_str(&std::fs::read_to_string(path).expect("fixture")).expect("JSON");
+    let mut count = 0;
+    for case in cases.as_array().expect("cases") {
+        let name = &case["name"];
+        let load = |key: &str| {
+            let updates = case[key].as_array().expect("updates").iter();
+            let updates: Vec<Vec<u8>> = updates
+                .map(|update| decode(update.as_str().expect("base64")))
+                .collect();
+            assert!(updates.iter().all(|bytes| is_update(bytes)), "{name}");
+            Note::load(updates.iter().map(Vec::as_slice))
+                .unwrap_or_else(|error| panic!("{name}: {error}"))
+        };
+        let after = load("updates");
+        assert!(
+            after.content().expect("content") == case["content"],
+            "{name}: read differently"
+        );
+        let lost = lost_content(&load("a"), &load("b"), &after).expect("lost");
+        for mark in case["lost"].as_array().expect("lost") {
+            let mark = mark.as_str().expect("text");
+            assert!(
+                lost.iter().any(|item| item.text.contains(mark)),
+                "{name}: {mark} is not offered: {lost:?}"
+            );
+            count += 1;
+        }
+    }
+    assert!(count >= 6, "{count} lost texts");
 }
 
 /// Base64 as the editor writes it; the crate itself needs none.

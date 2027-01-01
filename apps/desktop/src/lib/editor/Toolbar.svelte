@@ -11,6 +11,7 @@
   import { items, whyNotHere, type Item } from "./insert.ts";
   import type { Note } from "./note.svelte.ts";
   import { KEYS } from "./shortcuts.ts";
+  import { placeOf } from "./table/grid.ts";
 
   /** DESIGN_SYSTEM §8.13. When it is narrow, Insert and then Lists go into "More"; nothing scrolls sideways. */
   let { note, locked }: { note: Note; /** Text key: why nothing can be changed. */ locked?: string } = $props();
@@ -42,6 +43,13 @@
     if (editor.state.selection.empty) run(editor, (chain) => (color ? chain.setMark(which, { color }) : chain.unsetMark(which)));
     else apply(editor, paint(which, color));
   }
+
+  /** In a table the table button opens the menu of the cells: there are merging, splitting, rows, columns and colours. */
+  const inTable = $derived(!locked && (note.read(({ state }) => !!placeOf(state)) ?? false));
+  const cells = (event: MouseEvent) => {
+    const { left, right, top, bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    note.ask = { kind: "table", axis: "cells", lines: { from: 0, to: 0 }, box: { left, right, top, bottom } };
+  };
 
   /** One tab stop; the arrows move inside, Escape goes back to the text. */
   function onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -105,7 +113,8 @@
     {/if}
     {#if room.insert}
       <hr />
-      {@render tool("timetable", "editor.kind.table", () => note.insert(items.table), { reason: whyItem(items.table) })}
+      {#if inTable}<Button kind="icon" icon="timetable" label={t("editor.table.menu")} lang={langOf("editor.table.menu")} aria-haspopup="menu" aria-pressed={true} onclick={cells} />
+      {:else}{@render tool("timetable", "editor.kind.table", () => note.insert(items.table), { reason: whyItem(items.table) })}{/if}
       {@render tool("formula", "editor.kind.formula", () => note.insert(items.formula), { reason: whyItem(items.formula) })}
       {@render tool("link", "editor.link", note.link, { on: isOn("link"), reason: why("marks"), keys: KEYS.link })}
     {/if}

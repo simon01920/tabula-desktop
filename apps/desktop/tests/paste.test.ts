@@ -155,7 +155,7 @@ test("a copy tells other apps no ID, and pastes back whole with new block IDs", 
   editor.commands.setTextSelection(editor.state.doc.content.size - 1);
   editor.view.pasteHTML(html);
   editor.state.doc.check();
-  const bare = (nodes: Json[]) => JSON.stringify(nodes).replace(/"blockId":"[^"]+"/g, '"blockId":""');
+  const bare = (nodes: Json[]) => JSON.stringify(nodes).replace(/"blockId":"[^"]+"/g, '"blockId":""').replace(/"column":("[^"]+"|null)/g, '"column":""');
   const json = editor.getJSON().content as Json[];
   assert.equal(bare(json.slice(pick.length, pick.length * 2)), bare(json.slice(0, pick.length)));
   const ids = JSON.stringify(json).match(/"blockId":"[^"]+"/g)!;

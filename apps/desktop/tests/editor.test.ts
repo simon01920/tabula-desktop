@@ -236,6 +236,45 @@ test("a shortcut is taken back with the characters that made it", async () => {
   editor.destroy();
 });
 
+test("Tab never leaves the text while the caret is in it: code, lines, lists", async () => {
+  const code: Json = { type: "codeBlock", attrs: { language: "xml" }, content: [{ type: "text", text: "<ul>\n<li>\n\n</ul>" }] };
+  const { editor } = await open(doc(p("one"), p("two"), code, list("bulletList", "listItem", "first")));
+  const code$ = () => editor.state.doc.child(2).textContent;
+  const at = editor.state.doc.child(0).nodeSize + editor.state.doc.child(1).nodeSize + 1;
+  editor.commands.setTextSelection(at + 5);
+  assert.ok(press(editor, "Tab"));
+  assert.equal(code$(), "<ul>\n  <li>\n\n</ul>", "at the caret");
+  assert.ok(press(editor, "Tab", { shiftKey: true }));
+  assert.ok(press(editor, "Tab", { shiftKey: true }), "nothing to take away, and still not out of the block");
+  assert.equal(code$(), "<ul>\n<li>\n\n</ul>");
+  editor.commands.setTextSelection({ from: at + 2, to: at + 10 });
+  press(editor, "Tab");
+  assert.equal(code$(), "  <ul>\n  <li>\n\n</ul>", "the lines that are selected");
+  assert.ok(!editor.state.selection.empty, "they stay selected");
+  press(editor, "Tab", { shiftKey: true });
+  editor.commands.undo();
+  editor.commands.undo();
+  assert.equal(code$(), "<ul>\n<li>\n\n</ul>");
+  caret(editor, "one");
+  assert.ok(press(editor, "Tab"));
+  assert.equal(texts(editor)[0], "one\t");
+  assert.ok(press(editor, "Tab", { shiftKey: true }));
+  assert.ok(press(editor, "Tab", { shiftKey: true }));
+  assert.equal(texts(editor)[0], "one");
+  select(editor, "one", "two");
+  press(editor, "Tab");
+  assert.deepEqual(texts(editor).slice(0, 2), ["\tone", "\ttwo"], "every selected line");
+  press(editor, "Tab", { shiftKey: true });
+  assert.deepEqual(texts(editor).slice(0, 2), ["one", "two"]);
+  caret(editor, "first");
+  const before = JSON.stringify(editor.getJSON());
+  assert.ok(press(editor, "Tab"), "the first item has nothing to go under, and the focus stays");
+  assert.equal(JSON.stringify(editor.getJSON()), before);
+  press(editor, "Escape");
+  assert.equal(press(editor, "Tab"), false, "the way out for the keyboard");
+  editor.destroy();
+});
+
 test("lists nest with Tab and Shift+Tab; Escape, then Tab leaves the editor", async () => {
   const { editor } = await open(doc(list("bulletList", "listItem", "a", "b")));
   caret(editor, "b");
@@ -809,8 +848,8 @@ test("lists behave as Tiptap's own rule makes them: Backspace, Delete, Enter, Ta
     }
   }
   assert.ok(compared > 300, String(compared));
-  // Theirs is left to the browser there; ours takes the item out whole.
-  assert.deepEqual([...new Map(different.map((item) => [item[0], item])).values()].map(([name, ours]) => [name, ours.startsWith('[{"paragraph":["before"]},{"paragraph":["a"]},{"')]), ["bulletList", "taskList"].map((list) => [`Delete, end of "before", 2 in ${list}`, true]));
+  // Delete: theirs is left to the browser there; ours takes the item out whole. Tab in the line above the list is a tab in our text.
+  assert.deepEqual([...new Map(different.filter(([name]) => !name.startsWith('Tab, end of "before"')).map((item) => [item[0], item])).values()].map(([name, ours]) => [name, ours.startsWith('[{"paragraph":["before"]},{"paragraph":["a"]},{"')]), ["bulletList", "taskList"].map((list) => [`Delete, end of "before", 2 in ${list}`, true]));
 });
 
 test("an item may begin with any block, and two devices never lose the list below it", async () => {

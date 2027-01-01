@@ -6,13 +6,13 @@
 
   /**
    * `checked` makes it one of a group; it is then marked with a tick, not with colour alone. `keys`: its shortcut, as text.
-   * `opens`: whether the submenu that it leads to is open. `reason`: why it does nothing now; it stays reachable.
+   * `switched`: a switch of its own, on or off. `opens`: whether the submenu that it leads to is open. `reason`: why it does nothing now; it stays reachable.
    */
-  let { icon, checked, lang, keys, opens, danger = false, reason, onpick, children }: { icon?: IconName; checked?: boolean; lang?: string; keys?: string; opens?: boolean; danger?: boolean; reason?: string; onpick: () => void; children: Snippet } = $props();
+  let { icon, checked, switched, lang, keys, opens, danger = false, reason, onpick, children }: { icon?: IconName; checked?: boolean; switched?: boolean; lang?: string; keys?: string; opens?: boolean; danger?: boolean; reason?: string; onpick: () => void; children: Snippet } = $props();
 </script>
 
-<button type="button" role={checked === undefined ? "menuitem" : "menuitemradio"} aria-checked={checked} aria-haspopup={opens === undefined ? undefined : "menu"} aria-expanded={opens} tabindex="-1" {lang} class={{ danger }} {...because(reason)} onclick={reason ? undefined : onpick}>
-  {#if icon}<Icon name={icon} />{/if}<span class="grow">{@render children()}</span>{#if keys}<kbd aria-hidden="true">{keys}</kbd>{/if}{#if checked}<Icon name="check" />{/if}{#if opens !== undefined}<Icon name="forward" />{/if}
+<button type="button" role={switched !== undefined ? "menuitemcheckbox" : checked === undefined ? "menuitem" : "menuitemradio"} aria-checked={switched ?? checked} aria-haspopup={opens === undefined ? undefined : "menu"} aria-expanded={opens} tabindex="-1" {lang} class={{ danger }} {...because(reason)} onclick={reason ? undefined : onpick}>
+  {#if icon}<Icon name={icon} />{/if}<span class="grow">{@render children()}</span>{#if keys}<kbd aria-hidden="true">{keys}</kbd>{/if}{#if checked}<Icon name="check" />{/if}{#if switched !== undefined}<span class={["switch", { on: switched }]}></span>{/if}{#if opens !== undefined}<Icon name="forward" />{/if}
 </button>
 
 <style>
@@ -25,4 +25,9 @@
   @media (forced-colors: active) { button[aria-disabled="true"] { color: GrayText; } }
   .danger, .danger :global(svg) { color: var(--red); }
   kbd { font: inherit; font-size: 12px; color: var(--pencil); white-space: nowrap; }
+  .switch { flex: none; width: 28px; height: 17px; border-radius: 9px; background: var(--edge); position: relative; }
+  .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+  .switch.on { background: var(--btn); }
+  .switch.on::after { left: 13px; }
+  @media (forced-colors: active) { .switch { border: 1px solid; } .switch::after { background: ButtonText; } .switch.on { background: Highlight; } }
 </style>

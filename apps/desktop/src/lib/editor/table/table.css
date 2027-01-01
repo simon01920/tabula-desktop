@@ -1,0 +1,29 @@
+/* What the tools of a table need beside its look in editor.css. */
+.note-text table[data-set] { table-layout: fixed; }
+/* A colour lies under the selection, so that it can be seen while it is chosen. */
+.note-text :is(th, td)[data-color] { background-color: color-mix(in srgb, var(--c, transparent) 20%, transparent); }
+.note-text :is(th, td) :is(mark:not([data-color]), .card) { --c: initial; }
+/* One outline around all selected cells, drawn by those at its edge, over the lines between them. */
+.note-text.ProseMirror-hideselection ::selection { background: transparent; }
+.note-text .selectedCell { background-image: linear-gradient(var(--ink-soft), var(--ink-soft)); }
+.note-text .selectedCell::after { content: ""; position: absolute; inset: 0; inset-inline-end: -1px; inset-block-end: -1px; border: 0 solid var(--ink); pointer-events: none; z-index: 1; }
+.note-text .selectedCell:last-child::after { inset-inline-end: 0; }
+.note-text tr:last-child > .selectedCell::after { inset-block-end: 0; }
+.note-text .selectedCell.at-top::after { border-block-start-width: 2px; }
+.note-text .selectedCell.at-bottom::after { border-block-end-width: 2px; }
+.note-text .selectedCell.at-start::after { border-inline-start-width: 2px; }
+.note-text .selectedCell.at-end::after { border-inline-end-width: 2px; }
+/* Most of the cells are out of sight: nothing in a large table may cost by all of them. Its columns do not follow what is in them, or every
+   letter would measure all of it. */
+.note-text table[data-large] { table-layout: fixed; }
+.note-text table[data-large] :is(th, td) { contain: layout paint style; }
+.note-text table[data-rows] > colgroup { display: none; }
+.note-text table[data-rows], .note-text table[data-rows] > tbody { display: block; }
+.note-text table[data-rows] > tbody > tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(60px, 1fr); content-visibility: auto; contain-intrinsic-size: auto 39px; }
+/* As cells of a grid they would be exactly that high, and cut off what needs more. */
+.note-text table[data-rows] :is(th, td) { height: auto; min-height: 38px; }
+/* Set widths. Only the rows take them over: inherited, each change would mean new styles for every cell. */
+@property --columns { syntax: "*"; inherits: false; }
+.note-text table[data-rows][data-widths] > tbody, .note-text table[data-rows][data-widths] > tbody > tr { --columns: inherit; }
+.note-text table[data-rows][data-widths] > tbody > tr { grid-template-columns: var(--columns); }
+@media (forced-colors: active) { .note-text .selectedCell { outline: 2px solid Highlight; outline-offset: -2px; } }

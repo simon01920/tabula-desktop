@@ -213,6 +213,14 @@ fn values() -> Vec<Case> {
             "a list in another attribute",
             set("tableCell", "align", list(2, &[125, 1])),
         ),
+        (
+            "a column on a row",
+            set("tableRow", "column", text_value(36)),
+        ),
+        (
+            "several columns",
+            set("tableCell", "column", strings(1, ID)),
+        ),
         ("an object", kind(vec![118, 0])),
         ("null", kind(vec![126])),
         ("undefined", kind(vec![127])),
@@ -406,6 +414,9 @@ fn values_at_their_limits_are_accepted() {
         set("image", "alt", vec![125, 12]),
         set("image", "alt", vec![120]),
         set("tableCell", "colwidth", list(1_000, &[125, 1])),
+        // The name of its column (EDITOR_SCHEMA §2).
+        set("tableCell", "column", text_value(36)),
+        set("tableHeader", "column", text_value(36)),
         cut_by("link", &link("href", 4_096), 100, 0x84, &a),
         // Counted as JavaScript counts: 4,096 units, 12,288 bytes.
         cut_by(
