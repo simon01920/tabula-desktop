@@ -113,10 +113,12 @@
 .note-text .picture[data-align="center"] > img { margin-inline: auto; }
 .note-text .picture[data-align="right"] > img { margin-inline-start: auto; }
 .note-text :is(.picture, .file) > .card { margin: 0 !important; }
-.note-text .embed { padding: 0 !important; margin: 4px 0 !important; }
-.note-text .site { width: 100%; text-align: start; cursor: pointer; margin: 0 !important; }
-.note-text .site:hover { box-shadow: 0 0 0 1px var(--line2), var(--lift); }
-.note-text .site .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.note-text .embed { padding: 0 !important; margin: 10px 0 !important; border-radius: 14px; }
+.note-text .embed.ProseMirror-selectednode { outline-offset: 3px; }
+.note-text .embed.ProseMirror-selectednode:has(.entered) { outline: 0; }
+.note-text .checking { display: inline-flex; align-items: center; gap: 7px; margin-inline-start: 12px; font-size: 13px; color: var(--pencil); user-select: none; }
+.note-text .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--sel); border-top-color: var(--btn); flex: none; animation: turn 0.8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
 .note-text .caption { padding: 6px 2px 2px; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
 .note-text .picture[data-align="center"] > .caption { text-align: center; }
 .note-text .picture[data-align="right"] > .caption { text-align: end; }

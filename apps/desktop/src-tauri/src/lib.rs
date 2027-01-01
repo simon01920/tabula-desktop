@@ -1,4 +1,5 @@
 mod commands;
+mod embed;
 mod files;
 mod links;
 mod quit;
@@ -13,7 +14,7 @@ use std::thread;
 use std::time::Duration;
 
 use state::{AppState, Dev, WindowAt};
-use tauri::webview::{Color, PageLoadEvent};
+use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
 use tauri::{
     App, AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, RunEvent, Theme,
     WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
@@ -21,6 +22,12 @@ use tauri::{
 use updates::site;
 
 const MAIN: &str = "main";
+
+/// For WebView2. The first part is what wry gives it when nothing else is said; its second, sound without a press, is left out, because it
+/// would hold for the websites in a note too. The addresses of Tauri and of our files are kept before a name is ever looked up. Should
+/// WebView2 miss one (`lib/channel.ts`), it must not lead to a program on port 80 of this computer: a command carries the invoke key.
+const BROWSER: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+    --host-resolver-rules=\"MAP *.localhost ~NOTFOUND\"";
 
 /// What the updates may do to window and tray.
 const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
@@ -38,7 +45,7 @@ const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
     },
 };
 
-fn context() -> tauri::Context {
+fn context<R: tauri::Runtime>() -> tauri::Context<R> {
     tauri::generate_context!()
 }
 
@@ -108,8 +115,23 @@ pub fn run() {
                 APPEARED.store(true, Ordering::Relaxed);
                 app.state::<AppState>().set_hidden(true);
             }
+            let asked = app.handle().clone();
             let mut window = WebviewWindowBuilder::from_config(app, &config)?
                 .visible(false)
+                .additional_browser_args(BROWSER)
+                .on_navigation(|url| embed::may_go(url, cfg!(target_os = "macos"), tauri::is_dev()))
+                // Nothing ever opens here. What a framed page asks for, the app's page decides (EDITOR §2.4).
+                .on_new_window(move |url, _| {
+                    if let (Some(script), Some(window)) =
+                        (embed::wanted(&url), asked.get_webview_window(MAIN))
+                    {
+                        // From another thread it waits its turn behind this handler, and so behind the answer. Until WebView2
+                        // has that, it does not keep the page's commands for Tauri: they would go to port 80 of this computer,
+                        // with the invoke key.
+                        thread::spawn(move || window.eval(script));
+                    }
+                    NewWindowResponse::Deny
+                })
                 .on_page_load(move |window, load| {
                     if load.event() == PageLoadEvent::Finished {
                         site::break_at(site::Point::Interface, &directory, &version);

@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use crate::embed::EmbedAnswer;
 use crate::quit::QuitAnswer;
 use crate::reminders::ReminderStatus;
 use crate::state::{AppState, Step};
@@ -86,14 +87,14 @@ macro_rules! commands {
     ($($name:ident($state:ident $(, $arg:ident: $type:ty)*) -> $out:ty $body:block)*) => {
         $(
             #[allow(clippy::too_many_arguments, reason = "each is a named field of the call")]
-            #[tauri::command(async)]
-            fn $name(state: State<'_, AppState> $(, $arg: $type)*) -> Result<$out, CommandError> {
+            #[tauri::command]
+            async fn $name(state: State<'_, AppState> $(, $arg: $type)*) -> Result<$out, CommandError> {
                 let $state: &AppState = &state;
                 $body
             }
         )*
 
-        pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
+        pub fn handler<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
             tauri::generate_handler![$($name),*]
         }
 
@@ -163,6 +164,12 @@ commands! {
         };
         // A test copy brings nothing to the screen of the person who works beside it.
         Ok(crate::is_test_window() || crate::links::open(&url))
+    }
+    embed_check(_state, address: String) -> EmbedAnswer {
+        match crate::links::checked(&address) {
+            Some(url) if url.scheme() == "https" => Ok(crate::embed::check(url).await),
+            _ => Err(CommandError::new(ErrorCode::InvalidArgument, "That address is not embedded.")),
+        }
     }
     answer_quit(state, answer: QuitAnswer) -> () {
         state.quit().answer(answer);

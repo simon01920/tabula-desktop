@@ -8,6 +8,7 @@ import type { WeekView } from "../src/lib/bindings/WeekView.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { errorKey, firstWeekday, languages, pickLocale, texts, translate, type Locale } from "../src/lib/i18n/core.ts";
+import { steady } from "../src/lib/channel.ts";
 import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
 import { change, Entrance, mayCopy, MOST_COPIED } from "../src/lib/shell/entrance.ts";
@@ -160,7 +161,24 @@ test("one switch for less motion: only the launch script and motion.svelte.ts as
   // Svelte's own answer counts too, and by any other way to a media query.
   assert.deepEqual(having(/prefers-reduced-motion|prefersReducedMotion|\bMediaQuery\b/), ["src/lib/shell/motion.svelte.ts", "static/launch.js"]);
   // Motion from a script, which the rule in launch.css cannot stop: only where motionNow() is asked.
-  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/shell/Frame.svelte"]);
+  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/editor/blocks/embed/Embed.svelte", "src/lib/shell/Frame.svelte"]);
+});
+
+test("a command that did not get to Rust is sent again; nothing else is, and a real failure stays one", async () => {
+  const sent: string[] = [];
+  const failing = (times: number) => steady((async (input: string) => {
+    sent.push(input);
+    if (sent.length <= times) throw new TypeError("Failed to fetch");
+    return "answer";
+  }) as unknown as typeof fetch);
+  assert.equal(await failing(2)("http://ipc.localhost/today"), "answer");
+  assert.equal(sent.splice(0).length, 3);
+  await assert.rejects(failing(9)("http://ipc.localhost/today"), TypeError);
+  assert.equal(sent.splice(0).length, 4);
+  for (const other of ["https://ipc.localhost/x", "http://ipc.localhost.example/", "/_app/version.json"]) {
+    await assert.rejects(failing(9)(other), TypeError);
+    assert.equal(sent.splice(0).length, 1, other);
+  }
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {

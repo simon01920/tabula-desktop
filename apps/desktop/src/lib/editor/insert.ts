@@ -14,7 +14,7 @@ export type Item = {
   /** Puts in this node. */
   node?: { type: string; attrs?: Attrs };
   /** Opens a form or a file dialog first. */
-  asks?: "homework" | "formula" | "image" | "file";
+  asks?: "homework" | "formula" | "image" | "file" | "embed";
   /** Text key: why it does nothing yet, everywhere. */
   reason?: string;
 };
@@ -40,6 +40,7 @@ export const items = {
   formula: item({ id: "formula", icon: "formula", commands: ["math", "chem", "formula"], asks: "formula" }),
   image: item({ id: "image", icon: "image", commands: ["image"], asks: "image" }),
   file: item({ id: "file", icon: "file", commands: ["file"], asks: "file" }),
+  embed: item({ id: "embed", icon: "globe", commands: ["embed", "website", "video"], asks: "embed" }),
   divider: item({ id: "divider", icon: "minimise", commands: ["divider"], node: { type: "horizontalRule" } }),
 };
 
@@ -47,12 +48,12 @@ export const items = {
 export const slashGroups: { key: string; items: Item[] }[] = [
   { key: "editor.group.school", items: [items.homework, items.exam] },
   { key: "editor.group.blocks", items: [items.table, items.heading1, items.heading2, items.heading3, items.bullets, items.numbers, items.checklist, items.toggle, items.callout, items.quote, items.text] },
-  { key: "editor.group.media", items: [items.formula, items.code, items.image, items.file, items.divider] },
+  { key: "editor.group.media", items: [items.formula, items.code, items.image, items.file, items.embed, items.divider] },
 ];
 export const panelGroups: { key?: string; items: Item[] }[] = [
   { items: [items.homework, items.exam, items.flashcards] },
   { key: "editor.group.text", items: [items.text, items.heading1, items.checklist, items.toggle, items.callout] },
-  { key: "editor.group.media", items: [items.table, items.image, items.file, items.formula, items.code, items.divider] },
+  { key: "editor.group.media", items: [items.table, items.image, items.file, items.embed, items.formula, items.code, items.divider] },
 ];
 
 const bare = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

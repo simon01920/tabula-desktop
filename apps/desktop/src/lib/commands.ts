@@ -1,6 +1,7 @@
 // The only place the interface calls into Rust. One function per command: first those that only read, then those that change the planner.
 // A rejected call carries a CommandError; only an argument of the wrong type is refused by Tauri with a plain text.
 import { invoke } from "@tauri-apps/api/core";
+import { steady } from "./channel";
 import { read } from "./kept";
 import type { AbsenceAnswer } from "./bindings/AbsenceAnswer";
 import type { AppInfo } from "./bindings/AppInfo";
@@ -12,6 +13,8 @@ import type { SearchAnswer } from "./bindings/SearchAnswer";
 import type { TaskList } from "./bindings/TaskList";
 import type { Today } from "./bindings/Today";
 import type { WeekAnswer } from "./bindings/WeekAnswer";
+
+window.fetch = steady(window.fetch.bind(window));
 
 /** For what the views show: the last answer is kept (kept.ts). */
 const ask = <T>(command: string, args?: Record<string, unknown>) => read(command + JSON.stringify(args ?? {}), () => invoke<T>(command, args));
@@ -180,8 +183,11 @@ export const onUpdatePrepare = (hear: (question: UpdatePrepare) => void) =>
 // Only does something while the data could not be opened. Rejects with the reason when it still cannot.
 export const reopenStore = () => invoke<null>("reopen_store");
 
+import type { EmbedAnswer } from "./bindings/EmbedAnswer";
 import type { WindowSettings } from "./bindings/WindowSettings";
 // "When I close the window"; the settings screen for it is not built yet.
+/** Asks the site, once. Only when the student makes, retries or refreshes an embed (EDITOR §2.4). */
+export const embedCheck = (address: string) => invoke<EmbedAnswer>("embed_check", { address });
 // `https:` and `mailto:` only. False: the system did not take it.
 export const openLink = (address: string) => invoke<boolean>("open_link", { address });
 import type { QuitAnswer } from "./bindings/QuitAnswer";

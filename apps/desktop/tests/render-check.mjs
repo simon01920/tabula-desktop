@@ -1,16 +1,23 @@
 // Drives the real debug app (embedded frontend, release CSP) through the WebView2 debug protocol: renders every view
 // at the five scripted instants, fails on script or CSP errors, and saves screenshots to .work/shell-shots/check.
-// Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs
+// Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs [embeds|empty|recovery]
+// No website is ever asked: every name leads to the one on this computer (hostile-site.mjs), or nowhere.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { embeds } from "./embeds-in-app.mjs";
+import { startSite } from "./hostile-site.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
 const port = 9333;
+/** Only the checks of this name. */
+const only = process.argv[2];
+const commands = [...readFileSync(join(root, "apps/desktop/src-tauri/build.rs"), "utf8").matchAll(/^ +"(\w+)",$/gm)].map(([, name]) => name);
+const site = await startSite([...commands, "plugin:event|listen", "plugin:event|emit", "plugin:window|close", "plugin:webview|create_webview_window", "plugin:updater|check"]);
 const { instants } = JSON.parse(readFileSync(join(root, "tests/fixtures/scenarios.json"), "utf8")).today;
 const states = { "before-school": "beforeSchool", "in-lesson": "inLesson", break: "break", "after-school": "afterSchool", holiday: "holiday" };
 /** How far the window or the page scrolls sideways. */
@@ -23,14 +30,15 @@ mkdirSync(shots, { recursive: true });
  * `isAlone`: it needs a start of its own, because it changes the data or loads the page in its own way.
  */
 const checks = new Map();
-function withApp(env, run, isAlone = false) {
+function withApp(env, run, isAlone = false, name = undefined) {
+  if (only && only !== name) return;
   const key = JSON.stringify([env, isAlone && checks.size]);
   checks.set(key, [...(checks.get(key) ?? []), run]);
 }
 /** `early` runs as soon as there is a page, before the launch screen has gone. */
 async function startApp(env, runs, early) {
   await alone();
-  const app = startCopy(join(root, "target/debug/tabula-desktop.exe"), { ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, {
+  const app = startCopy(join(root, "target/debug/tabula-desktop.exe"), { ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${site.rules}` }, {
     stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
     windowsHide: true, // a debug build is a console program
   });
@@ -51,7 +59,7 @@ async function startApp(env, runs, early) {
       const message = JSON.parse(data);
       if (message.id) waiting.get(message.id)(message);
       else if (message.method === "Runtime.exceptionThrown") problems.push(message.params.exceptionDetails.exception?.description);
-      else if (message.method === "Log.entryAdded" && message.params.entry.level === "error") problems.push(message.params.entry.text);
+      else if (message.method === "Log.entryAdded" && message.params.entry.level === "error") problems.push(`${message.params.entry.text} ${message.params.entry.url ?? ""}`);
     };
     const send = (method, params) =>
       new Promise((done, fail) => {
@@ -125,15 +133,21 @@ async function startApp(env, runs, early) {
       await launched();
       await sleep(200);
     };
+    // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
+    // that job) and its "new version?" request when the window regains focus.
+    const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
+    const unknown = () => problems.filter((text) => !known.some((part) => text.includes(part)));
     for (const run of runs) {
       problems.length = 0;
       await start("en");
       await size(1024, 640);
-      await run({ js, size, click, button, more, shot, start, visit, send, sleep, press });
-      // Two refusals by the CSP are SvelteKit, and harmless: the inline style of its screen-reader announcer (app.css does
-      // that job) and its "new version?" request when the window regains focus.
-      const known = ["sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=", "_app/version.json"];
-      assert.deepEqual(problems.filter((text) => !known.some((part) => text.includes(part))), []);
+      try {
+        await run({ js, size, click, button, more, shot, start, visit, send, sleep, press, problems });
+      } catch (error) {
+        console.log(`reported before it failed: ${unknown().join("\n")}`);
+        throw error;
+      }
+      assert.deepEqual(unknown(), []);
       await send("Emulation.setEmulatedMedia", { features: [] });
       await js(`localStorage.clear()`);
     }
@@ -1271,6 +1285,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   const subjectId = (await ask("library")).subjects.find((item) => /slov/i.test(item.subject.name)).subject.id;
   const page = `/page/${await makeNote(js, "Literárne druhy", notes.literature(task), { subjectId, spellLanguage: "sk" })}`;
   const every = await makeNote(js, "Every block", notes.every());
+  await js(`localStorage.setItem("shell.embedsOnClick", "yes")`);
   const empty = await makeNote(js, "");
   const edits = async (id) => (await ask("note_history", { id })).points.reduce((all, point) => all + point.edits, 0);
   const type = async (text) => {
@@ -1299,8 +1314,8 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
   assert.equal(await edits(every), 1, "opening writes nothing");
   assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
-  // Websites are cards: nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
-  await click(".ProseMirror .embed button");
+  // Cards, and a page that waits for "Load": nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
+  await click(".ProseMirror .embed .open");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
   // A note of a newer version, by an answer put in the way of the real one.
   const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "This text is known.", marks: { bold: {} } }] }, { type: "hologram", attrs: {}, content: [{ type: "paragraph", attrs: {}, content: [{ text: "This block is not.", marks: {} }] }] }] } };
@@ -1400,6 +1415,8 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   console.log("ok notes");
 });
 
+withApp(at("in-lesson"), (app) => embeds({ ...app, site, port, shots }), true, "embeds");
+
 withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
   await shot("empty-today");
   for (const path of ["/timetable", "/tasks", "/exams"]) {
@@ -1407,7 +1424,7 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ shot, click }) => {
     await shot(`empty-${path.slice(1)}`);
   }
   console.log("ok empty");
-});
+}, false, "empty");
 
 for (const [key, runs] of checks) await startApp(JSON.parse(key)[0], runs);
 
@@ -1446,7 +1463,7 @@ async function trayAndUndo({ js, click, press, sleep }) {
 }
 
 // The data cannot be opened, and then it can; midnight; into the tray and back; a write that fails.
-{
+if (!only || only === "recovery") {
   const blocked = join(tmpdir(), `tabula-blocked-${process.pid}`);
   const webview = join(tmpdir(), `tabula-recovered-${process.pid}`);
   writeFileSync(blocked, ""); // a file where the folder of the data should be
@@ -1488,3 +1505,4 @@ async function trayAndUndo({ js, click, press, sleep }) {
   rmSync(blocked, { recursive: true, force: true });
   rmSync(webview, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
 }
+site.close();

@@ -2,6 +2,7 @@
   import "katex/dist/katex.min.css";
   import { Extension } from "@tiptap/core";
   import Suggestion, { exitSuggestion } from "@tiptap/suggestion";
+  import { NodeSelection } from "@tiptap/pm/state";
   import { untrack } from "svelte";
   import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
@@ -10,6 +11,10 @@
   import { openAddress } from "./open.ts";
   import { whyNot } from "./actions.ts";
   import BlockMenu from "./BlockMenu.svelte";
+  import { Embeds } from "./blocks/embed/embeds.svelte.ts";
+  import EmbedForm from "./blocks/embed/EmbedForm.svelte";
+  import LinkMenu from "./blocks/embed/LinkMenu.svelte";
+  import { embedView } from "./blocks/embed/view.svelte.ts";
   import { views } from "./cards.ts";
   import "./editor.css";
   import { createEditor } from "./editor.ts";
@@ -23,6 +28,8 @@
 
   /** The text of the note, with its menus. The session is there before the editor: nothing is ever written into an empty document. */
   let { note, session }: { note: Note; session: NoteSession } = $props();
+  // svelte-ignore state_referenced_locally (an editor belongs to one note)
+  note.embeds = new Embeds(note);
   let host = $state<HTMLElement>();
   let handle = $state<Handle>();
   let slash = $state.raw<Slash>();
@@ -69,7 +76,7 @@
       session.doc,
       {
         words: t,
-        views: views(note.store, openAddress),
+        views: { ...views(note.store), embedBlock: embedView(note) },
         open: openAddress,
         onformula: note.formula,
         page: note.page.id,
@@ -80,11 +87,12 @@
         homework: note.homework,
         link: note.link,
         onpaste: note.onpaste,
+        onaddress: note.embeds.offer,
         retask,
       },
       {
         element,
-        extensions: [slashes],
+        extensions: [slashes, note.embeds.extension()],
         // The toolbar floats over the first 50 px: the line with the caret stays below it.
         editorProps: { scrollMargin: ROOM, scrollThreshold: ROOM, attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
         onTransaction: note.touch,
@@ -108,6 +116,11 @@
     event.preventDefault();
     // From the keyboard it is about the caret.
     const at = event.button === 2 ? editor.view.posAtCoords({ left: event.clientX, top: event.clientY }) : null;
+    const { selection } = editor.state;
+    if (event.button !== 2 && selection instanceof NodeSelection && selection.node.type.name === "embedBlock") {
+      const { left, right, top } = (editor.view.nodeDOM(selection.from) as HTMLElement).getBoundingClientRect();
+      return void (note.ask = { kind: "block", pos: selection.from, box: { left, right, top, bottom: top + 32 } });
+    }
     handle?.open(at?.pos ?? editor.state.selection.from);
   }
   /** A link is opened by a command of the app; the web view must not go there itself. */
@@ -124,9 +137,12 @@
   {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} />{/if}
 </div>
 {#if slash && note.editor}<SlashMenu bind:this={menu} {note} {slash} onclose={() => note.editor && exitSuggestion(note.editor.view)} />{/if}
+<div class="hidden" role="status">{note.embeds.told}</div>
 {#if note.ask}
   {#key note.ask}
     {#if note.ask.kind === "block"}<BlockMenu {note} ask={note.ask} />
+    {:else if note.ask.kind === "embed"}<EmbedForm {note} ask={note.ask} />
+    {:else if note.ask.kind === "address"}<LinkMenu {note} ask={note.ask} />
     {:else if note.ask.kind === "homework"}<HomeworkForm {note} ask={note.ask} />
     {:else}<FieldForm {note} ask={note.ask} />{/if}
   {/key}

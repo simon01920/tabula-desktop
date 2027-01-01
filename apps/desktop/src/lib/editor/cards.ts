@@ -4,7 +4,7 @@ import { DOMSerializer, type Node } from "@tiptap/pm/model";
 import { mount, unmount } from "svelte";
 import { langOf, t } from "../i18n/index.svelte";
 import { icons, type IconName } from "../ui/icons";
-import { captionOf, embedOf } from "./embed.ts";
+import { captionOf } from "./embed.ts";
 import HomeworkCard from "./HomeworkCard.svelte";
 import { CHIPS, RESERVED } from "./schema.ts";
 import type { NoteStore } from "./store.ts";
@@ -82,28 +82,7 @@ const callout: NodeViewRenderer = ({ node }) => {
   };
 };
 
-/** The card of a website; one whose address cannot be used shows what is stored. */
-export function embedCard(attrs: Record<string, unknown>, open: (address: string) => void): HTMLElement {
-  const embed = embedOf(attrs);
-  if (!embed) {
-    const address = make("span", "line", String(attrs.url ?? ""));
-    const copy = make("button", "link", words("editor.embed.copy")) as HTMLButtonElement;
-    copy.type = "button";
-    copy.onclick = () => void navigator.clipboard.writeText(address.textContent ?? "").catch(() => {});
-    return make("div", "card", icon("warning"), make("div", "words", words("editor.embed.broken", "name"), address), ...(address.textContent ? [copy] : []));
-  }
-  const { href, host, title, isVideo } = embed;
-  const card = make("button", "card site", icon(isVideo ? "play" : "globe"), make("div", "words", make("span", "name", title), ...(title === host ? [] : [make("span", "line", host)]))) as HTMLButtonElement;
-  card.type = "button";
-  // By keyboard the block is selected, then Enter: Tab goes on through the text.
-  card.tabIndex = -1;
-  card.dataset.tip = href;
-  card.setAttribute("aria-label", `${t(isVideo ? "editor.embed.video" : "editor.block.embedBlock")}: ${title}${title === host ? "" : `, ${host}`}. ${t("editor.embed.open")}`);
-  card.onclick = () => open(href);
-  return card;
-}
-
-export function views(store: NoteStore, open: (address: string) => void): Record<string, NodeViewRenderer> {
+export function views(store: NoteStore): Record<string, NodeViewRenderer> {
   /** Only the ID is in the note. A file that is not here keeps its place, with its name when that is known (H7). */
   const attachment = (isImage: boolean): NodeViewRenderer => ({ node }) => {
     const { attachmentId, alt, width, textAlign } = node.attrs;
@@ -152,10 +131,6 @@ export function views(store: NoteStore, open: (address: string) => void): Record
     homeworkBlock: homework,
     image: attachment(true),
     fileAttachment: attachment(false),
-    embedBlock: ({ node }) => ({
-      ...still(make("div", "embed", embedCard(node.attrs, open)), node),
-      stopEvent: (event) => !/^(dr[ao]|mousedown)/.test(event.type) && !!(event.target as Element).closest?.("button"),
-    }),
     pageBreak: ({ node }) => still(make("div", "page-break", words("editor.block.pageBreak")), node),
     ...Object.fromEntries(RESERVED.map((name) => [name, reserved(name)])),
     ...Object.fromEntries(CHIPS.map((name) => [name, chip(name)])),

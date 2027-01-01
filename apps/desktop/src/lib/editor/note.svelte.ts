@@ -4,6 +4,8 @@ import type { Node } from "@tiptap/pm/model";
 import type { EditAnswer } from "../bindings/EditAnswer";
 import type { TaskInput } from "../bindings/TaskInput";
 import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
+import type { Line } from "./blocks/embed/change.ts";
+import type { Embeds } from "./blocks/embed/embeds.svelte.ts";
 import { endComposition, freeze, history, isOrphan, linkStep, lock, takeOut } from "./editor.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
@@ -14,7 +16,11 @@ import type { NoteStore, Page, RecoveredText } from "./store.ts";
 export type Box = { left: number; right: number; top: number; bottom: number };
 /** A small form or menu beside its place in the text. */
 export type Ask =
-  | { kind: "block"; pos: number; box: Box }
+  /** `isStart`: the menu begins there, as after a right click; else it ends with the place. */
+  | { kind: "block"; pos: number; box: Box; isStart?: boolean }
+  | { kind: "embed"; box: Box }
+  /** An address that was just pasted. */
+  | { kind: "address"; line: Line; box: Box }
   | { kind: "link"; href: string; box: Box }
   /** `at`: the formula to change; without it a new one. */
   | { kind: "formula"; latex: string; inline: boolean; at?: number; box: Box }
@@ -63,6 +69,8 @@ export class Note {
   reason = $state<string>();
   store: NoteStore;
   session?: NoteSession;
+  /** Set by NoteEditor.svelte, for as long as the page is there. */
+  embeds!: Embeds;
   #isDue = false;
   #changes = 0;
   #title?: ReturnType<typeof setTimeout>;
@@ -269,6 +277,7 @@ export class Note {
     if (!editor) return;
     if (item.asks === "homework") return this.homework(isLine);
     if (item.asks === "formula") return void (this.ask = { kind: "formula", latex: "", inline: false, box: this.box() });
+    if (item.asks === "embed") return void (this.ask = { kind: "embed", box: this.box() });
     if (item.asks) return this.pickFile(item.asks === "image");
     if (item.node?.type === "table") return void apply(editor, place(table(editor)));
     if (item.node) return void apply(editor, place(editor.schema.nodes[item.node.type].create(item.node.attrs)));

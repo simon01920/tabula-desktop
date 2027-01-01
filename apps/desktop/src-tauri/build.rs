@@ -81,6 +81,7 @@ fn main() {
             "update_seen",
             "reopen_store",
             "open_link",
+            "embed_check",
             "answer_quit",
             "window_settings",
             "update_window_settings",
