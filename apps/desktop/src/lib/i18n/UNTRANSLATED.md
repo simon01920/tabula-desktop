@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-771 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+793 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 361 texts of the note editor, the pages and media show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 766 show the English text |
+| cs | proposed, awaiting the owner's review; 383 texts of the note editor, the pages, media and Markdown show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 788 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -801,6 +801,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. | Súbor je otvorený v inom programe. Najprv ho tam zavrite. |
 | `media.refused.busy` | A dialog is open already. | Dialógové okno je už otvorené. |
 | `media.refused.notAvailable` | That is not possible here. | Tu to nie je možné. |
+| `formats.export` | Export as Markdown | Exportovať ako Markdown |
+| `formats.import` | Import Markdown file | Importovať súbor Markdown |
+| `formats.saved` | Saved as Markdown. | Uložené ako Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. | Uložené. Markdown nezachoval: %@. |
+| `formats.lost.look` | colours and layout | farby a rozloženie |
+| `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
+| `formats.lost.blocks` | special blocks | špeciálne bloky |
+| `formats.lost.files` | files that are not on this computer | súbory, ktoré nie sú v tomto počítači |
+| `formats.export.failed` | The note could not be exported. | Poznámku sa nepodarilo exportovať. |
+| `formats.refused.large` | This file is too large for one note. | Tento súbor je na jednu poznámku príliš veľký. |
+| `formats.refused.table` | A table in this file has too many cells. | Tabuľka v tomto súbore má príliš veľa buniek. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. | Tento súbor má príliš hlboko vnorené zoznamy alebo citácie. |
+| `formats.refused.binary` | This file is not readable text. | Tento súbor nie je čitateľný text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. | Súbor sa nepodarilo importovať. Nič sa nepridalo. |
+| `formats.due` | (due %@) | (termín %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. | Režim sústredenia. Ukončíte ho klávesom Esc. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables | vzorce, zvýraznenie a obrázky v zložitých tabuľkách |
+| `formats.lost.empty` | empty lines | prázdne riadky |
+| `formats.lost.ai` | which text was made by AI | informáciu, ktorý text vytvorila AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. | Importované. Blok s nastaveniami na začiatku súboru sme vynechali. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. | Tento súbor je príliš zložitý na prečítanie. Nič sa nepridalo. |
+| `formats.reading` | Reading the file… | Číta sa súbor… |
 | `pages.group.notes` | Notes | Poznámky |
 | `pages.group.commands` | Commands | Príkazy |
 | `pages.column.name` | Name | Názov |
@@ -1984,6 +2006,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -2755,6 +2799,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -3526,6 +3592,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -4297,6 +4385,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5068,6 +5178,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5839,6 +5971,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -6610,6 +6764,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -7381,6 +7557,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -8152,6 +8350,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -8923,6 +9143,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -9299,6 +9541,28 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.inUse` | The file is open in another program. Close it there first. |
 | `media.refused.busy` | A dialog is open already. |
 | `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |

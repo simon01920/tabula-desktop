@@ -1307,6 +1307,45 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   // Websites are cards: nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
   await click(".ProseMirror .embed button");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
+  // Focus mode steps the chrome back without moving the text, and Esc leaves it. Then export (a test run has no system dialog, so
+  // it says that it could not) and import, whose file field is answered here instead of by the system.
+  await visit(page);
+  const chord = async (key, modifiers) => {
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code: "Key" + key.toUpperCase(), windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0), modifiers });
+    await sleep(300);
+  };
+  const chrome = () => js(`[getComputedStyle(document.querySelector('[data-region="sidebar"]')).visibility, Math.round(document.querySelector(".paper").getBoundingClientRect().left)]`);
+  const [shown, left] = await chrome();
+  await chord("f", 2 | 8);
+  assert.deepEqual([shown, await chrome()], ["visible", ["hidden", left]]);
+  await shot("note-focus");
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await chrome(), ["visible", left]);
+  // With the caret in the text, where the editor takes every Escape for itself.
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await chord("f", 2 | 8);
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await chrome(), ["visible", left], "Escape leaves from the text");
+  // Started from the panel, the keyboard ends up in the text.
+  await size(1440, 900);
+  await js(`[...document.querySelectorAll("aside [role=tab]")].at(-1).click()`);
+  await sleep(200);
+  await js(`const b = [...document.querySelectorAll("aside button")].find((b) => b.textContent.trim() === "Focus mode"); b.focus(); b.click()`);
+  await sleep(300);
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true);
+  await press("Escape");
+  await sleep(300);
+  await size(1024, 640);
+  await chord("p", 2);
+  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /could not be exported/);
+  await visit(`/subject/${subjectId}`);
+  await js(`HTMLInputElement.prototype.click = function () { const files = new DataTransfer(); files.items.add(new File(["# Imported\\n\\n- [x] done <script>x()</script>"], "Imported tides.md")); this.files = files.files; this.onchange(); }`);
+  await click("main .split .more");
+  await js(`[...document.querySelectorAll("main [role^=menuitem]")].find((b) => b.textContent.trim() === "Import Markdown file").click()`);
+  await sleep(1200);
+  assert.deepEqual(await js(`[document.querySelector("h1 textarea").value, document.querySelector(".ProseMirror h1").textContent, document.querySelectorAll(".ProseMirror li input:checked").length, document.querySelectorAll(".ProseMirror script").length]`), ["Imported tides", "Imported", 1, 0]);
   // A note of a newer version, by an answer put in the way of the real one.
   const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "This text is known.", marks: { bold: {} } }] }, { type: "hologram", attrs: {}, content: [{ type: "paragraph", attrs: {}, content: [{ text: "This block is not.", marks: {} }] }] }] } };
   await answerWith(js, "open_note", { answer: opened });
@@ -1335,6 +1374,22 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Escape");
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
+  // The page's menu and the palette have the note's commands.
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  await press("Escape");
+  await sleep(300);
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(300);
+  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
+  await sleep(500);
+  assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
+  await press("Escape");
+  await sleep(300);
+  assert(!(await js(`document.documentElement.dataset.focus`)), "Escape leaves focus mode");
   // Homework from the whole note selected: the task and its block are there together, and Ctrl+Z takes both.
   const count = async () => [(await ask("tasks")).groups.flatMap((group) => group.tasks).filter((item) => item.title.endsWith("Read page 42")).length, await js(`document.querySelectorAll(".ProseMirror .homework").length`)];
   await js(`${text}.focus()`);

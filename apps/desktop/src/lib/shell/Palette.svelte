@@ -6,6 +6,8 @@
   import type { Segment } from "../bindings/Segment";
   import type { SubjectView } from "../bindings/SubjectView";
   import { pages } from "../commands";
+  import { focusMode, setFocusMode } from "../formats/focus.svelte";
+  import { exportMarkdown } from "../formats/ui.ts";
   import { langOf, t } from "../i18n/index.svelte";
   import Icon from "../ui/Icon.svelte";
   import type { IconName } from "../ui/icons";
@@ -34,10 +36,16 @@
   const isPending = $derived(!!query.trim() && found.of !== query.trim() && !found.error);
   const groups = $derived.by((): { label: string; options: Option[] }[] => {
     const make: Option = { key: "new", icon: "newPage", title: plain(t("nav.newPage")), isCommand: true, run: () => newPage() };
+    const note = focusMode.note;
+    const commands: Option[] = [make];
+    if (note) commands.push(
+      { key: "export", icon: "page", title: plain(t("formats.export")), isCommand: true, run: () => exportMarkdown(note) },
+      { key: "focus", icon: "sidebar", title: plain(t("editor.focus")), isCommand: true, run: () => { setFocusMode(!focusMode.isOn); note.editor?.commands.focus(); } },
+    );
     const asked = query.trim();
     if (!asked) {
       const options = recent.map((page) => ({ key: page.id, icon: "page" as const, title: plain(page.title.trim() || t("editor.untitled")), place: where.of({ kind: "page", id: page.id }), run: () => goto(pageHref(page.id)) }));
-      return [...(options.length ? [{ label: "today.recent", options }] : []), { label: "pages.group.commands", options: [make] }];
+      return [...(options.length ? [{ label: "today.recent", options }] : []), { label: "pages.group.commands", options: commands }];
     }
     const hits = found.of === asked && !found.error ? groupHits(found.hits ?? [], asked) : [];
     const kindsOf = hits.map(({ kind, hits }) => ({
@@ -47,7 +55,7 @@
     }));
     const all: Option = { key: "all", icon: "search", title: plain(t("pages.search.all", asked)), isCommand: true, run: () => goto(resolve(`/search?q=${encodeURIComponent(asked)}`)) };
     // Subjects and commands first, then notes and the rest.
-    return [...kindsOf.filter((group) => group.kind === "subject"), { label: "pages.group.commands", options: [all, make] }, ...kindsOf.filter((group) => group.kind !== "subject")];
+    return [...kindsOf.filter((group) => group.kind === "subject"), { label: "pages.group.commands", options: [all, ...commands] }, ...kindsOf.filter((group) => group.kind !== "subject")];
   });
   const options = $derived(groups.flatMap((group) => group.options));
   /** An exact title, else the first thing found, else the first command. */
