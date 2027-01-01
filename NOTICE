@@ -11,6 +11,10 @@ Brand
 -----
 The Tabula name, logo and app icon are © 2026 Simon Polakovič. All rights reserved. They are not covered by the licence of the source code. You may not use them for a modified version of the app without permission.
 
+The two characters (apps/desktop/static/characters/) were generated with image models through the owner's account on
+2027-01-01, directed and chosen by the owner, and cut and optimised by tools/characters/cut.mjs. The further drawings of their loops were made with an image-editing
+model on 2027-01-01.
+
 Third-party software
 --------------------
 Agent skill text under .claude/skills/ (development aid, not part of the product):
@@ -47,6 +51,13 @@ AFFiNE and BlockSuite (parts of the interface; files listed in docs/PROVENANCE.m
   MPL-2.0. As far as that applies, the files listed in docs/PROVENANCE.md are
   available under the Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/,
   in source form in this repository.
+
+spellbook 0.4.2 (spell-check, in a process of its own)
+  Copyright (c) the spellbook authors
+  https://github.com/helix-editor/spellbook
+  Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/. Used unchanged; the source is at the address above and at
+  https://crates.io/crates/spellbook/0.4.2.
+  Dictionaries are not part of Tabula Desktop. Each pack that can be downloaded carries its own licence and source.
 
 Lucide 1.57.0 (icons in apps/desktop/src/lib/ui/icons.ts)
   Copyright (c) 2026 Lucide Icons and Contributors
@@ -108,6 +119,8 @@ Libraries in the interface (bundled into the app; versions in pnpm-lock.yaml)
     Copyright (c) 2013-2020 Khan Academy and other contributors. https://katex.org
   lowlight 3.3.0 and devlop 1.1.0
     Copyright (c) Titus Wormer <tituswormer@gmail.com>. https://github.com/wooorm/lowlight, https://github.com/wooorm/devlop
+  marked 18.4.5
+    Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/), copyright (c) 2011-2018, Christopher Jeffrey. https://marked.js.org
   linkifyjs 4.4.0
     Copyright (c) 2024 Nick Frasser. https://linkify.js.org
   Floating UI (@floating-ui/core 1.8.1, dom 1.8.1, utils 0.2.13)

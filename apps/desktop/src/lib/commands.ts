@@ -199,6 +199,7 @@ import type { NoteOperationInput } from "./bindings/NoteOperationInput";
 import type { NoteTaskAnswer } from "./bindings/NoteTaskAnswer";
 import type { OpenedNote } from "./bindings/OpenedNote";
 import type { PageAnswer } from "./bindings/PageAnswer";
+import type { PageExcerpts } from "./bindings/PageExcerpts";
 import type { PageInput } from "./bindings/PageInput";
 import type { PageList } from "./bindings/PageList";
 import type { PageScope } from "./bindings/PageScope";
@@ -210,6 +211,8 @@ import type { WriteAnswer } from "./bindings/WriteAnswer";
 
 export const pages = (scope: PageScope) =>
   ask<PageList>("pages", { scope });
+// How each page's text begins; it follows the search index, so it can be a moment old.
+export const pageExcerpts = () => ask<PageExcerpts>("page_excerpts");
 // Also one in "Recently deleted". Read it before `openNote`, which has the content.
 export const page = (id: string) =>
   invoke<SinglePage>("page", { id });
@@ -317,3 +320,37 @@ export const keepNewVersion = (pageId: string, id: string) =>
   invoke<AddFileAnswer>("keep_new_version", { pageId, id });
 export const discardNewVersion = (pageId: string, id: string) =>
   invoke<DiscardAnswer>("discard_new_version", { pageId, id });
+
+import type { PackError } from "./bindings/PackError";
+import type { SpellCheck } from "./bindings/SpellCheck";
+import type { SpellStatus } from "./bindings/SpellStatus";
+import type { Suggestions } from "./bindings/Suggestions";
+
+// Spell-check. `languages`: the note's first and, if it has one, its second. At most 2,000 words at a time, without code, formulas and
+// addresses; the answer names the wrong ones by their place, and as `unchecked` those it did not get to: show no mark there, and ask for them at most once more. Do not wait for it with anything: the first answer of a language comes after
+// its dictionary is loaded. Words of `addDictionaryWord` count from the next call on, in notes with their language; those of `spellIgnore` in all.
+export const spellCheck = (languages: Array<string>, words: Array<string>) =>
+  invoke<SpellCheck>("spell_check", { languages, words });
+// For one marked word, when its menu opens. Can take seconds on a busy computer: show the menu first.
+export const spellSuggest = (languages: Array<string>, word: string) =>
+  invoke<Suggestions>("spell_suggest", { languages, word });
+// Until the app is started again. False: that was no word.
+export const spellIgnore = (word: string) =>
+  invoke<boolean>("spell_ignore", { word });
+// For Settings. Ask again every half second while a pack is `downloading`.
+export const spellStatus = () => invoke<SpellStatus>("spell_status");
+export const spellTurn = (isOn: boolean) =>
+  invoke<SpellStatus>("spell_turn", { isOn });
+// Only after the student's own click, with the size shown.
+export const spellInstall = (language: string) =>
+  invoke<SpellStatus>("spell_install", { language });
+export const spellCancel = (language: string) =>
+  invoke<SpellStatus>("spell_cancel", { language });
+// The dictionary is not used any more in any case; an error says that its files are still there.
+export const spellRemove = (language: string) =>
+  invoke<PackError | null>("spell_remove", { language });
+
+// Export of a note (lib/formats): Rust asks where, writes the text there and the named files into a new folder beside
+// it, whose name replaces `folder` in the text.
+export const exportMarkdown = (pageId: string, fileName: string, text: string, folder: string, ids: Array<string>, names: Array<string>) =>
+  invoke<FileAnswer>("export_markdown", { pageId, fileName, text, folder, ids, names });

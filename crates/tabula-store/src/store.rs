@@ -956,6 +956,11 @@ impl Store {
         })
     }
 
+    /// The beginning of each page's text, for the lists. It follows the index, so it can be a moment old.
+    pub fn page_texts(&self) -> Result<Vec<(String, String)>> {
+        self.note_index_failure(search::page_texts(&self.conn))
+    }
+
     /// Whether the search index holds the newest state of every record.
     pub fn search_is_complete(&self) -> Result<bool> {
         search::is_complete(&self.conn)

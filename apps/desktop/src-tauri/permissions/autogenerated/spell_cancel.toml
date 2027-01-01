@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-spell-cancel"
+description = "Enables the spell_cancel command without any pre-configured scope."
+commands.allow = ["spell_cancel"]
+
+[[permission]]
+identifier = "deny-spell-cancel"
+description = "Denies the spell_cancel command without any pre-configured scope."
+commands.deny = ["spell_cancel"]

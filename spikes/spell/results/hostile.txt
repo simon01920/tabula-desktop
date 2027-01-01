@@ -1,0 +1,165 @@
+
+## sk-repaired: words, with the cap of 40 letters
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (10000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+šššššššššššššššššššššššššššššš... (20000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: wrong, 0.1 ms; suggestions 0 in 2276 ms
+áááááááááááááááááááááááááááááááááááááááá: wrong, 0.2 ms; suggestions 0 in 2577 ms
+a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-: wrong, 1.3 ms; suggestions 0 in 1637 ms
+----------------------------------------: wrong, 11.2 ms; suggestions 0 in 239 ms
+........................................: wrong, 0.1 ms; suggestions 0 in 219 ms
+bábalakbábalakbábalakbábalakbábalak: wrong, 0.1 ms; suggestions 0 in 1550 ms
+bábalakkbábalakkbábalakkbábalakkbábalaq: wrong, 0.1 ms; suggestions 0 in 1317 ms
+matematikymatematikematematikouučiteľkeu: wrong, 0.1 ms; suggestions 1 in 2337 ms
+matematikymatematikymatematikymatematikq: wrong, 0.1 ms; suggestions 1 in 1569 ms
+ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ: wrong, 0.1 ms; suggestions 0 in 538 ms
+🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭: wrong, 0.1 ms; suggestions 0 in 386 ms
+\u{301}\u{301}\u{301}\u{301}\u... (80 bytes): wrong, 0.1 ms; suggestions 0 in 408 ms
+s\u{30c}kola: wrong, 0.2 ms; suggestions 1 in 127 ms
+\u{202e}alokš\u{200b}: wrong, 0.1 ms; suggestions 1 in 130 ms
+ŠKOLA-škola-ŠkOlA-\'-: wrong, 0.4 ms; suggestions 88 in 2533 ms
+���: skipped, 0.1 ms; suggestions 0 in 0 ms
+�: skipped, 0.1 ms; suggestions 0 in 0 ms
+ab\0cd: skipped, 0.1 ms; suggestions 0 in 0 ms
+\u{1b}[2J\u{7}\r\n: skipped, 0.2 ms; suggestions 0 in 0 ms
+: skipped, 0.1 ms; suggestions 0 in 0 ms
+123456789012345678901234567890,.-1: wrong, 0.1 ms; suggestions 0 in 347 ms
+İıſßẞǅ: wrong, 0.1 ms; suggestions 0 in 147 ms
+faults: []
+still checks afterwards: true
+no cap, bábalakbábalakbábalakbábalakbá... (98 bytes): Ok(()) after 0 ms
+no cap, matematikymatematikymatematiky... (121 bytes): Ok(()) after 0 ms
+no cap, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (101 bytes): Ok(()) after 1 ms
+
+## cs: words, with the cap of 40 letters
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (10000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+šššššššššššššššššššššššššššššš... (20000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: wrong, 0.1 ms; suggestions 0 in 2842 ms
+áááááááááááááááááááááááááááááááááááááááá: wrong, 0.2 ms; suggestions NONE, LIMIT in 3217 ms
+a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-: wrong, 1.2 ms; suggestions 0 in 1877 ms
+----------------------------------------: wrong, 14.4 ms; suggestions 0 in 306 ms
+........................................: wrong, 0.1 ms; suggestions 0 in 266 ms
+bábalakbábalakbábalakbábalakbábalak: wrong, 0.1 ms; suggestions 0 in 2613 ms
+bábalakkbábalakkbábalakkbábalakkbábalaq: wrong, 0.1 ms; suggestions 0 in 2877 ms
+matematikymatematicematematikouučitelceu: wrong, 0.1 ms; suggestions NONE, LIMIT in 3215 ms
+matematikymatematikymatematikymatematikq: wrong, 0.2 ms; suggestions 1 in 2448 ms
+ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ: wrong, 0.1 ms; suggestions 0 in 704 ms
+🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭: wrong, 0.1 ms; suggestions 0 in 497 ms
+\u{301}\u{301}\u{301}\u{301}\u... (80 bytes): wrong, 0.1 ms; suggestions 0 in 557 ms
+s\u{30c}kola: wrong, 0.1 ms; suggestions 2 in 165 ms
+\u{202e}alokš\u{200b}: wrong, 0.1 ms; suggestions 1 in 188 ms
+ŠKOLA-škola-ŠkOlA-\'-: wrong, 0.2 ms; suggestions 43 in 1028 ms
+���: skipped, 0.1 ms; suggestions 0 in 0 ms
+�: skipped, 0.0 ms; suggestions 0 in 0 ms
+ab\0cd: skipped, 0.1 ms; suggestions 0 in 0 ms
+\u{1b}[2J\u{7}\r\n: skipped, 0.1 ms; suggestions 0 in 0 ms
+: skipped, 0.1 ms; suggestions 0 in 0 ms
+123456789012345678901234567890,.-1: wrong, 0.1 ms; suggestions 0 in 491 ms
+İıſßẞǅ: wrong, 0.1 ms; suggestions 0 in 204 ms
+faults: [
+    "Late after 3011 ms; restarted Ready(145656) in 201 ms",
+    "Late after 3003 ms; restarted Ready(141173) in 204 ms",
+]
+still checks afterwards: true
+no cap, bábalakbábalakbábalakbábalakbá... (98 bytes): Ok(()) after 0 ms
+no cap, matematikymatematikymatematiky... (121 bytes): Ok(()) after 0 ms
+no cap, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (101 bytes): Ok(()) after 0 ms
+
+## de: words, with the cap of 40 letters
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (10000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+šššššššššššššššššššššššššššššš... (20000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: wrong, 0.1 ms; suggestions 0 in 337 ms
+áááááááááááááááááááááááááááááááááááááááá: wrong, 0.1 ms; suggestions 0 in 343 ms
+a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-: wrong, 0.3 ms; suggestions 0 in 443 ms
+----------------------------------------: wrong, 0.2 ms; suggestions 0 in 496 ms
+........................................: wrong, 0.1 ms; suggestions 0 in 243 ms
+bábalakbábalakbábalakbábalakbábalak: wrong, 0.1 ms; suggestions 0 in 474 ms
+bábalakkbábalakkbábalakkbábalakkbábalaq: wrong, 0.1 ms; suggestions 0 in 539 ms
+MathematikGleichungGleichungenDreiecksFl: wrong, 0.3 ms; suggestions NONE, LIMIT in 3190 ms
+MathematikMathematikMathematikMathematiq: wrong, 0.4 ms; suggestions NONE, LIMIT in 3251 ms
+ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ: wrong, 0.4 ms; suggestions 0 in 577 ms
+🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭: wrong, 0.2 ms; suggestions 0 in 435 ms
+\u{301}\u{301}\u{301}\u{301}\u... (80 bytes): wrong, 0.1 ms; suggestions 0 in 382 ms
+s\u{30c}kola: wrong, 0.1 ms; suggestions 1 in 97 ms
+\u{202e}alokš\u{200b}: wrong, 0.1 ms; suggestions 1 in 100 ms
+ŠKOLA-škola-ŠkOlA-\'-: wrong, 0.2 ms; suggestions 36 in 740 ms
+���: skipped, 0.1 ms; suggestions 0 in 0 ms
+�: skipped, 0.0 ms; suggestions 0 in 0 ms
+ab\0cd: skipped, 0.0 ms; suggestions 0 in 0 ms
+\u{1b}[2J\u{7}\r\n: skipped, 0.1 ms; suggestions 0 in 0 ms
+: skipped, 0.1 ms; suggestions 0 in 0 ms
+123456789012345678901234567890,.-1: wrong, 0.1 ms; suggestions 0 in 399 ms
+İıſßẞǅ: wrong, 0.1 ms; suggestions 0 in 106 ms
+faults: [
+    "Late after 3007 ms; restarted Ready(136819) in 179 ms",
+    "Late after 3006 ms; restarted Ready(176936) in 238 ms",
+]
+still checks afterwards: true
+no cap, bábalakbábalakbábalakbábalakbá... (98 bytes): Ok(()) after 0 ms
+no cap, MathematikMathematikMathematik... (121 bytes): Ok(()) after 2 ms
+no cap, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (101 bytes): Ok(()) after 0 ms
+
+## hu: words, with the cap of 40 letters
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (10000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+šššššššššššššššššššššššššššššš... (20000 bytes): skipped, 0.1 ms; suggestions 0 in 0 ms
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: wrong, 0.1 ms; suggestions 0 in 201 ms
+áááááááááááááááááááááááááááááááááááááááá: wrong, 0.2 ms; suggestions 0 in 287 ms
+a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-a-: wrong, 1.1 ms; suggestions 0 in 191 ms
+----------------------------------------: wrong, 115.1 ms; suggestions 0 in 130 ms
+........................................: right, 0.1 ms; suggestions 0 in 86 ms
+bábalakbábalakbábalakbábalakbábalak: wrong, 19.0 ms; suggestions 2 in 585 ms
+bábalakkbábalakkbábalakkbábalakkbábalaq: wrong, 1.8 ms; suggestions 2 in 235 ms
+matematikamatematikábólegyenletegyenlete: wrong, 1.3 ms; suggestions 1 in 492 ms
+matematikamatematikamatematikamatematikq: wrong, 0.5 ms; suggestions 1 in 429 ms
+ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ: wrong, 0.1 ms; suggestions 0 in 167 ms
+🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭🔭: wrong, 0.1 ms; suggestions 0 in 173 ms
+\u{301}\u{301}\u{301}\u{301}\u... (80 bytes): wrong, 0.1 ms; suggestions 0 in 161 ms
+s\u{30c}kola: wrong, 0.1 ms; suggestions 1 in 73 ms
+\u{202e}alokš\u{200b}: wrong, 0.1 ms; suggestions 0 in 79 ms
+ŠKOLA-škola-ŠkOlA-\'-: wrong, 0.1 ms; suggestions 3 in 420 ms
+���: skipped, 0.1 ms; suggestions 0 in 0 ms
+�: skipped, 0.1 ms; suggestions 0 in 0 ms
+ab\0cd: skipped, 0.1 ms; suggestions 0 in 0 ms
+\u{1b}[2J\u{7}\r\n: skipped, 0.1 ms; suggestions 0 in 0 ms
+: skipped, 0.1 ms; suggestions 0 in 0 ms
+123456789012345678901234567890,.-1: wrong, 0.2 ms; suggestions 2 in 195 ms
+İıſßẞǅ: wrong, 0.1 ms; suggestions 0 in 91 ms
+faults: []
+still checks afterwards: true
+no cap, bábalakbábalakbábalakbábalakbá... (98 bytes): Ok(()) after 3674 ms
+no cap, matematikamatematikamatematika... (121 bytes): Ok(()) after 7 ms
+no cap, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (101 bytes): Ok(()) after 1 ms
+
+## damaged dictionaries (copies of the Slovak and Hungarian ones)
+sk, one-letter compounds of everything: loads; faults {} | 121 ms, states [1, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, true, true], []
+sk, ICONV that makes dashes: loads; faults {"time limit"} | 148 ms, states [1, 0, 0, 0, 0, 1, 0], suggestions [true, true, false, false, false, true, false], ["Late after 3010 ms; restarted Ready(72378) in 132 ms", "Late after 3011 ms; restarted Ready(111891) in 175 ms", "Late after 3008 ms; restarted Ready(63770) in 109 ms", "Late after 3010 ms; restarted Ready(72220) in 120 ms"]
+sk, IGNORE vowels: loads; faults {"crash", "time limit"} | 144 ms, states [1, 1, 1, 1, 0, 1, 1], suggestions [true, true, true, false, true, false, true], ["Late after 3008 ms; restarted Ready(101000) in 159 ms", "Died after 48 ms; restarted Ready(103451) in 200 ms"]
+sk, a table of 4 thousand million rules: refused | failed to parse .aff file: expected 4294967295 rows but found 2 (98 ms)
+sk, a table of 10^30 rules: refused | failed to parse .aff file on line 3609: number too large to fit in target type (106 ms)
+sk, MAP with everything alike: loads; faults {} | 213 ms, states [1, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, true, true], []
+sk, rules cut in the middle: refused | failed to parse .aff file: expected 499 rows but found 160 (51 ms)
+sk, rules empty: loads; faults {} | 116 ms, states [1, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, true, true], []
+sk, words empty: refused | failed to parse .dic file: expected 1 arguments but found 0 (46 ms)
+sk, 4 thousand million words announced: loads; faults {} | 188 ms, states [1, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, true, true], []
+sk, one word of 1 MiB: refused | failed to parse .dic file on line 2: word is too long (longer than u16::MAX bytes) (47 ms)
+sk, 40 MiB of words: refused | Died while loading (1838 ms)
+sk, 60 copies with 2 random damages each: {
+    "loads; faults {\"time limit\"}": 3,
+    "loads; faults {}": 15,
+    "refused": 42,
+}
+hu, one-letter compounds of everything: loads; faults {"crash"} | 372 ms, states [0, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, false, true], ["Died after 50 ms; restarted Ready(144069) in 243 ms"]
+hu, ICONV that makes dashes: loads; faults {"crash", "time limit"} | 197 ms, states [0, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, false, false, true], ["Late after 3013 ms; restarted Ready(115474) in 180 ms", "Died after 25 ms; restarted Ready(111046) in 165 ms"]
+hu, IGNORE vowels: loads; faults {"crash"} | 139 ms, states [0, 1, 1, 1, 1, 0, 1], suggestions [true, true, true, true, true, false, true], ["Died after 560 ms; restarted Ready(125613) in 202 ms"]
+hu, a table of 4 thousand million rules: refused | failed to parse .aff file: expected 4294967295 rows but found 2 (82 ms)
+hu, a table of 10^30 rules: refused | failed to parse .aff file on line 54071: number too large to fit in target type (79 ms)
+hu, MAP with everything alike: loads; faults {"crash"} | 190 ms, states [0, 0, 0, 0, 1, 1, 0], suggestions [true, true, true, true, true, false, true], ["Died after 30 ms; restarted Ready(99622) in 165 ms"]
+hu, rules cut in the middle: loads; faults {"crash"} | 116 ms, states [0, 0, 0, 0, 1, 1, 0], suggestions [true, true, true, true, true, false, true], ["Died after 21 ms; restarted Ready(81361) in 143 ms"]
+hu, rules empty: loads; faults {} | 99 ms, states [0, 0, 0, 0, 0, 1, 0], suggestions [true, true, true, true, true, true, true], []
+hu, words empty: refused | failed to parse .dic file: expected 1 arguments but found 0 (83 ms)
+hu, 4 thousand million words announced: loads; faults {"crash"} | 256 ms, states [0, 0, 0, 0, 1, 1, 0], suggestions [true, true, true, true, true, false, true], ["Died after 64 ms; restarted Ready(256569) in 356 ms"]
+hu, one word of 1 MiB: refused | failed to parse .dic file on line 2: word is too long (longer than u16::MAX bytes) (84 ms)
+hu, 40 MiB of words: refused | Died while loading (4296 ms)
+hu, 60 copies with 2 random damages each: {
+    "loads; faults {\"crash\"}": 30,
+    "refused": 30,
+}

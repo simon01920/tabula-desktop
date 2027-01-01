@@ -25,7 +25,7 @@
     return reason && t(reason);
   };
   const whyItem = (item: Item) => {
-    const reason = locked ?? note.read(({ state }) => whyNotHere(item, state, !!note.store.attach));
+    const reason = locked ?? note.read(({ state }) => whyNotHere(item, state, !!note.store.files));
     return reason && t(reason);
   };
   type Mark = "bold" | "italic" | "underline" | "strike" | "code" | "superscript" | "subscript" | "highlight";

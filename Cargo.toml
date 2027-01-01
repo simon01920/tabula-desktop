@@ -2,7 +2,7 @@
 # only the Cargo.toml of their own crate.
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/desktop/src-tauri", "tools/update-server"]
+members = ["crates/*", "apps/desktop/src-tauri", "tools/dictionaries", "tools/update-server"]
 exclude = ["spikes"]
 
 [workspace.package]

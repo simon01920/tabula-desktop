@@ -1,0 +1,24 @@
+processors busy before the run: 68 %
+a worker without dictionary: [4604, 4604, 2780, 4276] KiB (resident, peak resident, private, peak private)
+
+## de
+load, all of it, ms: p50 204.681  p95 259.916  p99 291.253  max 291.253  (n=20)
+load, processor time of the worker, ms: p50 191.856  p95 203.291  p99 203.291  max 203.291  (n=5)
+load, engine only, ms: p50 160.001  p95 196.372  p99 225.738  max 225.738  (n=20)
+memory after loading, KiB: [28188, 28580, 26800, 26800]
+note, processor time of the worker, mean, ms: 2.21
+note (307 words) with the pipe, ms: p50 2.459  p95 3.256  p99 3.603  max 3.603  (n=20); 120100 words per second
+10,000 words, processor time of the worker, mean, ms: 79.69
+10,000 words (10000 words) with the pipe, ms: p50 109.017  p95 147.944  p99 161.281  max 161.281  (n=20); 90958 words per second
+one right word, engine, microseconds: p50 2.700  p95 22.900  p99 84.500  max 141.600  (n=215)
+  10,000 such words, engine: 66.4 ms
+one wrong word, engine, microseconds: p50 16.900  p95 116.900  p99 493.100  max 820.100  (n=198)
+  10,000 such words, engine: 371.6 ms
+one word, there and back, microseconds: p50 63.100  p95 137.700  p99 214.500  max 239.100  (n=215)
+suggestions without the search by likeness, processor time, ms: p50 16.990  p95 112.565  p99 317.515  max 395.775  (n=197)
+suggestions, ms: p50 154.484  p95 477.084  p99 736.880  max 867.508  (n=197)
+  processor time of the same, ms: p50 145.555  p95 356.464  p99 571.710  max 822.251  (n=197)
+  slowest: ["Durchschnittsgsechwindigkeit 868", "Arbeitsbeidngungen 737", "Kohlenstfofdioxid 677", "Kurzgeshcichten 590", "Bevölkerunsgwachstum 570"]
+  hand-written typos only: p50 172.175  p95 472.031  p99 546.380  max 546.380  (n=40)
+memory after all that, KiB: [24816, 28580, 23056, 26800]
+faults: []; processors busy: 77 %

@@ -160,7 +160,7 @@ test("one switch for less motion: only the launch script and motion.svelte.ts as
   // Svelte's own answer counts too, and by any other way to a media query.
   assert.deepEqual(having(/prefers-reduced-motion|prefersReducedMotion|\bMediaQuery\b/), ["src/lib/shell/motion.svelte.ts", "static/launch.js"]);
   // Motion from a script, which the rule in launch.css cannot stop: only where motionNow() is asked.
-  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/shell/Frame.svelte"]);
+  assert.deepEqual(having(/svelte\/(motion|transition|animate)|\.animate\(|behavior: "smooth"/), ["src/lib/editor/blocks/media/stage.ts", "src/lib/shell/Frame.svelte"]);
 });
 
 test("a timetable's mark: the class, else the emoji, else two letters", () => {
@@ -311,7 +311,10 @@ test("every key the views use exists", () => {
     "edit.refused": "invalid notFound deleted inUse lastTimetable archived rejected",
     // Looked up with `has`: a code without a text falls back.
     "edit.problem": "titleMissing nameMissing subjectMissing nothingChanged endNotAfterStart notStarted invalid",
-    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear",
+    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear page.create page.rename page.move page.star page.unstar page.delete page.restore",
+    "pages.sort": "updated created title",
+    "pages.refused": "deleted circle tooDeep textTooLong",
+    "pages.purge.refused": "notDeleted",
   };
   const keys = Object.entries(families).flatMap(([family, values]) => values.split(" ").map((value) => `${family}.${value}`));
   const source = new URL("../src/", import.meta.url);

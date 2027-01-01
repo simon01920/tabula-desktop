@@ -24,7 +24,12 @@ jiff = { version = "1.1", default-features = false, features = ["std", "tz-syste
 # The feature gives the dialog of the recovery mode its own button texts. It needs the program manifest that build.rs adds.
 rfd = { version = "0.18", features = ["common-controls-v6"] }
 serde = { version = "1", features = ["derive"] }
+# Spell-check, in the worker process only (EDITOR §2.2). Exact pin: alpha, and its faults decide which languages ship.
+spellbook = { version = "=0.4.2", default-features = false }
+# The hasher that `spellbook` brings anyway, here with a fixed seed: the same answers in every run.
+foldhash = { version = "0.2", default-features = false }
 tabula-core = { path = "../../../crates/tabula-core" }
+tabula-helper = { path = "../../../crates/tabula-helper" }
 tabula-notes = { path = "../../../crates/tabula-notes" }
 tabula-store = { path = "../../../crates/tabula-store" }
 tauri = { version = "2", features = ["tray-icon"] }
@@ -40,7 +45,7 @@ semver = { version = "1", features = ["serde"] }
 serde_json = "1"
 # As in tabula-store: whether a working copy was changed, and whether a file is still the one of its record.
 sha2 = { version = "=0.11.3", default-features = false }
-tokio = { version = "1", default-features = false, features = ["macros", "sync", "time"] }
+tokio = { version = "1", default-features = false, features = ["macros", "rt-multi-thread", "sync", "time"] }
 # The app's data folder before there is a Tauri, which finds it with the same crate and version.
 dirs = "7"
 # Free disk space: the standard library does not tell it, and this crate forbids `unsafe`.
@@ -62,6 +67,7 @@ windows-registry = "0.6"
 [dev-dependencies]
 # As in tabula-store: a test makes a database that a newer app has written.
 rusqlite = { version = "=0.44.0", default-features = false }
+tabula-dictionaries = { path = "../../../tools/dictionaries" }
 tabula-update-server = { path = "../../../tools/update-server" }
 tauri = { version = "2", features = ["test"] }
 tempfile = "3"

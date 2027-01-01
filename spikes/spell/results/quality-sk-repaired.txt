@@ -1,0 +1,19 @@
+
+## sk-repaired
+right words: 200, refused 0: []
+note: 1770 words, 1201 different; marked 9 (9 different): {"Botto", "Frankami", "Hodžom", "Hooke", "Hurbanom", "Newtonove", "Poloniny", "Pytagorova", "Sládkovič"}
+intended words of the typo list refused: {}
+typos: 200, not noticed 0: []
+suggestions, D: 69 typos; first 98.6 %, first three 100.0 %, first five 100.0 %
+suggestions, I: 27 typos; first 77.8 %, first three 96.3 %, first five 96.3 %
+suggestions, K: 90 typos; first 90.0 %, first three 98.9 %, first five 98.9 %
+suggestions, G: 14 typos; first 85.7 %, first three 85.7 %, first five 92.9 %
+suggestions, all: 200 typos; first 91.0 %, first three 98.0 %, first five 98.5 %
+  not among five: [
+    "byologia>biológia@-:bryológia",
+    "studdent>študent@-:studene,studenu,Studenec,studeno,studena",
+    "mäkí>mäkký@-:mäkkí,mäkčí,mäkší,mäkč,mäkunkí",
+]
+suggestions, all, without the search by likeness: 200 typos; first 90.5 %, first three 97.5 %, first five 98.0 %
+suggestions, generated swaps: 246 typos; first 98.0 %, first three 100.0 %, first five 100.0 %
+faults: []

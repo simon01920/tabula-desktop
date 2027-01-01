@@ -150,6 +150,11 @@ types! {
         change: Option<String>,
     }
 
+    struct PageExcerpt { id: String, text: String }
+
+    /// How the text of each page begins. A page without text is not named.
+    struct PageExcerpts { pages: Vec<PageExcerpt> }
+
     struct RecoveredText {
         number: i64,
         /// The kind of block it was in, for example `paragraph` or `homeworkBlock`.
@@ -458,6 +463,13 @@ pub fn pages(state: &AppState, scope: &PageScope) -> Result<PageList, CommandErr
         pages: pages
             .map(|(level, page)| view(notebook, page, level))
             .collect(),
+    })
+}
+
+pub fn page_excerpts(state: &AppState) -> Result<PageExcerpts, CommandError> {
+    let pages = state.page_texts()?.into_iter();
+    Ok(PageExcerpts {
+        pages: pages.map(|(id, text)| PageExcerpt { id, text }).collect(),
     })
 }
 

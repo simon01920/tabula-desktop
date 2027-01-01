@@ -322,6 +322,34 @@ pub fn save_file(state: &AppState, page: &str, id: &str) -> Result<FileAnswer, C
     })
 }
 
+/// The Markdown of a note, and the files that it links, by the names that the links use.
+pub fn export_markdown(
+    state: &AppState,
+    page: &str,
+    name: &str,
+    text: &str,
+    folder: &str,
+    ids: &[String],
+    names: &[String],
+) -> Result<FileAnswer, CommandError> {
+    let ids = parse_all(ids)?;
+    if ids.len() != names.len() {
+        return Ok(FileRefusal::Malformed.into());
+    }
+    let files: Vec<(Uuid, &str)> = ids
+        .into_iter()
+        .zip(names.iter().map(String::as_str))
+        .collect();
+    let exported = state.export_markdown(parse(page)?, name, text, parse(folder)?, &files);
+    answer(exported, |is_saved| {
+        if is_saved {
+            FileAnswer::Done {}
+        } else {
+            FileAnswer::Cancelled {}
+        }
+    })
+}
+
 pub fn keep_new_version(
     state: &AppState,
     page: &str,
