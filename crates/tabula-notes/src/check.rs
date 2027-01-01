@@ -71,6 +71,7 @@ pub(crate) mod allowed {
                 "colwidth",
                 "align",
                 "background",
+                "column",
             ],
         ),
         (
@@ -82,6 +83,7 @@ pub(crate) mod allowed {
                 "colwidth",
                 "align",
                 "background",
+                "column",
             ],
         ),
         ("cueBlock", &["blockId"]),

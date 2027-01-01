@@ -77,6 +77,7 @@ AMD Ryzen 7 3700X (8 cores, 16 threads), 32 GB RAM, displays at 60 Hz and 143 Hz
 | Hostile query (eight very common words) | p95 52 ms and 118 ms on the two sets | same |
 | Open after a kill with the search index behind, 10,000 texts | 114–236 ms; the index catches up in the background in 5.5–7 s | same, re-review |
 | Editor, key press to paint, 10,000 words and 10 tables, **145 Hz** display | p95 6.4 ms in a paragraph, 5.3 ms in a table (target < 16 ms). Not shown for 60 Hz | `spikes/editor-crdt/REPORT.md` (T15) |
+| Table of 625 × 8 cells, debug build, 120 keys in a middle cell, processor about 90 % busy | p95 22.7 ms (before N6: 163 ms). Longest frame: row inserted 22–44 ms, column deleted 81–97 ms, equal widths 13–75 ms. **Column inserted 111–163 ms (before: 430): a known miss of the target of 100**, accepted for now; measure it again in N9 with a release build | 2027-01-01, N6 |
 | Editor, 10,000 blocks | p95 44–89 ms: **misses** the 16 ms target; opens in under 0.5 s | same, extra probes |
 | Editor save acknowledgement, full sync, SSD | p50 4.0 ms, p95 8.7 ms | same |
 

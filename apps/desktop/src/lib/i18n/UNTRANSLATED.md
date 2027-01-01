@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-624 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+658 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 207 texts of the note editor and 1 other show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 619 show the English text |
+| cs | proposed, awaiting the owner's review; the 241 texts of the note editor and 1 other show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 653 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -614,6 +614,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
 | `editor.info.linked` | Linked from | Odkazujú sem |
 | `editor.focus` | Focus mode | Režim sústredenia |
+| `editor.table.menu` | Table menu | Ponuka tabuľky |
+| `editor.table.row` | Row %lld | Riadok %lld |
+| `editor.table.column` | Column %lld | Stĺpec %lld |
+| `editor.table.rowMenu` | Row | Riadok |
+| `editor.table.columnMenu` | Column | Stĺpec |
+| `editor.table.headerRow` | Header row | Riadok s hlavičkou |
+| `editor.table.headerColumn` | Header column | Stĺpec s hlavičkou |
+| `editor.table.rowColour` | Row colour | Farba riadka |
+| `editor.table.columnColour` | Column colour | Farba stĺpca |
+| `editor.table.cellColour` | Cell colour | Farba buniek |
+| `editor.table.tableColour` | Table colour | Farba tabuľky |
+| `editor.table.headerColour` | Header row colour | Farba riadka s hlavičkou |
+| `editor.table.rowAbove` | Insert row above | Vložiť riadok nad |
+| `editor.table.rowBelow` | Insert row below | Vložiť riadok pod |
+| `editor.table.columnLeft` | Insert column left | Vložiť stĺpec vľavo |
+| `editor.table.columnRight` | Insert column right | Vložiť stĺpec vpravo |
+| `editor.table.duplicateRow` | Duplicate row | Duplikovať riadok |
+| `editor.table.duplicateColumn` | Duplicate column | Duplikovať stĺpec |
+| `editor.table.width` | Column width | Šírka stĺpca |
+| `editor.table.widthOf` | Width of column %lld | Šírka stĺpca %lld |
+| `editor.table.equal` | Equal widths | Rovnaké šírky |
+| `editor.table.merge` | Merge cells | Zlúčiť bunky |
+| `editor.table.split` | Split cell | Rozdeliť bunku |
+| `editor.table.clear` | Clear cells | Vymazať obsah buniek |
+| `editor.table.selectRow` | Select row | Vybrať riadok |
+| `editor.table.selectColumn` | Select column | Vybrať stĺpec |
+| `editor.table.selectTable` | Select table | Vybrať tabuľku |
+| `editor.table.deleteRow` | Delete row | Odstrániť riadok |
+| `editor.table.deleteColumn` | Delete column | Odstrániť stĺpec |
+| `editor.table.block` | Table as a block | Tabuľka ako blok |
+| `editor.table.delete` | Delete table | Odstrániť tabuľku |
+| `editor.table.why.merge` | Select at least two cells. | Vyberte aspoň dve bunky. |
+| `editor.table.why.split` | Only a merged cell can be split. | Rozdeliť sa dá len zlúčená bunka. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. | Zlúčená bunka z neho presahuje. |
 | `editor.why.code` | Not in a code block. | V bloku kódu sa to nedá. |
 | `editor.why.toggle` | Not in the title of a toggle. | V nadpise rozbaľovacieho textu sa to nedá. |
 | `editor.why.table` | Not inside a table. | V tabuľke sa to nedá. |
@@ -1656,6 +1690,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -2280,6 +2348,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -2904,6 +3006,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -3528,6 +3664,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -4152,6 +4322,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -4776,6 +4980,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -5400,6 +5638,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -6024,6 +6296,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -6648,6 +6954,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -7272,6 +7612,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |
@@ -7494,6 +7868,40 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
 | `editor.focus` | Focus mode |
+| `editor.table.menu` | Table menu |
+| `editor.table.row` | Row %lld |
+| `editor.table.column` | Column %lld |
+| `editor.table.rowMenu` | Row |
+| `editor.table.columnMenu` | Column |
+| `editor.table.headerRow` | Header row |
+| `editor.table.headerColumn` | Header column |
+| `editor.table.rowColour` | Row colour |
+| `editor.table.columnColour` | Column colour |
+| `editor.table.cellColour` | Cell colour |
+| `editor.table.tableColour` | Table colour |
+| `editor.table.headerColour` | Header row colour |
+| `editor.table.rowAbove` | Insert row above |
+| `editor.table.rowBelow` | Insert row below |
+| `editor.table.columnLeft` | Insert column left |
+| `editor.table.columnRight` | Insert column right |
+| `editor.table.duplicateRow` | Duplicate row |
+| `editor.table.duplicateColumn` | Duplicate column |
+| `editor.table.width` | Column width |
+| `editor.table.widthOf` | Width of column %lld |
+| `editor.table.equal` | Equal widths |
+| `editor.table.merge` | Merge cells |
+| `editor.table.split` | Split cell |
+| `editor.table.clear` | Clear cells |
+| `editor.table.selectRow` | Select row |
+| `editor.table.selectColumn` | Select column |
+| `editor.table.selectTable` | Select table |
+| `editor.table.deleteRow` | Delete row |
+| `editor.table.deleteColumn` | Delete column |
+| `editor.table.block` | Table as a block |
+| `editor.table.delete` | Delete table |
+| `editor.table.why.merge` | Select at least two cells. |
+| `editor.table.why.split` | Only a merged cell can be split. |
+| `editor.table.why.crossed` | A merged cell reaches out of it. |
 | `editor.why.code` | Not in a code block. |
 | `editor.why.toggle` | Not in the title of a toggle. |
 | `editor.why.table` | Not inside a table. |

@@ -2,9 +2,11 @@
 import type { ChainedCommands, Editor } from "@tiptap/core";
 import { Fragment, Slice, type Node, type ResolvedPos } from "@tiptap/pm/model";
 import { NodeSelection, Selection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
-import { dropPoint, Mapping } from "@tiptap/pm/transform";
+import { AddMarkStep, dropPoint, Mapping, RemoveMarkStep, ReplaceStep, type Step } from "@tiptap/pm/transform";
+import type { EditorView } from "@tiptap/pm/view";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { startsItem } from "./schema.ts";
+import { withColumns } from "./table/columns.ts";
 
 const LISTS = new Set(["bulletList", "orderedList", "taskList"]);
 const PLACES = new Set(["doc", "detailsContent"]);
@@ -15,7 +17,11 @@ export const newId = () => crypto.randomUUID().toUpperCase();
 /** With IDs of their own, before they go in: giving them afterwards takes a step for each, and a long paste stood still for that. */
 export function withIds(content: Fragment): Fragment {
   const nodes: Node[] = [];
-  content.forEach((node) => void nodes.push(node.isText || !node.isBlock ? node : node.type.create("blockId" in node.attrs ? { ...node.attrs, blockId: newId() } : node.attrs, withIds(node.content), node.marks)));
+  content.forEach((node) => {
+    if (node.isText || !node.isBlock) return void nodes.push(node);
+    const own = node.type.create("blockId" in node.attrs ? { ...node.attrs, blockId: newId() } : node.attrs, withIds(node.content), node.marks);
+    nodes.push(node.type.name === "table" ? withColumns(own) : own);
+  });
   return Fragment.from(nodes);
 }
 
@@ -60,6 +66,13 @@ export function span({ doc, selection }: EditorState, pos?: number): { from: num
   return { from, to };
 }
 
+/** Letters and marks in one line; `doc` is the document before the step. */
+export function isTyping(step: Step, doc: Node) {
+  if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) return true;
+  if (!(step instanceof ReplaceStep) || step.slice.openStart || step.slice.openEnd || !step.slice.content.content.every((node) => node.isInline)) return false;
+  const $from = doc.resolve(step.from);
+  return $from.parent.inlineContent && $from.sameParent(doc.resolve(step.to));
+}
 /** What these transactions replaced, in the document after them. */
 export function touched(transactions: readonly Transaction[]): { from: number; to: number } {
   const maps = transactions.flatMap(({ mapping }) => mapping.maps);
@@ -83,7 +96,16 @@ export function run(editor: Editor, command: (chain: ChainedCommands) => Chained
   return isDone;
 }
 type Change = (state: EditorState, tr: Transaction) => boolean;
-export const apply = (editor: Editor, change: Change) => run(editor, (chain) => chain.command(({ state, tr }) => change(state, tr)));
+/** `before`: a step of its own ahead of it, which undo leaves alone. It also lets the shared document catch up with what is on the screen. */
+export function apply(editor: Editor, change: Change & { before?: Change }): boolean {
+  if (change.before) prepare(editor.view, change.before);
+  return run(editor, (chain) => chain.command(({ state, tr }) => change(state, tr)));
+}
+export function prepare(view: EditorView, before: Change) {
+  const { tr } = view.state;
+  before(view.state, tr);
+  view.dispatch(tr.setMeta("addToHistory", false));
+}
 
 /** Puts the selection back where it was inside blocks that now start at `to` instead of `from`. */
 function follow(tr: Transaction, selection: Selection, from: number, to: number) {
@@ -329,3 +351,47 @@ export function whyNot({ selection }: EditorState, group: Group): string | undef
   if (inside("table") && (group === "table" || group === "divider")) return "editor.why.table";
 }
 
+
+/** Tab and Shift+Tab in a code block: the lines that are touched, by two places (Python: four). Without a selection Tab goes in at the caret. */
+export const indentCode = (isIn: boolean): Change => ({ doc, selection: { from, to, empty } }, tr) => {
+  const $from = doc.resolve(from);
+  const unit = $from.parent.attrs.language === "python" ? "    " : "  ";
+  if (isIn && empty) return (tr.insertText(unit, from), true);
+  const start = $from.start();
+  const text = $from.parent.textContent;
+  const end = Math.min(to - start, text.length);
+  const lines: number[] = [];
+  for (let at = text.lastIndexOf("\n", from - start - 1) + 1; at <= end; at = text.indexOf("\n", at) + 1) {
+    // A line of which only the break is selected is not meant.
+    if (at < end || !lines.length) lines.push(at);
+    if (text.indexOf("\n", at) < 0) break;
+  }
+  for (const at of lines.reverse()) {
+    if (isIn) tr.insertText(unit, start + at);
+    else {
+      const size = new RegExp(`^(\t| {1,${unit.length}})`).exec(text.slice(at))?.[0].length ?? 0;
+      if (size) tr.delete(start + at, start + at + size);
+    }
+  }
+  return true;
+};
+/** Tab and Shift+Tab in ordinary text, as in Word: a tab at the caret, or in front of every line that is selected. */
+export const tabText = (isIn: boolean): Change => ({ doc, selection }, tr) => {
+  const { $from, from, to, empty } = selection;
+  if (empty) {
+    if (isIn) tr.insertText("\t", from);
+    else if ($from.nodeBefore?.text?.endsWith("\t")) tr.delete(from - 1, from);
+    else if ($from.parent.textContent.startsWith("\t")) tr.delete($from.start(), $from.start() + 1);
+    return true;
+  }
+  const lines: number[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock && !node.type.spec.code) lines.push(pos + 1);
+    return !node.isTextblock;
+  });
+  for (const at of lines.reverse()) {
+    if (isIn) tr.insertText("\t", at);
+    else if (doc.textBetween(at, Math.min(at + 1, doc.content.size), "", " ") === "\t") tr.delete(at, at + 1);
+  }
+  return true;
+};

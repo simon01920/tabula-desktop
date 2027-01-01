@@ -11,7 +11,7 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | Editor | Tiptap 3.35.x on ProseMirror; core and the extensions named here are MIT (O: reg, CRDT) |
 | Document | Yjs format (Yjs 13 + `@tiptap/y-tiptap`), ADR-0001 approved by the owner 2026-12-30; spike passed on Windows, macOS open |
 | Undo/redo | CRDT undo manager only; ProseMirror/Tiptap history off (O: CRDT). Undo reverts local edits only. **Grouping belongs to Yjs's undo manager alone:** keys typed in quick succession are one step (A: within 500 ms, its default), a command is one step together with the block ids it causes. Neither the save batches nor Rust, which applies every stored update in a transaction of its own, split or join steps; T5 and T9 gave the same steps with that change (spike) |
-| Block ID | `blockId` (random UUID) on every block node, set by **our own small extension**, not by `@tiptap/extension-unique-id`. That one gave random ids to repaired table cells, so two devices differed; left duplicate ids after splitting a merged cell; and wrote into 49 of 100 notes that were only opened (spike). Ours sets missing or repeated ids only after a **local structural edit**: never on opening, on a remote change or while typing. A pasted or duplicated block gets a new id |
+| Block ID | `blockId` (random UUID) on every block node, set by **our own small extension**, not by `@tiptap/extension-unique-id`. That one gave random ids to repaired table cells, so two devices differed; left duplicate ids after splitting a merged cell; and wrote into 49 of 100 notes that were only opened (spike). Ours sets missing or repeated ids only after a **local structural edit**: never on opening, on a remote change or while typing. A pasted or duplicated block gets a new id. |
 | Reading block ids | every reader accepts a missing id and, for a time, a repeated one: after two devices move the same block, both copies share it until the next structural edit, and the later one then changes. Card sources and links must tolerate that |
 | Block properties and children | properties = node attributes; children = node content (list items, toggle body, callout body, cells) |
 | Custom school blocks | hold only `blockId` + one row id (ADR-0003). Titles, dates and status are read live from the row |
@@ -454,7 +454,7 @@ Verify each against prosemirror-tables defaults before writing code (A: most mat
 | Cell backgrounds | none in 3.35 | palette attribute | PROPOSED include (small named palette) — **owner selects** | lost in Markdown; print needs background graphics | colour selected cells by keyboard | one undo for all cells |
 | Borders | default grid only | per-edge model and UI | PROPOSED defer — **owner selects** | Word border styles dropped on import/paste | — | — |
 | Rectangular copy/paste | prosemirror-tables paste | grow table, merged-cell cases | REQUIRED baseline | #290 may split merged cells | select cells by keyboard, copy, paste at target | one undo restores overwritten cells and size |
-| Word and Excel paste | HTML paste (A: partial) | clean-up of Office HTML, fixtures | PROPOSED include: text, grid, spans, bold/italic. Untested | no formulas, fonts, borders, Excel formats beyond shown text | paste fixture by keyboard, check spans | one undo removes whole paste |
+| Word and Excel paste (text with tabs but without HTML goes into one cell; later) | HTML paste (A: partial) | clean-up of Office HTML, fixtures | PROPOSED include: text, grid, spans, bold/italic. Untested | no formulas, fonts, borders, Excel formats beyond shown text | paste fixture by keyboard, check spans | one undo removes whole paste |
 | Rich content in cells | cells accept blocks | restrict schema: paragraphs, lists, to-dos, math, image, code | PROPOSED include; no headings, tables, school, quiz, mind map, page, audio, file or embed blocks in cells | GFM flattens to one line or HTML | build list + formula in a cell | undo steps stay inside cell |
 | Narrow-window overflow | wrapper needed | table scrolls inside its own box, header visible | REQUIRED baseline; long words wrap, minimum column width | print must fit page width: scale down, warn below 70 % | Tab to off-screen cell scrolls it into view | scroll position is not an undo step |
 | Text on merge / split | — | see §5.2 | REQUIRED baseline | split does not redistribute text | merge then split by menu | two undos give the original JSON |
@@ -477,6 +477,29 @@ Fixture: 4×4 table in a "Tidal Civics" page, header row 1 with cells 2–4 merg
 | 9 | On each device: undo once | only that device's last edit reverts |
 
 Offline merges, splits and moves **can lose typed text** with the shipped bindings (O: CRDT). Lost-text recovery (ADR-0003) is required; steps 7–8 are expected to fail without it.
+
+### 5.5 How a table survives two devices
+
+A row is a list of cells. A column added on one device and a row added on the other meet in a row that is one cell short. Which cell is missing says the attribute `column` ([EDITOR_SCHEMA §2](EDITOR_SCHEMA.md#2-nodes), approved by the owner 2027-01-01): the same in all cells of a column. Cells without it count by their position; before the first command that changes rows or columns the editor gives them one, in a step that undo leaves alone. A cell's `blockId` is an ID like every other and never changes.
+
+After a change that came from outside (another device, undo) the editor puts each cell back in its column, fills gaps with empty cells and lets a merged cell reach over what was merged into it. The result depends on the table, so every device arrives at the same one. It is stored with the next thing that happens in the note; if two devices store it, the second copy is recognised and dropped. Of two copies of one block the one with more words stays; if each has words of its own, the first stays and recovery offers the others.
+
+| Both change one table apart | Result |
+|---|---|
+| insert column, insert row | every cell in its column; the new row gets an empty cell in the new column |
+| delete column, insert one row | the column stays deleted. If something was written into it in the new row, it stays, empty elsewhere. Several rows added at once bring it back empty |
+| merge, insert or delete a row or column through it | the merged cell covers what is left; a cell with words in between ends it there |
+| the same merge, or header row, on both | once |
+| delete a row or column, merge, switch a header; typing in those very cells | the typed text is gone from the table and **offered as recovered text** |
+| paste over cells, clear them or colour them; typing in them | the typed text stays |
+
+Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read with the real check in `crates/tabula-notes/tests`.
+
+**Where merging and colours are** (owner, 2027-01-01). Merge and Split stand first in the menu of the cells (right click, Shift+F10, or the table button of the toolbar, which opens this menu while the caret is in a table), in the menus of the row and column grips, and in the block menu. "Colour" there paints the selected cells, the row, the column, the header row or the whole table, each in one undo step. In a table "insert above" and "insert below" of the block menu say **Insert row above / below** and add a row; a line around the table is made with "+" or the arrow keys.
+
+**Widths** stand in the cells of the first row. Changing them writes one row, whatever the size of the table.
+
+**Large tables** (above 400 cells): the columns are equally wide until their widths are set, and do not follow the text, because every letter would otherwise measure the whole table. Without merged cells, rows out of sight are not drawn. Rows are always as high as their text.
 
 ## 6. Page layout
 
@@ -593,7 +616,8 @@ Automated unless marked manual. Performance thresholds and hardware: [RELEASE_TE
 | Schema gate | older build opens a newer note | read-only view; zero operations written | M0 |
 | Every block | the fixture and paths of EDITOR_SCHEMA §6 | unchanged on every path | M1 |
 | Reserved blocks | in the M1 build: move, copy, delete and undo each block whose feature comes later; edit the text around it; copy, duplicate, cut and paste an `inkBlock` in the note and into another | attributes and content unchanged; the note stays editable; never two blocks with one `inkId`, the lines of EDITOR_SCHEMA §4 appear | M1 |
-| Tables | §5.4 plus one test per command × undo × reopen | as §5.4 | M0, M1 |
+| Tab | in text, in a list, in a cell, in code, in code in a cell, with one line and several selected; Escape, then Tab | the focus stays in the text until Escape; nothing selected is replaced | M1 |
+| Tables | §5.4 plus one test per command × undo × reopen; merge and split from every menu; colour of cells, row, column, header row and table | as §5.4 | M0, M1 |
 | Markdown | export → import golden fixtures | only the losses listed in §7.2 | M1 |
 | Spellcheck | fixtures per language (right words, wrong words, diacritics, a two-language note, code, formula, link); decorations through edits, remote edits and undo; personal list; the 96-letter Hungarian word and other hostile words; a killed worker; only visible and changed blocks checked in a 10,000-block note; every pack state (§2.2); a test-only hang and stack overflow, and a word of at most 40 letters that exceeds the time limit; the load limit; the worker's start (second instance, no window or console) and end (app exit, update while hanging); network off. Manual: [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) §6.2 | §2.2: nothing marked in excluded text; zero operations and undo steps; no hostile word blocks typing or closes the app; no request except a started pack download | M1 |
 | School blocks | both homework paths incl. Esc, delete, undo, copy, missing row, export | rules of §2 | M2 |

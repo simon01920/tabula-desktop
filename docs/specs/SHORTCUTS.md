@@ -70,7 +70,11 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Numbered list, bullet list, to-do list | Ctrl+Shift+7, 8, 9 | Cmd+Shift+7, 8, 9 | Tiptap default |
 | Quote | Ctrl+Shift+B | Cmd+Shift+B | Tiptap default |
 | Move the block up, down | Alt+Shift+↑, Alt+Shift+↓ | Control+Cmd+↑, Control+Cmd+↓ | also "Move block up/down" in the palette and the context menu; the keyboard alternative to dragging (WCAG 2.5.7) |
-| Indent, outdent a list item | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Indent, outdent a list item | Tab, Shift+Tab | Tab, Shift+Tab | on the first item, which has nothing to go under, Tab does nothing |
+| Tab in code | Tab, Shift+Tab | same | two places (Python four) at the caret, or for every selected line; Shift+Tab takes them away |
+| Tab in other text | Tab, Shift+Tab | same | a tab at the caret, or in front of every selected line, as in Word; Shift+Tab takes it away |
+| Leave the text by keyboard | Escape, then Tab | same | **Tab alone never leaves the text while the caret is in it** (owner, 2027-01-01). Keyboard-only users need this way out (WCAG 2.1.2) |
+| Select cells | Shift+arrows; Escape ends it | same | at the edge of the table nothing further happens |
 | Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
@@ -98,7 +102,7 @@ Markdown shortcuts and slash commands are listed in [EDITOR.md](EDITOR.md).
 | Backspace | deletes the item in a list | a chip is not a list item. Where chips stand inside a list, Backspace on the chip must not reach the list |
 | Shift+↑, Shift+↓ | selecting text in the editor | only in page lists; Alt+Shift+↑ ↓ still moves a block |
 | F2, F6 | nothing else | – |
-| Space, Enter, ← →, Tab on a selected block (2027-01-01) | typing, a new line, the caret; Tab indents a list and changes the cell elsewhere | only while the block itself is selected, never with the caret in text; ↑ ↓ on the block itself always leave it; on the handle of a height they change it |
+| Space, Enter, ← →, Tab on a selected block (2027-01-01) | typing, a new line, the caret; Tab indents a list, changes the cell, or is a tab in the text elsewhere | only while the block itself is selected, never with the caret in text; ↑ ↓ on the block itself always leave it; on the handle of a height they change it |
 
 ## 5. Checks before these are final
 

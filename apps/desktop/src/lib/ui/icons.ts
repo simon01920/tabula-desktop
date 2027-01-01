@@ -112,5 +112,14 @@ export const icons = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 5V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H5"/>',
   undo: '<path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
   redo: '<path d="m16 5 4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/>',
+  // Our own, for tables.
+  rows: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.500h18M3 14.500h18"/>',
+  columns: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/>',
+  select: '<path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  columnBefore: '<rect x="12" y="4" width="8" height="16" rx="2"/><path d="M5 9v6M2 12h6"/>',
+  columnAfter: '<rect x="4" y="4" width="8" height="16" rx="2"/><path d="M19 9v6M16 12h6"/>',
+  merge: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M6.500 12H10M8.500 10l2 2-2 2M17.500 12H14M15.500 10l-2 2 2 2"/>',
+  split: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16M9 12H6M7.500 10.500 6 12l1.500 1.500M15 12h3M16.500 10.500 18 12l-1.500 1.500"/>',
+  width: '<path d="M4 5v14M20 5v14M7.500 12h9M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
 } as const;
 export type IconName = keyof typeof icons;
