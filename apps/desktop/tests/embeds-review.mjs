@@ -135,7 +135,7 @@ try {
   const mouse = (type, x, y, more = {}) => send("Input.dispatchMouseEvent", { type, x, y, ...more }).then(() => sleep(80));
   const type = async (text) => { for (const key of text) { await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key }); await send("Input.dispatchKeyEvent", { type: "keyUp", key }); await sleep(120); } };
   const show = (name, value) => console.log(`## ${name}\n${typeof value === "string" ? value : JSON.stringify(value, null, 1)}`);
-  const state = () => js(`({ active: document.activeElement?.localName, bar: document.querySelector(".embed .bar")?.innerText.replace(/\\s+/g, " ").trim(), blocks: [...document.querySelector(".ProseMirror").children].map((e) => e.className.includes("embed") ? "[embed]" : e.textContent), opened: window.opened })`);
+  const state = () => js(`({ active: document.activeElement?.localName, bar: document.querySelector(".embed .head")?.innerText.replace(/\\s+/g, " ").trim(), blocks: [...document.querySelector(".ProseMirror").children].map((e) => e.className.includes("embed") ? "[embed]" : e.textContent), opened: window.opened })`);
   const listen = () => js(`(() => { const real = window.fetch; window.opened = []; window.fetch = (address, init) => { if (String(address).endsWith("/open_link")) window.opened.push(JSON.parse(new TextDecoder().decode(init.body instanceof Uint8Array ? init.body : new TextEncoder().encode(init.body))).address); return real(address, init); }; })()`);
   const attempt = async (name, run) => { if (!name.includes(process.argv[2] ?? "")) return; try { await run(); } catch (error) { show(`${name} BROKE`, error.stack); } };
   await size(1024, 800);
@@ -277,7 +277,7 @@ try {
     for (const [type, more] of [["mousePressed", { buttons: 1, button: "left", clickCount: 1 }], ["mouseReleased", { button: "left", clickCount: 1 }]]) await frame.send("Input.dispatchMouseEvent", { type, x: 80, y: 80, ...more });
     await sleep(300);
     show("inside", (await state()).bar);
-    const leave = await js(`(() => { const { x, y, width, height } = [...document.querySelectorAll(".embed .bar button")].find((b) => /Leave/.test(b.textContent)).getBoundingClientRect(); return [x + width / 2, y + height / 2]; })()`);
+    const leave = await js(`(() => { const { x, y, width, height } = [...document.querySelectorAll(".embed .head button")].find((b) => /Leave/.test(b.textContent)).getBoundingClientRect(); return [x + width / 2, y + height / 2]; })()`);
     await mouse("mouseMoved", ...leave);
     await mouse("mousePressed", ...leave, { button: "left", buttons: 1, clickCount: 1 });
     await mouse("mouseReleased", ...leave, { button: "left", clickCount: 1 });
@@ -308,7 +308,7 @@ try {
   });
   await attempt("Enter, then away by the pause of the window", async () => {
     await grab("Window");
-    await js(`document.querySelector(".embed .bar").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: 400, clientY: 300 }))`);
+    await js(`document.querySelector(".embed .head").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: 400, clientY: 300 }))`);
     await sleep(200);
     await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
     await sleep(200);

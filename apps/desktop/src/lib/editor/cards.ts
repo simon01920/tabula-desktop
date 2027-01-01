@@ -4,10 +4,8 @@ import { DOMSerializer, type Node } from "@tiptap/pm/model";
 import { mount, unmount } from "svelte";
 import { langOf, t } from "../i18n/index.svelte";
 import { icons, type IconName } from "../ui/icons";
-import { captionOf } from "./embed.ts";
 import HomeworkCard from "./HomeworkCard.svelte";
 import { CHIPS, RESERVED } from "./schema.ts";
-import type { NoteStore } from "./store.ts";
 
 const make = (tag: string, name: string, ...content: (globalThis.Node | string)[]) => {
   const element = document.createElement(tag);
@@ -82,42 +80,8 @@ const callout: NodeViewRenderer = ({ node }) => {
   };
 };
 
-export function views(store: NoteStore): Record<string, NodeViewRenderer> {
-  /** Only the ID is in the note. A file that is not here keeps its place, with its name when that is known (H7). */
-  const attachment = (isImage: boolean): NodeViewRenderer => ({ node }) => {
-    const { attachmentId, alt, width, textAlign } = node.attrs;
-    const caption = isImage && captionOf(node.attrs.caption);
-    const dom = make("div", isImage ? "picture" : "file");
-    if (textAlign) dom.dataset.align = textAlign;
-    const kind = t(isImage ? "editor.block.image" : "editor.block.fileAttachment");
-    let isLive = true;
-    const show = (element: HTMLElement) => dom.replaceChildren(element, ...(caption ? [make("div", "caption", caption)] : []));
-    const card = (name: string, line: string) => show(make("div", "card", icon(isImage ? "image" : "file"), make("div", "words", make("span", "name", name), words(line, "line"))));
-    async function read() {
-      try {
-        const record = attachmentId ? await store.attachment(attachmentId) : null;
-        if (!isLive) return;
-        if (!record) return card(alt || kind, "editor.file.missing");
-        if (!isImage) return card(record.name, "editor.block.fileAttachment");
-        if (!record.url) return card(record.name, "editor.file.elsewhere");
-        const image = document.createElement("img");
-        image.alt = alt ?? "";
-        image.onerror = () => isLive && card(record.name, "editor.file.elsewhere");
-        image.src = record.url;
-        if (width) image.style.width = `${Math.min(100, Math.max(10, width))}%`;
-        show(image);
-      } catch {
-        if (!isLive) return;
-        card(alt || kind, "editor.file.failed");
-        const again = make("button", "link", words("editor.file.again")) as HTMLButtonElement;
-        again.type = "button";
-        again.onclick = read;
-        dom.firstElementChild!.append(again);
-      }
-    }
-    void read();
-    return still(dom, node, () => (isLive = false));
-  };
+/** `image` and `fileAttachment` are in blocks/media, `embedBlock` in blocks/embed. */
+export function views(): Record<string, NodeViewRenderer> {
   const homework: NodeViewRenderer = ({ node }) => {
     const dom = make("div", "homework");
     const app = mount(HomeworkCard, { target: dom, props: { id: node.attrs.taskId } });
@@ -129,8 +93,6 @@ export function views(store: NoteStore): Record<string, NodeViewRenderer> {
   return {
     callout,
     homeworkBlock: homework,
-    image: attachment(true),
-    fileAttachment: attachment(false),
     pageBreak: ({ node }) => still(make("div", "page-break", words("editor.block.pageBreak")), node),
     ...Object.fromEntries(RESERVED.map((name) => [name, reserved(name)])),
     ...Object.fromEntries(CHIPS.map((name) => [name, chip(name)])),

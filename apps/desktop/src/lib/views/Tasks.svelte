@@ -11,6 +11,8 @@
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import type { IconName } from "../ui/icons";
   import MenuItem from "../ui/MenuItem.svelte";
   import PlusTile from "../ui/PlusTile.svelte";
@@ -177,7 +179,7 @@
     <div class={view === "board" ? "board" : "list"} {onkeydown} {@attach arrows}>
       {#if view === "board" ? isFiltered && !shown.length : !sections.length}
         <div class="empty">
-          <Icon name="tasks" size={24} />
+          {#if isFiltered}<Character {...states.tasksNotFound} />{:else if view === "done"}<Icon name="tasks" size={24} />{:else}<Character {...states.tasksNothing} />{/if}
           {#if isFiltered}<p lang={langOf("tasks.none")}>{t("tasks.none")}</p><Button lang={langOf("tasks.filter.clear")} onclick={clear}>{t("tasks.filter.clear")}</Button>
           {:else}<p>{view !== "done" && list.data.completed.length ? t("tasks.empty.allDone.title") : t("tasks.empty.detail")}</p>{/if}
         </div>

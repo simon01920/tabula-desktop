@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { flushSync, untrack } from "svelte";
   import { langOf, t } from "../../../i18n/index.svelte";
   import { motionNow } from "../../../shell/motion.svelte";
   import { remembered, shell } from "../../../shell/shell.svelte";
@@ -32,17 +32,18 @@
   let room = $state(innerHeight);
   /** "Load" was pressed; until the note is left. */
   let isAllowed = $state(remembered("embedsOnClick") !== "yes");
+  let isClosed = $state(false);
   let loaded = $state<string>();
   const isPage = $derived(!!note && !!embed && shown.attrs.view === "frame" && !embed.isLocal);
   const isFrame = $derived(isPage && isOnline && isAllowed);
   const isLoading = $derived(isFrame && loaded !== src);
-  const reason = $derived(!isPage && note?.embeds.reasons.get(id));
+  const reason = $derived(isPage ? isClosed && !isAllowed && "closed" : note?.embeds.reasons.get(id));
   const isChecking = $derived(!!note?.embeds.checking.has(id));
 
   let frame = $state.raw<Frame>();
   $effect(() => {
     if (!box || !isFrame) return;
-    const made = new Frame(box, isPlayer, leave);
+    const made = new Frame(box, isPlayer, leave, close);
     frame = made;
     const remove = frames.add(made);
     return () => {
@@ -70,6 +71,11 @@
     };
   });
 
+  /** It kept taking the focus: its card stays, and "Load" brings it back. */
+  function close() {
+    [isAllowed, isClosed] = [false, true];
+    flushSync();
+  }
   /** Selects the block, which is where the keyboard goes on after the website. */
   function leave() {
     const pos = shown.pos?.();
@@ -167,14 +173,14 @@
 
 <div class="whole" role="group" aria-label={name} {...{ "aria-description": frame?.isInside ? `${t("editor.embed.way")} ${t("editor.embed.way.other")}` : undefined }} bind:this={root} {oncontextmenu}>
   {#if !embed}
-    <div class="sheet face">
+    <div class="plate face">
       <span class="wrong"><Icon name="link" size={20} /></span>
       <span class="grow"><b lang={langOf("editor.embed.broken")}>{t("editor.embed.broken")}</b><small class="cut" dir="ltr">{String(shown.attrs.url ?? "")}</small></span>
       {#if shown.attrs.url}<Button tabindex={stop} lang={langOf("editor.embed.copy")} onclick={() => navigator.clipboard.writeText(String(shown.attrs.url)).catch(() => {})}>{t("editor.embed.copy")}</Button>{/if}
     </div>
   {:else if isFrame}
-    <div class={["sheet", "page", { entered: frame?.isInside }]}>
-      <div class="bar">
+    <div class={["plate", "page", { entered: frame?.isInside }]}>
+      <div class="head">
         <Icon name={embed.player ? "video" : "globe"} />
         {#if frame?.wanted}
           <span class="grow wants"><span class="cut">{wants[0]}</span>{@render siteOf(new URL(frame.wanted).host, true)}<span class="cut">{wants[1]}</span></span>
@@ -185,7 +191,7 @@
           <Button kind="quiet" tabindex={-1} lang={langOf("editor.embed.leave")} onclick={leave}>{t("editor.embed.leave")}</Button>
         {:else}
           {#if embed.title === embed.host}{@render siteOf(embed.host, true)}{:else}<b class="cut title"><bdi>{embed.title}</bdi></b><span class="host">{@render siteOf(embed.host)}</span>{/if}
-          {#if isLoading}<i class="spinner" aria-hidden="true"></i>{/if}
+          {#if isLoading}<i class="turning" aria-hidden="true"></i>{/if}
           <span class="grow"></span>
           <button type="button" class="out" tabindex={stop} aria-label={t("editor.embed.browser")} data-tip={embed.href} onclick={() => openAddress(embed.href)}><Icon name="out" /><span lang={langOf("editor.embed.browser")}>{t("editor.embed.browser")}</span></button>
           <Button kind="icon" icon="linkCard" tabindex={stop} label={t("editor.embed.asCard")} lang={langOf("editor.embed.asCard")} onclick={() => write({ view: "card" })} />
@@ -193,7 +199,7 @@
         {/if}
       </div>
       <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (it only decides who gets the pointer; Enter on the block is the way for the keyboard) -->
-      <div class={["box", { auto: height === undefined, loading: isLoading }]} style:height={height === undefined ? undefined : `${height}px`} style:max-height="{most}px" bind:this={box}
+      <div class={["box", { auto: height === undefined, coming: isLoading }]} style:height={height === undefined ? undefined : `${height}px`} style:max-height="{most}px" bind:this={box}
         onclick={() => frame && frames.press(frame)}
         onpointermove={(event) => frame && !event.buttons && event.pointerType === "mouse" && (frame.isOpen = true)}
         onpointerup={(event) => frame && event.pointerType !== "mouse" && (frame.isOpen = true)}>
@@ -219,16 +225,16 @@
         {#if frame?.isUnder}<div class="veil"><b lang={langOf("editor.embed.drop")}>{t("editor.embed.drop")}</b>{@render words("editor.embed.drop.text")}</div>{/if}
       </div>
       {#if !note?.locked}
-        <div class={["grip", { held: pulled !== undefined }]} data-own role="slider" tabindex={stop} aria-orientation="vertical" aria-label={t("editor.embed.height")} aria-valuemin={HEIGHT.least} aria-valuemax={most} aria-valuenow={height ?? box?.offsetHeight ?? HEIGHT.usual} aria-valuetext="{height ?? box?.offsetHeight ?? HEIGHT.usual} px"
+        <div class={["pull", { held: pulled !== undefined }]} data-own role="slider" tabindex={stop} aria-orientation="vertical" aria-label={t("editor.embed.height")} aria-valuemin={HEIGHT.least} aria-valuemax={most} aria-valuenow={height ?? box?.offsetHeight ?? HEIGHT.usual} aria-valuetext="{height ?? box?.offsetHeight ?? HEIGHT.usual} px"
           onmousedown={(event) => event.preventDefault()} onpointerdown={grip} onpointermove={pull} onpointerup={() => drop(true)} onpointercancel={() => drop(false)} onlostpointercapture={() => drop(true)} {onkeydown}></div>
       {/if}
-      {#if pulled !== undefined}<span class="number num" aria-hidden="true">{pulled} px</span>{/if}
+      {#if pulled !== undefined}<span class="pixels num" aria-hidden="true">{pulled} px</span>{/if}
     </div>
   {:else}
-    <div class="sheet face">
+    <div class="plate face">
       <span class="sign"><Icon name={embed.player ? "video" : "globe"} size={22} /></span>
       <button type="button" class="grow open" tabindex={stop} data-tip={embed.href} aria-label="{name}. {t('editor.embed.open')}" onclick={() => openAddress(embed.href)}>{#if embed.title === embed.host}{@render siteOf(embed.host, true)}{:else}<b><bdi>{embed.title}</bdi></b>{/if}<small class="address" dir="ltr">{@render siteOf(embed.host)}<span class="cut">{embed.path}</span></small></button>
-      {#if isChecking}<span class="state"><i class="spinner" aria-hidden="true"></i>{@render words("editor.embed.checking")}</span>
+      {#if isChecking}<span class="state"><i class="turning" aria-hidden="true"></i>{@render words("editor.embed.checking")}</span>
       {:else if isPage && !isOnline}<span class="state tag" role="status"><Icon name="offline" size={15} />{@render words("editor.embed.offline")}</span>
       {:else if isPage}<span class="above"><Button tabindex={stop} lang={langOf("editor.embed.load")} onclick={() => (isAllowed = true)}>{t("editor.embed.load")}</Button></span>
       {:else}<span class="state"><Icon name="out" /></span>{/if}
@@ -242,7 +248,7 @@
 
 <style>
   .whole { container: embed / inline-size; white-space: normal; line-height: 1.4; font-size: 14px; user-select: none; }
-  .sheet { position: relative; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1px var(--line2), var(--lift); }
+  .plate { position: relative; background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1px var(--line2), var(--lift); }
   b { font-weight: 600; }
   small { display: block; font-size: 13px; color: var(--pencil); }
 
@@ -262,8 +268,8 @@
   p :global(svg) { flex: none; }
   p .link { cursor: pointer; }
 
-  .bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 7px 0 14px; border-bottom: 1px solid var(--line); }
-  .bar > :global(svg) { color: var(--pencil); }
+  .head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 7px 0 14px; border-bottom: 1px solid var(--line); }
+  .head > :global(svg) { color: var(--pencil); }
   .title { flex: 0 1 auto; }
   .host { display: flex; flex: 0 1 auto; max-width: 40%; min-width: 0; font-size: 13px; color: var(--pencil); }
   .whose { direction: rtl; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
@@ -274,16 +280,16 @@
   .address > .cut { flex: 0 1 auto; flex-shrink: 1000; }
   .wants { display: flex; gap: 4px; }
   .wants > .cut { flex: 0 1 auto; flex-shrink: 1000; }
-  .bar > .grow:empty { flex: 1 0 0; }
+  .head > .grow:empty { flex: 1 0 0; }
   .out { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 9px; border-radius: 9px; font-size: 13px; color: var(--pencil); white-space: nowrap; flex: none; }
   .out:hover { background: var(--hover); color: var(--text); }
-  @container embed (max-width: 599px) { .out > span { display: none; } .bar { gap: 4px; } .bar > :global(svg) { margin-inline-end: 4px; } }
+  @container embed (max-width: 599px) { .out > span { display: none; } .head { gap: 4px; } .head > :global(svg) { margin-inline-end: 4px; } }
 
   .box { position: relative; background: var(--nested); border-radius: 0 0 14px 14px; overflow: clip; }
   .auto { aspect-ratio: 16 / 9; }
   iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; transition: opacity 0.2s ease; pointer-events: none; }
   .open:is(iframe) { pointer-events: auto; }
-  .loading iframe { opacity: 0; }
+  .coming iframe { opacity: 0; }
   .edge { position: absolute; width: 1px; height: 1px; outline: 0; }
   /* Over the page, without taking the pointer. */
   .entered .box::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; }
@@ -292,14 +298,14 @@
   @keyframes veil { from { opacity: 0; } }
 
   /* A lying pill in the middle of the lower edge; what takes the pointer is larger. */
-  .grip { position: absolute; left: calc(50% - 40px); bottom: -14px; width: 80px; height: 28px; cursor: ns-resize; touch-action: none; opacity: 0; transition: opacity 0.12s ease; outline: 0; z-index: 1; }
-  .grip::after { content: ""; position: absolute; inset: 9px 12px; border-radius: 6px; background: var(--btn); box-shadow: 0 0 0 2px #fff, 0 1px 5px 1px rgba(10, 14, 40, 0.45); }
-  .page:hover .grip, .held, .grip:focus-visible, :global(.ProseMirror-selectednode) .grip { opacity: 1; }
-  .entered .grip { display: none; }
-  .grip:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 4px; }
-  .number { position: absolute; right: 14px; bottom: 14px; height: 28px; padding: 0 11px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 13px; font-weight: 600; line-height: 28px; pointer-events: none; }
+  .pull { position: absolute; left: calc(50% - 40px); bottom: -14px; width: 80px; height: 28px; cursor: ns-resize; touch-action: none; opacity: 0; transition: opacity 0.12s ease; outline: 0; z-index: 1; }
+  .pull::after { content: ""; position: absolute; inset: 9px 12px; border-radius: 6px; background: var(--btn); box-shadow: 0 0 0 2px #fff, 0 1px 5px 1px rgba(10, 14, 40, 0.45); }
+  .page:hover .pull, .held, .pull:focus-visible, :global(.ProseMirror-selectednode) .pull { opacity: 1; }
+  .entered .pull { display: none; }
+  .pull:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .pixels { position: absolute; right: 14px; bottom: 14px; height: 28px; padding: 0 11px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 13px; font-weight: 600; line-height: 28px; pointer-events: none; }
 
-  @media (forced-colors: active) { .sheet { border: 1px solid; } .grip::after { background: ButtonText; } }
+  @media (forced-colors: active) { .plate { border: 1px solid; } .pull::after { background: ButtonText; } }
   /* On paper a page is what the card says of it. */
-  @media print { .box, .grip, .out, .bar :global(button) { display: none; } }
+  @media print { .box, .pull, .out, .head :global(button) { display: none; } }
 </style>

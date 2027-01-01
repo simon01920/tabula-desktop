@@ -164,7 +164,7 @@ function sign() {
   const holder = document.createElement("span");
   holder.className = "checking";
   holder.contentEditable = "false";
-  holder.append(Object.assign(document.createElement("i"), { className: "spinner" }), t("editor.embed.checking"));
+  holder.append(Object.assign(document.createElement("i"), { className: "turning" }), t("editor.embed.checking"));
   holder.lang = langOf("editor.embed.checking") ?? "";
   return holder;
 }

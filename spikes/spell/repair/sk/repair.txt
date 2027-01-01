@@ -1,0 +1,129 @@
+# Repair of hunspell-sk v2.4.9 (commit ee4ffc3). Why each change is here: README.md beside this file.
+# Format: "file op text". "-" takes out the one line that is exactly this text, and fails if it is not there
+# exactly once. "+" puts a line in the place of the "-" above it, or at the end of the file after an empty line.
+
+# 1. najlepší, najvyšší, najviac: "naj-" also without the circumfix mark
+aff - PFX F Y 2     # predpona naj- pre 3 stupeň prídavných mien
+aff + PFX F Y 4     # predpona naj- pre 3 stupeň prídavných mien
+aff + PFX F   0           naj        . tp:superlative
+aff + PFX F   0           najne      . tp:superlative tp:negation
+
+# 2. hovori, hovorime, hovorite for hovorí, hovoríme, hovoríte: no -ri after a short vowel; ia, ie, iu count as long.
+# "vari" (perhaps) is a word of its own and came only from that rule
+aff - SFX E Y 67
+aff + SFX E Y 70
+aff - SFX E   iť          i          riť is:2nd_person is:imperative
+aff + SFX E   iť          i          [^aäeiouy]riť is:2nd_person is:imperative
+aff + SFX E   iť          i          i[aeu]riť is:2nd_person is:imperative
+aff - SFX E   iť          ime        riť is:1st_person is:plural is:imperative
+aff + SFX E   iť          ime        [^aäeiouy]riť is:1st_person is:plural is:imperative
+aff + SFX E   iť          ime        i[aeu]riť is:1st_person is:plural is:imperative
+aff - SFX E   iť          ite        riť is:2nd_person is:plural is:imperative
+aff + SFX E   iť          ite        [^aäeiouy]riť is:2nd_person is:plural is:imperative
+aff + SFX E   iť          ite        i[aeu]riť is:2nd_person is:plural is:imperative
+
+dic + vari
+
+# 3. nouns in -k for which pattern B makes no form at all, and dav, jav, for which it makes only "dave" and "jave"
+aff + SFX h Y 6
+aff + SFX h   0           u          [kv] is:genitive
+aff + SFX h   0           om         [kv] is:instrumental
+aff + SFX h   0           y          [kv] is:nominative is:plural
+aff + SFX h   0           ov         [kv] is:genitive is:plural
+aff + SFX h   0           och        [kv] is:locative is:plural
+aff + SFX h   0           mi         [kv] is:instrumental is:plural
+dic - dotyk/B po:noun is:masculine
+dic + dotyk/h po:noun is:masculine
+dic - únik/B po:noun is:masculine
+dic + únik/h po:noun is:masculine
+dic - kiosk/B po:noun is:masculine
+dic + kiosk/h po:noun is:masculine
+dic - štrk/B po:noun is:masculine
+dic + štrk/h po:noun is:masculine
+dic - klobúk/B po:noun is:masculine
+dic + klobúk/h po:noun is:masculine
+dic + klobúka
+dic - padák/B po:noun is:masculine
+dic + padák/h po:noun is:masculine
+dic + padáka
+dic - maják/B po:noun is:masculine
+dic + maják/h po:noun is:masculine
+dic + majáka
+
+dic - dav/B po:noun is:masculine
+dic + dav/Bh po:noun is:masculine
+dic - jav/B po:noun is:masculine
+dic + jav/Bh po:noun is:masculine
+
+# 4. the pronoun náš is a list of single forms; three are missing
+dic + našom
+dic + našou
+dic + nášmu
+
+# 5. basic form there, its declension not
+dic - autobatéria
+dic + autobatéria/U po:noun is:feminine
+dic - chloroplast
+dic + chloroplast/B po:noun is:masculine
+dic - organela
+dic + organela/zZ po:noun is:feminine
+dic + organel
+dic - priraďovací
+dic + priraďovací/I po:adjective
+
+# 6. school words that are not there
+dic + nerovnica/U po:noun is:feminine
+dic + roznásobiť/EN po:verb
+dic + roznásobenie/V po:noun is:neuter
+dic + odštiepovať/WN po:verb
+dic + predprítomný/YN po:adjective
+dic + eukaryotický/YN po:adjective
+dic + prokaryotický/YN po:adjective
+dic + jednoklíčnolistový/YN po:adjective
+dic + dvojklíčnolistový/YN po:adjective
+dic + fenolftaleín/B po:noun is:masculine
+
+# 7. words without their diacritics, listed as if they were right (upstream issue 80)
+dic - neskor
+dic - budu
+dic - podla
+dic - ludi
+dic - nez
+dic - ci
+dic - paci
+dic - prve
+dic - druhe
+dic - skole
+dic - zeny
+dic - zenu
+dic - zene
+dic - stol
+dic - spim
+dic - vidi
+dic - tvrdi
+dic - viest
+dic - skus
+dic - klast
+dic - skryt
+dic - skryty
+dic - prijem
+dic - prijemne
+dic - neprijemne
+dic - uder
+dic - zaver
+dic - naznak
+dic - prehlad
+dic - dodavky
+dic - stratene
+dic - stratena
+dic - nezistime
+dic - dlha
+dic - tvrda
+dic - knih
+dic - osob
+dic - chorob
+dic - hlav
+dic - ryb
+dic - piv
+dic - miliard
+dic - potravin

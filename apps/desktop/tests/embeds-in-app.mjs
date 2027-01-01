@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { inPage } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
 
 const LAB = "https://lab.example/lab";
@@ -60,7 +61,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
   const state = () => js(`({
     frames: document.querySelectorAll("iframe").length,
     open: getComputedStyle(document.querySelector("iframe") ?? document.body).pointerEvents,
-    bar: document.querySelector(".embed .bar")?.innerText.replace(/\\s+/g, " ").trim() ?? "",
+    bar: document.querySelector(".embed .head")?.innerText.replace(/\\s+/g, " ").trim() ?? "",
     focus: document.activeElement?.localName + "." + document.activeElement?.className.split(" ")[0],
     selected: !!document.querySelector(".embed.ProseMirror-selectednode"),
     opened: window.opened ?? [],
@@ -68,7 +69,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
   /** From now on what goes to the system's browser is written down. */
   const listen = () => js(`(() => { const real = window.fetch; window.opened = []; window.fetch = (address, init) => { if (String(address).endsWith("/open_link")) window.opened.push(JSON.parse(new TextDecoder().decode(init.body instanceof Uint8Array ? init.body : new TextEncoder().encode(init.body))).address); return real(address, init); }; })()`);
   const text = `document.querySelector(".ProseMirror")`;
-  const blocks = () => js(`[...${text}.children].map((e) => e.className.includes("embed") ? (e.querySelector(".bar") ? "page" : "card") : e.textContent)`);
+  const blocks = () => js(`[...${text}.children].map((e) => e.className.includes("embed") ? (e.querySelector(".head") ? "page" : "card") : e.textContent)`);
   const caretIn = (selector) => js(`(() => { ${text}.focus(); getSelection().collapse(document.querySelector(${JSON.stringify(selector)}), 0); })()`);
   const paste = (plain, html = "") => js(`(() => { const data = new DataTransfer(); data.setData("text/plain", ${JSON.stringify(plain)}); ${html ? `data.setData("text/html", ${JSON.stringify(html)});` : ""} ${text}.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })); })()`);
   const answer = (verdict, title) => answerWith(js, "embed_check", verdict ? { answer: { verdict, title: title ?? null } } : {});
@@ -95,11 +96,11 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     const before = asked("/lab");
     await open("Pointer", line("A", "Before"), embed("E", LAB), line("C", "After"));
     await listen();
-    await until("the page", async () => asked("/lab") > before && !(await js(`!!document.querySelector(".embed .spinner")`)));
+    await until("the page", async () => asked("/lab") > before && !(await js(`!!document.querySelector(".embed .turning")`)));
     const place = await box(".embed .box");
     return { place, x: place.x + 60, y: place.y + 120 };
   };
-  const select = () => js(`(() => { ${text}.focus(); document.querySelector(".embed .bar").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: 400, clientY: 300 })); })()`).then(() => press("Escape"));
+  const select = () => js(`(() => { ${text}.focus(); document.querySelector(".embed .head").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: 400, clientY: 300 })); })()`).then(() => press("Escape"));
   // One that fails does not hide the others: every start of the app costs time.
   const failures = [];
   const part = async (name, run) => {
@@ -136,7 +137,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     assert.deepEqual(await blocks(), ["Before", "page", "", "After"]);
     assert.equal(await js(`document.activeElement === ${text} && getSelection().anchorNode.closest("p") === ${text}.children[2]`), true, "the caret waits below");
     await until("the site was loaded by its frame", async () => asked("/lab") === 1);
-    await until("it has loaded", async () => !(await js(`!!document.querySelector(".embed .spinner")`)));
+    await until("it has loaded", async () => !(await js(`!!document.querySelector(".embed .turning")`)));
     const frame = await js(`(() => { const e = document.querySelector("iframe"); return Object.fromEntries([...e.attributes].map((a) => [a.name, a.value]).filter(([name]) => name !== "class")); })()`);
     assert.deepEqual(frame, {
       title: `Website: ${TITLE}, lab.example`, src: LAB, tabindex: "-1", loading: "lazy", referrerpolicy: "strict-origin-when-cross-origin",
@@ -228,7 +229,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     assert.equal(now.focus, "iframe.open");
     await shot("embed-inside");
     assert.equal(asked("elsewhere.example"), 0, "nothing opened inside");
-    await js(`document.querySelector(".embed .bar button").click()`);
+    await js(`document.querySelector(".embed .head button").click()`);
     await sleep(200);
     now = await state();
     assert.deepEqual([now.selected, now.focus], [true, "div.tiptap"], "Leave selects the block");
@@ -241,7 +242,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
   await part("Full screen belongs to the video players, not to a website", async () => {
     for (const [name, url, place, wanted] of [["website", LAB, "lab.example", "refused"], ["video", "https://youtu.be/abcdefghijk", "youtube-nocookie.com", "granted"]]) {
       await open(`Full screen ${name}`, line("A", "Before"), embed("E", url));
-      await until(name, async () => !(await js(`!!document.querySelector(".embed .spinner")`)) && !!(await target(place)));
+      await until(name, async () => !(await js(`!!document.querySelector(".embed .turning")`)) && !!(await target(place)));
       assert.equal(await js(`document.querySelector("iframe").allow`), `${name === "video" ? "fullscreen; " : ""}picture-in-picture; encrypted-media`);
       const spot = await box(".embed .box");
       await mouse("mouseMoved", spot.x + 60, spot.y - 60);
@@ -299,18 +300,18 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     await laboratory();
     await js(`document.querySelector(".embed").scrollIntoView({ block: "end" })`);
     await sleep(100);
-    const grip = await box(".embed .grip");
+    const grip = await box(".embed .pull");
     const [gx, gy] = [grip.x + grip.width / 2, grip.y + grip.height / 2];
     await mouse("mouseMoved", gx, gy);
     await mouse("mousePressed", gx, gy, { button: "left", buttons: 1, clickCount: 1 });
     for (const step of [20, 60, 100, 140, 180]) await mouse("mouseMoved", gx, gy - step, { button: "left", buttons: 1 });
-    assert.equal(await js(`document.querySelector(".embed .number").textContent`), "300 px");
+    assert.equal(await js(`document.querySelector(".embed .pixels").textContent`), "300 px");
     await shot("embed-height");
     await mouse("mouseReleased", gx, gy - 180, { button: "left", clickCount: 1 });
     await sleep(200);
     const height = () => js(`document.querySelector(".embed .box").offsetHeight`);
-    assert.deepEqual([await height(), await js(`!!document.querySelector(".number")`)], [300, false]);
-    await js(`document.querySelector(".embed .grip").focus()`);
+    assert.deepEqual([await height(), await js(`!!document.querySelector(".pixels")`)], [300, false]);
+    await js(`document.querySelector(".embed .pull").focus()`);
     await press("ArrowDown");
     assert.equal(await height(), 380);
     await press("z", 2, "KeyZ");
@@ -365,7 +366,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     await sleep(200);
     const typed = (await blocks())[0];
     assert.deepEqual([typed.includes("stays"), said("key")], [true, []], `typing never ends up in a website: ${typed}, ${said("key")}`);
-    await js(`document.querySelector(".embed .bar").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, clientX: 1, clientY: 1 }))`);
+    await js(`document.querySelector(".embed .head").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, clientX: 1, clientY: 1 }))`);
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "x" });
     await sleep(1200); // straight after a letter the focus stays in the note
     const greedyBox = await box(".embed .box");
@@ -380,9 +381,8 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     await sleep(500);
     assert.equal((await state()).open, "none", "no pointer while another window is in front");
     await js(`delete document.hasFocus`);
-    await sleep(400);
-    now = await state();
-    assert.deepEqual([now.selected, now.focus], [true, "div.tiptap"], "back from another window the block is selected");
+    // It takes the focus again at once, which it has for a moment (and loses its page for it: see below).
+    await until("back from another window the block is selected", async () => (now = await state()).selected && now.focus === "div.tiptap");
     // It was pressed once, so the web view lets it take the focus. The pointer only passes over it while the student writes.
     const words = await box(".ProseMirror p");
     await clickAt(words.x + 200, words.y + 12);
@@ -394,14 +394,14 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
       await send("Input.dispatchKeyEvent", { type: "keyUp", key: letter });
       await sleep(90);
     }
-    await sleep(1500);
+    // The moments until it is closed are all that it gets (EDITOR §2.4).
+    await until("the page is closed", async () => (await frames()) === 0);
+    await sleep(200);
     now = await state();
-    // It may have the focus for some milliseconds each time it takes it, so one letter can meet such a moment; more would mean that it kept it.
-    assert(said("key").length <= 1 && now.focus === "div.tiptap" && !now.bar.startsWith("You're"), `a pointer that passes is no press: ${said("key")}, ${JSON.stringify(now)}`);
-    // It was caught, so a press on it comes to the app first, which brings the student in.
-    await clickAt(greedyBox.x + 50, greedyBox.y + 30);
-    await sleep(300);
-    assert.match((await state()).bar, /^You're in the page\./);
+    console.log(`   letters that it got: ${said("key").length} of 6`);
+    assert.deepEqual([said("key").length <= 2, now.focus, now.frames, await js(`document.querySelector(".embed p").textContent`)], [true, "div.tiptap", 0, "This page kept taking the keyboard, so Tabula closed it."], `${said("key")}`);
+    await js(`[...document.querySelectorAll(".embed button")].find((e) => e.textContent.trim() === "Load").click()`);
+    await until("loaded again", async () => (await frames()) === 1);
   });
   await part("Only on a click; cards and pages for each state, in both themes", async () => {
     const school = [
@@ -425,7 +425,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
         assert.deepEqual(cut, [], `${name} ${width}`);
       }
     }
-    assert.deepEqual(await js(`[...document.querySelectorAll(".embed .whole")].map((e) => [e.querySelector(".bar") ? "page" : "card", e.querySelector("iframe")?.src ?? null])`), [["page", LAB], ["card", null], ["card", null], ["card", null], ["page", "https://slow.example/slow"]], "an address of the own network is never framed");
+    assert.deepEqual(await js(`[...document.querySelectorAll(".embed .whole")].map((e) => [e.querySelector(".head") ? "page" : "card", e.querySelector("iframe")?.src ?? null])`), [["page", LAB], ["card", null], ["card", null], ["card", null], ["page", "https://slow.example/slow"]], "an address of the own network is never framed");
     await theme("light");
     await size(1024, 720);
     await js(`localStorage.setItem("shell.embedsOnClick", "yes")`);
@@ -437,6 +437,69 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     await js(`[...document.querySelectorAll(".embed button")].find((e) => e.textContent.trim() === "Load").click()`);
     await until("loaded on a click", async () => asked("/lab") === before + 1);
     await js(`localStorage.removeItem("shell.embedsOnClick")`);
+  });
+  await part("Together with pictures, files and a video of one's own", async () => {
+    await size(1440, 900);
+    await open("Together", line("A", "Before"), embed("E", LAB, { height: 300 }), embed("V", "https://youtu.be/abcdefghijk", { height: 200 }), line("C", "After"), line("D"));
+    await js(inPage);
+    await js(`document.querySelector(".ProseMirror").lastElementChild.scrollIntoView({ block: "end" })`);
+    await until("both pages", async () => (await frames()) === 2 && !(await js(`!!document.querySelector(".embed .turning")`)));
+    const types = () => js(`${text}.editor.getJSON().content.map(({ type }) => type).join(" ")`);
+    const begun = "paragraph embedBlock embedBlock paragraph paragraph";
+    assert.equal(await types(), begun);
+    const loads = asked("/lab");
+    /** `make` puts something in, and one undo takes it out again; then it is put back. */
+    const once = async (what, wanted, make) => {
+      const before = await types();
+      await js("new Promise((done) => setTimeout(done, 600))"); // no longer one step with what came before
+      await make();
+      await until(what, async () => (await types()) === wanted);
+      await sleep(700);
+      await js(`${text}.focus()`);
+      await press("z", 2, "KeyZ");
+      assert.equal(await types(), before, `${what}: one undo`);
+      await press("y", 2, "KeyY");
+      assert.equal(await types(), wanted, `${what}: one redo`);
+    };
+    // Over a website: the cover is there, and the picture lands at the nearer edge, which is the lower one of the first page.
+    const over = (type) => js(`media.picture("list.png", 800, 450, 130).then((file) => { const box = document.querySelector(".embed .box"), at = box.getBoundingClientRect(), data = new DataTransfer(); data.items.add(file); box.dispatchEvent(new DragEvent("${type}", { dataTransfer: data, bubbles: true, cancelable: true, clientX: at.left + 60, clientY: at.bottom - 6 })); })`);
+    await over("dragenter");
+    await over("dragover");
+    await sleep(200);
+    assert.deepEqual(await js(`[!!document.querySelector(".embed .veil"), getComputedStyle(document.querySelector("iframe")).pointerEvents]`), [true, "none"]);
+    await once("a picture dropped on a website", "paragraph embedBlock image embedBlock paragraph paragraph", () => over("drop"));
+    assert.equal(await js(`!!document.querySelector(".veil")`), false);
+    const caret = (at) => js(`(() => { const { editor } = ${text}; editor.commands.focus(); editor.commands.setTextSelection(editor.state.doc.content.size - ${at}); })()`);
+    await caret(1);
+    await once("a pasted file", "paragraph embedBlock image embedBlock paragraph fileAttachment paragraph", () => js(`(() => { const data = new DataTransfer(); data.items.add(media.plain("list.pdf", 2000)); ${text}.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })); })()`));
+    await js(`${text}.lastElementChild.scrollIntoView({ block: "center" })`);
+    await once("a dropped video", "paragraph embedBlock image embedBlock paragraph fileAttachment paragraph fileAttachment paragraph", () => js(`media.video("pokus.webm").then((file) => media.drop([file]))`));
+    // A link offers the choice as before, among all of them.
+    const all = await types();
+    await js(`(() => { const { editor } = ${text}; editor.commands.insertContentAt(editor.state.doc.content.size, { type: "paragraph" }); editor.commands.focus("end"); })()`);
+    await answer("frame", TITLE);
+    await paste(LAB);
+    await until("the offer", () => js(`document.querySelectorAll(":popover-open [role=option]").length === 3`));
+    await sleep(600);
+    await press("ArrowDown");
+    await press("Enter");
+    await until("the third page", async () => (await types()) === `${all} embedBlock paragraph`);
+    await press("z", 2, "KeyZ");
+    assert.equal(await types(), `${all} paragraph`, "one undo gives the link back");
+    assert.equal(await js(`${text}.lastElementChild.textContent`), LAB);
+    // Each is offered once, by the slash menu and by the panel.
+    await js(`(() => { const { editor } = ${text}; editor.commands.insertContentAt(editor.state.doc.content.size, { type: "paragraph" }); editor.commands.focus("end"); })()`);
+    await send("Input.insertText", { text: "/" });
+    await until("the slash menu", () => js(`document.querySelectorAll(":popover-open [role=option]").length > 10`));
+    const names = ["Picture", "File", "Website or video"];
+    assert.deepEqual(await js(`${JSON.stringify(names)}.map((name) => [[...document.querySelectorAll(":popover-open [role=option] b")], [...document.querySelectorAll("aside button")]].map((all) => all.filter((e) => e.textContent.trim() === name).length).join())`), names.map(() => "1,1"));
+    await press("Escape");
+    await press("Backspace");
+    assert.equal(asked("/lab") - loads, 1, "only the third page was loaded: what comes in does not load the others again");
+    await js(`document.querySelector(".ProseMirror").firstElementChild.scrollIntoView({ block: "center" })`);
+    await sleep(600);
+    await shot("embed-together");
+    await size(1024, 720);
   });
   // While WebView2 tells Rust of a wanted window it keeps no request for Tauri (a few ms). A site can ask for windows as often as it likes.
   await part("A site that asks for windows all the time does not stop the app's commands", async () => {
@@ -475,7 +538,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     assert.equal(asked("/top"), 0, "the top window was not led away");
     assert.deepEqual([said("clipboard"), said("storage")], [[], [["https://hostile.example"]]]);
     assert.equal(site.plain, 0, "a redirect to http: is not followed");
-    const held = await js(`[...document.querySelectorAll(".embed .bar")].map((e) => e.innerText.replace(/\\s+/g, " ").trim())`);
+    const held = await js(`[...document.querySelectorAll(".embed .head")].map((e) => e.innerText.replace(/\\s+/g, " ").trim())`);
     console.log(`   windows without a click: ${held[0]}`);
     const targets = await fetch(`http://127.0.0.1:${port}/json`).then((response) => response.json());
     // A frame that was refused keeps the address, and holds the browser's own error page.

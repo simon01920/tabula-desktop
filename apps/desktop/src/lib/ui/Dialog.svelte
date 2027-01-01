@@ -8,10 +8,12 @@
    * A short form. The browser's own modal dialog keeps Tab inside, makes the window behind inert, and gives Escape and
    * the focus back. `onsubmit` says whether it was saved: then the dialog closes itself.
    */
-  let { title, confirm, problem, note, onsubmit, onclose, children, extra }: {
+  let { title, confirm, danger = false, problem, note, onsubmit, onclose, children, extra }: {
     title: string;
-    /** The key of the main button's text. */
-    confirm: string;
+    /** The key of the main button's text. Without it there is no such button. */
+    confirm?: string;
+    /** The action cannot be taken back (DESIGN_SYSTEM §8.5). */
+    danger?: boolean;
     /** The key of what stands in the way, when it belongs to no field. */
     problem?: string;
     /** The key of a notice above the fields. */
@@ -62,7 +64,7 @@
       {@render extra?.(() => node.close())}
       <span class="grow"></span>
       <Button lang={langOf("edit.cancel")} onclick={() => node.close()}>{t("edit.cancel")}</Button>
-      <Button kind="primary" type="submit" lang={langOf(confirm)} aria-busy={busy}>{t(confirm)}</Button>
+      {#if confirm}<Button kind="primary" {danger} type="submit" lang={langOf(confirm)} aria-busy={busy}>{t(confirm)}</Button>{/if}
     </div>
   </form>
 </dialog>

@@ -29,7 +29,7 @@
     const rect = slash.clientRect?.();
     return rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : note.box();
   });
-  const why = (item: Item) => note.read((editor) => whyNotHere(item, editor.state, !!note.store.attach));
+  const why = (item: Item) => note.read((editor) => whyNotHere(item, editor.state, !!note.store.files));
   const line = $derived(note.read(({ state }) => state.selection.$from.parent.textContent.replace(/\/[^/]*$/, "").trim()));
 
   function choose(item: Item) {

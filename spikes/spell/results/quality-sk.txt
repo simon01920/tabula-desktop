@@ -1,0 +1,22 @@
+
+## sk
+right words: 200, refused 0: []
+note: 1770 words, 1201 different; marked 29 (28 different): {"Botto", "Chloroplasty", "Eukaryotická", "Fenolftaleín", "Frankami", "Hodžom", "Hooke", "Hurbanom", "Newtonove", "Organely", "Poloniny", "Prokaryotická", "Pytagorova", "Sládkovič", "autobatériách", "chloroplastov", "dotyku", "eukaryotické", "najmenej", "najskôr", "najviac", "najvyšší", "našom", "odštiepujú", "organel", "predprítomný", "prokaryotické", "roznásobením"}
+intended words of the typo list refused: {"najlepší", "najvyšší"}
+typos: 200, not noticed 0: []
+suggestions, D: 69 typos; first 97.1 %, first three 98.6 %, first five 98.6 %
+suggestions, I: 27 typos; first 74.1 %, first three 92.6 %, first five 92.6 %
+suggestions, K: 90 typos; first 90.0 %, first three 98.9 %, first five 98.9 %
+suggestions, G: 14 typos; first 78.6 %, first three 78.6 %, first five 85.7 %
+suggestions, all: 200 typos; first 89.5 %, first three 96.5 %, first five 97.0 %
+  not among five: [
+    "najvyssi>najvyšší@-:najvytie",
+    "byologia>biológia@-:bryológia",
+    "najvišší>najvyšší@-:najvčaššie",
+    "studdent>študent@-:studene,studenu,Studenec,studený,studena",
+    "mäkí>mäkký@-:mäkkí,mäkčí,mäkší,mäkč,mäkučkí",
+    "najlepčí>najlepší@-:nalepení",
+]
+suggestions, all, without the search by likeness: 200 typos; first 89.0 %, first three 96.0 %, first five 96.5 %
+suggestions, generated swaps: 243 typos; first 97.9 %, first three 100.0 %, first five 100.0 %
+faults: []

@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-666 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+836 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; the 247 texts of the note editor, 2 of the settings and 1 other show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 661 show the English text |
+| cs | proposed, awaiting the owner's review; 426 texts of the note editor, the pages, media and Markdown show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 831 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -86,7 +86,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. | Nie sú naplánované žiadne pripomienky. |
 | `reminders.off` | Reminders are off. | Pripomienky sú vypnuté. |
 | `reminders.problem` | Reminders cannot be shown now. | Pripomienky sa teraz nedajú zobraziť. |
-| `soon.notes` | Notes are the next step. All your pages will be here. | Poznámky sú ďalší krok. Budú tu všetky vaše stránky. |
 | `soon.back` | Back to Today | Späť na Dnes |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ | one: %1$lld hodina do %2$@ / few: %1$lld hodiny do %2$@ / many: %1$lld hodiny do %2$@ / other: %1$lld hodín do %2$@ |
 | `today.openNotes` | Open notes | Otvoriť poznámky |
@@ -114,11 +113,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break | Prestávka |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ | one: %2$@, zostáva %1$lld minúta, koniec %3$@ / few: %2$@, zostávajú %1$lld minúty, koniec %3$@ / many: %2$@, zostáva %1$lld minúty, koniec %3$@ / other: %2$@, zostáva %1$lld minút, koniec %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ | one: Prestávka, %1$lld minúta, potom %2$@ / few: Prestávka, %1$lld minúty, potom %2$@ / many: Prestávka, %1$lld minúty, potom %2$@ / other: Prestávka, %1$lld minút, potom %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. | Poznámky sú ďalší krok. Potom tu začnete novú stránku. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. | Poznámky sú ďalší krok. Budú tu stránky, ktoré označíte hviezdičkou. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. | Neskôr tu budú archivované rozvrhy aj s ich stránkami. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. | Hľadanie príde s poznámkami. Nájde stránky, predmety, úlohy aj skúšky. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. | Poznámky sú ďalší krok. Budú tu čakať odstránené stránky. |
 | `absences.catchUp` | Catch up | Dobehnúť učivo |
 | `edit.cancel` | Cancel | Zrušiť |
 | `edit.choose` | Choose | Vyberte |
@@ -312,7 +307,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages | one: Priemer %lld predmetu / few: Priemer %lld predmetov / many: Priemer %lld predmetu / other: Priemer %lld predmetov |
 | `grades.rule.same` | All grades count the same. | Všetky známky majú rovnakú váhu. |
 | `grades.rule.weights` | Grades are weighted. | Známky majú rôznu váhu. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. | Stránky na dobehnutie učiva prídu s poznámkami. Táto hodina ju potom bude mať aj s krokmi. |
 | `soon.excused` | Absences do not keep yet whether they are excused. | Absencie zatiaľ neuchovávajú, či sú ospravedlnené. |
 | `soon.export` | Exporting absences comes later. | Export absencií príde neskôr. |
 | `soon.reminder` | Reminders for one exam come later. | Pripomienky pre jednu skúšku prídu neskôr. |
@@ -541,7 +535,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code | Kód |
 | `editor.kind.table` | Table | Tabuľka |
 | `editor.kind.formula` | Formula | Vzorec |
-| `editor.kind.image` | Image | Obrázok |
+| `editor.kind.image` | Picture | Obrázok |
 | `editor.kind.file` | File | Súbor |
 | `editor.kind.divider` | Divider | Oddeľovač |
 | `editor.hint.homework` | A task due next lesson | Úloha na ďalšiu hodinu |
@@ -646,7 +640,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula | Tento blok potrebuje novšiu verziu Tabuly |
 | `editor.block.taskItem` | To-do | Úloha na odškrtnutie |
 | `editor.block.homeworkBlock` | Homework | Domáca úloha |
-| `editor.block.image` | Image | Obrázok |
+| `editor.block.image` | Picture | Obrázok |
 | `editor.block.fileAttachment` | File | Súbor |
 | `editor.block.pageBreak` | Page break | Zlom strany |
 | `editor.block.cueBlock` | Question and notes | Otázka a poznámky |
@@ -661,7 +655,181 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing | Kresba |
 | `editor.block.lessonChip` | Lesson | Hodina |
 | `editor.block.pageChip` | Page link | Odkaz na stránku |
+| `pages.actions` | Actions for %@ | Akcie pre %@ |
+| `pages.rename` | Rename | Premenovať |
+| `pages.subpage` | New subpage | Nová podstránka |
+| `pages.move` | Move to… | Presunúť do… |
+| `pages.move.confirm` | Move | Presunúť |
+| `pages.move.subject` | Subject | Predmet |
+| `pages.move.parent` | Under page | Pod stránku |
+| `pages.move.top` | None (top level) | Žiadnu (najvyššia úroveň) |
+| `pages.trash` | Move to Recently deleted | Presunúť do Nedávno odstránených |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. | Poznámka ešte nie je uložená. Nič sa nezmenilo. |
+| `pages.sort` | Sort by | Zoradiť podľa |
+| `pages.sort.updated` | Updated | Upravené |
+| `pages.sort.created` | Created | Vytvorené |
+| `pages.sort.title` | Title | Názov |
+| `pages.sort.reverse` | Reverse the order | Obrátiť poradie |
+| `pages.restore` | Restore | Obnoviť |
+| `pages.purge` | Delete permanently | Odstrániť natrvalo |
+| `pages.purged` | Deleted permanently | Odstránené natrvalo |
+| `pages.purge.title` | Delete “%@” permanently? | Odstrániť „%@“ natrvalo? |
+| `pages.purge.text` | This cannot be undone. | Toto sa nedá vrátiť späť. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. | one: Spolu s ňou sa odstráni %lld podstránka. / few: Spolu s ňou sa odstránia %lld podstránky. / many: Spolu s ňou sa odstráni %lld podstránok. / other: Spolu s ňou sa odstráni %lld podstránok. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. | one: Ešte ju obsahuje %lld skoršia záloha. / few: Ešte ju obsahujú %lld skoršie zálohy. / many: Ešte ju obsahuje %lld skorších záloh. / other: Ešte ju obsahuje %lld skorších záloh. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. | Stránka zostala. Nedala sa odstrániť. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. | Stránka už nie je v Nedávno odstránených, preto zostala. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. | Každá stránka sa po 30 dňoch odstráni natrvalo, ak v nej niektorý súbor nemá neuložené zmeny. |
+| `pages.trash.none` | Nothing was deleted lately. | V poslednom čase sa nič neodstránilo. |
+| `pages.trash.deleted` | Deleted %@ | Odstránené %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages | one: %lld podstránka / few: %lld podstránky / many: %lld podstránok / other: %lld podstránok |
+| `pages.refused` | The page could not be changed. | Stránku sa nepodarilo zmeniť. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. | Stránka je v Nedávno odstránených. Najprv ju obnovte. |
+| `pages.refused.circle` | A page cannot go below itself. | Stránka nemôže byť pod sebou samou. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. | Stránky možno vnoriť najviac do 32 úrovní. |
+| `pages.refused.textTooLong` | The name is too long. | Názov je príliš dlhý. |
+| `pages.search.title` | Search | Hľadať |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. | Napíšte slovo z poznámky, úlohy, skúšky alebo predmetu. |
+| `pages.search.busy` | Searching… | Hľadám… |
+| `pages.search.none` | Nothing found for “%@”. | Pre „%@“ sa nič nenašlo. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. | Niektoré zmeny sa ešte indexujú, niečo môže chýbať. |
+| `pages.search.count` | one: %lld result / other: %lld results | one: %lld výsledok / few: %lld výsledky / many: %lld výsledkov / other: %lld výsledkov |
+| `pages.search.all` | Show all results for “%@” | Všetky výsledky pre „%@“ |
+| `edit.done.page.create` | Page created | Stránka vytvorená |
+| `edit.done.page.rename` | Page renamed | Stránka premenovaná |
+| `edit.done.page.move` | Page moved | Stránka presunutá |
+| `edit.done.page.star` | Page starred | Stránka pridaná medzi obľúbené |
+| `edit.done.page.unstar` | Star removed | Odobraté z obľúbených |
+| `edit.done.page.delete` | Moved to Recently deleted | Presunuté do Nedávno odstránených |
+| `edit.done.page.restore` | Page restored | Stránka obnovená |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. | Súbor „%@“ ste zmenili v inom programe a novú verziu ste si neponechali. Ak túto stránku natrvalo odstránite, odstránia sa aj vaše zmeny. |
+| `media.picture` | Picture: %@ | Obrázok: %@ |
+| `media.picture.none` | Picture without a description | Obrázok bez opisu |
+| `media.group.file` | File: %@ | Súbor: %@ |
+| `media.group.sound` | Sound: %@ | Zvuk: %@ |
+| `media.bar` | Picture | Obrázok |
+| `media.describe` | Describe | Opísať |
+| `media.describe.title` | Describe this picture | Opíšte tento obrázok |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. | Prečíta ho čítačka obrazovky. V poznámke sa nezobrazuje. |
+| `media.caption` | Caption | Popisok |
+| `media.caption.add` | Add a caption | Pridajte popisok |
+| `media.align.left` | Align left | Zarovnať vľavo |
+| `media.align.center` | Align centre | Zarovnať na stred |
+| `media.align.right` | Align right | Zarovnať vpravo |
+| `media.width` | Width | Šírka |
+| `media.size` | Size | Veľkosť |
+| `media.size.quarter` | Quarter | Štvrtina |
+| `media.size.half` | Half | Polovica |
+| `media.size.three` | Three quarters | Tri štvrtiny |
+| `media.size.full` | Full width | Celá šírka |
+| `media.size.natural` | Natural size | Pôvodná veľkosť |
+| `media.replace` | Replace | Nahradiť |
+| `media.replace.kind` | This is not a picture the page can show. | Toto nie je obrázok, ktorý sa dá na stránke zobraziť. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). | Tento obrázok je na zobrazenie na stránke príliš veľký (viac ako 100 megapixelov alebo 200 MB). |
+| `media.save` | Save a copy | Uložiť kópiu |
+| `media.saved` | Copy saved | Kópia je uložená |
+| `media.more` | More | Ďalšie |
+| `media.remove` | Remove | Odstrániť |
+| `media.larger` | Show larger | Zväčšiť |
+| `media.larger.title` | Larger picture | Zväčšený obrázok |
+| `media.close` | Close | Zavrieť |
+| `media.other` | Open in another program | Otvoriť v inom programe |
+| `media.folder` | Show in folder | Zobraziť v priečinku |
+| `media.open` | Open | Otvoriť |
+| `media.wait` | Waiting for sync | Čaká na synchronizáciu |
+| `media.wait.picture` | This picture is still on another computer. | Tento obrázok je ešte na inom počítači. |
+| `media.wait.reason` | This file is still on another computer. | Tento súbor je ešte na inom počítači. |
+| `media.wait.size` | Waiting for sync, %@ | Čaká na synchronizáciu, %@ |
+| `media.broken` | This picture can’t be shown | Tento obrázok sa nedá zobraziť |
+| `media.broken.line` | The file is still in your note. | Súbor je stále v poznámke. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). | Na zobrazenie na stránke je príliš veľký (%@ megapixelov). |
+| `media.toolarge.size` | Too large to show in the page (%@). | Na zobrazenie na stránke je príliš veľký (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ | Kopíruje sa, %1$@ z %2$@ |
+| `media.waiting` | Waiting | Čaká |
+| `media.cancel` | Cancel copying | Zrušiť kopírovanie |
+| `media.dismiss` | Dismiss | Zavrieť |
+| `media.copied` | Copied | Skopírované |
+| `media.failed` | That did not work. Try again. | Nepodarilo sa. Skúste to znova. |
+| `media.lands.picture` | Picture lands here | Obrázok bude tu |
+| `media.lands.file` | File lands here | Súbor bude tu |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here | one: %lld súbor bude tu / few: %lld súbory budú tu / many: %lld súboru bude tu / other: %lld súborov bude tu |
+| `media.play` | Play | Prehrať |
+| `media.pause` | Pause | Pozastaviť |
+| `media.position` | Position | Pozícia |
+| `media.mute` | Mute | Stlmiť |
+| `media.unmute` | Unmute | Zapnúť zvuk |
+| `media.fullscreen` | Full screen | Celá obrazovka |
+| `media.speed` | Speed | Rýchlosť |
+| `media.changed` | Changed in another program. | Zmenené v inom programe. |
+| `media.keep` | Keep the new version | Ponechať novú verziu |
+| `media.discard` | Discard | Zahodiť |
+| `media.discard.title` | Discard the changes to “%1$@”? | Zahodiť zmeny v súbore „%1$@“? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. | Čo sa zmenilo v inom programe, sa vymaže. Nedá sa to vrátiť. |
+| `media.lost` | Not put into the note: %1$@ | Do poznámky sa nevložilo: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. | Zmeny boli zahodené. Ostatné súbory, ktoré ste uložili do toho istého priečinka, tam zostali: %@. |
+| `media.kind.picture` | %@ picture | Obrázok %@ |
+| `media.kind.sound` | %@ sound | Zvuk %@ |
+| `media.kind.video` | %@ video | Video %@ |
+| `media.kind.archive` | %@ archive | Archív %@ |
+| `media.kind.document` | %@ document | Dokument %@ |
+| `media.kind.slides` | %@ presentation | Prezentácia %@ |
+| `media.kind.sheet` | %@ spreadsheet | Tabuľka %@ |
+| `media.kind.program` | %@ program | Program %@ |
+| `media.kind.text` | %@ text | Text %@ |
+| `media.kind.file` | %@ file | Súbor %@ |
+| `media.kind.none` | File | Súbor |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. | %@. Súbor môže mať najviac 2 GB. Skráťte ho alebo vložte odkaz naň. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. | Súbor môže mať najviac 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. | Súbor je prázdny, nie je čo uložiť. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. | Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. | Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. | V počítači nie je dosť miesta. Nič sa neskopírovalo. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. | Súbor sa nedá prečítať. Možno už neexistuje alebo ho drží iný program. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. | Iný program zmenil súbor počas kopírovania. Skúste to znova. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.malformed` | The copying was stopped. Try again. | Kopírovanie sa zastavilo. Skúste to znova. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. | Priveľa súborov naraz. Počkajte a skúste to znova. |
+| `media.refused.pageMissing` | This page is gone. | Táto stránka už neexistuje. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. | Táto stránka je v Nedávno vymazaných. |
+| `media.refused.notANote` | Files can be added to notes only. | Súbory sa dajú pridávať len do poznámok. |
+| `media.refused.notFound` | This file is no longer here. | Tento súbor tu už nie je. |
+| `media.refused.fileMissing` | This file is not on this computer. | Tento súbor nie je v tomto počítači. |
+| `media.refused.fileDamaged` | This file is damaged. | Tento súbor je poškodený. |
+| `media.refused.notOpenable` | Update Tabula to open this. | Na otvorenie aktualizujte Tabulu. |
+| `media.refused.nothingNew` | There is no new version. | Nová verzia neexistuje. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. | Súbor je otvorený v inom programe. Najprv ho tam zavrite. |
+| `media.refused.busy` | A dialog is open already. | Dialógové okno je už otvorené. |
+| `media.refused.notAvailable` | That is not possible here. | Tu to nie je možné. |
+| `formats.export` | Export as Markdown | Exportovať ako Markdown |
+| `formats.import` | Import Markdown file | Importovať súbor Markdown |
+| `formats.saved` | Saved as Markdown. | Uložené ako Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. | Uložené. Markdown nezachoval: %@. |
+| `formats.lost.look` | colours and layout | farby a rozloženie |
+| `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
+| `formats.lost.blocks` | special blocks | špeciálne bloky |
+| `formats.lost.files` | files that are not on this computer | súbory, ktoré nie sú v tomto počítači |
+| `formats.export.failed` | The note could not be exported. | Poznámku sa nepodarilo exportovať. |
+| `formats.refused.large` | This file is too large for one note. | Tento súbor je na jednu poznámku príliš veľký. |
+| `formats.refused.table` | A table in this file has too many cells. | Tabuľka v tomto súbore má príliš veľa buniek. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. | Tento súbor má príliš hlboko vnorené zoznamy alebo citácie. |
+| `formats.refused.binary` | This file is not readable text. | Tento súbor nie je čitateľný text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. | Súbor sa nepodarilo importovať. Nič sa nepridalo. |
+| `formats.due` | (due %@) | (termín %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. | Režim sústredenia. Ukončíte ho klávesom Esc. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables | vzorce, zvýraznenie a obrázky v zložitých tabuľkách |
+| `formats.lost.empty` | empty lines | prázdne riadky |
+| `formats.lost.ai` | which text was made by AI | informáciu, ktorý text vytvorila AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. | Importované. Blok s nastaveniami na začiatku súboru sme vynechali. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. | Tento súbor je príliš zložitý na prečítanie. Nič sa nepridalo. |
+| `formats.reading` | Reading the file… | Číta sa súbor… |
+| `pages.group.notes` | Notes | Poznámky |
+| `pages.group.commands` | Commands | Príkazy |
+| `pages.column.name` | Name | Názov |
+| `pages.trash.left` | one: %lld day left / other: %lld days left | one: zostáva %lld deň / few: zostávajú %lld dni / many: zostáva %lld dní / other: zostáva %lld dní |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. | Ešte neodstránené: v súbore „%@“ máte neuložené zmeny. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. | Súbor „%@“ je otvorený v inom programe. Zavrite ho a potom odstráňte stránku. |
+| `pages.purge.show` | Show in folder | Zobraziť v priečinku |
 | `editor.kind.embed` | Website or video | Web alebo video |
 | `editor.hint.embed` | A page or an online video in the note | Stránka alebo online video v poznámke |
 | `editor.embed.offer` | What to do with this link | Čo s týmto odkazom |
@@ -681,6 +849,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. | Túto stránku sa nepodarilo overiť, preto je tu karta odkazu. |
 | `editor.embed.local` | Pages in your own network open only in the browser. | Stránky vo vlastnej sieti sa otvárajú len v prehliadači. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. | Názov stránky sa nepodarilo zistiť. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. | Táto stránka si stále brala klávesnicu, preto ju Tabula zavrela. |
 | `editor.embed.offline` | You're offline | Si offline |
 | `editor.embed.load` | Load | Načítať |
 | `editor.embed.browser` | Open in browser | Otvoriť v prehliadači |
@@ -751,7 +920,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. | Nejsou naplánované žádné připomínky. |
 | `reminders.off` | Reminders are off. | Připomínky jsou vypnuté. |
 | `reminders.problem` | Reminders cannot be shown now. | Připomínky teď nelze zobrazit. |
-| `soon.notes` | Notes are the next step. All your pages will be here. | Poznámky jsou další krok. Budou tu všechny vaše stránky. |
 | `soon.back` | Back to Today | Zpět na Dnes |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ | one: %1$lld hodina do %2$@ / few: %1$lld hodiny do %2$@ / many: %1$lld hodiny do %2$@ / other: %1$lld hodin do %2$@ |
 | `today.openNotes` | Open notes | Otevřít poznámky |
@@ -779,11 +947,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break | Přestávka |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ | one: %2$@, zbývá %1$lld minuta, konec %3$@ / few: %2$@, zbývají %1$lld minuty, konec %3$@ / many: %2$@, zbývá %1$lld minuty, konec %3$@ / other: %2$@, zbývá %1$lld minut, konec %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ | one: Přestávka, %1$lld minuta, potom %2$@ / few: Přestávka, %1$lld minuty, potom %2$@ / many: Přestávka, %1$lld minuty, potom %2$@ / other: Přestávka, %1$lld minut, potom %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. | Poznámky jsou další krok. Pak tu začnete novou stránku. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. | Poznámky jsou další krok. Budou tu stránky, které označíte hvězdičkou. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. | Později tu budou archivované rozvrhy i s jejich stránkami. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. | Hledání přijde s poznámkami. Najde stránky, předměty, úkoly i zkoušky. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. | Poznámky jsou další krok. Budou tu čekat smazané stránky. |
 | `absences.catchUp` | Catch up | Dohnat učivo |
 | `edit.cancel` | Cancel | Zrušit |
 | `edit.choose` | Choose | Vyberte |
@@ -977,7 +1141,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages | one: Průměr %lld předmětu / few: Průměr %lld předmětů / many: Průměr %lld předmětu / other: Průměr %lld předmětů |
 | `grades.rule.same` | All grades count the same. | Všechny známky mají stejnou váhu. |
 | `grades.rule.weights` | Grades are weighted. | Známky mají různou váhu. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. | Stránky na dohnání učiva přijdou s poznámkami. Tato hodina ji pak bude mít i s kroky. |
 | `soon.excused` | Absences do not keep yet whether they are excused. | Absence zatím neuchovávají, zda jsou omluvené. |
 | `soon.export` | Exporting absences comes later. | Export absencí přijde později. |
 | `soon.reminder` | Reminders for one exam come later. | Připomínky pro jednu zkoušku přijdou později. |
@@ -1169,7 +1332,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -1197,11 +1359,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -1395,7 +1553,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -1623,7 +1780,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -1730,7 +1887,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -1745,7 +1902,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -1765,6 +2097,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -1835,7 +2168,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -1863,11 +2195,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -2061,7 +2389,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -2289,7 +2616,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -2396,7 +2723,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -2411,7 +2738,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -2431,6 +2933,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -2501,7 +3004,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -2529,11 +3031,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -2727,7 +3225,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -2955,7 +3452,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -3062,7 +3559,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -3077,7 +3574,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -3097,6 +3769,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -3167,7 +3840,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -3195,11 +3867,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -3393,7 +4061,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -3621,7 +4288,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -3728,7 +4395,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -3743,7 +4410,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -3763,6 +4605,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -3833,7 +4676,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -3861,11 +4703,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -4059,7 +4897,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -4287,7 +5124,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -4394,7 +5231,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -4409,7 +5246,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -4429,6 +5441,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -4499,7 +5512,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -4527,11 +5539,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -4725,7 +5733,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -4953,7 +5960,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -5060,7 +6067,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -5075,7 +6082,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -5095,6 +6277,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -5165,7 +6348,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -5193,11 +6375,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -5391,7 +6569,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -5619,7 +6796,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -5726,7 +6903,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -5741,7 +6918,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -5761,6 +7113,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -5831,7 +7184,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -5859,11 +7211,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -6057,7 +7405,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -6285,7 +7632,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -6392,7 +7739,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -6407,7 +7754,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -6427,6 +7949,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -6497,7 +8020,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -6525,11 +8047,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -6723,7 +8241,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -6951,7 +8468,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -7058,7 +8575,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -7073,7 +8590,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -7093,6 +8785,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -7163,7 +8856,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `reminders.none` | No reminders are planned. |
 | `reminders.off` | Reminders are off. |
 | `reminders.problem` | Reminders cannot be shown now. |
-| `soon.notes` | Notes are the next step. All your pages will be here. |
 | `soon.back` | Back to Today |
 | `today.lessons` | one: %1$lld lesson until %2$@ / other: %1$lld lessons until %2$@ |
 | `today.openNotes` | Open notes |
@@ -7191,11 +8883,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `countdown.break` | Break |
 | `countdown.lesson` | one: %2$@, %1$lld minute left, ends %3$@ / other: %2$@, %1$lld minutes left, ends %3$@ |
 | `countdown.untilNext` | one: Break, %1$lld minute until %2$@ / other: Break, %1$lld minutes until %2$@ |
-| `soon.new` | Notes are the next step. Then you can start a page here. |
-| `soon.starred` | Notes are the next step. The pages you star will be here. |
 | `soon.years` | Timetables you archive, with their pages, will be here later. |
-| `soon.search` | Search comes with notes. It will find pages, subjects, tasks and exams. |
-| `soon.trash` | Notes are the next step. Pages you delete will wait here. |
 | `absences.catchUp` | Catch up |
 | `edit.cancel` | Cancel |
 | `edit.choose` | Choose |
@@ -7389,7 +9077,6 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `grades.meanOf` | one: Mean of %lld subject average / other: Mean of %lld subject averages |
 | `grades.rule.same` | All grades count the same. |
 | `grades.rule.weights` | Grades are weighted. |
-| `soon.catchUp` | Catch-up pages come with notes. This lesson will then have one with its steps. |
 | `soon.excused` | Absences do not keep yet whether they are excused. |
 | `soon.export` | Exporting absences comes later. |
 | `soon.reminder` | Reminders for one exam come later. |
@@ -7617,7 +9304,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -7724,7 +9411,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -7739,7 +9426,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -7759,6 +9621,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |
@@ -7791,6 +9654,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.group.text` | Text |
 | `editor.embed.video` | Video |
 | `editor.tab.info` | Info |
+| `media.group.video` | Video: %@ |
 
 ## cs (untranslated)
 
@@ -7881,7 +9745,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.code` | Code |
 | `editor.kind.table` | Table |
 | `editor.kind.formula` | Formula |
-| `editor.kind.image` | Image |
+| `editor.kind.image` | Picture |
 | `editor.kind.file` | File |
 | `editor.kind.divider` | Divider |
 | `editor.hint.homework` | A task due next lesson |
@@ -7988,7 +9852,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.unknown` | This block needs a newer version of Tabula |
 | `editor.block.taskItem` | To-do |
 | `editor.block.homeworkBlock` | Homework |
-| `editor.block.image` | Image |
+| `editor.block.image` | Picture |
 | `editor.block.fileAttachment` | File |
 | `editor.block.pageBreak` | Page break |
 | `editor.block.cueBlock` | Question and notes |
@@ -8003,7 +9867,182 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.block.inkBlock` | Drawing |
 | `editor.block.lessonChip` | Lesson |
 | `editor.block.pageChip` | Page link |
+| `pages.actions` | Actions for %@ |
+| `pages.rename` | Rename |
+| `pages.subpage` | New subpage |
+| `pages.move` | Move to… |
+| `pages.move.confirm` | Move |
+| `pages.move.subject` | Subject |
+| `pages.move.parent` | Under page |
+| `pages.move.top` | None (top level) |
+| `pages.trash` | Move to Recently deleted |
+| `pages.unsaved` | A note is not saved yet. Nothing was changed. |
+| `pages.sort` | Sort by |
+| `pages.sort.updated` | Updated |
+| `pages.sort.created` | Created |
+| `pages.sort.title` | Title |
+| `pages.sort.reverse` | Reverse the order |
+| `pages.restore` | Restore |
+| `pages.purge` | Delete permanently |
+| `pages.purged` | Deleted permanently |
+| `pages.purge.title` | Delete “%@” permanently? |
+| `pages.purge.text` | This cannot be undone. |
+| `pages.purge.subpages` | one: %lld subpage goes with it. / other: %lld subpages go with it. |
+| `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. |
+| `pages.purge.refused` | This page was kept. It could not be deleted. |
+| `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. |
+| `pages.trash.none` | Nothing was deleted lately. |
+| `pages.trash.deleted` | Deleted %@ |
+| `pages.trash.subpages` | one: %lld subpage / other: %lld subpages |
+| `pages.refused` | The page could not be changed. |
+| `pages.refused.deleted` | The page is in Recently deleted. Restore it first. |
+| `pages.refused.circle` | A page cannot go below itself. |
+| `pages.refused.tooDeep` | Pages can be nested 32 levels deep at most. |
+| `pages.refused.textTooLong` | The name is too long. |
+| `pages.search.title` | Search |
+| `pages.search.hint` | Type a word from a note, a task, an exam or a subject. |
+| `pages.search.busy` | Searching… |
+| `pages.search.none` | Nothing found for “%@”. |
+| `pages.search.partial` | Some changes are still being indexed, so something may be missing. |
+| `pages.search.count` | one: %lld result / other: %lld results |
+| `pages.search.all` | Show all results for “%@” |
+| `edit.done.page.create` | Page created |
+| `edit.done.page.rename` | Page renamed |
+| `edit.done.page.move` | Page moved |
+| `edit.done.page.star` | Page starred |
+| `edit.done.page.unstar` | Star removed |
+| `edit.done.page.delete` | Moved to Recently deleted |
+| `edit.done.page.restore` | Page restored |
 | `pages.purge.changed` | You changed “%@” in another program and have not kept the new version. If you delete this page for good, your changes are deleted too. |
+| `media.picture` | Picture: %@ |
+| `media.picture.none` | Picture without a description |
+| `media.group.file` | File: %@ |
+| `media.group.sound` | Sound: %@ |
+| `media.group.video` | Video: %@ |
+| `media.bar` | Picture |
+| `media.describe` | Describe |
+| `media.describe.title` | Describe this picture |
+| `media.describe.hint` | Read aloud by a screen reader. Not shown in the note. |
+| `media.caption` | Caption |
+| `media.caption.add` | Add a caption |
+| `media.align.left` | Align left |
+| `media.align.center` | Align centre |
+| `media.align.right` | Align right |
+| `media.width` | Width |
+| `media.size` | Size |
+| `media.size.quarter` | Quarter |
+| `media.size.half` | Half |
+| `media.size.three` | Three quarters |
+| `media.size.full` | Full width |
+| `media.size.natural` | Natural size |
+| `media.replace` | Replace |
+| `media.replace.kind` | This is not a picture the page can show. |
+| `media.replace.large` | This picture is too large to show in the page (more than 100 megapixels or 200 MB). |
+| `media.save` | Save a copy |
+| `media.saved` | Copy saved |
+| `media.more` | More |
+| `media.remove` | Remove |
+| `media.larger` | Show larger |
+| `media.larger.title` | Larger picture |
+| `media.close` | Close |
+| `media.other` | Open in another program |
+| `media.folder` | Show in folder |
+| `media.open` | Open |
+| `media.wait` | Waiting for sync |
+| `media.wait.picture` | This picture is still on another computer. |
+| `media.wait.reason` | This file is still on another computer. |
+| `media.wait.size` | Waiting for sync, %@ |
+| `media.broken` | This picture can’t be shown |
+| `media.broken.line` | The file is still in your note. |
+| `media.toolarge.pixels` | Too large to show in the page (%@ megapixels). |
+| `media.toolarge.size` | Too large to show in the page (%@). |
+| `media.copying` | Copying, %1$@ of %2$@ |
+| `media.waiting` | Waiting |
+| `media.cancel` | Cancel copying |
+| `media.dismiss` | Dismiss |
+| `media.copied` | Copied |
+| `media.failed` | That did not work. Try again. |
+| `media.lands.picture` | Picture lands here |
+| `media.lands.file` | File lands here |
+| `media.lands.files` | one: %lld file lands here / few: %lld files land here / many: %lld files land here / other: %lld files land here |
+| `media.play` | Play |
+| `media.pause` | Pause |
+| `media.position` | Position |
+| `media.mute` | Mute |
+| `media.unmute` | Unmute |
+| `media.fullscreen` | Full screen |
+| `media.speed` | Speed |
+| `media.changed` | Changed in another program. |
+| `media.keep` | Keep the new version |
+| `media.discard` | Discard |
+| `media.discard.title` | Discard the changes to “%1$@”? |
+| `media.discard.line` | What was changed in another program is deleted. It cannot be undone. |
+| `media.lost` | Not put into the note: %1$@ |
+| `media.discarded` | Your changes were discarded. Other files you saved in the same folder are still there: %@. |
+| `media.kind.picture` | %@ picture |
+| `media.kind.sound` | %@ sound |
+| `media.kind.video` | %@ video |
+| `media.kind.archive` | %@ archive |
+| `media.kind.document` | %@ document |
+| `media.kind.slides` | %@ presentation |
+| `media.kind.sheet` | %@ spreadsheet |
+| `media.kind.program` | %@ program |
+| `media.kind.text` | %@ text |
+| `media.kind.file` | %@ file |
+| `media.kind.none` | File |
+| `media.refused.size` | %@. A file can have at most 2 GB. Shorten it, or paste a link to it. |
+| `media.refused.tooLarge` | A file can have at most 2 GB. |
+| `media.refused.empty` | This file is empty, so there is nothing to keep. |
+| `media.refused.folder` | This is a folder. Drop the files inside it instead. |
+| `media.refused.notAFile` | This is a folder. Drop the files inside it instead. |
+| `media.refused.diskFull` | There is not enough space on this computer. Nothing was copied. |
+| `media.refused.unreadable` | The file cannot be read. It may be gone, or another program holds it. |
+| `media.refused.changedWhileCopied` | Another program changed the file while it was copied. Try again. |
+| `media.refused.uploadEnded` | The copying was stopped. Try again. |
+| `media.refused.wrongPlace` | The copying was stopped. Try again. |
+| `media.refused.malformed` | The copying was stopped. Try again. |
+| `media.refused.tooManyUploads` | Too many files at once. Wait, then try again. |
+| `media.refused.pageMissing` | This page is gone. |
+| `media.refused.pageDeleted` | This page is in Recently deleted. |
+| `media.refused.notANote` | Files can be added to notes only. |
+| `media.refused.notFound` | This file is no longer here. |
+| `media.refused.fileMissing` | This file is not on this computer. |
+| `media.refused.fileDamaged` | This file is damaged. |
+| `media.refused.notOpenable` | Update Tabula to open this. |
+| `media.refused.nothingNew` | There is no new version. |
+| `media.refused.inUse` | The file is open in another program. Close it there first. |
+| `media.refused.busy` | A dialog is open already. |
+| `media.refused.notAvailable` | That is not possible here. |
+| `formats.export` | Export as Markdown |
+| `formats.import` | Import Markdown file |
+| `formats.saved` | Saved as Markdown. |
+| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.lost.look` | colours and layout |
+| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.blocks` | special blocks |
+| `formats.lost.files` | files that are not on this computer |
+| `formats.export.failed` | The note could not be exported. |
+| `formats.refused.large` | This file is too large for one note. |
+| `formats.refused.table` | A table in this file has too many cells. |
+| `formats.refused.nested` | This file nests lists or quotes too deeply. |
+| `formats.refused.binary` | This file is not readable text. |
+| `formats.refused.failed` | The file could not be imported. Nothing was added. |
+| `formats.due` | (due %@) |
+| `formats.focus.on` | Focus mode. Press Esc to leave. |
+| `formats.lost.tables` | formulas, highlighting and pictures inside complex tables |
+| `formats.lost.empty` | empty lines |
+| `formats.lost.ai` | which text was made by AI |
+| `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
+| `formats.refused.slow` | This file is too complex to read. Nothing was added. |
+| `formats.reading` | Reading the file… |
+| `pages.group.notes` | Notes |
+| `pages.group.commands` | Commands |
+| `pages.column.name` | Name |
+| `pages.trash.left` | one: %lld day left / other: %lld days left |
+| `pages.trash.kept` | Not deleted yet: you have unsaved changes in “%@”. |
+| `pages.purge.held` | “%@” is open in another program. Close it, then delete the page. |
+| `pages.purge.show` | Show in folder |
 | `editor.kind.embed` | Website or video |
 | `editor.hint.embed` | A page or an online video in the note |
 | `editor.embed.offer` | What to do with this link |
@@ -8023,6 +10062,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.noAnswer` | Tabula couldn't check this page, so it's a link card. |
 | `editor.embed.local` | Pages in your own network open only in the browser. |
 | `editor.embed.untitled` | The page has no title that Tabula could read. |
+| `editor.embed.closed` | This page kept taking the keyboard, so Tabula closed it. |
 | `editor.embed.offline` | You're offline |
 | `editor.embed.load` | Load |
 | `editor.embed.browser` | Open in browser |

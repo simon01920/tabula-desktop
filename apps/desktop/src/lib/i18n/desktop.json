@@ -1430,37 +1430,6 @@
       "zh-Hans"
     ]
   },
-  "soon.notes": {
-    "en": "Notes are the next step. All your pages will be here.",
-    "sk": "Poznámky sú ďalší krok. Budú tu všetky vaše stránky.",
-    "cs": "Poznámky jsou další krok. Budou tu všechny vaše stránky.",
-    "de": "Notes are the next step. All your pages will be here.",
-    "fr": "Notes are the next step. All your pages will be here.",
-    "hu": "Notes are the next step. All your pages will be here.",
-    "ja": "Notes are the next step. All your pages will be here.",
-    "pl": "Notes are the next step. All your pages will be here.",
-    "ro": "Notes are the next step. All your pages will be here.",
-    "sr": "Notes are the next step. All your pages will be here.",
-    "sr-Latn": "Notes are the next step. All your pages will be here.",
-    "uk": "Notes are the next step. All your pages will be here.",
-    "zh-Hans": "Notes are the next step. All your pages will be here.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
   "soon.back": {
     "en": "Back to Today",
     "sk": "Späť na Dnes",
@@ -2485,68 +2454,6 @@
       "zh-Hans"
     ]
   },
-  "soon.new": {
-    "en": "Notes are the next step. Then you can start a page here.",
-    "sk": "Poznámky sú ďalší krok. Potom tu začnete novú stránku.",
-    "cs": "Poznámky jsou další krok. Pak tu začnete novou stránku.",
-    "de": "Notes are the next step. Then you can start a page here.",
-    "fr": "Notes are the next step. Then you can start a page here.",
-    "hu": "Notes are the next step. Then you can start a page here.",
-    "ja": "Notes are the next step. Then you can start a page here.",
-    "pl": "Notes are the next step. Then you can start a page here.",
-    "ro": "Notes are the next step. Then you can start a page here.",
-    "sr": "Notes are the next step. Then you can start a page here.",
-    "sr-Latn": "Notes are the next step. Then you can start a page here.",
-    "uk": "Notes are the next step. Then you can start a page here.",
-    "zh-Hans": "Notes are the next step. Then you can start a page here.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
-  "soon.starred": {
-    "en": "Notes are the next step. The pages you star will be here.",
-    "sk": "Poznámky sú ďalší krok. Budú tu stránky, ktoré označíte hviezdičkou.",
-    "cs": "Poznámky jsou další krok. Budou tu stránky, které označíte hvězdičkou.",
-    "de": "Notes are the next step. The pages you star will be here.",
-    "fr": "Notes are the next step. The pages you star will be here.",
-    "hu": "Notes are the next step. The pages you star will be here.",
-    "ja": "Notes are the next step. The pages you star will be here.",
-    "pl": "Notes are the next step. The pages you star will be here.",
-    "ro": "Notes are the next step. The pages you star will be here.",
-    "sr": "Notes are the next step. The pages you star will be here.",
-    "sr-Latn": "Notes are the next step. The pages you star will be here.",
-    "uk": "Notes are the next step. The pages you star will be here.",
-    "zh-Hans": "Notes are the next step. The pages you star will be here.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
   "soon.years": {
     "en": "Timetables you archive, with their pages, will be here later.",
     "sk": "Neskôr tu budú archivované rozvrhy aj s ich stránkami.",
@@ -2561,68 +2468,6 @@
     "sr-Latn": "Timetables you archive, with their pages, will be here later.",
     "uk": "Timetables you archive, with their pages, will be here later.",
     "zh-Hans": "Timetables you archive, with their pages, will be here later.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
-  "soon.search": {
-    "en": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "sk": "Hľadanie príde s poznámkami. Nájde stránky, predmety, úlohy aj skúšky.",
-    "cs": "Hledání přijde s poznámkami. Najde stránky, předměty, úkoly i zkoušky.",
-    "de": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "fr": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "hu": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "ja": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "pl": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "ro": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "sr": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "sr-Latn": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "uk": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "zh-Hans": "Search comes with notes. It will find pages, subjects, tasks and exams.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
-  "soon.trash": {
-    "en": "Notes are the next step. Pages you delete will wait here.",
-    "sk": "Poznámky sú ďalší krok. Budú tu čakať odstránené stránky.",
-    "cs": "Poznámky jsou další krok. Budou tu čekat smazané stránky.",
-    "de": "Notes are the next step. Pages you delete will wait here.",
-    "fr": "Notes are the next step. Pages you delete will wait here.",
-    "hu": "Notes are the next step. Pages you delete will wait here.",
-    "ja": "Notes are the next step. Pages you delete will wait here.",
-    "pl": "Notes are the next step. Pages you delete will wait here.",
-    "ro": "Notes are the next step. Pages you delete will wait here.",
-    "sr": "Notes are the next step. Pages you delete will wait here.",
-    "sr-Latn": "Notes are the next step. Pages you delete will wait here.",
-    "uk": "Notes are the next step. Pages you delete will wait here.",
-    "zh-Hans": "Notes are the next step. Pages you delete will wait here.",
     "review": [
       "sk",
       "cs"
@@ -8864,37 +8709,6 @@
     "sr-Latn": "Grades are weighted.",
     "uk": "Grades are weighted.",
     "zh-Hans": "Grades are weighted.",
-    "review": [
-      "sk",
-      "cs"
-    ],
-    "untranslated": [
-      "de",
-      "fr",
-      "hu",
-      "ja",
-      "pl",
-      "ro",
-      "sr",
-      "sr-Latn",
-      "uk",
-      "zh-Hans"
-    ]
-  },
-  "soon.catchUp": {
-    "en": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "sk": "Stránky na dobehnutie učiva prídu s poznámkami. Táto hodina ju potom bude mať aj s krokmi.",
-    "cs": "Stránky na dohnání učiva přijdou s poznámkami. Tato hodina ji pak bude mít i s kroky.",
-    "de": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "fr": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "hu": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "ja": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "pl": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "ro": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "sr": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "sr-Latn": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "uk": "Catch-up pages come with notes. This lesson will then have one with its steps.",
-    "zh-Hans": "Catch-up pages come with notes. This lesson will then have one with its steps.",
     "review": [
       "sk",
       "cs"
@@ -15617,19 +15431,19 @@
     ]
   },
   "editor.kind.image": {
-    "en": "Image",
+    "en": "Picture",
     "sk": "Obrázok",
-    "cs": "Image",
-    "de": "Image",
-    "fr": "Image",
-    "hu": "Image",
-    "ja": "Image",
-    "pl": "Image",
-    "ro": "Image",
-    "sr": "Image",
-    "sr-Latn": "Image",
-    "uk": "Image",
-    "zh-Hans": "Image",
+    "cs": "Picture",
+    "de": "Picture",
+    "fr": "Picture",
+    "hu": "Picture",
+    "ja": "Picture",
+    "pl": "Picture",
+    "ro": "Picture",
+    "sr": "Picture",
+    "sr-Latn": "Picture",
+    "uk": "Picture",
+    "zh-Hans": "Picture",
     "review": [
       "sk"
     ],
@@ -18936,19 +18750,19 @@
     ]
   },
   "editor.block.image": {
-    "en": "Image",
+    "en": "Picture",
     "sk": "Obrázok",
-    "cs": "Image",
-    "de": "Image",
-    "fr": "Image",
-    "hu": "Image",
-    "ja": "Image",
-    "pl": "Image",
-    "ro": "Image",
-    "sr": "Image",
-    "sr-Latn": "Image",
-    "uk": "Image",
-    "zh-Hans": "Image",
+    "cs": "Picture",
+    "de": "Picture",
+    "fr": "Picture",
+    "hu": "Picture",
+    "ja": "Picture",
+    "pl": "Picture",
+    "ro": "Picture",
+    "sr": "Picture",
+    "sr-Latn": "Picture",
+    "uk": "Picture",
+    "zh-Hans": "Picture",
     "review": [
       "sk"
     ],
@@ -19897,6 +19711,5699 @@
       "zh-Hans"
     ]
   },
+  "formats.export": {
+    "en": "Export as Markdown",
+    "sk": "Exportovať ako Markdown",
+    "cs": "Export as Markdown",
+    "de": "Export as Markdown",
+    "fr": "Export as Markdown",
+    "hu": "Export as Markdown",
+    "ja": "Export as Markdown",
+    "pl": "Export as Markdown",
+    "ro": "Export as Markdown",
+    "sr": "Export as Markdown",
+    "sr-Latn": "Export as Markdown",
+    "uk": "Export as Markdown",
+    "zh-Hans": "Export as Markdown",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.import": {
+    "en": "Import Markdown file",
+    "sk": "Importovať súbor Markdown",
+    "cs": "Import Markdown file",
+    "de": "Import Markdown file",
+    "fr": "Import Markdown file",
+    "hu": "Import Markdown file",
+    "ja": "Import Markdown file",
+    "pl": "Import Markdown file",
+    "ro": "Import Markdown file",
+    "sr": "Import Markdown file",
+    "sr-Latn": "Import Markdown file",
+    "uk": "Import Markdown file",
+    "zh-Hans": "Import Markdown file",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.saved": {
+    "en": "Saved as Markdown.",
+    "sk": "Uložené ako Markdown.",
+    "cs": "Saved as Markdown.",
+    "de": "Saved as Markdown.",
+    "fr": "Saved as Markdown.",
+    "hu": "Saved as Markdown.",
+    "ja": "Saved as Markdown.",
+    "pl": "Saved as Markdown.",
+    "ro": "Saved as Markdown.",
+    "sr": "Saved as Markdown.",
+    "sr-Latn": "Saved as Markdown.",
+    "uk": "Saved as Markdown.",
+    "zh-Hans": "Saved as Markdown.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.saved.lost": {
+    "en": "Saved. Markdown could not keep: %@.",
+    "sk": "Uložené. Markdown nezachoval: %@.",
+    "cs": "Saved. Markdown could not keep: %@.",
+    "de": "Saved. Markdown could not keep: %@.",
+    "fr": "Saved. Markdown could not keep: %@.",
+    "hu": "Saved. Markdown could not keep: %@.",
+    "ja": "Saved. Markdown could not keep: %@.",
+    "pl": "Saved. Markdown could not keep: %@.",
+    "ro": "Saved. Markdown could not keep: %@.",
+    "sr": "Saved. Markdown could not keep: %@.",
+    "sr-Latn": "Saved. Markdown could not keep: %@.",
+    "uk": "Saved. Markdown could not keep: %@.",
+    "zh-Hans": "Saved. Markdown could not keep: %@.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.look": {
+    "en": "colours and layout",
+    "sk": "farby a rozloženie",
+    "cs": "colours and layout",
+    "de": "colours and layout",
+    "fr": "colours and layout",
+    "hu": "colours and layout",
+    "ja": "colours and layout",
+    "pl": "colours and layout",
+    "ro": "colours and layout",
+    "sr": "colours and layout",
+    "sr-Latn": "colours and layout",
+    "uk": "colours and layout",
+    "zh-Hans": "colours and layout",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.school": {
+    "en": "links to homework, exams and pages",
+    "sk": "odkazy na úlohy, skúšky a stránky",
+    "cs": "links to homework, exams and pages",
+    "de": "links to homework, exams and pages",
+    "fr": "links to homework, exams and pages",
+    "hu": "links to homework, exams and pages",
+    "ja": "links to homework, exams and pages",
+    "pl": "links to homework, exams and pages",
+    "ro": "links to homework, exams and pages",
+    "sr": "links to homework, exams and pages",
+    "sr-Latn": "links to homework, exams and pages",
+    "uk": "links to homework, exams and pages",
+    "zh-Hans": "links to homework, exams and pages",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.blocks": {
+    "en": "special blocks",
+    "sk": "špeciálne bloky",
+    "cs": "special blocks",
+    "de": "special blocks",
+    "fr": "special blocks",
+    "hu": "special blocks",
+    "ja": "special blocks",
+    "pl": "special blocks",
+    "ro": "special blocks",
+    "sr": "special blocks",
+    "sr-Latn": "special blocks",
+    "uk": "special blocks",
+    "zh-Hans": "special blocks",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.files": {
+    "en": "files that are not on this computer",
+    "sk": "súbory, ktoré nie sú v tomto počítači",
+    "cs": "files that are not on this computer",
+    "de": "files that are not on this computer",
+    "fr": "files that are not on this computer",
+    "hu": "files that are not on this computer",
+    "ja": "files that are not on this computer",
+    "pl": "files that are not on this computer",
+    "ro": "files that are not on this computer",
+    "sr": "files that are not on this computer",
+    "sr-Latn": "files that are not on this computer",
+    "uk": "files that are not on this computer",
+    "zh-Hans": "files that are not on this computer",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.export.failed": {
+    "en": "The note could not be exported.",
+    "sk": "Poznámku sa nepodarilo exportovať.",
+    "cs": "The note could not be exported.",
+    "de": "The note could not be exported.",
+    "fr": "The note could not be exported.",
+    "hu": "The note could not be exported.",
+    "ja": "The note could not be exported.",
+    "pl": "The note could not be exported.",
+    "ro": "The note could not be exported.",
+    "sr": "The note could not be exported.",
+    "sr-Latn": "The note could not be exported.",
+    "uk": "The note could not be exported.",
+    "zh-Hans": "The note could not be exported.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.large": {
+    "en": "This file is too large for one note.",
+    "sk": "Tento súbor je na jednu poznámku príliš veľký.",
+    "cs": "This file is too large for one note.",
+    "de": "This file is too large for one note.",
+    "fr": "This file is too large for one note.",
+    "hu": "This file is too large for one note.",
+    "ja": "This file is too large for one note.",
+    "pl": "This file is too large for one note.",
+    "ro": "This file is too large for one note.",
+    "sr": "This file is too large for one note.",
+    "sr-Latn": "This file is too large for one note.",
+    "uk": "This file is too large for one note.",
+    "zh-Hans": "This file is too large for one note.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.table": {
+    "en": "A table in this file has too many cells.",
+    "sk": "Tabuľka v tomto súbore má príliš veľa buniek.",
+    "cs": "A table in this file has too many cells.",
+    "de": "A table in this file has too many cells.",
+    "fr": "A table in this file has too many cells.",
+    "hu": "A table in this file has too many cells.",
+    "ja": "A table in this file has too many cells.",
+    "pl": "A table in this file has too many cells.",
+    "ro": "A table in this file has too many cells.",
+    "sr": "A table in this file has too many cells.",
+    "sr-Latn": "A table in this file has too many cells.",
+    "uk": "A table in this file has too many cells.",
+    "zh-Hans": "A table in this file has too many cells.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.nested": {
+    "en": "This file nests lists or quotes too deeply.",
+    "sk": "Tento súbor má príliš hlboko vnorené zoznamy alebo citácie.",
+    "cs": "This file nests lists or quotes too deeply.",
+    "de": "This file nests lists or quotes too deeply.",
+    "fr": "This file nests lists or quotes too deeply.",
+    "hu": "This file nests lists or quotes too deeply.",
+    "ja": "This file nests lists or quotes too deeply.",
+    "pl": "This file nests lists or quotes too deeply.",
+    "ro": "This file nests lists or quotes too deeply.",
+    "sr": "This file nests lists or quotes too deeply.",
+    "sr-Latn": "This file nests lists or quotes too deeply.",
+    "uk": "This file nests lists or quotes too deeply.",
+    "zh-Hans": "This file nests lists or quotes too deeply.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.binary": {
+    "en": "This file is not readable text.",
+    "sk": "Tento súbor nie je čitateľný text.",
+    "cs": "This file is not readable text.",
+    "de": "This file is not readable text.",
+    "fr": "This file is not readable text.",
+    "hu": "This file is not readable text.",
+    "ja": "This file is not readable text.",
+    "pl": "This file is not readable text.",
+    "ro": "This file is not readable text.",
+    "sr": "This file is not readable text.",
+    "sr-Latn": "This file is not readable text.",
+    "uk": "This file is not readable text.",
+    "zh-Hans": "This file is not readable text.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.failed": {
+    "en": "The file could not be imported. Nothing was added.",
+    "sk": "Súbor sa nepodarilo importovať. Nič sa nepridalo.",
+    "cs": "The file could not be imported. Nothing was added.",
+    "de": "The file could not be imported. Nothing was added.",
+    "fr": "The file could not be imported. Nothing was added.",
+    "hu": "The file could not be imported. Nothing was added.",
+    "ja": "The file could not be imported. Nothing was added.",
+    "pl": "The file could not be imported. Nothing was added.",
+    "ro": "The file could not be imported. Nothing was added.",
+    "sr": "The file could not be imported. Nothing was added.",
+    "sr-Latn": "The file could not be imported. Nothing was added.",
+    "uk": "The file could not be imported. Nothing was added.",
+    "zh-Hans": "The file could not be imported. Nothing was added.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.due": {
+    "en": "(due %@)",
+    "sk": "(termín %@)",
+    "cs": "(due %@)",
+    "de": "(due %@)",
+    "fr": "(due %@)",
+    "hu": "(due %@)",
+    "ja": "(due %@)",
+    "pl": "(due %@)",
+    "ro": "(due %@)",
+    "sr": "(due %@)",
+    "sr-Latn": "(due %@)",
+    "uk": "(due %@)",
+    "zh-Hans": "(due %@)",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.focus.on": {
+    "en": "Focus mode. Press Esc to leave.",
+    "sk": "Režim sústredenia. Ukončíte ho klávesom Esc.",
+    "cs": "Focus mode. Press Esc to leave.",
+    "de": "Focus mode. Press Esc to leave.",
+    "fr": "Focus mode. Press Esc to leave.",
+    "hu": "Focus mode. Press Esc to leave.",
+    "ja": "Focus mode. Press Esc to leave.",
+    "pl": "Focus mode. Press Esc to leave.",
+    "ro": "Focus mode. Press Esc to leave.",
+    "sr": "Focus mode. Press Esc to leave.",
+    "sr-Latn": "Focus mode. Press Esc to leave.",
+    "uk": "Focus mode. Press Esc to leave.",
+    "zh-Hans": "Focus mode. Press Esc to leave.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.tables": {
+    "en": "formulas, highlighting and pictures inside complex tables",
+    "sk": "vzorce, zvýraznenie a obrázky v zložitých tabuľkách",
+    "cs": "formulas, highlighting and pictures inside complex tables",
+    "de": "formulas, highlighting and pictures inside complex tables",
+    "fr": "formulas, highlighting and pictures inside complex tables",
+    "hu": "formulas, highlighting and pictures inside complex tables",
+    "ja": "formulas, highlighting and pictures inside complex tables",
+    "pl": "formulas, highlighting and pictures inside complex tables",
+    "ro": "formulas, highlighting and pictures inside complex tables",
+    "sr": "formulas, highlighting and pictures inside complex tables",
+    "sr-Latn": "formulas, highlighting and pictures inside complex tables",
+    "uk": "formulas, highlighting and pictures inside complex tables",
+    "zh-Hans": "formulas, highlighting and pictures inside complex tables",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.empty": {
+    "en": "empty lines",
+    "sk": "prázdne riadky",
+    "cs": "empty lines",
+    "de": "empty lines",
+    "fr": "empty lines",
+    "hu": "empty lines",
+    "ja": "empty lines",
+    "pl": "empty lines",
+    "ro": "empty lines",
+    "sr": "empty lines",
+    "sr-Latn": "empty lines",
+    "uk": "empty lines",
+    "zh-Hans": "empty lines",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.ai": {
+    "en": "which text was made by AI",
+    "sk": "informáciu, ktorý text vytvorila AI",
+    "cs": "which text was made by AI",
+    "de": "which text was made by AI",
+    "fr": "which text was made by AI",
+    "hu": "which text was made by AI",
+    "ja": "which text was made by AI",
+    "pl": "which text was made by AI",
+    "ro": "which text was made by AI",
+    "sr": "which text was made by AI",
+    "sr-Latn": "which text was made by AI",
+    "uk": "which text was made by AI",
+    "zh-Hans": "which text was made by AI",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.imported.frontMatter": {
+    "en": "Imported. The settings block at the top of the file was left out.",
+    "sk": "Importované. Blok s nastaveniami na začiatku súboru sme vynechali.",
+    "cs": "Imported. The settings block at the top of the file was left out.",
+    "de": "Imported. The settings block at the top of the file was left out.",
+    "fr": "Imported. The settings block at the top of the file was left out.",
+    "hu": "Imported. The settings block at the top of the file was left out.",
+    "ja": "Imported. The settings block at the top of the file was left out.",
+    "pl": "Imported. The settings block at the top of the file was left out.",
+    "ro": "Imported. The settings block at the top of the file was left out.",
+    "sr": "Imported. The settings block at the top of the file was left out.",
+    "sr-Latn": "Imported. The settings block at the top of the file was left out.",
+    "uk": "Imported. The settings block at the top of the file was left out.",
+    "zh-Hans": "Imported. The settings block at the top of the file was left out.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.refused.slow": {
+    "en": "This file is too complex to read. Nothing was added.",
+    "sk": "Tento súbor je príliš zložitý na prečítanie. Nič sa nepridalo.",
+    "cs": "This file is too complex to read. Nothing was added.",
+    "de": "This file is too complex to read. Nothing was added.",
+    "fr": "This file is too complex to read. Nothing was added.",
+    "hu": "This file is too complex to read. Nothing was added.",
+    "ja": "This file is too complex to read. Nothing was added.",
+    "pl": "This file is too complex to read. Nothing was added.",
+    "ro": "This file is too complex to read. Nothing was added.",
+    "sr": "This file is too complex to read. Nothing was added.",
+    "sr-Latn": "This file is too complex to read. Nothing was added.",
+    "uk": "This file is too complex to read. Nothing was added.",
+    "zh-Hans": "This file is too complex to read. Nothing was added.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.reading": {
+    "en": "Reading the file…",
+    "sk": "Číta sa súbor…",
+    "cs": "Reading the file…",
+    "de": "Reading the file…",
+    "fr": "Reading the file…",
+    "hu": "Reading the file…",
+    "ja": "Reading the file…",
+    "pl": "Reading the file…",
+    "ro": "Reading the file…",
+    "sr": "Reading the file…",
+    "sr-Latn": "Reading the file…",
+    "uk": "Reading the file…",
+    "zh-Hans": "Reading the file…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.actions": {
+    "en": "Actions for %@",
+    "sk": "Akcie pre %@",
+    "cs": "Actions for %@",
+    "de": "Actions for %@",
+    "fr": "Actions for %@",
+    "hu": "Actions for %@",
+    "ja": "Actions for %@",
+    "pl": "Actions for %@",
+    "ro": "Actions for %@",
+    "sr": "Actions for %@",
+    "sr-Latn": "Actions for %@",
+    "uk": "Actions for %@",
+    "zh-Hans": "Actions for %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.rename": {
+    "en": "Rename",
+    "sk": "Premenovať",
+    "cs": "Rename",
+    "de": "Rename",
+    "fr": "Rename",
+    "hu": "Rename",
+    "ja": "Rename",
+    "pl": "Rename",
+    "ro": "Rename",
+    "sr": "Rename",
+    "sr-Latn": "Rename",
+    "uk": "Rename",
+    "zh-Hans": "Rename",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.subpage": {
+    "en": "New subpage",
+    "sk": "Nová podstránka",
+    "cs": "New subpage",
+    "de": "New subpage",
+    "fr": "New subpage",
+    "hu": "New subpage",
+    "ja": "New subpage",
+    "pl": "New subpage",
+    "ro": "New subpage",
+    "sr": "New subpage",
+    "sr-Latn": "New subpage",
+    "uk": "New subpage",
+    "zh-Hans": "New subpage",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.move": {
+    "en": "Move to…",
+    "sk": "Presunúť do…",
+    "cs": "Move to…",
+    "de": "Move to…",
+    "fr": "Move to…",
+    "hu": "Move to…",
+    "ja": "Move to…",
+    "pl": "Move to…",
+    "ro": "Move to…",
+    "sr": "Move to…",
+    "sr-Latn": "Move to…",
+    "uk": "Move to…",
+    "zh-Hans": "Move to…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.move.confirm": {
+    "en": "Move",
+    "sk": "Presunúť",
+    "cs": "Move",
+    "de": "Move",
+    "fr": "Move",
+    "hu": "Move",
+    "ja": "Move",
+    "pl": "Move",
+    "ro": "Move",
+    "sr": "Move",
+    "sr-Latn": "Move",
+    "uk": "Move",
+    "zh-Hans": "Move",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.move.subject": {
+    "en": "Subject",
+    "sk": "Predmet",
+    "cs": "Subject",
+    "de": "Subject",
+    "fr": "Subject",
+    "hu": "Subject",
+    "ja": "Subject",
+    "pl": "Subject",
+    "ro": "Subject",
+    "sr": "Subject",
+    "sr-Latn": "Subject",
+    "uk": "Subject",
+    "zh-Hans": "Subject",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.move.parent": {
+    "en": "Under page",
+    "sk": "Pod stránku",
+    "cs": "Under page",
+    "de": "Under page",
+    "fr": "Under page",
+    "hu": "Under page",
+    "ja": "Under page",
+    "pl": "Under page",
+    "ro": "Under page",
+    "sr": "Under page",
+    "sr-Latn": "Under page",
+    "uk": "Under page",
+    "zh-Hans": "Under page",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.move.top": {
+    "en": "None (top level)",
+    "sk": "Žiadnu (najvyššia úroveň)",
+    "cs": "None (top level)",
+    "de": "None (top level)",
+    "fr": "None (top level)",
+    "hu": "None (top level)",
+    "ja": "None (top level)",
+    "pl": "None (top level)",
+    "ro": "None (top level)",
+    "sr": "None (top level)",
+    "sr-Latn": "None (top level)",
+    "uk": "None (top level)",
+    "zh-Hans": "None (top level)",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash": {
+    "en": "Move to Recently deleted",
+    "sk": "Presunúť do Nedávno odstránených",
+    "cs": "Move to Recently deleted",
+    "de": "Move to Recently deleted",
+    "fr": "Move to Recently deleted",
+    "hu": "Move to Recently deleted",
+    "ja": "Move to Recently deleted",
+    "pl": "Move to Recently deleted",
+    "ro": "Move to Recently deleted",
+    "sr": "Move to Recently deleted",
+    "sr-Latn": "Move to Recently deleted",
+    "uk": "Move to Recently deleted",
+    "zh-Hans": "Move to Recently deleted",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.unsaved": {
+    "en": "A note is not saved yet. Nothing was changed.",
+    "sk": "Poznámka ešte nie je uložená. Nič sa nezmenilo.",
+    "cs": "A note is not saved yet. Nothing was changed.",
+    "de": "A note is not saved yet. Nothing was changed.",
+    "fr": "A note is not saved yet. Nothing was changed.",
+    "hu": "A note is not saved yet. Nothing was changed.",
+    "ja": "A note is not saved yet. Nothing was changed.",
+    "pl": "A note is not saved yet. Nothing was changed.",
+    "ro": "A note is not saved yet. Nothing was changed.",
+    "sr": "A note is not saved yet. Nothing was changed.",
+    "sr-Latn": "A note is not saved yet. Nothing was changed.",
+    "uk": "A note is not saved yet. Nothing was changed.",
+    "zh-Hans": "A note is not saved yet. Nothing was changed.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.sort": {
+    "en": "Sort by",
+    "sk": "Zoradiť podľa",
+    "cs": "Sort by",
+    "de": "Sort by",
+    "fr": "Sort by",
+    "hu": "Sort by",
+    "ja": "Sort by",
+    "pl": "Sort by",
+    "ro": "Sort by",
+    "sr": "Sort by",
+    "sr-Latn": "Sort by",
+    "uk": "Sort by",
+    "zh-Hans": "Sort by",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.sort.updated": {
+    "en": "Updated",
+    "sk": "Upravené",
+    "cs": "Updated",
+    "de": "Updated",
+    "fr": "Updated",
+    "hu": "Updated",
+    "ja": "Updated",
+    "pl": "Updated",
+    "ro": "Updated",
+    "sr": "Updated",
+    "sr-Latn": "Updated",
+    "uk": "Updated",
+    "zh-Hans": "Updated",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.sort.created": {
+    "en": "Created",
+    "sk": "Vytvorené",
+    "cs": "Created",
+    "de": "Created",
+    "fr": "Created",
+    "hu": "Created",
+    "ja": "Created",
+    "pl": "Created",
+    "ro": "Created",
+    "sr": "Created",
+    "sr-Latn": "Created",
+    "uk": "Created",
+    "zh-Hans": "Created",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.sort.title": {
+    "en": "Title",
+    "sk": "Názov",
+    "cs": "Title",
+    "de": "Title",
+    "fr": "Title",
+    "hu": "Title",
+    "ja": "Title",
+    "pl": "Title",
+    "ro": "Title",
+    "sr": "Title",
+    "sr-Latn": "Title",
+    "uk": "Title",
+    "zh-Hans": "Title",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.sort.reverse": {
+    "en": "Reverse the order",
+    "sk": "Obrátiť poradie",
+    "cs": "Reverse the order",
+    "de": "Reverse the order",
+    "fr": "Reverse the order",
+    "hu": "Reverse the order",
+    "ja": "Reverse the order",
+    "pl": "Reverse the order",
+    "ro": "Reverse the order",
+    "sr": "Reverse the order",
+    "sr-Latn": "Reverse the order",
+    "uk": "Reverse the order",
+    "zh-Hans": "Reverse the order",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.restore": {
+    "en": "Restore",
+    "sk": "Obnoviť",
+    "cs": "Restore",
+    "de": "Restore",
+    "fr": "Restore",
+    "hu": "Restore",
+    "ja": "Restore",
+    "pl": "Restore",
+    "ro": "Restore",
+    "sr": "Restore",
+    "sr-Latn": "Restore",
+    "uk": "Restore",
+    "zh-Hans": "Restore",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge": {
+    "en": "Delete permanently",
+    "sk": "Odstrániť natrvalo",
+    "cs": "Delete permanently",
+    "de": "Delete permanently",
+    "fr": "Delete permanently",
+    "hu": "Delete permanently",
+    "ja": "Delete permanently",
+    "pl": "Delete permanently",
+    "ro": "Delete permanently",
+    "sr": "Delete permanently",
+    "sr-Latn": "Delete permanently",
+    "uk": "Delete permanently",
+    "zh-Hans": "Delete permanently",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purged": {
+    "en": "Deleted permanently",
+    "sk": "Odstránené natrvalo",
+    "cs": "Deleted permanently",
+    "de": "Deleted permanently",
+    "fr": "Deleted permanently",
+    "hu": "Deleted permanently",
+    "ja": "Deleted permanently",
+    "pl": "Deleted permanently",
+    "ro": "Deleted permanently",
+    "sr": "Deleted permanently",
+    "sr-Latn": "Deleted permanently",
+    "uk": "Deleted permanently",
+    "zh-Hans": "Deleted permanently",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.title": {
+    "en": "Delete “%@” permanently?",
+    "sk": "Odstrániť „%@“ natrvalo?",
+    "cs": "Delete “%@” permanently?",
+    "de": "Delete “%@” permanently?",
+    "fr": "Delete “%@” permanently?",
+    "hu": "Delete “%@” permanently?",
+    "ja": "Delete “%@” permanently?",
+    "pl": "Delete “%@” permanently?",
+    "ro": "Delete “%@” permanently?",
+    "sr": "Delete “%@” permanently?",
+    "sr-Latn": "Delete “%@” permanently?",
+    "uk": "Delete “%@” permanently?",
+    "zh-Hans": "Delete “%@” permanently?",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.text": {
+    "en": "This cannot be undone.",
+    "sk": "Toto sa nedá vrátiť späť.",
+    "cs": "This cannot be undone.",
+    "de": "This cannot be undone.",
+    "fr": "This cannot be undone.",
+    "hu": "This cannot be undone.",
+    "ja": "This cannot be undone.",
+    "pl": "This cannot be undone.",
+    "ro": "This cannot be undone.",
+    "sr": "This cannot be undone.",
+    "sr-Latn": "This cannot be undone.",
+    "uk": "This cannot be undone.",
+    "zh-Hans": "This cannot be undone.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.subpages": {
+    "en": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "sk": {
+      "one": "Spolu s ňou sa odstráni %lld podstránka.",
+      "few": "Spolu s ňou sa odstránia %lld podstránky.",
+      "many": "Spolu s ňou sa odstráni %lld podstránok.",
+      "other": "Spolu s ňou sa odstráni %lld podstránok."
+    },
+    "cs": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "de": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "fr": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "hu": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "ja": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "pl": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "ro": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "sr": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "sr-Latn": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "uk": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "zh-Hans": {
+      "one": "%lld subpage goes with it.",
+      "other": "%lld subpages go with it."
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.backups": {
+    "en": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "sk": {
+      "one": "Ešte ju obsahuje %lld skoršia záloha.",
+      "few": "Ešte ju obsahujú %lld skoršie zálohy.",
+      "many": "Ešte ju obsahuje %lld skorších záloh.",
+      "other": "Ešte ju obsahuje %lld skorších záloh."
+    },
+    "cs": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "de": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "fr": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "hu": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "ja": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "pl": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "ro": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "sr": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "sr-Latn": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "uk": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "zh-Hans": {
+      "one": "%lld backup made before still has it.",
+      "other": "%lld backups made before still have it."
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.refused": {
+    "en": "This page was kept. It could not be deleted.",
+    "sk": "Stránka zostala. Nedala sa odstrániť.",
+    "cs": "This page was kept. It could not be deleted.",
+    "de": "This page was kept. It could not be deleted.",
+    "fr": "This page was kept. It could not be deleted.",
+    "hu": "This page was kept. It could not be deleted.",
+    "ja": "This page was kept. It could not be deleted.",
+    "pl": "This page was kept. It could not be deleted.",
+    "ro": "This page was kept. It could not be deleted.",
+    "sr": "This page was kept. It could not be deleted.",
+    "sr-Latn": "This page was kept. It could not be deleted.",
+    "uk": "This page was kept. It could not be deleted.",
+    "zh-Hans": "This page was kept. It could not be deleted.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.refused.notDeleted": {
+    "en": "This page is not in Recently deleted any more, so it was kept.",
+    "sk": "Stránka už nie je v Nedávno odstránených, preto zostala.",
+    "cs": "This page is not in Recently deleted any more, so it was kept.",
+    "de": "This page is not in Recently deleted any more, so it was kept.",
+    "fr": "This page is not in Recently deleted any more, so it was kept.",
+    "hu": "This page is not in Recently deleted any more, so it was kept.",
+    "ja": "This page is not in Recently deleted any more, so it was kept.",
+    "pl": "This page is not in Recently deleted any more, so it was kept.",
+    "ro": "This page is not in Recently deleted any more, so it was kept.",
+    "sr": "This page is not in Recently deleted any more, so it was kept.",
+    "sr-Latn": "This page is not in Recently deleted any more, so it was kept.",
+    "uk": "This page is not in Recently deleted any more, so it was kept.",
+    "zh-Hans": "This page is not in Recently deleted any more, so it was kept.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.hint": {
+    "en": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "sk": "Každá stránka sa po 30 dňoch odstráni natrvalo, ak v nej niektorý súbor nemá neuložené zmeny.",
+    "cs": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "de": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "fr": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "hu": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "ja": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "pl": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "ro": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "sr": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "sr-Latn": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "uk": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "zh-Hans": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.none": {
+    "en": "Nothing was deleted lately.",
+    "sk": "V poslednom čase sa nič neodstránilo.",
+    "cs": "Nothing was deleted lately.",
+    "de": "Nothing was deleted lately.",
+    "fr": "Nothing was deleted lately.",
+    "hu": "Nothing was deleted lately.",
+    "ja": "Nothing was deleted lately.",
+    "pl": "Nothing was deleted lately.",
+    "ro": "Nothing was deleted lately.",
+    "sr": "Nothing was deleted lately.",
+    "sr-Latn": "Nothing was deleted lately.",
+    "uk": "Nothing was deleted lately.",
+    "zh-Hans": "Nothing was deleted lately.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.deleted": {
+    "en": "Deleted %@",
+    "sk": "Odstránené %@",
+    "cs": "Deleted %@",
+    "de": "Deleted %@",
+    "fr": "Deleted %@",
+    "hu": "Deleted %@",
+    "ja": "Deleted %@",
+    "pl": "Deleted %@",
+    "ro": "Deleted %@",
+    "sr": "Deleted %@",
+    "sr-Latn": "Deleted %@",
+    "uk": "Deleted %@",
+    "zh-Hans": "Deleted %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.subpages": {
+    "en": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "sk": {
+      "one": "%lld podstránka",
+      "few": "%lld podstránky",
+      "many": "%lld podstránok",
+      "other": "%lld podstránok"
+    },
+    "cs": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "de": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "fr": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "hu": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "ja": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "pl": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "ro": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "sr": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "sr-Latn": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "uk": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "zh-Hans": {
+      "one": "%lld subpage",
+      "other": "%lld subpages"
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.refused": {
+    "en": "The page could not be changed.",
+    "sk": "Stránku sa nepodarilo zmeniť.",
+    "cs": "The page could not be changed.",
+    "de": "The page could not be changed.",
+    "fr": "The page could not be changed.",
+    "hu": "The page could not be changed.",
+    "ja": "The page could not be changed.",
+    "pl": "The page could not be changed.",
+    "ro": "The page could not be changed.",
+    "sr": "The page could not be changed.",
+    "sr-Latn": "The page could not be changed.",
+    "uk": "The page could not be changed.",
+    "zh-Hans": "The page could not be changed.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.refused.deleted": {
+    "en": "The page is in Recently deleted. Restore it first.",
+    "sk": "Stránka je v Nedávno odstránených. Najprv ju obnovte.",
+    "cs": "The page is in Recently deleted. Restore it first.",
+    "de": "The page is in Recently deleted. Restore it first.",
+    "fr": "The page is in Recently deleted. Restore it first.",
+    "hu": "The page is in Recently deleted. Restore it first.",
+    "ja": "The page is in Recently deleted. Restore it first.",
+    "pl": "The page is in Recently deleted. Restore it first.",
+    "ro": "The page is in Recently deleted. Restore it first.",
+    "sr": "The page is in Recently deleted. Restore it first.",
+    "sr-Latn": "The page is in Recently deleted. Restore it first.",
+    "uk": "The page is in Recently deleted. Restore it first.",
+    "zh-Hans": "The page is in Recently deleted. Restore it first.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.refused.circle": {
+    "en": "A page cannot go below itself.",
+    "sk": "Stránka nemôže byť pod sebou samou.",
+    "cs": "A page cannot go below itself.",
+    "de": "A page cannot go below itself.",
+    "fr": "A page cannot go below itself.",
+    "hu": "A page cannot go below itself.",
+    "ja": "A page cannot go below itself.",
+    "pl": "A page cannot go below itself.",
+    "ro": "A page cannot go below itself.",
+    "sr": "A page cannot go below itself.",
+    "sr-Latn": "A page cannot go below itself.",
+    "uk": "A page cannot go below itself.",
+    "zh-Hans": "A page cannot go below itself.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.refused.tooDeep": {
+    "en": "Pages can be nested 32 levels deep at most.",
+    "sk": "Stránky možno vnoriť najviac do 32 úrovní.",
+    "cs": "Pages can be nested 32 levels deep at most.",
+    "de": "Pages can be nested 32 levels deep at most.",
+    "fr": "Pages can be nested 32 levels deep at most.",
+    "hu": "Pages can be nested 32 levels deep at most.",
+    "ja": "Pages can be nested 32 levels deep at most.",
+    "pl": "Pages can be nested 32 levels deep at most.",
+    "ro": "Pages can be nested 32 levels deep at most.",
+    "sr": "Pages can be nested 32 levels deep at most.",
+    "sr-Latn": "Pages can be nested 32 levels deep at most.",
+    "uk": "Pages can be nested 32 levels deep at most.",
+    "zh-Hans": "Pages can be nested 32 levels deep at most.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.refused.textTooLong": {
+    "en": "The name is too long.",
+    "sk": "Názov je príliš dlhý.",
+    "cs": "The name is too long.",
+    "de": "The name is too long.",
+    "fr": "The name is too long.",
+    "hu": "The name is too long.",
+    "ja": "The name is too long.",
+    "pl": "The name is too long.",
+    "ro": "The name is too long.",
+    "sr": "The name is too long.",
+    "sr-Latn": "The name is too long.",
+    "uk": "The name is too long.",
+    "zh-Hans": "The name is too long.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.title": {
+    "en": "Search",
+    "sk": "Hľadať",
+    "cs": "Search",
+    "de": "Search",
+    "fr": "Search",
+    "hu": "Search",
+    "ja": "Search",
+    "pl": "Search",
+    "ro": "Search",
+    "sr": "Search",
+    "sr-Latn": "Search",
+    "uk": "Search",
+    "zh-Hans": "Search",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.hint": {
+    "en": "Type a word from a note, a task, an exam or a subject.",
+    "sk": "Napíšte slovo z poznámky, úlohy, skúšky alebo predmetu.",
+    "cs": "Type a word from a note, a task, an exam or a subject.",
+    "de": "Type a word from a note, a task, an exam or a subject.",
+    "fr": "Type a word from a note, a task, an exam or a subject.",
+    "hu": "Type a word from a note, a task, an exam or a subject.",
+    "ja": "Type a word from a note, a task, an exam or a subject.",
+    "pl": "Type a word from a note, a task, an exam or a subject.",
+    "ro": "Type a word from a note, a task, an exam or a subject.",
+    "sr": "Type a word from a note, a task, an exam or a subject.",
+    "sr-Latn": "Type a word from a note, a task, an exam or a subject.",
+    "uk": "Type a word from a note, a task, an exam or a subject.",
+    "zh-Hans": "Type a word from a note, a task, an exam or a subject.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.busy": {
+    "en": "Searching…",
+    "sk": "Hľadám…",
+    "cs": "Searching…",
+    "de": "Searching…",
+    "fr": "Searching…",
+    "hu": "Searching…",
+    "ja": "Searching…",
+    "pl": "Searching…",
+    "ro": "Searching…",
+    "sr": "Searching…",
+    "sr-Latn": "Searching…",
+    "uk": "Searching…",
+    "zh-Hans": "Searching…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.none": {
+    "en": "Nothing found for “%@”.",
+    "sk": "Pre „%@“ sa nič nenašlo.",
+    "cs": "Nothing found for “%@”.",
+    "de": "Nothing found for “%@”.",
+    "fr": "Nothing found for “%@”.",
+    "hu": "Nothing found for “%@”.",
+    "ja": "Nothing found for “%@”.",
+    "pl": "Nothing found for “%@”.",
+    "ro": "Nothing found for “%@”.",
+    "sr": "Nothing found for “%@”.",
+    "sr-Latn": "Nothing found for “%@”.",
+    "uk": "Nothing found for “%@”.",
+    "zh-Hans": "Nothing found for “%@”.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.partial": {
+    "en": "Some changes are still being indexed, so something may be missing.",
+    "sk": "Niektoré zmeny sa ešte indexujú, niečo môže chýbať.",
+    "cs": "Some changes are still being indexed, so something may be missing.",
+    "de": "Some changes are still being indexed, so something may be missing.",
+    "fr": "Some changes are still being indexed, so something may be missing.",
+    "hu": "Some changes are still being indexed, so something may be missing.",
+    "ja": "Some changes are still being indexed, so something may be missing.",
+    "pl": "Some changes are still being indexed, so something may be missing.",
+    "ro": "Some changes are still being indexed, so something may be missing.",
+    "sr": "Some changes are still being indexed, so something may be missing.",
+    "sr-Latn": "Some changes are still being indexed, so something may be missing.",
+    "uk": "Some changes are still being indexed, so something may be missing.",
+    "zh-Hans": "Some changes are still being indexed, so something may be missing.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.count": {
+    "en": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "sk": {
+      "one": "%lld výsledok",
+      "few": "%lld výsledky",
+      "many": "%lld výsledkov",
+      "other": "%lld výsledkov"
+    },
+    "cs": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "de": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "fr": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "hu": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "ja": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "pl": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "ro": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "sr": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "sr-Latn": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "uk": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "zh-Hans": {
+      "one": "%lld result",
+      "other": "%lld results"
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.search.all": {
+    "en": "Show all results for “%@”",
+    "sk": "Všetky výsledky pre „%@“",
+    "cs": "Show all results for “%@”",
+    "de": "Show all results for “%@”",
+    "fr": "Show all results for “%@”",
+    "hu": "Show all results for “%@”",
+    "ja": "Show all results for “%@”",
+    "pl": "Show all results for “%@”",
+    "ro": "Show all results for “%@”",
+    "sr": "Show all results for “%@”",
+    "sr-Latn": "Show all results for “%@”",
+    "uk": "Show all results for “%@”",
+    "zh-Hans": "Show all results for “%@”",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.create": {
+    "en": "Page created",
+    "sk": "Stránka vytvorená",
+    "cs": "Page created",
+    "de": "Page created",
+    "fr": "Page created",
+    "hu": "Page created",
+    "ja": "Page created",
+    "pl": "Page created",
+    "ro": "Page created",
+    "sr": "Page created",
+    "sr-Latn": "Page created",
+    "uk": "Page created",
+    "zh-Hans": "Page created",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.rename": {
+    "en": "Page renamed",
+    "sk": "Stránka premenovaná",
+    "cs": "Page renamed",
+    "de": "Page renamed",
+    "fr": "Page renamed",
+    "hu": "Page renamed",
+    "ja": "Page renamed",
+    "pl": "Page renamed",
+    "ro": "Page renamed",
+    "sr": "Page renamed",
+    "sr-Latn": "Page renamed",
+    "uk": "Page renamed",
+    "zh-Hans": "Page renamed",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.move": {
+    "en": "Page moved",
+    "sk": "Stránka presunutá",
+    "cs": "Page moved",
+    "de": "Page moved",
+    "fr": "Page moved",
+    "hu": "Page moved",
+    "ja": "Page moved",
+    "pl": "Page moved",
+    "ro": "Page moved",
+    "sr": "Page moved",
+    "sr-Latn": "Page moved",
+    "uk": "Page moved",
+    "zh-Hans": "Page moved",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.star": {
+    "en": "Page starred",
+    "sk": "Stránka pridaná medzi obľúbené",
+    "cs": "Page starred",
+    "de": "Page starred",
+    "fr": "Page starred",
+    "hu": "Page starred",
+    "ja": "Page starred",
+    "pl": "Page starred",
+    "ro": "Page starred",
+    "sr": "Page starred",
+    "sr-Latn": "Page starred",
+    "uk": "Page starred",
+    "zh-Hans": "Page starred",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.unstar": {
+    "en": "Star removed",
+    "sk": "Odobraté z obľúbených",
+    "cs": "Star removed",
+    "de": "Star removed",
+    "fr": "Star removed",
+    "hu": "Star removed",
+    "ja": "Star removed",
+    "pl": "Star removed",
+    "ro": "Star removed",
+    "sr": "Star removed",
+    "sr-Latn": "Star removed",
+    "uk": "Star removed",
+    "zh-Hans": "Star removed",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.delete": {
+    "en": "Moved to Recently deleted",
+    "sk": "Presunuté do Nedávno odstránených",
+    "cs": "Moved to Recently deleted",
+    "de": "Moved to Recently deleted",
+    "fr": "Moved to Recently deleted",
+    "hu": "Moved to Recently deleted",
+    "ja": "Moved to Recently deleted",
+    "pl": "Moved to Recently deleted",
+    "ro": "Moved to Recently deleted",
+    "sr": "Moved to Recently deleted",
+    "sr-Latn": "Moved to Recently deleted",
+    "uk": "Moved to Recently deleted",
+    "zh-Hans": "Moved to Recently deleted",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.page.restore": {
+    "en": "Page restored",
+    "sk": "Stránka obnovená",
+    "cs": "Page restored",
+    "de": "Page restored",
+    "fr": "Page restored",
+    "hu": "Page restored",
+    "ja": "Page restored",
+    "pl": "Page restored",
+    "ro": "Page restored",
+    "sr": "Page restored",
+    "sr-Latn": "Page restored",
+    "uk": "Page restored",
+    "zh-Hans": "Page restored",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.group.notes": {
+    "en": "Notes",
+    "sk": "Poznámky",
+    "cs": "Notes",
+    "de": "Notes",
+    "fr": "Notes",
+    "hu": "Notes",
+    "ja": "Notes",
+    "pl": "Notes",
+    "ro": "Notes",
+    "sr": "Notes",
+    "sr-Latn": "Notes",
+    "uk": "Notes",
+    "zh-Hans": "Notes",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.group.commands": {
+    "en": "Commands",
+    "sk": "Príkazy",
+    "cs": "Commands",
+    "de": "Commands",
+    "fr": "Commands",
+    "hu": "Commands",
+    "ja": "Commands",
+    "pl": "Commands",
+    "ro": "Commands",
+    "sr": "Commands",
+    "sr-Latn": "Commands",
+    "uk": "Commands",
+    "zh-Hans": "Commands",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.column.name": {
+    "en": "Name",
+    "sk": "Názov",
+    "cs": "Name",
+    "de": "Name",
+    "fr": "Name",
+    "hu": "Name",
+    "ja": "Name",
+    "pl": "Name",
+    "ro": "Name",
+    "sr": "Name",
+    "sr-Latn": "Name",
+    "uk": "Name",
+    "zh-Hans": "Name",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.left": {
+    "en": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "sk": {
+      "one": "zostáva %lld deň",
+      "few": "zostávajú %lld dni",
+      "many": "zostáva %lld dní",
+      "other": "zostáva %lld dní"
+    },
+    "cs": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "de": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "fr": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "hu": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "ja": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "pl": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "ro": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "sr": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "sr-Latn": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "uk": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "zh-Hans": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.trash.kept": {
+    "en": "Not deleted yet: you have unsaved changes in “%@”.",
+    "sk": "Ešte neodstránené: v súbore „%@“ máte neuložené zmeny.",
+    "cs": "Not deleted yet: you have unsaved changes in “%@”.",
+    "de": "Not deleted yet: you have unsaved changes in “%@”.",
+    "fr": "Not deleted yet: you have unsaved changes in “%@”.",
+    "hu": "Not deleted yet: you have unsaved changes in “%@”.",
+    "ja": "Not deleted yet: you have unsaved changes in “%@”.",
+    "pl": "Not deleted yet: you have unsaved changes in “%@”.",
+    "ro": "Not deleted yet: you have unsaved changes in “%@”.",
+    "sr": "Not deleted yet: you have unsaved changes in “%@”.",
+    "sr-Latn": "Not deleted yet: you have unsaved changes in “%@”.",
+    "uk": "Not deleted yet: you have unsaved changes in “%@”.",
+    "zh-Hans": "Not deleted yet: you have unsaved changes in “%@”.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.held": {
+    "en": "“%@” is open in another program. Close it, then delete the page.",
+    "sk": "Súbor „%@“ je otvorený v inom programe. Zavrite ho a potom odstráňte stránku.",
+    "cs": "“%@” is open in another program. Close it, then delete the page.",
+    "de": "“%@” is open in another program. Close it, then delete the page.",
+    "fr": "“%@” is open in another program. Close it, then delete the page.",
+    "hu": "“%@” is open in another program. Close it, then delete the page.",
+    "ja": "“%@” is open in another program. Close it, then delete the page.",
+    "pl": "“%@” is open in another program. Close it, then delete the page.",
+    "ro": "“%@” is open in another program. Close it, then delete the page.",
+    "sr": "“%@” is open in another program. Close it, then delete the page.",
+    "sr-Latn": "“%@” is open in another program. Close it, then delete the page.",
+    "uk": "“%@” is open in another program. Close it, then delete the page.",
+    "zh-Hans": "“%@” is open in another program. Close it, then delete the page.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "pages.purge.show": {
+    "en": "Show in folder",
+    "sk": "Zobraziť v priečinku",
+    "cs": "Show in folder",
+    "de": "Show in folder",
+    "fr": "Show in folder",
+    "hu": "Show in folder",
+    "ja": "Show in folder",
+    "pl": "Show in folder",
+    "ro": "Show in folder",
+    "sr": "Show in folder",
+    "sr-Latn": "Show in folder",
+    "uk": "Show in folder",
+    "zh-Hans": "Show in folder",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.picture": {
+    "en": "Picture: %@",
+    "sk": "Obrázok: %@",
+    "cs": "Picture: %@",
+    "de": "Picture: %@",
+    "fr": "Picture: %@",
+    "hu": "Picture: %@",
+    "ja": "Picture: %@",
+    "pl": "Picture: %@",
+    "ro": "Picture: %@",
+    "sr": "Picture: %@",
+    "sr-Latn": "Picture: %@",
+    "uk": "Picture: %@",
+    "zh-Hans": "Picture: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.picture.none": {
+    "en": "Picture without a description",
+    "sk": "Obrázok bez opisu",
+    "cs": "Picture without a description",
+    "de": "Picture without a description",
+    "fr": "Picture without a description",
+    "hu": "Picture without a description",
+    "ja": "Picture without a description",
+    "pl": "Picture without a description",
+    "ro": "Picture without a description",
+    "sr": "Picture without a description",
+    "sr-Latn": "Picture without a description",
+    "uk": "Picture without a description",
+    "zh-Hans": "Picture without a description",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.group.file": {
+    "en": "File: %@",
+    "sk": "Súbor: %@",
+    "cs": "File: %@",
+    "de": "File: %@",
+    "fr": "File: %@",
+    "hu": "File: %@",
+    "ja": "File: %@",
+    "pl": "File: %@",
+    "ro": "File: %@",
+    "sr": "File: %@",
+    "sr-Latn": "File: %@",
+    "uk": "File: %@",
+    "zh-Hans": "File: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.group.sound": {
+    "en": "Sound: %@",
+    "sk": "Zvuk: %@",
+    "cs": "Sound: %@",
+    "de": "Sound: %@",
+    "fr": "Sound: %@",
+    "hu": "Sound: %@",
+    "ja": "Sound: %@",
+    "pl": "Sound: %@",
+    "ro": "Sound: %@",
+    "sr": "Sound: %@",
+    "sr-Latn": "Sound: %@",
+    "uk": "Sound: %@",
+    "zh-Hans": "Sound: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.group.video": {
+    "en": "Video: %@",
+    "sk": "Video: %@",
+    "cs": "Video: %@",
+    "de": "Video: %@",
+    "fr": "Video: %@",
+    "hu": "Video: %@",
+    "ja": "Video: %@",
+    "pl": "Video: %@",
+    "ro": "Video: %@",
+    "sr": "Video: %@",
+    "sr-Latn": "Video: %@",
+    "uk": "Video: %@",
+    "zh-Hans": "Video: %@",
+    "untranslated": [
+      "sk",
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.bar": {
+    "en": "Picture",
+    "sk": "Obrázok",
+    "cs": "Picture",
+    "de": "Picture",
+    "fr": "Picture",
+    "hu": "Picture",
+    "ja": "Picture",
+    "pl": "Picture",
+    "ro": "Picture",
+    "sr": "Picture",
+    "sr-Latn": "Picture",
+    "uk": "Picture",
+    "zh-Hans": "Picture",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.describe": {
+    "en": "Describe",
+    "sk": "Opísať",
+    "cs": "Describe",
+    "de": "Describe",
+    "fr": "Describe",
+    "hu": "Describe",
+    "ja": "Describe",
+    "pl": "Describe",
+    "ro": "Describe",
+    "sr": "Describe",
+    "sr-Latn": "Describe",
+    "uk": "Describe",
+    "zh-Hans": "Describe",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.describe.title": {
+    "en": "Describe this picture",
+    "sk": "Opíšte tento obrázok",
+    "cs": "Describe this picture",
+    "de": "Describe this picture",
+    "fr": "Describe this picture",
+    "hu": "Describe this picture",
+    "ja": "Describe this picture",
+    "pl": "Describe this picture",
+    "ro": "Describe this picture",
+    "sr": "Describe this picture",
+    "sr-Latn": "Describe this picture",
+    "uk": "Describe this picture",
+    "zh-Hans": "Describe this picture",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.describe.hint": {
+    "en": "Read aloud by a screen reader. Not shown in the note.",
+    "sk": "Prečíta ho čítačka obrazovky. V poznámke sa nezobrazuje.",
+    "cs": "Read aloud by a screen reader. Not shown in the note.",
+    "de": "Read aloud by a screen reader. Not shown in the note.",
+    "fr": "Read aloud by a screen reader. Not shown in the note.",
+    "hu": "Read aloud by a screen reader. Not shown in the note.",
+    "ja": "Read aloud by a screen reader. Not shown in the note.",
+    "pl": "Read aloud by a screen reader. Not shown in the note.",
+    "ro": "Read aloud by a screen reader. Not shown in the note.",
+    "sr": "Read aloud by a screen reader. Not shown in the note.",
+    "sr-Latn": "Read aloud by a screen reader. Not shown in the note.",
+    "uk": "Read aloud by a screen reader. Not shown in the note.",
+    "zh-Hans": "Read aloud by a screen reader. Not shown in the note.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.caption": {
+    "en": "Caption",
+    "sk": "Popisok",
+    "cs": "Caption",
+    "de": "Caption",
+    "fr": "Caption",
+    "hu": "Caption",
+    "ja": "Caption",
+    "pl": "Caption",
+    "ro": "Caption",
+    "sr": "Caption",
+    "sr-Latn": "Caption",
+    "uk": "Caption",
+    "zh-Hans": "Caption",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.caption.add": {
+    "en": "Add a caption",
+    "sk": "Pridajte popisok",
+    "cs": "Add a caption",
+    "de": "Add a caption",
+    "fr": "Add a caption",
+    "hu": "Add a caption",
+    "ja": "Add a caption",
+    "pl": "Add a caption",
+    "ro": "Add a caption",
+    "sr": "Add a caption",
+    "sr-Latn": "Add a caption",
+    "uk": "Add a caption",
+    "zh-Hans": "Add a caption",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.align.left": {
+    "en": "Align left",
+    "sk": "Zarovnať vľavo",
+    "cs": "Align left",
+    "de": "Align left",
+    "fr": "Align left",
+    "hu": "Align left",
+    "ja": "Align left",
+    "pl": "Align left",
+    "ro": "Align left",
+    "sr": "Align left",
+    "sr-Latn": "Align left",
+    "uk": "Align left",
+    "zh-Hans": "Align left",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.align.center": {
+    "en": "Align centre",
+    "sk": "Zarovnať na stred",
+    "cs": "Align centre",
+    "de": "Align centre",
+    "fr": "Align centre",
+    "hu": "Align centre",
+    "ja": "Align centre",
+    "pl": "Align centre",
+    "ro": "Align centre",
+    "sr": "Align centre",
+    "sr-Latn": "Align centre",
+    "uk": "Align centre",
+    "zh-Hans": "Align centre",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.align.right": {
+    "en": "Align right",
+    "sk": "Zarovnať vpravo",
+    "cs": "Align right",
+    "de": "Align right",
+    "fr": "Align right",
+    "hu": "Align right",
+    "ja": "Align right",
+    "pl": "Align right",
+    "ro": "Align right",
+    "sr": "Align right",
+    "sr-Latn": "Align right",
+    "uk": "Align right",
+    "zh-Hans": "Align right",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.width": {
+    "en": "Width",
+    "sk": "Šírka",
+    "cs": "Width",
+    "de": "Width",
+    "fr": "Width",
+    "hu": "Width",
+    "ja": "Width",
+    "pl": "Width",
+    "ro": "Width",
+    "sr": "Width",
+    "sr-Latn": "Width",
+    "uk": "Width",
+    "zh-Hans": "Width",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size": {
+    "en": "Size",
+    "sk": "Veľkosť",
+    "cs": "Size",
+    "de": "Size",
+    "fr": "Size",
+    "hu": "Size",
+    "ja": "Size",
+    "pl": "Size",
+    "ro": "Size",
+    "sr": "Size",
+    "sr-Latn": "Size",
+    "uk": "Size",
+    "zh-Hans": "Size",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size.quarter": {
+    "en": "Quarter",
+    "sk": "Štvrtina",
+    "cs": "Quarter",
+    "de": "Quarter",
+    "fr": "Quarter",
+    "hu": "Quarter",
+    "ja": "Quarter",
+    "pl": "Quarter",
+    "ro": "Quarter",
+    "sr": "Quarter",
+    "sr-Latn": "Quarter",
+    "uk": "Quarter",
+    "zh-Hans": "Quarter",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size.half": {
+    "en": "Half",
+    "sk": "Polovica",
+    "cs": "Half",
+    "de": "Half",
+    "fr": "Half",
+    "hu": "Half",
+    "ja": "Half",
+    "pl": "Half",
+    "ro": "Half",
+    "sr": "Half",
+    "sr-Latn": "Half",
+    "uk": "Half",
+    "zh-Hans": "Half",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size.three": {
+    "en": "Three quarters",
+    "sk": "Tri štvrtiny",
+    "cs": "Three quarters",
+    "de": "Three quarters",
+    "fr": "Three quarters",
+    "hu": "Three quarters",
+    "ja": "Three quarters",
+    "pl": "Three quarters",
+    "ro": "Three quarters",
+    "sr": "Three quarters",
+    "sr-Latn": "Three quarters",
+    "uk": "Three quarters",
+    "zh-Hans": "Three quarters",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size.full": {
+    "en": "Full width",
+    "sk": "Celá šírka",
+    "cs": "Full width",
+    "de": "Full width",
+    "fr": "Full width",
+    "hu": "Full width",
+    "ja": "Full width",
+    "pl": "Full width",
+    "ro": "Full width",
+    "sr": "Full width",
+    "sr-Latn": "Full width",
+    "uk": "Full width",
+    "zh-Hans": "Full width",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.size.natural": {
+    "en": "Natural size",
+    "sk": "Pôvodná veľkosť",
+    "cs": "Natural size",
+    "de": "Natural size",
+    "fr": "Natural size",
+    "hu": "Natural size",
+    "ja": "Natural size",
+    "pl": "Natural size",
+    "ro": "Natural size",
+    "sr": "Natural size",
+    "sr-Latn": "Natural size",
+    "uk": "Natural size",
+    "zh-Hans": "Natural size",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.replace": {
+    "en": "Replace",
+    "sk": "Nahradiť",
+    "cs": "Replace",
+    "de": "Replace",
+    "fr": "Replace",
+    "hu": "Replace",
+    "ja": "Replace",
+    "pl": "Replace",
+    "ro": "Replace",
+    "sr": "Replace",
+    "sr-Latn": "Replace",
+    "uk": "Replace",
+    "zh-Hans": "Replace",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.replace.kind": {
+    "en": "This is not a picture the page can show.",
+    "sk": "Toto nie je obrázok, ktorý sa dá na stránke zobraziť.",
+    "cs": "This is not a picture the page can show.",
+    "de": "This is not a picture the page can show.",
+    "fr": "This is not a picture the page can show.",
+    "hu": "This is not a picture the page can show.",
+    "ja": "This is not a picture the page can show.",
+    "pl": "This is not a picture the page can show.",
+    "ro": "This is not a picture the page can show.",
+    "sr": "This is not a picture the page can show.",
+    "sr-Latn": "This is not a picture the page can show.",
+    "uk": "This is not a picture the page can show.",
+    "zh-Hans": "This is not a picture the page can show.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.replace.large": {
+    "en": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "sk": "Tento obrázok je na zobrazenie na stránke príliš veľký (viac ako 100 megapixelov alebo 200 MB).",
+    "cs": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "de": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "fr": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "hu": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "ja": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "pl": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "ro": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "sr": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "sr-Latn": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "uk": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "zh-Hans": "This picture is too large to show in the page (more than 100 megapixels or 200 MB).",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.save": {
+    "en": "Save a copy",
+    "sk": "Uložiť kópiu",
+    "cs": "Save a copy",
+    "de": "Save a copy",
+    "fr": "Save a copy",
+    "hu": "Save a copy",
+    "ja": "Save a copy",
+    "pl": "Save a copy",
+    "ro": "Save a copy",
+    "sr": "Save a copy",
+    "sr-Latn": "Save a copy",
+    "uk": "Save a copy",
+    "zh-Hans": "Save a copy",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.saved": {
+    "en": "Copy saved",
+    "sk": "Kópia je uložená",
+    "cs": "Copy saved",
+    "de": "Copy saved",
+    "fr": "Copy saved",
+    "hu": "Copy saved",
+    "ja": "Copy saved",
+    "pl": "Copy saved",
+    "ro": "Copy saved",
+    "sr": "Copy saved",
+    "sr-Latn": "Copy saved",
+    "uk": "Copy saved",
+    "zh-Hans": "Copy saved",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.more": {
+    "en": "More",
+    "sk": "Ďalšie",
+    "cs": "More",
+    "de": "More",
+    "fr": "More",
+    "hu": "More",
+    "ja": "More",
+    "pl": "More",
+    "ro": "More",
+    "sr": "More",
+    "sr-Latn": "More",
+    "uk": "More",
+    "zh-Hans": "More",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.remove": {
+    "en": "Remove",
+    "sk": "Odstrániť",
+    "cs": "Remove",
+    "de": "Remove",
+    "fr": "Remove",
+    "hu": "Remove",
+    "ja": "Remove",
+    "pl": "Remove",
+    "ro": "Remove",
+    "sr": "Remove",
+    "sr-Latn": "Remove",
+    "uk": "Remove",
+    "zh-Hans": "Remove",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.larger": {
+    "en": "Show larger",
+    "sk": "Zväčšiť",
+    "cs": "Show larger",
+    "de": "Show larger",
+    "fr": "Show larger",
+    "hu": "Show larger",
+    "ja": "Show larger",
+    "pl": "Show larger",
+    "ro": "Show larger",
+    "sr": "Show larger",
+    "sr-Latn": "Show larger",
+    "uk": "Show larger",
+    "zh-Hans": "Show larger",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.larger.title": {
+    "en": "Larger picture",
+    "sk": "Zväčšený obrázok",
+    "cs": "Larger picture",
+    "de": "Larger picture",
+    "fr": "Larger picture",
+    "hu": "Larger picture",
+    "ja": "Larger picture",
+    "pl": "Larger picture",
+    "ro": "Larger picture",
+    "sr": "Larger picture",
+    "sr-Latn": "Larger picture",
+    "uk": "Larger picture",
+    "zh-Hans": "Larger picture",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.close": {
+    "en": "Close",
+    "sk": "Zavrieť",
+    "cs": "Close",
+    "de": "Close",
+    "fr": "Close",
+    "hu": "Close",
+    "ja": "Close",
+    "pl": "Close",
+    "ro": "Close",
+    "sr": "Close",
+    "sr-Latn": "Close",
+    "uk": "Close",
+    "zh-Hans": "Close",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.other": {
+    "en": "Open in another program",
+    "sk": "Otvoriť v inom programe",
+    "cs": "Open in another program",
+    "de": "Open in another program",
+    "fr": "Open in another program",
+    "hu": "Open in another program",
+    "ja": "Open in another program",
+    "pl": "Open in another program",
+    "ro": "Open in another program",
+    "sr": "Open in another program",
+    "sr-Latn": "Open in another program",
+    "uk": "Open in another program",
+    "zh-Hans": "Open in another program",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.folder": {
+    "en": "Show in folder",
+    "sk": "Zobraziť v priečinku",
+    "cs": "Show in folder",
+    "de": "Show in folder",
+    "fr": "Show in folder",
+    "hu": "Show in folder",
+    "ja": "Show in folder",
+    "pl": "Show in folder",
+    "ro": "Show in folder",
+    "sr": "Show in folder",
+    "sr-Latn": "Show in folder",
+    "uk": "Show in folder",
+    "zh-Hans": "Show in folder",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.open": {
+    "en": "Open",
+    "sk": "Otvoriť",
+    "cs": "Open",
+    "de": "Open",
+    "fr": "Open",
+    "hu": "Open",
+    "ja": "Open",
+    "pl": "Open",
+    "ro": "Open",
+    "sr": "Open",
+    "sr-Latn": "Open",
+    "uk": "Open",
+    "zh-Hans": "Open",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.wait": {
+    "en": "Waiting for sync",
+    "sk": "Čaká na synchronizáciu",
+    "cs": "Waiting for sync",
+    "de": "Waiting for sync",
+    "fr": "Waiting for sync",
+    "hu": "Waiting for sync",
+    "ja": "Waiting for sync",
+    "pl": "Waiting for sync",
+    "ro": "Waiting for sync",
+    "sr": "Waiting for sync",
+    "sr-Latn": "Waiting for sync",
+    "uk": "Waiting for sync",
+    "zh-Hans": "Waiting for sync",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.wait.picture": {
+    "en": "This picture is still on another computer.",
+    "sk": "Tento obrázok je ešte na inom počítači.",
+    "cs": "This picture is still on another computer.",
+    "de": "This picture is still on another computer.",
+    "fr": "This picture is still on another computer.",
+    "hu": "This picture is still on another computer.",
+    "ja": "This picture is still on another computer.",
+    "pl": "This picture is still on another computer.",
+    "ro": "This picture is still on another computer.",
+    "sr": "This picture is still on another computer.",
+    "sr-Latn": "This picture is still on another computer.",
+    "uk": "This picture is still on another computer.",
+    "zh-Hans": "This picture is still on another computer.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.wait.reason": {
+    "en": "This file is still on another computer.",
+    "sk": "Tento súbor je ešte na inom počítači.",
+    "cs": "This file is still on another computer.",
+    "de": "This file is still on another computer.",
+    "fr": "This file is still on another computer.",
+    "hu": "This file is still on another computer.",
+    "ja": "This file is still on another computer.",
+    "pl": "This file is still on another computer.",
+    "ro": "This file is still on another computer.",
+    "sr": "This file is still on another computer.",
+    "sr-Latn": "This file is still on another computer.",
+    "uk": "This file is still on another computer.",
+    "zh-Hans": "This file is still on another computer.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.wait.size": {
+    "en": "Waiting for sync, %@",
+    "sk": "Čaká na synchronizáciu, %@",
+    "cs": "Waiting for sync, %@",
+    "de": "Waiting for sync, %@",
+    "fr": "Waiting for sync, %@",
+    "hu": "Waiting for sync, %@",
+    "ja": "Waiting for sync, %@",
+    "pl": "Waiting for sync, %@",
+    "ro": "Waiting for sync, %@",
+    "sr": "Waiting for sync, %@",
+    "sr-Latn": "Waiting for sync, %@",
+    "uk": "Waiting for sync, %@",
+    "zh-Hans": "Waiting for sync, %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.broken": {
+    "en": "This picture can’t be shown",
+    "sk": "Tento obrázok sa nedá zobraziť",
+    "cs": "This picture can’t be shown",
+    "de": "This picture can’t be shown",
+    "fr": "This picture can’t be shown",
+    "hu": "This picture can’t be shown",
+    "ja": "This picture can’t be shown",
+    "pl": "This picture can’t be shown",
+    "ro": "This picture can’t be shown",
+    "sr": "This picture can’t be shown",
+    "sr-Latn": "This picture can’t be shown",
+    "uk": "This picture can’t be shown",
+    "zh-Hans": "This picture can’t be shown",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.broken.line": {
+    "en": "The file is still in your note.",
+    "sk": "Súbor je stále v poznámke.",
+    "cs": "The file is still in your note.",
+    "de": "The file is still in your note.",
+    "fr": "The file is still in your note.",
+    "hu": "The file is still in your note.",
+    "ja": "The file is still in your note.",
+    "pl": "The file is still in your note.",
+    "ro": "The file is still in your note.",
+    "sr": "The file is still in your note.",
+    "sr-Latn": "The file is still in your note.",
+    "uk": "The file is still in your note.",
+    "zh-Hans": "The file is still in your note.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.toolarge.pixels": {
+    "en": "Too large to show in the page (%@ megapixels).",
+    "sk": "Na zobrazenie na stránke je príliš veľký (%@ megapixelov).",
+    "cs": "Too large to show in the page (%@ megapixels).",
+    "de": "Too large to show in the page (%@ megapixels).",
+    "fr": "Too large to show in the page (%@ megapixels).",
+    "hu": "Too large to show in the page (%@ megapixels).",
+    "ja": "Too large to show in the page (%@ megapixels).",
+    "pl": "Too large to show in the page (%@ megapixels).",
+    "ro": "Too large to show in the page (%@ megapixels).",
+    "sr": "Too large to show in the page (%@ megapixels).",
+    "sr-Latn": "Too large to show in the page (%@ megapixels).",
+    "uk": "Too large to show in the page (%@ megapixels).",
+    "zh-Hans": "Too large to show in the page (%@ megapixels).",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.toolarge.size": {
+    "en": "Too large to show in the page (%@).",
+    "sk": "Na zobrazenie na stránke je príliš veľký (%@).",
+    "cs": "Too large to show in the page (%@).",
+    "de": "Too large to show in the page (%@).",
+    "fr": "Too large to show in the page (%@).",
+    "hu": "Too large to show in the page (%@).",
+    "ja": "Too large to show in the page (%@).",
+    "pl": "Too large to show in the page (%@).",
+    "ro": "Too large to show in the page (%@).",
+    "sr": "Too large to show in the page (%@).",
+    "sr-Latn": "Too large to show in the page (%@).",
+    "uk": "Too large to show in the page (%@).",
+    "zh-Hans": "Too large to show in the page (%@).",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.copying": {
+    "en": "Copying, %1$@ of %2$@",
+    "sk": "Kopíruje sa, %1$@ z %2$@",
+    "cs": "Copying, %1$@ of %2$@",
+    "de": "Copying, %1$@ of %2$@",
+    "fr": "Copying, %1$@ of %2$@",
+    "hu": "Copying, %1$@ of %2$@",
+    "ja": "Copying, %1$@ of %2$@",
+    "pl": "Copying, %1$@ of %2$@",
+    "ro": "Copying, %1$@ of %2$@",
+    "sr": "Copying, %1$@ of %2$@",
+    "sr-Latn": "Copying, %1$@ of %2$@",
+    "uk": "Copying, %1$@ of %2$@",
+    "zh-Hans": "Copying, %1$@ of %2$@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.waiting": {
+    "en": "Waiting",
+    "sk": "Čaká",
+    "cs": "Waiting",
+    "de": "Waiting",
+    "fr": "Waiting",
+    "hu": "Waiting",
+    "ja": "Waiting",
+    "pl": "Waiting",
+    "ro": "Waiting",
+    "sr": "Waiting",
+    "sr-Latn": "Waiting",
+    "uk": "Waiting",
+    "zh-Hans": "Waiting",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.cancel": {
+    "en": "Cancel copying",
+    "sk": "Zrušiť kopírovanie",
+    "cs": "Cancel copying",
+    "de": "Cancel copying",
+    "fr": "Cancel copying",
+    "hu": "Cancel copying",
+    "ja": "Cancel copying",
+    "pl": "Cancel copying",
+    "ro": "Cancel copying",
+    "sr": "Cancel copying",
+    "sr-Latn": "Cancel copying",
+    "uk": "Cancel copying",
+    "zh-Hans": "Cancel copying",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.dismiss": {
+    "en": "Dismiss",
+    "sk": "Zavrieť",
+    "cs": "Dismiss",
+    "de": "Dismiss",
+    "fr": "Dismiss",
+    "hu": "Dismiss",
+    "ja": "Dismiss",
+    "pl": "Dismiss",
+    "ro": "Dismiss",
+    "sr": "Dismiss",
+    "sr-Latn": "Dismiss",
+    "uk": "Dismiss",
+    "zh-Hans": "Dismiss",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.copied": {
+    "en": "Copied",
+    "sk": "Skopírované",
+    "cs": "Copied",
+    "de": "Copied",
+    "fr": "Copied",
+    "hu": "Copied",
+    "ja": "Copied",
+    "pl": "Copied",
+    "ro": "Copied",
+    "sr": "Copied",
+    "sr-Latn": "Copied",
+    "uk": "Copied",
+    "zh-Hans": "Copied",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.failed": {
+    "en": "That did not work. Try again.",
+    "sk": "Nepodarilo sa. Skúste to znova.",
+    "cs": "That did not work. Try again.",
+    "de": "That did not work. Try again.",
+    "fr": "That did not work. Try again.",
+    "hu": "That did not work. Try again.",
+    "ja": "That did not work. Try again.",
+    "pl": "That did not work. Try again.",
+    "ro": "That did not work. Try again.",
+    "sr": "That did not work. Try again.",
+    "sr-Latn": "That did not work. Try again.",
+    "uk": "That did not work. Try again.",
+    "zh-Hans": "That did not work. Try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.lands.picture": {
+    "en": "Picture lands here",
+    "sk": "Obrázok bude tu",
+    "cs": "Picture lands here",
+    "de": "Picture lands here",
+    "fr": "Picture lands here",
+    "hu": "Picture lands here",
+    "ja": "Picture lands here",
+    "pl": "Picture lands here",
+    "ro": "Picture lands here",
+    "sr": "Picture lands here",
+    "sr-Latn": "Picture lands here",
+    "uk": "Picture lands here",
+    "zh-Hans": "Picture lands here",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.lands.file": {
+    "en": "File lands here",
+    "sk": "Súbor bude tu",
+    "cs": "File lands here",
+    "de": "File lands here",
+    "fr": "File lands here",
+    "hu": "File lands here",
+    "ja": "File lands here",
+    "pl": "File lands here",
+    "ro": "File lands here",
+    "sr": "File lands here",
+    "sr-Latn": "File lands here",
+    "uk": "File lands here",
+    "zh-Hans": "File lands here",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.lands.files": {
+    "en": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "sk": {
+      "one": "%lld súbor bude tu",
+      "few": "%lld súbory budú tu",
+      "many": "%lld súboru bude tu",
+      "other": "%lld súborov bude tu"
+    },
+    "cs": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "de": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "fr": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "hu": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "ja": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "pl": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "ro": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "sr": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "sr-Latn": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "uk": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "zh-Hans": {
+      "one": "%lld file lands here",
+      "few": "%lld files land here",
+      "many": "%lld files land here",
+      "other": "%lld files land here"
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.play": {
+    "en": "Play",
+    "sk": "Prehrať",
+    "cs": "Play",
+    "de": "Play",
+    "fr": "Play",
+    "hu": "Play",
+    "ja": "Play",
+    "pl": "Play",
+    "ro": "Play",
+    "sr": "Play",
+    "sr-Latn": "Play",
+    "uk": "Play",
+    "zh-Hans": "Play",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.pause": {
+    "en": "Pause",
+    "sk": "Pozastaviť",
+    "cs": "Pause",
+    "de": "Pause",
+    "fr": "Pause",
+    "hu": "Pause",
+    "ja": "Pause",
+    "pl": "Pause",
+    "ro": "Pause",
+    "sr": "Pause",
+    "sr-Latn": "Pause",
+    "uk": "Pause",
+    "zh-Hans": "Pause",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.position": {
+    "en": "Position",
+    "sk": "Pozícia",
+    "cs": "Position",
+    "de": "Position",
+    "fr": "Position",
+    "hu": "Position",
+    "ja": "Position",
+    "pl": "Position",
+    "ro": "Position",
+    "sr": "Position",
+    "sr-Latn": "Position",
+    "uk": "Position",
+    "zh-Hans": "Position",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.mute": {
+    "en": "Mute",
+    "sk": "Stlmiť",
+    "cs": "Mute",
+    "de": "Mute",
+    "fr": "Mute",
+    "hu": "Mute",
+    "ja": "Mute",
+    "pl": "Mute",
+    "ro": "Mute",
+    "sr": "Mute",
+    "sr-Latn": "Mute",
+    "uk": "Mute",
+    "zh-Hans": "Mute",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.unmute": {
+    "en": "Unmute",
+    "sk": "Zapnúť zvuk",
+    "cs": "Unmute",
+    "de": "Unmute",
+    "fr": "Unmute",
+    "hu": "Unmute",
+    "ja": "Unmute",
+    "pl": "Unmute",
+    "ro": "Unmute",
+    "sr": "Unmute",
+    "sr-Latn": "Unmute",
+    "uk": "Unmute",
+    "zh-Hans": "Unmute",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.fullscreen": {
+    "en": "Full screen",
+    "sk": "Celá obrazovka",
+    "cs": "Full screen",
+    "de": "Full screen",
+    "fr": "Full screen",
+    "hu": "Full screen",
+    "ja": "Full screen",
+    "pl": "Full screen",
+    "ro": "Full screen",
+    "sr": "Full screen",
+    "sr-Latn": "Full screen",
+    "uk": "Full screen",
+    "zh-Hans": "Full screen",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.speed": {
+    "en": "Speed",
+    "sk": "Rýchlosť",
+    "cs": "Speed",
+    "de": "Speed",
+    "fr": "Speed",
+    "hu": "Speed",
+    "ja": "Speed",
+    "pl": "Speed",
+    "ro": "Speed",
+    "sr": "Speed",
+    "sr-Latn": "Speed",
+    "uk": "Speed",
+    "zh-Hans": "Speed",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.changed": {
+    "en": "Changed in another program.",
+    "sk": "Zmenené v inom programe.",
+    "cs": "Changed in another program.",
+    "de": "Changed in another program.",
+    "fr": "Changed in another program.",
+    "hu": "Changed in another program.",
+    "ja": "Changed in another program.",
+    "pl": "Changed in another program.",
+    "ro": "Changed in another program.",
+    "sr": "Changed in another program.",
+    "sr-Latn": "Changed in another program.",
+    "uk": "Changed in another program.",
+    "zh-Hans": "Changed in another program.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.keep": {
+    "en": "Keep the new version",
+    "sk": "Ponechať novú verziu",
+    "cs": "Keep the new version",
+    "de": "Keep the new version",
+    "fr": "Keep the new version",
+    "hu": "Keep the new version",
+    "ja": "Keep the new version",
+    "pl": "Keep the new version",
+    "ro": "Keep the new version",
+    "sr": "Keep the new version",
+    "sr-Latn": "Keep the new version",
+    "uk": "Keep the new version",
+    "zh-Hans": "Keep the new version",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.discard": {
+    "en": "Discard",
+    "sk": "Zahodiť",
+    "cs": "Discard",
+    "de": "Discard",
+    "fr": "Discard",
+    "hu": "Discard",
+    "ja": "Discard",
+    "pl": "Discard",
+    "ro": "Discard",
+    "sr": "Discard",
+    "sr-Latn": "Discard",
+    "uk": "Discard",
+    "zh-Hans": "Discard",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.discarded": {
+    "en": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "sk": "Zmeny boli zahodené. Ostatné súbory, ktoré ste uložili do toho istého priečinka, tam zostali: %@.",
+    "cs": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "de": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "fr": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "hu": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "ja": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "pl": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "ro": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "sr": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "sr-Latn": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "uk": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "zh-Hans": "Your changes were discarded. Other files you saved in the same folder are still there: %@.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.picture": {
+    "en": "%@ picture",
+    "sk": "Obrázok %@",
+    "cs": "%@ picture",
+    "de": "%@ picture",
+    "fr": "%@ picture",
+    "hu": "%@ picture",
+    "ja": "%@ picture",
+    "pl": "%@ picture",
+    "ro": "%@ picture",
+    "sr": "%@ picture",
+    "sr-Latn": "%@ picture",
+    "uk": "%@ picture",
+    "zh-Hans": "%@ picture",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.sound": {
+    "en": "%@ sound",
+    "sk": "Zvuk %@",
+    "cs": "%@ sound",
+    "de": "%@ sound",
+    "fr": "%@ sound",
+    "hu": "%@ sound",
+    "ja": "%@ sound",
+    "pl": "%@ sound",
+    "ro": "%@ sound",
+    "sr": "%@ sound",
+    "sr-Latn": "%@ sound",
+    "uk": "%@ sound",
+    "zh-Hans": "%@ sound",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.video": {
+    "en": "%@ video",
+    "sk": "Video %@",
+    "cs": "%@ video",
+    "de": "%@ video",
+    "fr": "%@ video",
+    "hu": "%@ video",
+    "ja": "%@ video",
+    "pl": "%@ video",
+    "ro": "%@ video",
+    "sr": "%@ video",
+    "sr-Latn": "%@ video",
+    "uk": "%@ video",
+    "zh-Hans": "%@ video",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.archive": {
+    "en": "%@ archive",
+    "sk": "Archív %@",
+    "cs": "%@ archive",
+    "de": "%@ archive",
+    "fr": "%@ archive",
+    "hu": "%@ archive",
+    "ja": "%@ archive",
+    "pl": "%@ archive",
+    "ro": "%@ archive",
+    "sr": "%@ archive",
+    "sr-Latn": "%@ archive",
+    "uk": "%@ archive",
+    "zh-Hans": "%@ archive",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.document": {
+    "en": "%@ document",
+    "sk": "Dokument %@",
+    "cs": "%@ document",
+    "de": "%@ document",
+    "fr": "%@ document",
+    "hu": "%@ document",
+    "ja": "%@ document",
+    "pl": "%@ document",
+    "ro": "%@ document",
+    "sr": "%@ document",
+    "sr-Latn": "%@ document",
+    "uk": "%@ document",
+    "zh-Hans": "%@ document",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.slides": {
+    "en": "%@ presentation",
+    "sk": "Prezentácia %@",
+    "cs": "%@ presentation",
+    "de": "%@ presentation",
+    "fr": "%@ presentation",
+    "hu": "%@ presentation",
+    "ja": "%@ presentation",
+    "pl": "%@ presentation",
+    "ro": "%@ presentation",
+    "sr": "%@ presentation",
+    "sr-Latn": "%@ presentation",
+    "uk": "%@ presentation",
+    "zh-Hans": "%@ presentation",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.sheet": {
+    "en": "%@ spreadsheet",
+    "sk": "Tabuľka %@",
+    "cs": "%@ spreadsheet",
+    "de": "%@ spreadsheet",
+    "fr": "%@ spreadsheet",
+    "hu": "%@ spreadsheet",
+    "ja": "%@ spreadsheet",
+    "pl": "%@ spreadsheet",
+    "ro": "%@ spreadsheet",
+    "sr": "%@ spreadsheet",
+    "sr-Latn": "%@ spreadsheet",
+    "uk": "%@ spreadsheet",
+    "zh-Hans": "%@ spreadsheet",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.program": {
+    "en": "%@ program",
+    "sk": "Program %@",
+    "cs": "%@ program",
+    "de": "%@ program",
+    "fr": "%@ program",
+    "hu": "%@ program",
+    "ja": "%@ program",
+    "pl": "%@ program",
+    "ro": "%@ program",
+    "sr": "%@ program",
+    "sr-Latn": "%@ program",
+    "uk": "%@ program",
+    "zh-Hans": "%@ program",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.text": {
+    "en": "%@ text",
+    "sk": "Text %@",
+    "cs": "%@ text",
+    "de": "%@ text",
+    "fr": "%@ text",
+    "hu": "%@ text",
+    "ja": "%@ text",
+    "pl": "%@ text",
+    "ro": "%@ text",
+    "sr": "%@ text",
+    "sr-Latn": "%@ text",
+    "uk": "%@ text",
+    "zh-Hans": "%@ text",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.file": {
+    "en": "%@ file",
+    "sk": "Súbor %@",
+    "cs": "%@ file",
+    "de": "%@ file",
+    "fr": "%@ file",
+    "hu": "%@ file",
+    "ja": "%@ file",
+    "pl": "%@ file",
+    "ro": "%@ file",
+    "sr": "%@ file",
+    "sr-Latn": "%@ file",
+    "uk": "%@ file",
+    "zh-Hans": "%@ file",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.kind.none": {
+    "en": "File",
+    "sk": "Súbor",
+    "cs": "File",
+    "de": "File",
+    "fr": "File",
+    "hu": "File",
+    "ja": "File",
+    "pl": "File",
+    "ro": "File",
+    "sr": "File",
+    "sr-Latn": "File",
+    "uk": "File",
+    "zh-Hans": "File",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.size": {
+    "en": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "sk": "%@. Súbor môže mať najviac 2 GB. Skráťte ho alebo vložte odkaz naň.",
+    "cs": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "de": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "fr": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "hu": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "ja": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "pl": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "ro": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "sr": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "sr-Latn": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "uk": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "zh-Hans": "%@. A file can have at most 2 GB. Shorten it, or paste a link to it.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.tooLarge": {
+    "en": "A file can have at most 2 GB.",
+    "sk": "Súbor môže mať najviac 2 GB.",
+    "cs": "A file can have at most 2 GB.",
+    "de": "A file can have at most 2 GB.",
+    "fr": "A file can have at most 2 GB.",
+    "hu": "A file can have at most 2 GB.",
+    "ja": "A file can have at most 2 GB.",
+    "pl": "A file can have at most 2 GB.",
+    "ro": "A file can have at most 2 GB.",
+    "sr": "A file can have at most 2 GB.",
+    "sr-Latn": "A file can have at most 2 GB.",
+    "uk": "A file can have at most 2 GB.",
+    "zh-Hans": "A file can have at most 2 GB.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.empty": {
+    "en": "This file is empty, so there is nothing to keep.",
+    "sk": "Súbor je prázdny, nie je čo uložiť.",
+    "cs": "This file is empty, so there is nothing to keep.",
+    "de": "This file is empty, so there is nothing to keep.",
+    "fr": "This file is empty, so there is nothing to keep.",
+    "hu": "This file is empty, so there is nothing to keep.",
+    "ja": "This file is empty, so there is nothing to keep.",
+    "pl": "This file is empty, so there is nothing to keep.",
+    "ro": "This file is empty, so there is nothing to keep.",
+    "sr": "This file is empty, so there is nothing to keep.",
+    "sr-Latn": "This file is empty, so there is nothing to keep.",
+    "uk": "This file is empty, so there is nothing to keep.",
+    "zh-Hans": "This file is empty, so there is nothing to keep.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.folder": {
+    "en": "This is a folder. Drop the files inside it instead.",
+    "sk": "Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom.",
+    "cs": "This is a folder. Drop the files inside it instead.",
+    "de": "This is a folder. Drop the files inside it instead.",
+    "fr": "This is a folder. Drop the files inside it instead.",
+    "hu": "This is a folder. Drop the files inside it instead.",
+    "ja": "This is a folder. Drop the files inside it instead.",
+    "pl": "This is a folder. Drop the files inside it instead.",
+    "ro": "This is a folder. Drop the files inside it instead.",
+    "sr": "This is a folder. Drop the files inside it instead.",
+    "sr-Latn": "This is a folder. Drop the files inside it instead.",
+    "uk": "This is a folder. Drop the files inside it instead.",
+    "zh-Hans": "This is a folder. Drop the files inside it instead.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.notAFile": {
+    "en": "This is a folder. Drop the files inside it instead.",
+    "sk": "Toto je priečinok. Presuňte sem súbory, ktoré sú v ňom.",
+    "cs": "This is a folder. Drop the files inside it instead.",
+    "de": "This is a folder. Drop the files inside it instead.",
+    "fr": "This is a folder. Drop the files inside it instead.",
+    "hu": "This is a folder. Drop the files inside it instead.",
+    "ja": "This is a folder. Drop the files inside it instead.",
+    "pl": "This is a folder. Drop the files inside it instead.",
+    "ro": "This is a folder. Drop the files inside it instead.",
+    "sr": "This is a folder. Drop the files inside it instead.",
+    "sr-Latn": "This is a folder. Drop the files inside it instead.",
+    "uk": "This is a folder. Drop the files inside it instead.",
+    "zh-Hans": "This is a folder. Drop the files inside it instead.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.diskFull": {
+    "en": "There is not enough space on this computer. Nothing was copied.",
+    "sk": "V počítači nie je dosť miesta. Nič sa neskopírovalo.",
+    "cs": "There is not enough space on this computer. Nothing was copied.",
+    "de": "There is not enough space on this computer. Nothing was copied.",
+    "fr": "There is not enough space on this computer. Nothing was copied.",
+    "hu": "There is not enough space on this computer. Nothing was copied.",
+    "ja": "There is not enough space on this computer. Nothing was copied.",
+    "pl": "There is not enough space on this computer. Nothing was copied.",
+    "ro": "There is not enough space on this computer. Nothing was copied.",
+    "sr": "There is not enough space on this computer. Nothing was copied.",
+    "sr-Latn": "There is not enough space on this computer. Nothing was copied.",
+    "uk": "There is not enough space on this computer. Nothing was copied.",
+    "zh-Hans": "There is not enough space on this computer. Nothing was copied.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.unreadable": {
+    "en": "The file cannot be read. It may be gone, or another program holds it.",
+    "sk": "Súbor sa nedá prečítať. Možno už neexistuje alebo ho drží iný program.",
+    "cs": "The file cannot be read. It may be gone, or another program holds it.",
+    "de": "The file cannot be read. It may be gone, or another program holds it.",
+    "fr": "The file cannot be read. It may be gone, or another program holds it.",
+    "hu": "The file cannot be read. It may be gone, or another program holds it.",
+    "ja": "The file cannot be read. It may be gone, or another program holds it.",
+    "pl": "The file cannot be read. It may be gone, or another program holds it.",
+    "ro": "The file cannot be read. It may be gone, or another program holds it.",
+    "sr": "The file cannot be read. It may be gone, or another program holds it.",
+    "sr-Latn": "The file cannot be read. It may be gone, or another program holds it.",
+    "uk": "The file cannot be read. It may be gone, or another program holds it.",
+    "zh-Hans": "The file cannot be read. It may be gone, or another program holds it.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.changedWhileCopied": {
+    "en": "Another program changed the file while it was copied. Try again.",
+    "sk": "Iný program zmenil súbor počas kopírovania. Skúste to znova.",
+    "cs": "Another program changed the file while it was copied. Try again.",
+    "de": "Another program changed the file while it was copied. Try again.",
+    "fr": "Another program changed the file while it was copied. Try again.",
+    "hu": "Another program changed the file while it was copied. Try again.",
+    "ja": "Another program changed the file while it was copied. Try again.",
+    "pl": "Another program changed the file while it was copied. Try again.",
+    "ro": "Another program changed the file while it was copied. Try again.",
+    "sr": "Another program changed the file while it was copied. Try again.",
+    "sr-Latn": "Another program changed the file while it was copied. Try again.",
+    "uk": "Another program changed the file while it was copied. Try again.",
+    "zh-Hans": "Another program changed the file while it was copied. Try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.uploadEnded": {
+    "en": "The copying was stopped. Try again.",
+    "sk": "Kopírovanie sa zastavilo. Skúste to znova.",
+    "cs": "The copying was stopped. Try again.",
+    "de": "The copying was stopped. Try again.",
+    "fr": "The copying was stopped. Try again.",
+    "hu": "The copying was stopped. Try again.",
+    "ja": "The copying was stopped. Try again.",
+    "pl": "The copying was stopped. Try again.",
+    "ro": "The copying was stopped. Try again.",
+    "sr": "The copying was stopped. Try again.",
+    "sr-Latn": "The copying was stopped. Try again.",
+    "uk": "The copying was stopped. Try again.",
+    "zh-Hans": "The copying was stopped. Try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.wrongPlace": {
+    "en": "The copying was stopped. Try again.",
+    "sk": "Kopírovanie sa zastavilo. Skúste to znova.",
+    "cs": "The copying was stopped. Try again.",
+    "de": "The copying was stopped. Try again.",
+    "fr": "The copying was stopped. Try again.",
+    "hu": "The copying was stopped. Try again.",
+    "ja": "The copying was stopped. Try again.",
+    "pl": "The copying was stopped. Try again.",
+    "ro": "The copying was stopped. Try again.",
+    "sr": "The copying was stopped. Try again.",
+    "sr-Latn": "The copying was stopped. Try again.",
+    "uk": "The copying was stopped. Try again.",
+    "zh-Hans": "The copying was stopped. Try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.malformed": {
+    "en": "The copying was stopped. Try again.",
+    "sk": "Kopírovanie sa zastavilo. Skúste to znova.",
+    "cs": "The copying was stopped. Try again.",
+    "de": "The copying was stopped. Try again.",
+    "fr": "The copying was stopped. Try again.",
+    "hu": "The copying was stopped. Try again.",
+    "ja": "The copying was stopped. Try again.",
+    "pl": "The copying was stopped. Try again.",
+    "ro": "The copying was stopped. Try again.",
+    "sr": "The copying was stopped. Try again.",
+    "sr-Latn": "The copying was stopped. Try again.",
+    "uk": "The copying was stopped. Try again.",
+    "zh-Hans": "The copying was stopped. Try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.tooManyUploads": {
+    "en": "Too many files at once. Wait, then try again.",
+    "sk": "Priveľa súborov naraz. Počkajte a skúste to znova.",
+    "cs": "Too many files at once. Wait, then try again.",
+    "de": "Too many files at once. Wait, then try again.",
+    "fr": "Too many files at once. Wait, then try again.",
+    "hu": "Too many files at once. Wait, then try again.",
+    "ja": "Too many files at once. Wait, then try again.",
+    "pl": "Too many files at once. Wait, then try again.",
+    "ro": "Too many files at once. Wait, then try again.",
+    "sr": "Too many files at once. Wait, then try again.",
+    "sr-Latn": "Too many files at once. Wait, then try again.",
+    "uk": "Too many files at once. Wait, then try again.",
+    "zh-Hans": "Too many files at once. Wait, then try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.pageMissing": {
+    "en": "This page is gone.",
+    "sk": "Táto stránka už neexistuje.",
+    "cs": "This page is gone.",
+    "de": "This page is gone.",
+    "fr": "This page is gone.",
+    "hu": "This page is gone.",
+    "ja": "This page is gone.",
+    "pl": "This page is gone.",
+    "ro": "This page is gone.",
+    "sr": "This page is gone.",
+    "sr-Latn": "This page is gone.",
+    "uk": "This page is gone.",
+    "zh-Hans": "This page is gone.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.pageDeleted": {
+    "en": "This page is in Recently deleted.",
+    "sk": "Táto stránka je v Nedávno vymazaných.",
+    "cs": "This page is in Recently deleted.",
+    "de": "This page is in Recently deleted.",
+    "fr": "This page is in Recently deleted.",
+    "hu": "This page is in Recently deleted.",
+    "ja": "This page is in Recently deleted.",
+    "pl": "This page is in Recently deleted.",
+    "ro": "This page is in Recently deleted.",
+    "sr": "This page is in Recently deleted.",
+    "sr-Latn": "This page is in Recently deleted.",
+    "uk": "This page is in Recently deleted.",
+    "zh-Hans": "This page is in Recently deleted.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.notANote": {
+    "en": "Files can be added to notes only.",
+    "sk": "Súbory sa dajú pridávať len do poznámok.",
+    "cs": "Files can be added to notes only.",
+    "de": "Files can be added to notes only.",
+    "fr": "Files can be added to notes only.",
+    "hu": "Files can be added to notes only.",
+    "ja": "Files can be added to notes only.",
+    "pl": "Files can be added to notes only.",
+    "ro": "Files can be added to notes only.",
+    "sr": "Files can be added to notes only.",
+    "sr-Latn": "Files can be added to notes only.",
+    "uk": "Files can be added to notes only.",
+    "zh-Hans": "Files can be added to notes only.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.notFound": {
+    "en": "This file is no longer here.",
+    "sk": "Tento súbor tu už nie je.",
+    "cs": "This file is no longer here.",
+    "de": "This file is no longer here.",
+    "fr": "This file is no longer here.",
+    "hu": "This file is no longer here.",
+    "ja": "This file is no longer here.",
+    "pl": "This file is no longer here.",
+    "ro": "This file is no longer here.",
+    "sr": "This file is no longer here.",
+    "sr-Latn": "This file is no longer here.",
+    "uk": "This file is no longer here.",
+    "zh-Hans": "This file is no longer here.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.fileMissing": {
+    "en": "This file is not on this computer.",
+    "sk": "Tento súbor nie je v tomto počítači.",
+    "cs": "This file is not on this computer.",
+    "de": "This file is not on this computer.",
+    "fr": "This file is not on this computer.",
+    "hu": "This file is not on this computer.",
+    "ja": "This file is not on this computer.",
+    "pl": "This file is not on this computer.",
+    "ro": "This file is not on this computer.",
+    "sr": "This file is not on this computer.",
+    "sr-Latn": "This file is not on this computer.",
+    "uk": "This file is not on this computer.",
+    "zh-Hans": "This file is not on this computer.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.fileDamaged": {
+    "en": "This file is damaged.",
+    "sk": "Tento súbor je poškodený.",
+    "cs": "This file is damaged.",
+    "de": "This file is damaged.",
+    "fr": "This file is damaged.",
+    "hu": "This file is damaged.",
+    "ja": "This file is damaged.",
+    "pl": "This file is damaged.",
+    "ro": "This file is damaged.",
+    "sr": "This file is damaged.",
+    "sr-Latn": "This file is damaged.",
+    "uk": "This file is damaged.",
+    "zh-Hans": "This file is damaged.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.notOpenable": {
+    "en": "Update Tabula to open this.",
+    "sk": "Na otvorenie aktualizujte Tabulu.",
+    "cs": "Update Tabula to open this.",
+    "de": "Update Tabula to open this.",
+    "fr": "Update Tabula to open this.",
+    "hu": "Update Tabula to open this.",
+    "ja": "Update Tabula to open this.",
+    "pl": "Update Tabula to open this.",
+    "ro": "Update Tabula to open this.",
+    "sr": "Update Tabula to open this.",
+    "sr-Latn": "Update Tabula to open this.",
+    "uk": "Update Tabula to open this.",
+    "zh-Hans": "Update Tabula to open this.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.nothingNew": {
+    "en": "There is no new version.",
+    "sk": "Nová verzia neexistuje.",
+    "cs": "There is no new version.",
+    "de": "There is no new version.",
+    "fr": "There is no new version.",
+    "hu": "There is no new version.",
+    "ja": "There is no new version.",
+    "pl": "There is no new version.",
+    "ro": "There is no new version.",
+    "sr": "There is no new version.",
+    "sr-Latn": "There is no new version.",
+    "uk": "There is no new version.",
+    "zh-Hans": "There is no new version.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.inUse": {
+    "en": "The file is open in another program. Close it there first.",
+    "sk": "Súbor je otvorený v inom programe. Najprv ho tam zavrite.",
+    "cs": "The file is open in another program. Close it there first.",
+    "de": "The file is open in another program. Close it there first.",
+    "fr": "The file is open in another program. Close it there first.",
+    "hu": "The file is open in another program. Close it there first.",
+    "ja": "The file is open in another program. Close it there first.",
+    "pl": "The file is open in another program. Close it there first.",
+    "ro": "The file is open in another program. Close it there first.",
+    "sr": "The file is open in another program. Close it there first.",
+    "sr-Latn": "The file is open in another program. Close it there first.",
+    "uk": "The file is open in another program. Close it there first.",
+    "zh-Hans": "The file is open in another program. Close it there first.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.busy": {
+    "en": "A dialog is open already.",
+    "sk": "Dialógové okno je už otvorené.",
+    "cs": "A dialog is open already.",
+    "de": "A dialog is open already.",
+    "fr": "A dialog is open already.",
+    "hu": "A dialog is open already.",
+    "ja": "A dialog is open already.",
+    "pl": "A dialog is open already.",
+    "ro": "A dialog is open already.",
+    "sr": "A dialog is open already.",
+    "sr-Latn": "A dialog is open already.",
+    "uk": "A dialog is open already.",
+    "zh-Hans": "A dialog is open already.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.refused.notAvailable": {
+    "en": "That is not possible here.",
+    "sk": "Tu to nie je možné.",
+    "cs": "That is not possible here.",
+    "de": "That is not possible here.",
+    "fr": "That is not possible here.",
+    "hu": "That is not possible here.",
+    "ja": "That is not possible here.",
+    "pl": "That is not possible here.",
+    "ro": "That is not possible here.",
+    "sr": "That is not possible here.",
+    "sr-Latn": "That is not possible here.",
+    "uk": "That is not possible here.",
+    "zh-Hans": "That is not possible here.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.lost": {
+    "en": "Not put into the note: %1$@",
+    "sk": "Do poznámky sa nevložilo: %1$@",
+    "cs": "Not put into the note: %1$@",
+    "de": "Not put into the note: %1$@",
+    "fr": "Not put into the note: %1$@",
+    "hu": "Not put into the note: %1$@",
+    "ja": "Not put into the note: %1$@",
+    "pl": "Not put into the note: %1$@",
+    "ro": "Not put into the note: %1$@",
+    "sr": "Not put into the note: %1$@",
+    "sr-Latn": "Not put into the note: %1$@",
+    "uk": "Not put into the note: %1$@",
+    "zh-Hans": "Not put into the note: %1$@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.discard.title": {
+    "en": "Discard the changes to “%1$@”?",
+    "sk": "Zahodiť zmeny v súbore „%1$@“?",
+    "cs": "Discard the changes to “%1$@”?",
+    "de": "Discard the changes to “%1$@”?",
+    "fr": "Discard the changes to “%1$@”?",
+    "hu": "Discard the changes to “%1$@”?",
+    "ja": "Discard the changes to “%1$@”?",
+    "pl": "Discard the changes to “%1$@”?",
+    "ro": "Discard the changes to “%1$@”?",
+    "sr": "Discard the changes to “%1$@”?",
+    "sr-Latn": "Discard the changes to “%1$@”?",
+    "uk": "Discard the changes to “%1$@”?",
+    "zh-Hans": "Discard the changes to “%1$@”?",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "media.discard.line": {
+    "en": "What was changed in another program is deleted. It cannot be undone.",
+    "sk": "Čo sa zmenilo v inom programe, sa vymaže. Nedá sa to vrátiť.",
+    "cs": "What was changed in another program is deleted. It cannot be undone.",
+    "de": "What was changed in another program is deleted. It cannot be undone.",
+    "fr": "What was changed in another program is deleted. It cannot be undone.",
+    "hu": "What was changed in another program is deleted. It cannot be undone.",
+    "ja": "What was changed in another program is deleted. It cannot be undone.",
+    "pl": "What was changed in another program is deleted. It cannot be undone.",
+    "ro": "What was changed in another program is deleted. It cannot be undone.",
+    "sr": "What was changed in another program is deleted. It cannot be undone.",
+    "sr-Latn": "What was changed in another program is deleted. It cannot be undone.",
+    "uk": "What was changed in another program is deleted. It cannot be undone.",
+    "zh-Hans": "What was changed in another program is deleted. It cannot be undone.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.kind.embed": {
     "en": "Website or video",
     "sk": "Web alebo video",
@@ -20469,6 +25976,37 @@
     "sr-Latn": "The page has no title that Tabula could read.",
     "uk": "The page has no title that Tabula could read.",
     "zh-Hans": "The page has no title that Tabula could read.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.embed.closed": {
+    "en": "This page kept taking the keyboard, so Tabula closed it.",
+    "sk": "Táto stránka si stále brala klávesnicu, preto ju Tabula zavrela.",
+    "cs": "This page kept taking the keyboard, so Tabula closed it.",
+    "de": "This page kept taking the keyboard, so Tabula closed it.",
+    "fr": "This page kept taking the keyboard, so Tabula closed it.",
+    "hu": "This page kept taking the keyboard, so Tabula closed it.",
+    "ja": "This page kept taking the keyboard, so Tabula closed it.",
+    "pl": "This page kept taking the keyboard, so Tabula closed it.",
+    "ro": "This page kept taking the keyboard, so Tabula closed it.",
+    "sr": "This page kept taking the keyboard, so Tabula closed it.",
+    "sr-Latn": "This page kept taking the keyboard, so Tabula closed it.",
+    "uk": "This page kept taking the keyboard, so Tabula closed it.",
+    "zh-Hans": "This page kept taking the keyboard, so Tabula closed it.",
     "review": [
       "sk"
     ],

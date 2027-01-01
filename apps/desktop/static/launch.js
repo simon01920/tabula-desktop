@@ -109,6 +109,7 @@
   const offer = (kind) => {
     if (kind === help) return;
     help = kind;
+    root.classList.toggle("launch-offline", kind !== "slow");
     put(".what", said[kind]);
     if (failure) {
       // For these two the general sentence is all that the app's own text says.
@@ -129,6 +130,7 @@
     );
   };
   const speak = () => {
+    root.classList.add("launch-long"); // the character comes with the first words
     if (++turn === 4) offer(isRemote ? "offline" : "slow");
     else {
       const lines = said[isRemote ? "remote" : "local"];

@@ -8,7 +8,10 @@ const isMac = /Mac/.test(navigator.userAgent);
 const PACE = 100;
 /** Away for less than this is no other window: a press in a frame can take the focus from the window for a moment. */
 const AWAY = 250;
-/** The focus can arrive a moment before the press that brought it is reported. */
+/**
+ * The focus can arrive a moment before the press that brought it is reported. And taken back at once it can go wrong: the app's page then
+ * believes to have it while the keys still go to the site (seen 2027-01-01).
+ */
 const MOMENT = 30;
 
 /** One website on the page. */
@@ -30,7 +33,10 @@ export class Frame {
   box: HTMLElement;
   /** Selects the block. */
   leave: () => void;
-  constructor(box: HTMLElement, isPlayer: boolean, leave: () => void) {
+  /** Takes the page out of the note, down to its card. */
+  close: () => void;
+  constructor(box: HTMLElement, isPlayer: boolean, leave: () => void, close: () => void) {
+    this.close = close;
     this.isPlayer = isPlayer;
     this.box = box;
     this.leave = leave;
@@ -87,10 +93,7 @@ class Frames {
   #guard(now: number) {
     for (const frame of this.#all) this.#shut(frame, !frame.isInside && (frame.isCaught || (frame.isKnown && !frame.isPlayer && this.#permit.isUnclear(now))));
   }
-  /**
-   * A press on a shut frame comes to the app. It can still take the focus by itself (WebView2 lets it, in spite of `inert`), but never keeps
-   * it: seen for 4 to 6 ms, in which a letter can be lost.
-   */
+  /** A press on a shut frame comes to the app. It can still take the focus by itself: WebView2 lets it, in spite of `inert`. */
   #shut(frame: Frame, isShut: boolean) {
     const { iframe } = frame;
     if (iframe && iframe.inert !== isShut) iframe.inert = isShut;
@@ -155,8 +158,10 @@ class Frames {
         inside.isInside = inside.isKnown = true;
         this.#owed = undefined;
         this.#permit.enter();
-      } else if (inside.isOpen && !inside.iframe?.inert && !this.#permit.isReported(now) && now - (this.#since ??= now) < MOMENT) setTimeout(this.#look, MOMENT);
+      } else if (now - (this.#since ??= now) < MOMENT) setTimeout(this.#look, MOMENT);
       else {
+        // Once may be an accident. Who does it again wants the keyboard, and only without its page it cannot have it.
+        if (inside.isCaught) inside.close();
         inside.isCaught = true;
         if (this.#last?.isConnected) this.#send();
         else inside.iframe?.blur();

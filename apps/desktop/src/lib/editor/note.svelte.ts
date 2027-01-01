@@ -7,6 +7,7 @@ import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
 import type { Line } from "./blocks/embed/change.ts";
 import type { Embeds } from "./blocks/embed/embeds.svelte.ts";
 import { endComposition, freeze, history, isOrphan, linkStep, lock, takeOut } from "./editor.ts";
+import type { Uploads } from "./blocks/media/uploads.svelte.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
@@ -58,6 +59,8 @@ export class Note {
   #release = () => {};
   #isDiscarded = false;
   ask = $state.raw<Ask>();
+  /** Files on their way into the editor that is there. */
+  uploads?: Uploads;
   /** Shared content does not fit the schema: nothing written here would be stored (EDITOR §8 H15). */
   isUnfit = $state(false);
   /** Why nothing written here will ever be stored. What is on the screen stays, to be copied. */
@@ -287,17 +290,9 @@ export class Note {
     turnInto(editor, item.kind);
     if (item.kind === "toggle") openToggle(editor);
   }
+  /** `/image`, `/file`, Insert. */
   pickFile(isImage: boolean) {
-    const field = document.createElement("input");
-    field.type = "file";
-    if (isImage) field.accept = "image/*";
-    field.onchange = async () => {
-      const [file] = field.files ?? [];
-      if (!file || !this.store.attach) return;
-      const attachmentId = await this.store.attach(this.page.id, file);
-      if (this.editor) apply(this.editor, place(this.editor.schema.nodes[isImage ? "image" : "fileAttachment"].create({ attachmentId })));
-    };
-    field.click();
+    void this.uploads?.pick(isImage);
   }
   /** Puts what a merge swallowed under the caret, then says that it is dealt with, but only once it is stored. */
   async bringBack(item: RecoveredText) {

@@ -1,0 +1,24 @@
+processors busy before the run: 95 %
+a worker without dictionary: [4628, 4628, 2780, 4276] KiB (resident, peak resident, private, peak private)
+
+## hu
+load, all of it, ms: p50 177.861  p95 316.187  p99 339.715  max 339.715  (n=20)
+load, processor time of the worker, ms: p50 99.468  p95 100.777  p99 100.777  max 100.777  (n=5)
+load, engine only, ms: p50 116.097  p95 174.527  p99 196.500  max 196.500  (n=20)
+memory after loading, KiB: [19368, 20720, 19052, 19792]
+note, processor time of the worker, mean, ms: 3.85
+note (296 words) with the pipe, ms: p50 3.792  p95 4.734  p99 5.215  max 5.215  (n=20); 75684 words per second
+10,000 words, processor time of the worker, mean, ms: 130.26
+10,000 words (10000 words) with the pipe, ms: p50 125.214  p95 201.242  p99 206.795  max 206.795  (n=20); 77203 words per second
+one right word, engine, microseconds: p50 2.100  p95 41.100  p99 221.100  max 223.900  (n=213)
+  10,000 such words, engine: 131.2 ms
+one wrong word, engine, microseconds: p50 37.300  p95 102.900  p99 138.400  max 149.300  (n=203)
+  10,000 such words, engine: 420.9 ms
+one word, there and back, microseconds: p50 55.400  p95 161.200  p99 270.200  max 361.600  (n=213)
+suggestions without the search by likeness, processor time, ms: p50 5.972  p95 14.737  p99 18.937  max 21.452  (n=201)
+suggestions, ms: p50 95.599  p95 144.694  p99 180.056  max 221.703  (n=201)
+  processor time of the same, ms: p50 92.915  p95 140.673  p99 164.560  max 217.652  (n=201)
+  slowest: ["százaléksázmításnál 222", "jegyzőöknyvet 182", "hőmérsélkettől 180", "átlagseebsséget 166", "világíotttunk 166"]
+  hand-written typos only: p50 6.859  p95 128.613  p99 130.639  max 130.639  (n=39)
+memory after all that, KiB: [17248, 20720, 15416, 19792]
+faults: []; processors busy: 57 %

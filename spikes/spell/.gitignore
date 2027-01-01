@@ -1,0 +1,4 @@
+# dictionaries are third-party data: fetched by fetch.sh, never committed
+dictionaries/*/*
+!dictionaries/*/SOURCE.md
+/target/

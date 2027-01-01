@@ -16,6 +16,8 @@
   import Checkbox from "../ui/Checkbox.svelte";
   import Cover from "../ui/Cover.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import MenuItem from "../ui/MenuItem.svelte";
   import Month from "../ui/Month.svelte";
   import PlusTile from "../ui/PlusTile.svelte";
@@ -32,6 +34,7 @@
   import { addDays, formatDate, formatDays, formatHundredths, formatTime, upperFirst } from "./format";
   import GradeDialog from "./GradeDialog.svelte";
   import { load } from "./load.svelte";
+  import { newPage } from "./pageActions.svelte";
   import { arrows } from "./nav";
   import { planner } from "./planner.svelte";
   import StudyPlanDialog from "./StudyPlanDialog.svelte";
@@ -192,7 +195,7 @@
                 <Button lang={langOf("exams.plan.make")} onclick={() => plan(next)}>{t("exams.plan.make")}</Button>
               </div>
             </div>
-            {#if next.subject}<Cover subject={next.subject} flush href={resolve("/soon/[what]", { what: "new" })} />{/if}
+            {#if next.subject}<Cover subject={next.subject} flush onclick={() => newPage({ subjectId: next.subject!.id })} />{/if}
           </div>
         </Card>
       {/if}
@@ -203,7 +206,7 @@
         {/each}
       </div>
       {#if !next && !groups.length}
-        <div class="empty"><Icon name="exams" size={24} /><p>{t(everything.length ? "exams.empty.upcoming.title" : "exams.empty.detail")}</p><Button icon="plus" lang={langOf("exams.new")} onclick={() => (creating = blank())}>{t("exams.new")}</Button></div>
+        <div class="empty"><Character {...states.examsNone} /><p>{t(everything.length ? "exams.empty.upcoming.title" : "exams.empty.detail")}</p><Button icon="plus" lang={langOf("exams.new")} onclick={() => (creating = blank())}>{t("exams.new")}</Button></div>
       {/if}
     {:else if data && view === "past"}
       <ul {@attach arrows}>

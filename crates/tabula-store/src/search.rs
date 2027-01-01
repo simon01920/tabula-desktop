@@ -238,6 +238,15 @@ pub(crate) fn catch_up(conn: &mut Connection) -> Result<bool> {
     Ok(!is_waiting && has_current_rules(conn)?)
 }
 
+/// How each page's text begins, as far as the index has it.
+pub(crate) fn page_texts(conn: &Connection) -> Result<Vec<(String, String)>> {
+    let mut statement = conn.prepare_cached(
+        "SELECT id, substr(body, 1, 600) FROM search_docs WHERE kind = ?1 AND body <> ''",
+    )?;
+    let rows = statement.query_map([PAGE], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
 /// Empties the index and lets every record wait for `catch_up`.
 pub(crate) fn reset(conn: &mut Connection) -> Result<()> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
