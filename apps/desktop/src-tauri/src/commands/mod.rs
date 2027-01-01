@@ -13,6 +13,7 @@ mod views;
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
+use tauri::ipc::{Request, Response};
 use ts_rs::TS;
 
 use crate::embed::EmbedAnswer;
@@ -84,15 +85,15 @@ pub struct WindowSettings {
 }
 
 /// Each command is declared once, so the handler, the names and the exported types cannot drift apart. They run off the
-/// main thread.
+/// main thread, and each call only once, however often it arrives (`once.rs`).
 macro_rules! commands {
     ($($name:ident($state:ident $(, $arg:ident: $type:ty)*) -> $out:ty $body:block)*) => {
         $(
             #[allow(clippy::too_many_arguments, reason = "each is a named field of the call")]
             #[tauri::command]
-            async fn $name(state: State<'_, AppState> $(, $arg: $type)*) -> Result<$out, CommandError> {
+            async fn $name(request: Request<'_>, state: State<'_, AppState> $(, $arg: $type)*) -> Result<Response, CommandError> {
                 let $state: &AppState = &state;
-                $body
+                state.once().answer::<$out>(request.headers(), async { $body }).await
             }
         )*
 

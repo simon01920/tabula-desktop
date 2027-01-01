@@ -2,6 +2,7 @@ mod commands;
 mod embed;
 mod files;
 mod links;
+mod once;
 mod packs;
 mod quit;
 mod reminders;

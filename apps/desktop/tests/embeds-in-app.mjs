@@ -83,7 +83,7 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
   };
   let now;
   const byRequest = () => js(`(async () => { const real = window.fetch; let asked = 0; window.fetch = (address, init) => (asked += String(address).endsWith("/app_info"), real(address, init)); await window.__TAURI_INTERNALS__.invoke("app_info"); window.fetch = real; return asked; })()`);
-  /** Commands that did not get to Rust at once because of a site that the test lets loose, and no other complaint. Anywhere else one fails the check. */
+  /** Requests that failed because of a site that the test lets loose, and no other complaint. Anywhere else one fails the check. Rust may have run such a command: that none is run twice is counted in "A command that is sent again". */
   const missed = () => {
     const isOne = (text) => text.startsWith("Failed to load resource: net::ERR_NAME_NOT_RESOLVED http://ipc.localhost/");
     const count = problems.filter(isOne).length;
@@ -511,6 +511,32 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
     assert.equal(await byRequest(), 1, "commands still go by request");
     console.log(`   ${missed()} of its commands were sent twice`);
   });
+  // Of the requests that fail, about half have been carried out (KI-51). Each call has its ID, as `lib/commands.ts` gives it.
+  await part("A command that is sent again is not done again", async () => {
+    await open("Flood", line("A", "Before"), embed("E", "https://flood.example/lab"));
+    await listen();
+    await sleep(700);
+    const inFrame = async (expression) => within(await target("flood.example"), [["Runtime.evaluate", { expression }]]);
+    await inFrame(`window.flood = setInterval(() => window.open("https://elsewhere.example/more"), 15)`);
+    await sleep(200);
+    const answers = await js(`(async () => {
+      const all = [];
+      for (let i = 0; i < 300; i++) {
+        const form = { title: "Twin " + i, icon: null, paper: null, subjectId: null, parentPageId: null, spellLanguage: "en" };
+        all.push(window.__TAURI_INTERNALS__.invoke("create_page", { form }, { headers: { "Tabula-Call": crypto.randomUUID() } }).then(({ id }) => id, (error) => "failed " + JSON.stringify(error)));
+        await new Promise((done) => setTimeout(done, 10));
+      }
+      return Promise.all(all);
+    })()`);
+    await inFrame("clearInterval(window.flood)");
+    await sleep(500);
+    const made = await js(`window.__TAURI_INTERNALS__.invoke("pages", { scope: { kind: "library" } }).then(({ pages }) => pages.filter(({ title }) => title.startsWith("Twin ")).map(({ id }) => id))`);
+    const again = missed();
+    console.log(`   300 creations, ${again} requests failed and were sent again, ${made.length} pages`);
+    assert(again > 0, "no request failed, so nothing was tried");
+    assert.equal(made.length, 300);
+    assert.deepEqual(made.sort(), answers.sort(), "each creation made the one page that it was told of");
+  });
   await part("The hostile site", async () => {
     await js(`localStorage.removeItem("shell.embedsOnClick")`);
     site.said.length = 0;
@@ -557,7 +583,17 @@ export async function embeds({ js, problems, send, size, shot, visit, press, sle
 
     // With the normal way for commands blocked, a large answer on its way leaves nothing for a frame either.
     site.said.length = 0;
-    await js(`(() => { const real = window.fetch; window.fetch = (address, init) => String(address).includes("ipc.localhost") ? Promise.reject(new TypeError("blocked")) : real(address, init); })()`);
+    await js(`(() => { const real = (window.unblocked = window.fetch); window.fetch = (address, init) => String(address).includes("ipc.localhost") ? Promise.reject(new TypeError("blocked")) : real(address, init); })()`);
+    // The first command that is blocked has been done, and only its answer is lost: Tauri's own message must not do it again.
+    const lost = await js(`(async () => {
+      const { invoke } = window.__TAURI_INTERNALS__;
+      const blocked = window.fetch;
+      window.fetch = (address, init) => String(address).endsWith("/create_page") ? window.unblocked(address, init).then(() => Promise.reject(new TypeError("lost"))) : blocked(address, init);
+      const { id } = await invoke("create_page", { form: { title: "Lost answer", icon: null, paper: null, subjectId: null, parentPageId: null, spellLanguage: "en" } }, { headers: { "Tabula-Call": crypto.randomUUID() } });
+      const { pages } = await invoke("pages", { scope: { kind: "library" } });
+      return pages.filter(({ title }) => title === "Lost answer").map((page) => page.id === id);
+    })()`);
+    assert.deepEqual(lost, [true], "one page, and the answer names it");
     const large = await js(`window.__TAURI_INTERNALS__.invoke("timetable_week", {}).then((answer) => JSON.stringify(answer).length)`);
     assert(large > 8192, `an answer above 8 KB came by messages: ${large}`);
     await js(`(() => { const frame = document.querySelector("iframe"); frame.src = frame.src; for (let i = 0; i < 40; i++) setTimeout(() => window.__TAURI_INTERNALS__.invoke("timetable_week", {}), i * 250); })()`);
