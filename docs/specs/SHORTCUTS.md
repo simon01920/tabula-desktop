@@ -39,7 +39,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Zoom in, out, reset. **Built:** the web view's own zoom, tried with real keys on Windows; macOS not checked | Ctrl+= or Ctrl++, Ctrl+−, Ctrl+0 | Cmd+= or Cmd++, Cmd+−, Cmd+0 |
 | Undo, redo the last change to the planner, when the focus is **not** in a text field (a text field keeps its own undo). In progress | Ctrl+Z; Ctrl+Shift+Z or Ctrl+Y | Cmd+Z; Cmd+Shift+Z |
 | Move focus to a toast while one is shown: it joins the regions of F6. **Proposed** | F6, Shift+F6 | F6, Shift+F6 |
-| Confirm a dialog or an editing form | Ctrl+Enter | Cmd+Enter |
+| Confirm a dialog or an editing form. Not the question before a program is opened: it is a dialog of the system and has no such key | Ctrl+Enter | Cmd+Enter |
 | Close an overlay, cancel chips or a form, leave focus mode | Esc | Esc |
 | **Context menu** for whatever has focus. In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
 
@@ -76,6 +76,11 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
 | Embedded website or video, selected: go into the page; a card opens in the browser. **Proposed** | Enter; out again with Tab past the last control or Shift+Tab before the first | same | keys inside a page of another site do not reach the app ([EDITOR §2.4](EDITOR.md#24-websites-and-online-videos-embedblock)) |
 | Menu after pasting an address: Embed, Link card, Plain link. **Proposed** | ↓ enters it, Enter chooses, Esc or typing keeps the link | same | |
+| Picture, selected. **Proposed** | Enter goes into its bar (← → inside, Esc back to the picture); Space shows it larger, Space or Esc closes | same | the look is approved, the keys are not final; ↑ ↓ leave the block, as for every block ([EDITOR §2.5](EDITOR.md#25-pictures-and-files-in-the-page)) |
+| File card, selected. **Proposed** | Enter opens it | same | before a program the question comes first |
+| Sound or video, selected. **Proposed** | Space plays or pauses; ← → 5 seconds back, forward; Enter opens the file | same | |
+| Handle of a picture or video (Tab from the selected block). **Proposed** | ← → 1 %, with Shift 10 % | same | written once, when the key is released or when the handle loses the focus |
+| Handle of a website's height (Tab from the selected block). **Proposed** | ↑ ↓ 80 px | same | the step of Smaller and Larger |
 | Slash menu | / at the start of a line or after a space | same | |
 | Clear formatting (character formatting only; never changes the block type) | no shortcut: toolbar or palette | same | |
 | Code block, formula, table, callout, toggle | no shortcut: slash menu, Markdown shortcut or toolbar | same | Tiptap's Ctrl+Alt+C is dropped (rule 1) |
@@ -93,6 +98,7 @@ Markdown shortcuts and slash commands are listed in [EDITOR.md](EDITOR.md).
 | Backspace | deletes the item in a list | a chip is not a list item. Where chips stand inside a list, Backspace on the chip must not reach the list |
 | Shift+↑, Shift+↓ | selecting text in the editor | only in page lists; Alt+Shift+↑ ↓ still moves a block |
 | F2, F6 | nothing else | – |
+| Space, Enter, ← →, Tab on a selected block (2027-01-01) | typing, a new line, the caret; Tab indents a list and changes the cell elsewhere | only while the block itself is selected, never with the caret in text; ↑ ↓ on the block itself always leave it; on the handle of a height they change it |
 
 ## 5. Checks before these are final
 

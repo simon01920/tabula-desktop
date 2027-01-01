@@ -17,10 +17,11 @@ Status: **authoritative for the look of the application.** The owner approved th
 |---|---|
 | **V** | VERIFIED: read in the concept's own style sheets (`base.css` and the page styles) or measured on its screenshots; where the text says "built", confirmed in the running application by a [review](reviews/2026-12-30-shell-today.md) |
 | **P** | PROPOSED: not drawn, or a correction to what was drawn. The reason is given. May change at implementation review |
+| **A** | APPROVED: drawn for this purpose and approved by the owner on 2027-01-01; **not built yet**. Becomes V when a review confirms it in the running application |
 
 In a table with a mark column the mark covers the row. In running text it follows the value. Sizes are CSS px at 100 % zoom; write them in px. **The web view's zoom is the one way the application scales** (Ctrl/Cmd +, −, 0): it enlarges text, spacing and controls together, and the breakpoints of §6.2 see the smaller effective width (V, built).
 
-**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and Absences were approved on 2026-12-30 too, to be built **as drawn** (§8.23, §8.24).
+**What the approval covers.** Sign-in, Today, timetable, subject page, notes library, note with its menus, and tasks, in light and dark. The lesson countdown was chosen separately the same day, as the sidebar foot row (§8.20). Exams and Absences were approved on 2026-12-30 too, to be built **as drawn** (§8.23, §8.24). Pictures, files, players and embeds in a note were approved on 2027-01-01, as drawn (§8.26).
 
 ## 1. Principles
 
@@ -55,6 +56,7 @@ Names are the concept's own custom properties without the leading dashes (`penci
 | `pressed` | `rgba(38,44,80,.12)` | `rgba(255,255,255,.14)` | overlay while the button is held; not drawn | P |
 | `toward` | `#10121A` | `#FFFFFF` | the end a subject colour is mixed towards to become readable text (§4) | V |
 | `text-selection` | `rgba(50,84,223,.22)` | `rgba(142,162,255,.30)` | selected characters; not drawn | P |
+| `media-bar` (**new**) | `rgba(16,18,26,.74)` | `rgba(16,18,26,.74)` | the play button and the controls that lie on a video (§8.26); text and icons on it are white. Not a glass surface: no blur | A |
 
 ### 2.2 Backdrop
 
@@ -130,7 +132,7 @@ Setting: Settings, Appearance, "Transparency": **System** (default), Glass, Soli
 | 36 | the sign-in card | V |
 | size × 0.28 | subject emblem | V |
 
-Nested corners follow the outer one: inner radius = outer radius − gap. A cover is 18 outside, 7 gap, 12 inside (V).
+Nested corners follow the outer one: inner radius = outer radius − gap. A cover is 18 outside, 7 gap, 12 inside (V). Media in a note (A): picture and video 12; file card, sound player, link card, website and the controls on a video 14; the small file sheet 5, with a folded corner.
 
 ### 3.2 Spacing
 
@@ -194,13 +196,17 @@ Rules: sentence case everywhere; the word NOW is the only capitals; no text unde
 | Sidebar or inspector opening | 200 ms, `cubic-bezier(.32,.72,0,1)`; the text column does not change width during it | P |
 | Toast | opacity and 8 px, 160 ms | P |
 | **Changing the page** (subject, planner screen, note; asked for by the owner, 2026-12-31; built) | the new page slides in from the right, 56 px in 500 ms, and fades in on the way; the old one gives way 24 px in the same direction and is gone after 130 ms. Both on one curve, `--move` `cubic-bezier(.2,.08,.2,1)`, Apple's default spring without a bounce. Going back (Back, or the link with a back arrow above a page) is the mirror image. **Faster** (Settings): the same in 320 ms, 40 px and 12 px. The new page is whole at half the time. A page of more than 1,500 elements leaves at once instead, so that the click stays quick. Only opacity and position, so text stays sharp. Sidebar, title bar and inspector stay still, and the new page can be used from its first frame. No movement at a cold start, for tabs, from the keyboard, within 250 ms of the last navigation, with None or with reduced motion. Reasons: [the study](research/2026-12-31-page-transitions.md) | V |
+| **Media landing** (**new**): a picture or file the student drops, or puts in with the pointer; a link that becomes a page | 500 ms on `--move`, **Faster** 320 ms. The blocks below make room in the same movement. A dropped picture grows out of its thumbnail under the pointer into its place; a page unrolls downwards out of the link's own line, and the website fades in within 200 ms once it is loaded; a file card fades in and comes down 14 px | A |
+| **Drop line**, width and height handles, number, veil over a website (**new**) | in 120 ms; the drop line leaves in 80 ms | A |
+| **Resizing** (**new**) | follows the pointer, without easing. It catches at 25, 50, 75 and 100 % and closes the last pixels in 80 ms. A size chosen in the menu takes 200 ms, `cubic-bezier(.32,.72,0,1)` | A |
+| **Copying a file** (**new**) | the bar moves for 200 ms, linear, from one report to the next; the change to the finished card takes 200 ms | A |
 | **Start-up** (decided by the owner, 2026-12-30; in progress on `feature/launch`) | while the app loads, the Tabula mark plays the mobile launch animation once: the highlighter swipes in, the three tiles light up in turn. Then the parts of the window enter once, quietly. It has a purpose: behind it Today, the week, the subject list and the font are made ready, and the other views are loaded ahead, so that nothing pops in afterwards. The app waits for the swipe (0.3 s, accepted by the owner) and for what the first view needs, and can be used from then on, while the mark fades and the parts enter. When it takes long, the tiles go on, quiet words come under the name after 1.5 s and change every 3 s, and after 10.5 s it offers Try again, Open anyway (for the network: Continue offline) and Close. Only data that cannot be opened keeps the app closed: then the screen says why and what to do at once, with Try again and Quit Tabula. It is to become the recovery screen of RECOVERY_AND_MIGRATION §4. Only a new process plays it: a window that comes back from the tray is as it was left. The mark is also the icon of the app, the window, the taskbar and the tray | P |
 
-**Never moves by itself:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. The now-line, the marker and numbers come in with their page when the page changes, and stay still after that. Nothing blinks, loops or shimmers except a spinner while work is running.
+**Never moves by itself:** the backdrop, blur values, the now-line, the NOW marker, text while typing, numbers, cards on hover (only their shadow changes), lists when data arrives. Blocks of a note move only to make room for what the student just put in or resizes with the pointer. A picture or page that loads, a change that arrives by sync, undo, redo and everything done from the keyboard, paste with its keys included, are there at once (A). The now-line, the marker and numbers come in with their page when the page changes, and stay still after that. Nothing blinks, loops or shimmers except a spinner while work is running.
 
-**Animations, a setting** (owner, 2026-12-31; built): Settings, under Transparency, a segmented control with **Default**, **Faster** and **None**. Default and Faster differ only in the change of a page; everything else is short already. The choice counts at once, on this computer only, and is not synced. When the system asks for reduced motion, that always wins and counts as None; the row then says so.
+**Animations, a setting** (owner, 2026-12-31; built): Settings, under Transparency, a segmented control with **Default**, **Faster** and **None**. Default and Faster differ only in the change of a page and in media landing in a note (the second A, not built); everything else is short already. The choice counts at once, on this computer only, and is not synced. When the system asks for reduced motion, that always wins and counts as None; the row then says so.
 
-**None and reduced motion are one state:** every transition is instant, the spinner becomes a static ring with its text, scrolling jumps, the start-up mark stands still, a pressed button does not shrink. It is `data-motion="none"` on the root element, set by `static/launch.js` before the first paint and by `shell/motion.svelte.ts` afterwards. One rule in `static/launch.css` stops every animation and transition; scripts ask `motionNow()`. So a component simply writes its motion, and nothing else may ask for `prefers-reduced-motion` (a test checks it).
+**None and reduced motion are one state:** every transition is instant, media stands in its place at once, handles, numbers, the drop line and the veil still appear because they inform, the spinner becomes a static ring with its text, scrolling jumps, the start-up mark stands still, a pressed button does not shrink. It is `data-motion="none"` on the root element, set by `static/launch.js` before the first paint and by `shell/motion.svelte.ts` afterwards. One rule in `static/launch.css` stops every animation and transition; scripts ask `motionNow()`. So a component simply writes its motion, and nothing else may ask for `prefers-reduced-motion` (a test checks it).
 
 ## 4. Subject identity
 
@@ -300,7 +306,7 @@ A component section names only what differs.
 |---|---|---|
 | Default | as specified | V |
 | Hover | `hover` overlay on rows and quiet buttons (library rows are drawn with `sel`, which makes hover look like selected: **use `hover` there too**, P); `nested` on outlined buttons and chips; cards keep their place and take `pop`; tiles get an inner 1.5 px ring in their text colour at 40 % | V |
-| Focus-visible | 2 px `ink` outline, 2 px away; follows the radius. Inside a clipped area the outline sits inside the edge (−2 px, P). A focused block has `ink-soft` fill and a 1.5 px `ink` outline | V |
+| Focus-visible | 2 px `ink` outline, 2 px away; follows the radius. Inside a clipped area the outline sits inside the edge (−2 px, P). A focused block has `ink-soft` fill and a 1.5 px `ink` outline. A picture, video, card or embed in a note, focused or selected, has no fill, because a tint behind a picture cannot be seen: 2 px `ink`, 3 px away (A) | V |
 | Pressed | `pressed` overlay; primary: 88 % `btn` with black | overlay P, primary V (drawn as hover) |
 | Selected | `sel` overlay, weight 600 for a name; secondary text switches to `text`. In a grid or on a board: 2 px `ink` outline | V |
 | Selected and hovered | stays `sel` | P |
@@ -445,6 +451,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Toggle in a menu | switch 28 × 17, knob 13, `btn` when on, `edge` when off; `menuitemcheckbox` | on V, off P |
 | Unavailable row | shown, disabled, with the reason in its tooltip | P |
 | **Slash menu** | 344 wide; groups School, Blocks (and Study, [DESIGN_PROPOSAL §4.12](DESIGN_PROPOSAL.md#412-study-tools)); row: icon tile 36 (radius 10, outline `line2`), name, one-line hint, command; padding 4 9 4 5, radius 13; footer with key hints. A preview card 204 wide beside it when there is room, never the only explanation | V |
+| Slash menu, group **Media** (**new**) | after School: **Picture** ("Shown right in the note", `/image`), **File** ("Any kind. It lies in the note as a card", `/file`), **Website or video** ("Paste an address, see it here", `/embed`). The "+" beside a line opens the same list | A |
 | Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |
 | Slash menu, height | at most 400 and never past the window; opens upwards when there is more room | P |
 | **Block menu** | 262 wide, submenu 196 wide beside it, 8 apart; opened from the handle, the "⋯" button at the block's end, or the context-menu key. Turn into, Colour, Make homework, Make flashcard, insert above and below, Copy link, Duplicate, Move to another page, Delete | V |
@@ -452,7 +459,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
 | Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
 
-Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawing. **Four labels in the concept are wrong and must not be built:** Make homework is Ctrl/Cmd+Shift+M (drawn: Ctrl Shift H, which is Highlight); Focus mode is Ctrl/Cmd+Shift+F (drawn: F11, which is full screen); Duplicate has no key (drawn: Ctrl D); Delete block has no key of its own (drawn: Del). The single letters drawn beside inspector actions (E, X, A, N, P, G, R) are not assigned either, and N already means "new task" in the task list: show no letter until the table has it.
+Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawing. The menus of pictures and files show no key until the table there has it as final. **Four labels in the concept are wrong and must not be built:** Make homework is Ctrl/Cmd+Shift+M (drawn: Ctrl Shift H, which is Highlight); Focus mode is Ctrl/Cmd+Shift+F (drawn: F11, which is full screen); Duplicate has no key (drawn: Ctrl D); Delete block has no key of its own (drawn: Del). The single letters drawn beside inspector actions (E, X, A, N, P, G, R) are not assigned either, and N already means "new task" in the task list: show no letter until the table has it.
 
 Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, Esc closes one level, letters jump to a row (except in the slash menu, where they filter). Focus returns to the origin.
 
@@ -472,6 +479,8 @@ Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, 
 | Homework block | `card`, 1 px `line2`, `lift`, radius 14, padding 11 15: round checkbox, title, "Homework, due tomorrow, 2nd period", **Open task** | V |
 | Papers | Plain, Cream, Subject tint, Dark (§4). In a dark paper all tokens inside the sheet switch to the dark values | choice V, on the sheet P |
 | Link bar ("Link this page to today's lesson") | a notice under the chips, one line, dismissible | P |
+
+Pictures, files, sound, video and websites: §8.26.
 
 States: **loading** shows title and chips from the index at once and blocks for the text; **error** keeps the stored text readable and says what could not be opened; **read-only** (newer format, someone else's lock) shows a notice under the chips and disables the toolbar with the reason; an unknown block is a `nested` box "Made with a newer version"; a deleted linked task shows "Deleted task" with **Restore** (all P). Behaviour: [EDITOR.md](specs/EDITOR.md).
 
@@ -505,6 +514,7 @@ One panel for details of the selected thing. Glass `side` when docked, `float` a
 | Command row | 32 high, icon, label, optional key cap | V |
 | **Tabs, on a note** | Insert, Format, Style, Info: 15 px, gap 16, current in `text` at weight 650, others `pencil`, hairline below | V |
 | Insert | hint line, then rows 37 high (radius 12, `pill`, outline `line`, icon, name, dots). School first with icons in `ink`: Homework, Exam; then Text; Media and data | V |
+| Insert, group **Media and data** | Picture, File, Website or video, Table, Formula, Code, Divider. "Picture" replaces the earlier "Image"; the website row is new | A |
 | Insert, group **Study** | after School: Flashcards and the other study tools ([DESIGN_PROPOSAL §4.12](DESIGN_PROPOSAL.md#412-study-tools)). The approved screen shows Flashcards under School; it **moves** to Study and appears in one group only | P |
 | Insert, use | drag into the page, or Enter to insert below the caret; a click inserts too (P) | V |
 | Format | text style and list type of the current block | V |
@@ -535,6 +545,8 @@ In dark, `btn` on its track is only 2.2 – 2.7:1. That is allowed because the n
 | **Tooltip** | `float`, radius 10, padding 5 9, 12 px, name and key cap; after 500 ms, at once when moving between neighbours, at once on keyboard focus; stays while hovered; Esc hides it. Every icon-only button has one. It never holds the only copy of information |
 | **Toast** | bottom centre of the page area, 16 above the edge (and above the reading bar); `float`, radius 16, 44 high, at most 420 wide; icon, sentence, one action ("Undo"). 8 s with an action, 4 s without; waits while hovered or focused; one at a time. `role="status"`; reachable with F6 while shown. Undo also works with its key |
 | **Dialog** | centred, `float`, radius 24, padding 24, 440 wide (560 for the AI send preview), over a scrim `rgba(16,18,26,.28)` light, `rgba(0,0,0,.5)` dark; title 17 px, text, buttons at the right with the primary last. Used only to confirm a loss, to send data out, or for a short form that has no place. Focus starts on the safe action; Tab stays inside; Esc is Cancel; the window behind is `inert` |
+
+**Before a program, script or shortcut is opened** (P): the system's own dialog ([SECURITY §5](specs/SECURITY.md#5-filesystem-links-attachments)) with one sentence, "*name* is a program. Open it?", and the buttons Cancel (focused), Show in folder, Open. The drawn dialog is not built: the page may not answer this question.
 
 ### 8.17 Sign-in card
 
@@ -681,7 +693,7 @@ Placement: [DESIGN_PROPOSAL §4.12 and §4.13](DESIGN_PROPOSAL.md#412-study-tool
 
 ### 8.22 Icons
 
-Lucide shapes and the mobile hand-drawn set, 24 px grid, stroke 1.75, round caps and joins (V); 14, 16, 17, 18, 20 px (V). One concept, one icon, everywhere. Icons take the text colour; only a subject's emoji has its own colours. Names and licences: [DESIGN_LANGUAGE §6](DESIGN_LANGUAGE.md#6-icons).
+Lucide shapes and the mobile hand-drawn set, 24 px grid, stroke 1.75, round caps and joins (V); 14, 16, 17, 18, 20 px (V). One concept, one icon, everywhere. Icons take the text colour; only a subject's emoji has its own colours. Names and licences: [DESIGN_LANGUAGE §6](DESIGN_LANGUAGE.md#6-icons). New for §8.26 (A), Lucide names: `image`, `image-off`, `globe`, `circle-play`, `play`, `pause`, `volume-2`, `maximize`, `file-text`, `archive`, `presentation`, `film`, `music`, `app-window`, `external-link`, `folder`, `captions`, `refresh-cw`, `replace`, `download`, `cloud-off`, `undo-2`. Take the original drawings.
 
 ### 8.23 Exams and grades
 
@@ -819,6 +831,107 @@ Checked on 2026-12-30 against the core, the commands of `feature/shell`, and [DA
 | "Nothing to do" | **No data** | no way to say that a lesson needs no catching up |
 | Export for a teacher | **No data** | not specified |
 
+### 8.26 Pictures, files and embeds in a note
+
+Drawn and approved by the owner on 2027-01-01; **not built**. Behaviour, limits and what is stored: [EDITOR §2.4 and §2.5](specs/EDITOR.md#24-websites-and-online-videos-embedblock). Movement: §3.5. Every component here is **new**; it reuses the card, menu, toolbar, chip and progress bar above.
+
+**Shared by all**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Space | 10 above and below the block; the block's "+" and dots align with its upper edge | A |
+| Selected or focused | 2 px `ink`, 3 px away, following the radius | A |
+| Width handle | upright pill 10 × 48, radius 6, `btn`, 2 px white ring, shadow `0 1px 5px rgba(10,14,40,.45)`; in the middle of the side edge. Clickable area 28 × 72. Shown on hover, when selected and on its own focus | A |
+| Where the width handle stands | on the side that is free: right when the block is at the left, left when at the right, both when centred. So the edge stays under the pointer | A |
+| Height handle | the same pill lying down, 56 × 10, in the middle of the lower edge; clickable 80 × 28 | A |
+| Number while dragging | pill in `btn`, white, 28 high, 13 px, weight 600, tabular, 14 from the lower right corner: "60 %", "320 px" | A |
+| Guides while dragging a width | dashed lines at 25, 50, 75 and 100 % with their numbers above; the one that caught is 2 px `ink`. It catches within 1.5 % | A |
+| File sheet | 38 × 46, `card`, outline `line2`, radius 5, upper right corner folded (12 px); inside, the icon of the kind (17 px, `ink`) and the ending in capitals (11 px, weight 700), left out when longer than four characters. Hidden from screen readers, because the name says it | A; the long ending P |
+| File sheet, a place kept | dashed 1.5 px `edge`, no fill, icon and ending in `pencil`: while copying and while waiting for sync | A |
+
+**Picture**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Picture | radius 12, a 1 px `line` inside its edge, no shadow; the same in both themes | A |
+| Height when inserted | A picture that would stand higher than 640 px gets, when it is put in, the `width` that makes it 640 high (3:4 in the full column: 75 %). "Natural size" removes it. The student can enlarge it afterwards | P |
+| Caption | 14 px, `pencil`, 9 below, as wide as the picture and aligned like it | A |
+| Empty caption | nothing is shown, also when the picture is selected. **Caption** in the bar or the menu opens a text field (§8.15) under the picture with "Add a caption" | A |
+| Side by side | two pictures stand side by side only in the cells of a table. There is no row of pictures | A |
+| **Picture bar** | only when the picture is selected: like the formatting toolbar (40 high, radius 14, `float`) with `pop`, 13 above the picture, centred or flush with the picture's side; never outside the column. Below the picture when there is no room above; when neither edge of the picture can be seen, 12 inside the visible part (P) | A; below P |
+| – contents | **Describe** and **Caption** with words; align left, centre, right (on: `ink` on `ink-soft`); the size with a chevron; Replace, Save a copy, "⋯"; Remove | A |
+| – size menu | 214 wide: Quarter 25 %, Half 50 %, Three quarters 75 %, Full width 100 %; Natural size | A |
+| – "⋯" menu | 262 wide: Show larger, Show in folder; insert above, below; Copy link to block, Duplicate, Move to another page | A |
+| Describe | popover 330 wide, radius 20, padding 14: "Describe this picture", a text field, "Read aloud by a screen reader. Not shown in the note." | A |
+| Larger | fills the page sheet on `card`; the picture with 28 at the sides, its caption below; at the upper right Save a copy, Open in another program, Close; a dialog named "Larger picture"; the focus starts on Close, Tab stays inside, Esc and Space close it, and the focus goes back to the picture | A |
+
+**File card**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Card | 66 high, as wide as the column, `card`, radius 14, 1 px `line2`, `lift` (hover `pop`), padding 10 8 10 14, gap 13 | A |
+| Contents | file sheet; name with its real ending, 15 px, weight 600, one line; kind and size, 13 px, `pencil`; **Open** in `ink` (clickable 28 high); "⋯" | A |
+| Arrow beside Open | means "opens outside Tabula". PDF and ZIP look the same as long as both open in another program; a kind that opens inside Tabula loses the arrow | A |
+| "⋯" menu | 262 wide: Open, Show in folder, Save a copy; Copy link to block, Duplicate, Move to another page; Delete | A |
+
+**Sound and video files**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Video | the picture with radius 12; while paused a round play button, 68 px, in its middle; controls **on** the picture | A |
+| – controls | bar in `media-bar`, 40 high, radius 14, 12 from the edges: play, position, "0:42 / 2:15", volume, full screen; track 6 high, white on white at 32 %, 12 px dot, clickable 24 high; focus on a control of the bar: 2 px white | A |
+| – while it plays | the bar goes after 2 s without the pointer and comes back with the pointer, the focus or a pause | P |
+| – name line | below, 36 high, 13 px: film icon, name at weight 600, kind and size, **Open** (clickable 28 high), "⋯"; its "⋯" menu is that of a file, with **Size** after Save a copy: the size menu of a picture (P) | A |
+| Sound | card as above: round button 42 px in `btn`; name with kind and size; position, track (6 high, `sel` and `btn`, 12 px dot, clickable 24 high) and length; speed as a 28 px pill; "⋯" | A |
+| Narrow | at a block narrower than 600 the kind and size of a sound go; the name stays | P |
+
+**Link card, website, online video**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Link card | card as above: our own sign, 22 px in `ink`, on a 46 px `nested` square (radius 12), a play sign for a known video site, else a globe; title 15 px, at most two lines; host and path, 13 px, one line; arrow; "⋯", whose menu is as for a website, with Show as page in place of the three heights (P) | A |
+| Website and online video | one card, no padding: bar on top, the frame below it without a gap | A |
+| – bar | 44 high, hairline below: sign, title 14 px at weight 600, host 13 px; **Open in browser**, **Show as card**, "⋯". Always visible, so the address of a foreign page can always be read | A |
+| – bar, narrow | the words "Open in browser" go and its icon stays: drawn below 860 of window; **build at a block narrower than 600**, because the block can also be narrow in a wide window | P |
+| – "⋯" menu | 262 wide: Open in browser, Copy address, Refresh title; Smaller, Larger, Automatic height; Turn into, Duplicate, Move to another page; Delete | A |
+| Menu after pasting an address | 300 wide, slash rows, 6 under the link: **Embed** "The page itself, in your note", **Link card** "Its title and address", **Plain link** "Keep the text as it is" with a tick; footer "↓ Choose", "Esc Keep the link" | A |
+| `/embed` | panel 344 wide, padding 14: "Address of a website or video", a text field, "Nothing is loaded before you choose.", **Link card** and, as the primary, **Embed** | A |
+
+**States.** A block takes its final size at once and keeps it.
+
+| State | Look | Mark |
+|---|---|---|
+| Picture loading | `nested` in the final size with the caption; after 300 ms a spinner | A |
+| Picture waiting for sync | dashed 1.5 px `edge` in the final size, `cloud-off` icon, "Waiting for sync", "This picture is still on another computer." | A |
+| Picture that can't be shown | `nested` in the final size: "This picture can't be shown", "The file is still in your note.", **Open** | A |
+| Picture above 100 megapixels | file card, and under it "Too large to show in the page (142 megapixels)." The same for a picture above 200 MB and an SVG above 10 MB: the reason then names the size | A |
+| File copying in | the card at its final height: dashed sheet, "Copying, 148 of 412 MB" and the progress bar on one line, × instead of Open and "⋯". A dropped picture is visible at once, with a 6 px bar on its lower edge | A |
+| Several files | one card each, in their order; those not begun say "Waiting" | A |
+| File refused | card with the warning icon in `red`, the name, one reason and **Dismiss**; it is not part of the note | A |
+| File waiting for sync | dashed sheet, "Waiting for sync, 3.2 MB"; Open is unavailable with its reason (§7) | A |
+| Video this computer can't play | the plain file card, no error | A |
+| Checking an address | spinner and "Checking…" behind the link, 13 px | A |
+| Website refuses, or gives no answer | link card, and under it one quiet line, 13 px with the `info` icon; without an answer also **Show as page** | A |
+| Offline | link card with the tag "You're offline" and its icon | A |
+| Loaded only on a click | link card with an outlined **Load** | A |
+| Website loading | bar and full height at once, frame in `nested`, spinner in the bar | A |
+| Website wants to open another one | the bar says "This page wants to open *host*", **Open**, **Not now** | A |
+| Address that can't be used | card: link icon in `red`, "This link can't be shown", the stored text, **Copy** | A |
+| Inside the website | 2 px `ink` inside the frame instead of around the block, drawn over the frame, without taking the pointer; the bar says "You're in the page. Tab past its end to leave." and **Leave** | A |
+
+**Drop place**
+
+| Part | Specification | Mark |
+|---|---|---|
+| Line | 4 high, radius 2, `btn`, as wide as the column, between the two blocks; a 14 px ring at its left end; at its right end a label in `btn`, 28 high, 13 px, weight 600: "Picture lands here", "2 files land here" | A |
+| Sheet | 2 px `ink` around the page sheet while a file is over it | A |
+| Under the pointer | a small `float` card, radius 14, with the picture (62 wide) or the file sheet, the name, and the size or "and 1 more"; turned −2°. When the system draws its own picture of a dragged file, that one stays and ours is left out | A, last sentence P |
+| Over a website | the frame is covered with `card` at 94 % and the words "Drops land beside this page", "The website never gets your file."; the line stands above or below the block, never in it | A |
+
+Keyboard: [SHORTCUTS §4](specs/SHORTCUTS.md#4-editor). A handle is a `slider` (width) or a `separator` (height) with its value; the picture bar is a `toolbar` with one tab stop; each block is a group named "Picture: " and its description, else "Picture without a description"; "File: ", "Sound: ", "Video: " and the file's name. The caption belongs to the picture (`figure`, `figcaption`). "Copied", a refusal with its reason and "Waiting for sync" are announced politely, the progress is not. Tab from the selected block goes through its controls in their order, then to its handle, then on. Esc goes back to the block. In a table cell the Tab after the last handle goes to the next cell. Everything a drag does is also in a menu.
+
+Not drawn: full screen, the volume control, the choice of the speed, the player on macOS, the blocks on the Cream, Subject tint and Dark papers, and under `forced-colors`. On a paper whose tokens switch (§8.12) the same tokens apply (P).
+
 ## 9. Accessibility
 
 Target: **WCAG 2.2 AA**, in glass and solid, light and dark.
@@ -852,7 +965,7 @@ Text on glass is measured against the **worst backdrop**, not the average: the g
 | Dark: active row of that menu | 7.13 | **3.76** | **4.04** | **3.56** | 4.55 |
 | Dark: page sheet | 14.45 | 7.63 | 8.18 | 7.21 | 9.22 |
 
-White on `btn`: 6.05 light, 4.82 dark. Black on `hl`: 16.01.
+White on `btn`: 6.05 light, 4.82 dark. Black on `hl`: 16.01. White on `media-bar`: at least 8.09 over any picture, both themes.
 
 Rules that follow (the first is drawn, the rest P): on a selected or active row secondary text uses `text`; coloured words there keep a coloured icon and take `text`; `changed` is never the colour of text on a selected row in light; on an insert row in dark, `pencil` and `red` colour icons only, never text; an error word never stands inside a sign-in field; a new backdrop or theme is accepted only if this table is recomputed and every pair used stays at 4.5, or 3 for large text, icons that carry meaning and control outlines. An automated test computes the table from the token file.
 
@@ -908,8 +1021,8 @@ An implementer who reaches one of these **stops and asks for a specification**. 
 
 | Open item | What is missing | Needed by |
 |---|---|---|
-| **Drag and drop** | what is lifted and how it looks; the insertion line; valid and invalid targets; scrolling at the edge; cancelling | insert panel, block handle, table rows, board, sidebar |
-| **Editor blocks that are not drawn** | bulleted and numbered lists, headings 1 to 3 (one size is drawn), quote, code, formula, image, file, sound and video player, website (frame with its bar, card, the menu after pasting an address), divider, toggle | the note, insert panel, [EDITOR §2](specs/EDITOR.md#2-block-families) |
+| **Drag and drop** of blocks, rows and cards. Files dropped into a note are specified in §8.26 | what is lifted and how it looks; the insertion line; valid and invalid targets; scrolling at the edge; cancelling | insert panel, block handle, table rows, board, sidebar |
+| **Editor blocks that are not drawn** | bulleted and numbered lists, headings 1 to 3 (one size is drawn), quote, code, formula, divider, toggle | the note, insert panel, [EDITOR §2](specs/EDITOR.md#2-block-families) |
 | **Forms** | editing a lesson, a change on one day, a task, an exam, an absence, a grade, a subject; select, time field, radio choice, colour choice, validation and unsaved changes. The text field in §8.15 is a proposal only | inspector actions such as "Edit the change" |
 | **Find in page** and replace; the search results page | the bar, its place, match marks, counts; result rows and filters | [DESIGN_PROPOSAL §5](DESIGN_PROPOSAL.md#5-finding-things) |
 | **Reminders** | what the bell in the title bar opens; list, empty state, permission request | every screen |

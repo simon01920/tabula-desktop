@@ -103,7 +103,7 @@ The source opens through the page that owns the attachment. A number the file do
 | `type` (ordered list) | the HTML list types `1`, `a`, `A`, `i`, `I` |
 | `textAlign`, `align` | `left`, `center`, `right`. Two names because the two Tiptap extensions use them; both are kept |
 | `kind` (callout) | `note`, `definition`, `formula`, `exam-tip`, `warning` |
-| `width` (image, file) | percent of the text column, 10–100; absent = natural size, at most the column. On a `fileAttachment` it counts only while a video is shown in the page; a kind shown as a card, sound included, ignores it and keeps the value |
+| `width` (image, file) | percent of the width the block has (the text column; inside a table cell, the cell; in a list, toggle, quote or callout, the room inside it), 10–100; absent = natural size, at most that width. On a `fileAttachment` it counts only while a video is shown in the page; a kind shown as a card, sound included, ignores it and keeps the value |
 | `caption` (image) | plain text under the picture, one line of at most 500 UTF-16 units, cut at a whole character; line breaks become spaces; no formatting or links. Absent = none; an emptied caption is removed, not stored as `""`. Longer in stored data: shown cut, value kept. It is not the alt text: `alt` describes the picture for those who cannot see it |
 | `url` (embed) | an `https:` address in its normal form (§2.2) |
 | `view` (embed) | `frame` = the page itself in the note, `card` = a link card |
