@@ -10,6 +10,8 @@
   import Checkbox from "../ui/Checkbox.svelte";
   import Cover from "../ui/Cover.svelte";
   import Icon from "../ui/Icon.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import ListRow from "../ui/ListRow.svelte";
   import PlusTile from "../ui/PlusTile.svelte";
   import ProgressBar from "../ui/ProgressBar.svelte";
@@ -99,7 +101,7 @@
   {#if view.error}<Failure error={view.error} />{/if}
 
   {#if data?.state === "noTimetable"}
-    <Card><div class="blank"><span class="q"><Icon name="timetable" size={24} /></span><h2>{t("today.empty.noTimetable.title")}</h2><p class="q">{t("today.empty.noTimetable.message")}</p></div></Card>
+    <Card><div class="blank"><Character {...states.firstStart} /><h2>{t("today.empty.noTimetable.title")}</h2><p class="q">{t("today.empty.noTimetable.message")}</p></div></Card>
   {:else if data}
     <Card data-state={data.state} aria-label={t(headers[data.state])}>
       <div class={["hero", { plain: !hero }]}>
@@ -151,7 +153,8 @@
       <section class="rest">
         <SectionLabel>{t("today.section.restOfToday")}{#snippet action()}<a class="link" href={resolve("/timetable")}>{t("shell.tab.timetable")}</a>{/snippet}</SectionLabel>
         {#if data.restOfToday.length}<LessonRows lessons={data.restOfToday} selected={selected?.id} {note} onpick={pick} />
-        {:else}<p class="q">{t(data.state === "dayOff" || data.state === "holiday" ? "today.header.free" : "today.header.dayOver")}</p>{/if}
+        {:else if data.state === "dayOff" || data.state === "holiday"}<div class="free"><Character {...states.todayNoLessons} /><p class="q">{t("today.header.free")}</p></div>
+        {:else}<p class="q">{t("today.header.dayOver")}</p>{/if}
         {#if earlier.length}
           <details><summary><Icon name="forward" />{t("today.section.earlier")}</summary><LessonRows lessons={earlier} selected={selected?.id} {note} onpick={pick} /></details>
         {/if}
@@ -218,6 +221,7 @@
 {/if}
 
 <style>
+  .free { display: grid; justify-items: center; gap: 10px; padding: 16px; text-align: center; }
   .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
   h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
   .meta { color: var(--pencil); margin-left: auto; align-self: flex-end; padding-bottom: 4px; text-align: right; }
