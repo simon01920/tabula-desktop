@@ -1,0 +1,16 @@
+
+## hu
+right words: 60, refused 0: []
+note: 296 words, 213 different; marked 5 (5 different): {"honalapítónak", "igekötők", "százalékszámításnál", "vakuóluma", "átlagsebességet"}
+intended words of the typo list refused: {}
+typos: 40, not noticed 1: ["számlógép>számológép"]
+suggestions, D: 9 typos; first 88.9 %, first three 100.0 %, first five 100.0 %
+suggestions, K: 23 typos; first 69.6 %, first three 91.3 %, first five 95.7 %
+suggestions, G: 7 typos; first 85.7 %, first three 100.0 %, first five 100.0 %
+suggestions, all: 39 typos; first 76.9 %, first three 94.9 %, first five 97.4 %
+  not among five: [
+    "elenállás>ellenállás@-:elemállás,lenállás,fejenállás,ellenálló,fennállás",
+]
+suggestions, all, without the search by likeness: 39 typos; first 69.2 %, first three 82.1 %, first five 82.1 %
+suggestions, generated swaps: 157 typos; first 92.4 %, first three 99.4 %, first five 99.4 %
+faults: []

@@ -1,0 +1,24 @@
+processors busy before the run: 57 %
+a worker without dictionary: [4604, 4604, 2780, 4276] KiB (resident, peak resident, private, peak private)
+
+## cs
+load, all of it, ms: p50 260.091  p95 309.359  p99 314.674  max 314.674  (n=20)
+load, processor time of the worker, ms: p50 199.705  p95 204.262  p99 204.262  max 204.262  (n=5)
+load, engine only, ms: p50 192.402  p95 244.925  p99 245.366  max 245.366  (n=20)
+memory after loading, KiB: [26632, 26632, 24836, 24836]
+note, processor time of the worker, mean, ms: 31.77
+note (1731 words) with the pipe, ms: p50 34.856  p95 43.245  p99 49.256  max 49.256  (n=20); 49643 words per second
+10,000 words, processor time of the worker, mean, ms: 175.95
+10,000 words (10000 words) with the pipe, ms: p50 183.419  p95 238.900  p99 254.008  max 254.008  (n=20); 53876 words per second
+one right word, engine, microseconds: p50 15.900  p95 53.200  p99 114.500  max 245.700  (n=1188)
+  10,000 such words, engine: 180.7 ms
+one wrong word, engine, microseconds: p50 28.900  p95 111.500  p99 218.400  max 447.300  (n=438)
+  10,000 such words, engine: 424.9 ms
+one word, there and back, microseconds: p50 120.100  p95 673.700  p99 2571.700  max 8071.700  (n=1188)
+suggestions without the search by likeness, processor time, ms: p50 37.064  p95 147.334  p99 302.450  max 1102.814  (n=435)
+suggestions, ms: p50 209.333  p95 414.378  p99 727.622  max 1545.413  (n=435)
+  processor time of the same, ms: p50 191.429  p95 365.867  p99 640.856  max 1350.848  (n=435)
+  slowest: ["Neutrailzace 1545", "nejkrásěnjších 951", "nejslanvějším 907", "zaokroulhujeme 815", "Nejryhcleji 728"]
+  hand-written typos only: p50 150.883  p95 293.051  p99 376.439  max 491.943  (n=200)
+memory after all that, KiB: [23192, 26632, 21128, 24836]
+faults: []; processors busy: 84 %
