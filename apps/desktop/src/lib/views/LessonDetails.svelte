@@ -3,7 +3,7 @@
   import type { ExamView } from "../bindings/ExamView";
   import type { LessonView } from "../bindings/LessonView";
   import type { TaskView } from "../bindings/TaskView";
-  import { absences, createDayChange, dayChanges, deleteDayChange, exams, lessonDetail, lessonForm, library, setAbsence, tasks, timetableWeek } from "../commands";
+  import { absences, createDayChange, dayChanges, deleteDayChange, exams, lessonDetail, lessonForm, library, pages, setAbsence, tasks, timetableWeek } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
@@ -19,6 +19,8 @@
   import { formatDate, formatDays, formatTime } from "./format";
   import LessonChange from "./LessonChange.svelte";
   import { load } from "./load.svelte";
+  import { newPage, pageHref } from "./pageActions.svelte";
+  import { sortPages } from "./pages.ts";
   import { lessonIdOf } from "./logic";
   import { planner } from "./planner.svelte";
   import { homeworkQuery, periodText, roomText } from "./texts";
@@ -28,6 +30,9 @@
   const detail = load(() => lessonDetail(lesson.id, lesson.date, lesson.timetableId));
   const open = load(() => tasks(lesson.subject.id), 30_000);
   const coming = load(() => exams(), 60_000);
+  const notes = load(() => pages({ kind: "library" }), 30_000);
+  /** The subject's page written into last: "Open notes" never makes one (EDITOR §2). */
+  const last = $derived(sortPages(notes.data?.pages.filter((item) => item.subjectId === lesson.subject.id) ?? [], "updated")[0]);
   const week = load(() => timetableWeek(lesson.date, lesson.timetableId), 60_000);
 
   // For a moment after another lesson is picked the answer still belongs to the one before.
@@ -120,13 +125,14 @@
 {@render field("page", mine?.notes)}
 
 <div class="actions">
-  <Button kind="primary" lang={langOf("today.openNotes")} href={resolve("/soon/[what]", { what: "notes" })}>{t("today.openNotes")}</Button>
+  <Button kind="primary" lang={langOf("today.openNotes")} href={last ? pageHref(last.id) : resolve("/subject/[id]", { id: shown.subject.id })}>{t("today.openNotes")}</Button>
   <Button lang={langOf("today.addHomework")} href="{resolve('/tasks')}{homeworkQuery(shown, shell.day.data?.now ?? 0)}">{t("today.addHomework")}</Button>
 </div>
 
 {#if !brief}
   <SectionLabel kind="panel" lang={langOf("lesson.page")}>{t("lesson.page")}</SectionLabel>
-  <Cover subject={shown.subject} height={212} href={resolve("/soon/[what]", { what: "new" })} />
+  <!-- No command links a page to a lesson yet, so none is shown as this one's. -->
+  <Cover subject={shown.subject} height={212} onclick={() => newPage({ subjectId: shown.subject.id })} />
 {/if}
 
 {#if homework.length}

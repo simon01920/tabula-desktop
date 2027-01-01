@@ -86,6 +86,7 @@ fn main() {
             "update_window_settings",
             "pages",
             "page",
+            "page_excerpts",
             "deleted_pages",
             "create_page",
             "rename_page",

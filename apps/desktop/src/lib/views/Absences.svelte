@@ -26,6 +26,7 @@
   import { formatDate, formatTime, upperFirst } from "./format";
   import { missedLessons, type Missed } from "./asks";
   import { load } from "./load.svelte";
+  import { newPage } from "./pageActions.svelte";
   import { bySeverity, bySubject } from "./logic";
   import { arrows, focusList } from "./nav";
   import { planner, trackAbsences } from "./planner.svelte";
@@ -110,8 +111,8 @@
       </div>
       <div class="none">
         <Icon name="page" size={24} />
-        <p lang={langOf("soon.catchUp")}>{t("soon.catchUp")}</p>
-        <Button icon="plus" reason={t("soon.new")} lang={langOf("nav.newPage")}>{t("nav.newPage")}</Button>
+        <p lang={langOf("today.page.none")}>{t("today.page.none")}</p>
+        <Button icon="plus" lang={langOf("nav.newPage")} onclick={() => newPage({ subjectId: opened.subject?.id })}>{t("nav.newPage")}</Button>
       </div>
     </div>
   </div>

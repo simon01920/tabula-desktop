@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { beforeNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page as at } from "$app/state";
   import { untrack } from "svelte";
-  import { exams, library, timetableWeek } from "../commands";
+  import { exams, library, page as pageOfId, pages, timetableWeek } from "../commands";
   import type { Note } from "../editor/note.svelte.ts";
   import NoteEditor from "../editor/NoteEditor.svelte";
   import NotePanel from "../editor/NotePanel.svelte";
@@ -22,6 +24,9 @@
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { load } from "./load.svelte";
   import { lessonIdOf } from "./logic";
+  import { asked, justWritten, leavePage, toggleStar } from "./pageActions.svelte";
+  import PageMenu from "./PageMenu.svelte";
+  import { planner } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
 
   /**
@@ -86,6 +91,38 @@
   const exam = $derived(note.page.examId && coming.data ? [coming.data.next, ...[...coming.data.periods, ...coming.data.weeks].flatMap((group) => group.exams), ...coming.data.history].find((item) => item?.id === note.page.examId) ?? undefined : undefined);
   const soon = $derived(t("editor.soon"));
 
+  const notes = load(() => pages({ kind: "library" }), 30_000);
+  const mine = $derived(notes.data?.pages.find((item) => item.id === note.page.id));
+  /** What the menu acts on: the list's record with what this page knows already. */
+  const record = $derived(mine && { ...mine, title: note.page.title, isStarred: note.page.isStarred, subjectId: note.page.subjectId });
+  const move = () => record && (asked.value = { kind: "move", page: record, all: notes.data?.pages ?? [] });
+
+  // Renamed, moved, starred or taken back from elsewhere: the page says so too. Nothing that is still unsent is overwritten.
+  let seen = planner.version;
+  $effect(() => {
+    if (planner.version === seen) return;
+    seen = planner.version;
+    pageOfId(note.page.id).then(({ page, isDeleted }) => {
+      // Undone or deleted under the open page: it takes nothing more, so it is left at once.
+      if (isDeleted && !note.reason) return void leavePage(page.subjectId);
+      if (note.saved === "saved") note.page = { ...note.page, title: page.title, isStarred: page.isStarred, subjectId: page.subjectId };
+    }, () => {});
+  });
+  // And the lists and the sidebar hear of what was changed here, once it is stored.
+  let told_ = "";
+  $effect(() => {
+    const facts = JSON.stringify([note.page.title, note.page.isStarred]);
+    if (note.saved !== "saved" || facts === told_) return;
+    const isFirst = !told_;
+    told_ = facts;
+    if (!isFirst) untrack(() => { seen = ++planner.version; });
+  });
+  beforeNavigate(() => {
+    if (note.editor && !note.editor.isDestroyed) justWritten.set(note.page.id, note.editor.getText({ blockSeparator: "\n" }).slice(0, 600));
+  });
+  /** A new page starts at its title. */
+  const fresh = (field: HTMLTextAreaElement) => void (untrack(() => at.url.searchParams.has("new")) && field.focus());
+
   const rename = (event: Event & { currentTarget: HTMLTextAreaElement }) => note.rename(event.currentTarget.value.replace(/\s*\n\s*/g, " "));
   function fromTitle(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
     if (event.isComposing) return;
@@ -129,6 +166,7 @@
     {#if session}
       <span class={["state", { failed: shown === "failed" }]} data-saved={shown} role={shown === "failed" ? "alert" : undefined} data-tip={t(told)}><Icon name={shown === "failed" ? "warning" : shown === "saving" ? "change" : "check"} /><span lang={langOf(told)}>{t(told)}</span></span>
       <Button kind="icon" icon="star" label={t(note.page.isStarred ? "editor.unstar" : "editor.star")} lang={langOf("editor.star")} aria-pressed={note.page.isStarred} reason={locked && t(locked)} onclick={() => note.change({ isStarred: !note.page.isStarred })} />
+      {#if record}<PageMenu page={record} all={notes.data?.pages ?? []} onstar={() => (locked ? toggleStar(record) : note.change({ isStarred: !record.isStarred }))} />{/if}
     {/if}
   {/snippet}
 </PageBar>
@@ -139,9 +177,9 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions (only keeps keys of the fields inside) -->
     <article class={{ wide }} onkeydown={keepUndo}>
       <!-- svelte-ignore a11y_missing_content (the field in it is the heading's text) -->
-      <h1 lang={note.page.spellLanguage ?? undefined}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
+      <h1 lang={note.page.spellLanguage ?? undefined}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" {@attach fresh} readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
       <div class="chips">
-        {#if subject}<button type="button" {...because(soon)} aria-label="{t('tasks.filter.title')}: {subject.name}"><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span><Icon name="down" size={14} /></button>{/if}
+        <button type="button" class={{ none: !subject }} aria-haspopup="dialog" aria-label="{t('pages.move')}: {subject?.name ?? t('today.noSubject')}" onclick={move}>{#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name="notes" />{/if}<span class="cut">{subject?.name ?? t("today.noSubject")}</span><Icon name="down" size={14} /></button>
         {#if note.page.lesson}<a href="{resolve('/timetable')}?date={note.page.lesson.date}{lesson ? `&lesson=${encodeURIComponent(lesson.id)}` : ''}"><Icon name="clock" /><span class="cut">{[dayText(note.page.lesson.date, undefined, { weekday: "short", day: "numeric", month: "short" }), lesson && periodText(lesson)].filter(Boolean).join(", ")}</span></a>{/if}
         {#if exam}<a href="{resolve('/exams')}?exam={exam.id}"><Icon name="exams" /><span class="cut">{exam.title}, {dayText(exam.date, undefined, { day: "numeric", month: "short" })}</span></a>{/if}
         <button type="button" class="add" {...because(soon)} lang={langOf("editor.link")}><Icon name="plus" />{t("editor.link")}</button>

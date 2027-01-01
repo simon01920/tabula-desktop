@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { langOf, t } from "../i18n/index.svelte";
   import Button from "../ui/Button.svelte";
   import SearchField from "../ui/SearchField.svelte";
@@ -26,7 +24,7 @@
     <Button kind="icon" icon="back" label={t("nav.back")} lang={langOf("nav.back")} data-bar="history" disabled={!shell.canGoBack} aria-keyshortcuts={mac ? "Meta+[" : "Alt+ArrowLeft"} onclick={() => history.back()} />
     <Button kind="icon" icon="forward" label={t("nav.forward")} lang={langOf("nav.forward")} data-bar="history" disabled={!shell.canGoForward} aria-keyshortcuts={mac ? "Meta+]" : "Alt+ArrowRight"} onclick={() => history.forward()} />
   </div>
-  <div class="middle">{#if shell.bar}{@render shell.bar.place()}{:else}<SearchField text={t("nav.search")} lang={langOf("nav.search")} keys={mac ? "⌘ K" : "Ctrl K"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => goto(resolve("/soon/[what]", { what: "search" }))} />{/if}</div>
+  <div class="middle">{#if shell.bar}{@render shell.bar.place()}{:else}<SearchField text={t("nav.search")} lang={langOf("nav.search")} keys={mac ? "⌘ K" : "Ctrl K"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => (shell.palette = true)} />{/if}</div>
   <div>
     {@render shell.bar?.state()}
     <Reminders />

@@ -2,7 +2,7 @@
 
 Status: **PROPOSED.** This is the only place where shortcuts are assigned. [../DESIGN_PROPOSAL.md](../DESIGN_PROPOSAL.md), [EDITOR.md](EDITOR.md), [FLASHCARDS.md](FLASHCARDS.md), [../DESIGN_LANGUAGE.md](../DESIGN_LANGUAGE.md) and [RELEASE_TEST_MATRIX.md](RELEASE_TEST_MATRIX.md) link here and assign nothing themselves.
 
-Part of the application keys is built (sidebar, inspector, regions, back and forward, the first four views, settings, zoom; the palette and new-page keys lead to a placeholder page); the editor, the palette and the global hotkey are not. The choices rest on documented system behaviour; the checks in §5 run at M1 (editor) and M2 (global hotkey) and may change rows.
+Part of the application keys is built (sidebar, inspector, regions, back and forward, the first four views, settings, zoom, the command palette, the new page, and F2, Delete and the arrows in the sidebar tree and the page lists); the global hotkey is not. The choices rest on documented system behaviour; the checks in §5 run at M1 (editor) and M2 (global hotkey) and may change rows.
 
 ## 1. Rules used to choose them
 
@@ -21,8 +21,8 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 
 | Command | Windows | macOS |
 |---|---|---|
-| Command palette. **Not built:** opens a placeholder page | Ctrl+K | Cmd+K |
-| New page. **Not built:** opens a placeholder page | Ctrl+N | Cmd+N |
+| Command palette: finds notes, subjects, tasks and exams; the same keys close it | Ctrl+K | Cmd+K |
+| New page, under the subject that is open (else unfiled), with its title ready to type. One page for each press | Ctrl+N | Cmd+N |
 | Make homework (from the selection, or add one when nothing is selected) | Ctrl+Shift+M | Cmd+Shift+M |
 | Global quick add, system-wide. **Off until enabled in Settings**, configurable, reports a conflict instead of failing silently | Ctrl+Shift+Space | Cmd+Shift+Space |
 | Go to Today, Timetable, Tasks, Exams (built), Review (Ctrl/Cmd+5, **not built**) | Ctrl+1 … Ctrl+5 | Cmd+1 … Cmd+5 |
@@ -48,7 +48,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Where | Keys |
 |---|---|
 | Any list | ↑ ↓ move; Enter open; Delete or Backspace delete, with Undo |
-| Page lists, sidebar tree. **Proposed** | F2 rename |
+| Page lists, sidebar tree | F2 rename; Delete or Backspace (tree: Delete) moves to Recently deleted, with Undo. In the tree also Home, End, → open, ← close or to the parent, Shift+F10 or the menu key for the page's menu |
 | Page lists. **Proposed** | Shift+↑, Shift+↓ extend the selection |
 | An editable chip with the focus (quick add, homework). **Proposed** | Backspace back to the guessed value |
 | Tasks | N new task; Space complete or reopen |

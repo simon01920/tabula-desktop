@@ -82,6 +82,7 @@
     "allow-update-window-settings",
     "allow-pages",
     "allow-page",
+    "allow-page-excerpts",
     "allow-deleted-pages",
     "allow-create-page",
     "allow-rename-page",

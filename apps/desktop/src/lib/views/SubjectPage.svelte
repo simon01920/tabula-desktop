@@ -6,7 +6,7 @@
   import type { LibrarySubject } from "../bindings/LibrarySubject";
   import type { SubjectInput } from "../bindings/SubjectInput";
   import type { TaskView } from "../bindings/TaskView";
-  import { deleteTask, exams, library, subjectForm, tasks, timetableWeek } from "../commands";
+  import { deleteTask, exams, library, pages, subjectForm, tasks, timetableWeek } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import { shell } from "../shell/shell.svelte";
@@ -25,6 +25,9 @@
   import { addDays, formatDate, formatDays, formatDuration, formatTime } from "./format";
   import { load } from "./load.svelte";
   import { arrows } from "./nav";
+  import { newPage, pageTexts } from "./pageActions.svelte";
+  import PageList from "./PageList.svelte";
+  import { sortPages } from "./pages.ts";
   import { planner } from "./planner.svelte";
   import SubjectDialog from "./SubjectDialog.svelte";
   import TaskRow from "./TaskRow.svelte";
@@ -79,6 +82,11 @@
     const some = tab === "pages" ? lessons.filter((lesson) => lesson.start <= now).slice(-6).concat(next.slice(0, 1)) : tab === "lessons" ? lessons : lessons.filter((lesson) => lesson.lessonType === tab);
     return newestFirst ? some.toReversed() : some;
   });
+
+  const notes = load(() => pages({ kind: "library" }), 30_000);
+  const texts = pageTexts();
+  const own = $derived(sortPages(notes.data?.pages.filter((item) => item.subjectId === id) ?? [], "updated", !newestFirst));
+  const create = () => newPage({ subjectId: id });
 
   let editing = $state.raw<SubjectInput>();
   const edit = () => subjectForm(id).then((form) => (editing = form), planner.fail);
@@ -142,9 +150,9 @@
           onpick={(value) => { layout = value; localStorage.setItem(place, value); }}
         />
       {/if}
-      <SplitButton onclick={() => goto(resolve("/soon/[what]", { what: "new" }))}>
+      <SplitButton onclick={create}>
         {#snippet menu(close)}
-          <MenuItem icon="page" lang={langOf("nav.newPage")} onpick={() => { close(); goto(resolve("/soon/[what]", { what: "new" })); }}>{t("nav.newPage")}</MenuItem>
+          <MenuItem icon="page" lang={langOf("nav.newPage")} onpick={() => { close(); create(); }}>{t("nav.newPage")}</MenuItem>
           <MenuItem icon="tasks" onpick={() => { close(); goto(resolve(`/tasks?${asked}`)); }}>{t("tasks.kind.homework")}</MenuItem>
           <MenuItem icon="exams" onpick={() => { close(); goto(resolve(`/exams?new=exam&subject=${id}`)); }}>{t("lesson.badge.exam")}</MenuItem>
         {/snippet}
@@ -164,13 +172,20 @@
     {#if !ahead.length && coming.data}<p class="q none">{t("exams.empty.upcoming.title")}</p>{/if}
     {#if past.length}<SectionLabel>{t("exams.segment.history")}</SectionLabel>{@render examRows(past)}{/if}
   {:else if tab === "pages"}
-    {#if layout === "list"}
+    {#if notes.error}<Failure error={notes.error} />{/if}
+    {#if own.length}
+      <PageList pages={own} all={notes.data?.pages ?? []} {layout} texts={texts.current} subjects={new Map([[id, subject]])} bare />
+    {:else if !notes.data}
+      {#if !notes.error}<div class="loading" aria-busy="true"><span></span><span></span><span></span></div>{/if}
+    {:else if layout === "list"}
       <p class="row blank"><Icon name="page" size={18} /><span class="cut" lang={langOf("today.page.none")}>{t("today.page.none")}</span></p>
-      <a class="row add" href={resolve("/soon/[what]", { what: "new" })} lang={langOf("nav.newPage")}><Icon name="plus" size={18} />{t("nav.newPage")}</a>
     {:else}
-      <div class={layout}><Cover {subject} height={layout === "grid" ? 286 : 318} href={resolve("/soon/[what]", { what: "new" })} /></div>
+      <div class={layout}><Cover {subject} height={layout === "grid" ? 286 : 318} onclick={create} /></div>
     {/if}
-    {#if dated.length}
+    {#if layout === "list" || own.length}
+      <button type="button" class="row add" lang={langOf("nav.newPage")} onclick={create}><Icon name="plus" size={18} />{t("nav.newPage")}</button>
+    {/if}
+    {#if dated.length && notes.data && !own.length}
       <SectionLabel lang={langOf("subject.lessons")}>{t("subject.lessons")}{#snippet action()}<button type="button" class="link" lang={langOf("subject.lessons.all")} onclick={() => (tab = "lessons")}>{t("subject.lessons.all")}</button>{/snippet}</SectionLabel>
       {@render lessonRows()}
     {/if}
@@ -196,13 +211,13 @@
       <Icon name={index ? "calendar" : "clock"} />
       <span class="grow">{[dayText(lesson.date, today, lesson.start - now < 6 * 86_400_000 ? { weekday: "long" } : undefined), periodText(lesson)].filter(Boolean).join(", ")}<small class="num">{index ? t("today.page.none") : [formatTime(region(), lesson.startTime), lesson.room && roomText(lesson.room)].filter(Boolean).join(", ")}</small></span>
       {#if !index && lesson.start - now < 86_400_000}<span class="tag num">{t("widget.countdown.inPhrase", formatDuration(region(), lesson.start - now))}</span>
-      {:else}<a class="link" href={resolve("/soon/[what]", { what: "new" })} lang={langOf("subject.prepare")}>{t("subject.prepare")}</a>{/if}
+      {:else}<button type="button" class="link" lang={langOf("subject.prepare")} onclick={create}>{t("subject.prepare")}</button>{/if}
     </div>
   {:else}
     {#if weeks.data}<p class="q">{t("today.header.nothingAhead")}</p>{/if}
   {/each}
   {#each missed as lesson (lesson.id)}
-    <div class="line"><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><a class="link" href={resolve("/soon/[what]", { what: "new" })} lang={langOf("absences.catchUp")}>{t("absences.catchUp")}</a></div>
+    <div class="line"><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><button type="button" class="link" lang={langOf("absences.catchUp")} onclick={create}>{t("absences.catchUp")}</button></div>
   {/each}
   {#if open.length}
     <SectionLabel kind="panel">{t("tasks.kind.homework")}</SectionLabel>
@@ -243,6 +258,9 @@
   .row time { color: var(--pencil); min-width: 96px; text-align: right; flex: none; }
   .row.cancelled strong { text-decoration: line-through; color: var(--pencil); }
   .add, .blank { color: var(--pencil); }
+  .add { width: calc(100% + 24px); text-align: left; }
+  .loading { display: grid; gap: 8px; }
+  .loading span { height: 38px; border-radius: 12px; background: var(--nested); }
   .blank:hover { background: none; }
   .none { padding: 8px 0; }
   .more { margin: 6px -10px 0; }
