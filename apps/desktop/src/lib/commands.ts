@@ -5,6 +5,7 @@ import { asOneCall, steady } from "./channel";
 import { read } from "./kept";
 import type { AbsenceAnswer } from "./bindings/AbsenceAnswer";
 import type { AppInfo } from "./bindings/AppInfo";
+import type { Backlinks } from "./bindings/Backlinks";
 import type { Exams } from "./bindings/Exams";
 import type { LessonDetail } from "./bindings/LessonDetail";
 import type { Library } from "./bindings/Library";
@@ -221,6 +222,7 @@ export const pages = (scope: PageScope) =>
   ask<PageList>("pages", { scope });
 // How each page's text begins; it follows the search index, so it can be a moment old.
 export const pageExcerpts = () => ask<PageExcerpts>("page_excerpts");
+export const pageBacklinks = (id: string) => ask<Backlinks>("page_backlinks", { id });
 // Also one in "Recently deleted". Read it before `openNote`, which has the content.
 export const page = (id: string) =>
   invoke<SinglePage>("page", { id });
@@ -291,9 +293,20 @@ import type { FileAnswer } from "./bindings/FileAnswer";
 import type { FileView } from "./bindings/FileView";
 import type { OpenFileAnswer } from "./bindings/OpenFileAnswer";
 import type { PickAnswer } from "./bindings/PickAnswer";
+import type { CalendarChoice } from "./bindings/CalendarChoice";
+import type { CalendarPreview } from "./bindings/CalendarPreview";
+import type { PickCalendarAnswer } from "./bindings/PickCalendarAnswer";
 import type { PieceAnswer } from "./bindings/PieceAnswer";
 
 // `/image` and `/file`: Rust shows the dialog. Then `finishUpload` for each file, one after the other, with `uploadProgress` beside it.
+/** A calendar file: Rust asks for it and keeps what it read. `choices`: one for each of its single events. */
+export const pickCalendar = (name: string, noSchool: string, language: string) =>
+  invoke<PickCalendarAnswer>("pick_calendar", { name, noSchool, language });
+export const previewCalendar = (id: string, choices: CalendarChoice[]) =>
+  invoke<CalendarPreview>("preview_calendar", { id, choices });
+export const importCalendar = (id: string, choices: CalendarChoice[]) =>
+  invoke<EditAnswer>("import_calendar", { id, choices });
+
 export const pickFiles = (pageId: string, onlyPictures: boolean) =>
   invoke<PickAnswer>("pick_files", { pageId, onlyPictures });
 // Dropped or pasted: `uploadPiece` with at most 4 MB each, in base64, `at` = the bytes before it; then `finishUpload`. Sixteen files at a

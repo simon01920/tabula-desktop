@@ -14,6 +14,8 @@ mod write;
 use std::fmt;
 
 pub use codec::JsonCodec;
+#[doc(hidden)]
+pub use codec::{put, take};
 pub use number::Number;
 pub use object::Object;
 
@@ -83,7 +85,7 @@ impl Json {
         }
     }
 
-    pub(crate) fn object(&self) -> Result<&Object, DecodeError> {
+    pub fn object(&self) -> Result<&Object, DecodeError> {
         match self {
             Json::Object(members) => Ok(members),
             other => Err(DecodeError::expected("an object", other)),
@@ -123,14 +125,14 @@ pub enum DecodeError {
 }
 
 impl DecodeError {
-    pub(crate) fn invalid(reason: impl Into<String>) -> Self {
+    pub fn invalid(reason: impl Into<String>) -> Self {
         DecodeError::Invalid {
             path: String::new(),
             reason: reason.into(),
         }
     }
 
-    pub(crate) fn expected(what: &str, found: &Json) -> Self {
+    pub fn expected(what: &str, found: &Json) -> Self {
         Self::invalid(format!("expected {what}, found {}", found.type_name()))
     }
 

@@ -56,6 +56,7 @@ The app also contacts the update host, the download host for read-aloud voices (
 | `crates/tabula-core` | model, canonical JSON, hybrid logical clock and field merge, schedule resolver, reminder planner, study planner, grades, absences, share codec, ICS, spaced repetition, text expansion for read-aloud (M2: numbers and abbreviations into words, with a map back to the note) | read the clock, files, network or locale by itself (all passed in); contain AGPL or borrowed code | **MIT OR Apache-2.0** |
 | `crates/tabula-store` | SQLite (`rusqlite`, bundled, FTS5), migrations, backups, operation log, search queries | know about CRDT content or the network | AGPL-3.0 |
 | `crates/tabula-notes` | CRDT engine `yrs` ([ADR-0001](adr/0001-crdt-engine.md)): apply, validate, snapshot, extract text and links | edit note content; write to the database | AGPL-3.0 |
+| `crates/tabula-school` | what a school system delivers, in Tabula's terms, and how it is synced into the data; later the decoders ([SCHOOL_SYNC](specs/SCHOOL_SYNC.md)) | network, files, clock, credentials, interface | MIT OR Apache-2.0 |
 | `crates/tabula-print` | the print dialog, and PDF without one, of the system's web view, and the filter of its right-click menu: the `unsafe` calls for them | know what is on the page; write files | AGPL-3.0 |
 | `crates/tabula-sync` | Supabase client, push and pull, attachment transfer | decide merge rules (those are in core) | AGPL-3.0 |
 | `crates/tabula-page` (M3) | AI-written pages: allow-list parser, rebuild, signature check, limits; the fixed page runtime and its hash | read files or the network; be loosened by a setting; contain AGPL or borrowed code; depend on a non-permissive crate | **MIT OR Apache-2.0**, original work |
@@ -91,7 +92,7 @@ The exact boundary is decided in [ADR-0004](adr/0004-shared-core-licensing-bound
 
 | Code | Where | Why |
 |---|---|---|
-| Desktop app, all crates | public, AGPL-3.0, except `tabula-core` and `tabula-page` (permissive) | locked |
+| Desktop app, all crates | public, AGPL-3.0, except `tabula-core`, `tabula-school` and `tabula-page` (permissive) | locked |
 | Database schema, RLS policies, sync contract, test fixtures | public | security must not depend on secrecy; others can check it |
 | Edge Functions for billing, store verification, entitlements and AI, with provider adapters, routing and limits | **private repository**; the public one holds their request and response types and a fake for tests | ADR-0004, option accepted 2026-12-30 |
 | Page parser, allow-list, runtime (`tabula-page`) | public, permissive; the signing key is an Edge Function secret | the lock must hold when everyone can read it. The permissive licence lets the same code compile into the app and into the closed server functions (ADR-0004) |

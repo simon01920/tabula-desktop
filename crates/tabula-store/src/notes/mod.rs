@@ -659,10 +659,15 @@ impl Store {
         })
     }
 
-    /// Gives the search the text of a page as it was at `note.arrival`. Goes through the connection that cannot write to the
+    /// Gives the search the text and the links of a page as it was at `note.arrival`. Goes through the connection that cannot write to the
     /// notes.
-    pub fn put_note_text(&mut self, note: &StaleNote, text: &str) -> Result<()> {
-        let put = search::put_note_text(&mut self.index, note, text);
+    pub fn put_note_text(
+        &mut self,
+        note: &StaleNote,
+        text: &str,
+        links: &[(String, u32, String)],
+    ) -> Result<()> {
+        let put = search::put_note_text(&mut self.index, note, text, links);
         self.note_index_failure(put)
     }
 

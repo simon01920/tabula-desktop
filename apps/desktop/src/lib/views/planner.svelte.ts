@@ -19,7 +19,7 @@ type Toast = { text: string; lang?: string; isProblem?: boolean; isLong?: boolea
 type Tick = { task: TaskView; isDone: boolean; at: number; isUndone?: boolean };
 
 /** What to write beside a field. */
-export const problemKey = (problem: FieldProblem) => (has(`edit.problem.${problem}`) ? `edit.problem.${problem}` : "edit.problem.invalid");
+export const problemKey = (problem: FieldProblem) => (problem === "creditsInvalid" ? "editor.subject.issue.badCredits" : has(`edit.problem.${problem}`) ? `edit.problem.${problem}` : "edit.problem.invalid");
 export const refusalKey = ({ fields, reason }: Refusal) => (fields.length ? problemKey(fields[0].problem) : `edit.refused.${reason}`);
 
 class Planner {

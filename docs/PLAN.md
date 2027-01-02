@@ -103,7 +103,7 @@ Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; 
 | N4 | **Built and reviewed 2026-12-31** ([review](reviews/2026-12-31-notes-store.md)). Note storage: operation log, snapshots, version gate, quarantine with its read-only view, **lost-text recovery**, history, recently deleted, automatic backups | Opus | M0 W3, W8 | `crates/tabula-notes`, `crates/tabula-store/src/notes` | N1, N2 |
 | N5 | Editor core: block families (the schema is exactly [EDITOR_SCHEMA](specs/EDITOR_SCHEMA.md): **every** block, attribute and mark there is in the first build, also those whose features come later, among them the cue, quiz, mind map, AI, recording, document and handwriting blocks; the `every-block` fixture), toolbar, slash menu, Markdown shortcuts, drag handles, math, code, callouts, toggles, images/files, paste sanitisation with its tests | Sonnet (Opus for selection and undo) | N4 contract | `apps/desktop/src/lib/editor` | N2, N3 |
 | N6 | Tables: selection, merge/split, resize, insert/delete, header rows, contextual tools | Opus | N5 | `apps/desktop/src/lib/editor/table` | N7 |
-| N7 | Pages under subjects, subpages, backlinks, search index and palette search | Sonnet | N4 | `apps/desktop/src/routes/{subject,page,search}`, `crates/tabula-store/src/search` | N6 |
+| N7 | Pages under subjects, subpages, backlinks and page links (open points: KI-57), search index and palette search | Sonnet | N4 | `apps/desktop/src/routes/{subject,page,search}`, `crates/tabula-store/src/search` | N6 |
 | N8 | Markdown import/export; focus mode; PDF export **only if approved** | Sonnet | N5 | `apps/desktop/src/lib/formats` | N6, N7 |
 | N9 | Accessibility and keyboard pass (shortcut checks of SHORTCUTS §5); 10,000-block and keystroke measurements | Sonnet + QA | N5, N6 | `tools/perf`, test files only | — |
 | N10 | Education feature 4 (cue column with hide-to-recall), approved with the P1 package (2026-12-30): its blocks `cueBlock`, `cuePrompt`, `cueNotes` are in the schema; this item builds the two-column view, hide and reveal | Sonnet | N5 | `apps/desktop/src/lib/editor/blocks/cue` | N6 |
@@ -151,6 +151,22 @@ Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; 
 | P11 | Text expansion for read-aloud (READ_ALOUD §9, §10): numbers, dates, units, abbreviations and signs into words in Slovak, Czech and English, sentence splitting, the map back to the note's characters, fixtures and property tests. Pure logic, original code | Opus | the interface (types) first; native-speaker review of the fixtures before it closes | `crates/tabula-core/src/spoken`, `tests/fixtures/spoken` | P1–P10 |
 
 **P8:** restoring notes from a backup depends on the checking helper (KI-23).
+
+**School connections** (owner, 2027-01-02; [SCHOOL_SYNC](specs/SCHOOL_SYNC.md)). They run beside the other items; the calendar file and link of P8 are steps 2 and 6 here. Opus for logic, storage and sign-in, Sonnet for screens; every screen is drawn for the owner first.
+
+| # | Step | Must finish first | Owned paths |
+|---|---|---|---|
+| SC1 | **Built 2027-01-02.** Golden files; credits in the model, the subject form and the grades; the types of a school's answer | – | `crates/tabula-school`, `crates/tabula-core/src/credits.rs`, `tests/fixtures/school` |
+| SC2 | **Built 2027-01-02**, the screen awaits the owner. Calendar file with exams picked in the preview. Open: "Replace" a timetable, as on the phones | SC1 | `crates/tabula-core/src/{ics,text_fold.rs,mutations/import.rs}`, `apps/desktop/src-tauri/src/{commands,state}/calendar.rs`, `apps/desktop/src/lib/views/CalendarDialog.svelte` |
+| SC3 | **Built 2027-01-02**, called by nothing yet. Base of syncing: matching, planner, apply, delete, connect again | SC1 | `crates/tabula-school/src/{matching,planner,sync}.rs`, `crates/tabula-store` (save without an undo step), `apps/desktop/src-tauri/src/state/school.rs` |
+| SC4 | Requests, credential store, connection file, refresh, sign-in window; its security table first | – | `apps/desktop/src-tauri/src/{school,secrets}` |
+| SC5 | MAIS with sign-in (Beta) | SC3, SC4 | `crates/tabula-school/src/mais` |
+| SC6 | Calendar link that refreshes | SC2, SC3, SC4 | `crates/tabula-school/src/calendar` |
+| SC7 | MAIS, public timetable | SC5 | `crates/tabula-school/src/mais` |
+| SC8 | EduPage without sign-in | SC3, SC4 | `crates/tabula-school/src/edupage` |
+| SC9 | EduPage with sign-in (Beta) | SC8 | the same |
+| SC10 | AiS2 and UIS (Beta) | SC5 | `crates/tabula-school/src/ais` |
+| SC11 | Finding one's university, privacy texts, help, accessibility | SC5 to SC10 | interface, `docs/specs/PRIVACY.md` |
 
 **Acceptance:** the acceptance walkthrough of the brief passes by keyboard at 1024 × 640 with the synthetic secondary week (steps in [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) §9); one task shows in Tasks, under its subject and on the lesson, with no duplicate after edit, completion, undo and deletion on either side; every parity row marked REQUIRED for M0–M2 passes its acceptance test; reminder tests pass for sleep/wake, date and week change, overlapping reminders, quiet-hour boundaries, denied permission and shortcut conflicts; restore on a clean installation brings back notes, attachments, links, archived years, tasks and review data; malformed backup, calendar and share inputs are rejected without a crash.
 

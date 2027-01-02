@@ -201,6 +201,32 @@ fn an_edit_of_an_old_session_is_refused() {
     assert_eq!(store.search("druha", 9).unwrap().hits.len(), 1);
 }
 
+/// For a refresh from a school: Undo takes back the student's own edit, and what came since stays.
+#[test]
+fn an_edit_without_a_label_is_no_step_of_undo() {
+    let (_dir, mut store) = new_store();
+    for (number, title) in [(1, "Mine"), (2, "School")] {
+        save(&mut store, "task.create", NOW, |edit| {
+            save_task(edit, id(number), None, &form(title)).unwrap();
+        });
+    }
+    save(&mut store, "task.save", NOW, |edit| {
+        change_task(edit, id(1), |form| form.title = "Mine, edited".to_owned());
+    });
+    let labels = store.undo_labels().unwrap();
+    let session = store.session().unwrap();
+    let refresh = edit(&session, NOW, |edit| {
+        change_task(edit, id(2), |form| form.title = "School, edited".to_owned());
+    });
+    let session = store.save_edit(refresh, None, NOW).unwrap();
+    assert_eq!(&store.load().unwrap(), session.database());
+    assert_eq!(store.undo_labels().unwrap(), labels);
+    let undone = store.undo(&session, NOW).unwrap().unwrap();
+    assert_eq!(undone.label, "task.save");
+    assert_eq!(stored(&store, id(1)).title, "Mine");
+    assert_eq!(stored(&store, id(2)).title, "School, edited");
+}
+
 #[test]
 fn undo_and_redo_survive_a_restart_and_are_new_edits() {
     let (dir, mut store) = new_store();
@@ -1030,7 +1056,7 @@ fn endless_editor() {
                 }
             }
         });
-        session = store.save_edit(applied, &title, NOW).unwrap();
+        session = store.save_edit(applied, &*title, NOW).unwrap();
         say("edit");
         if round > 1 {
             session = store.undo(&session, NOW).unwrap().unwrap().session;

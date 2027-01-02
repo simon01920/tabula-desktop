@@ -16,6 +16,14 @@ export async function within(target, calls) {
   const socket = new WebSocket(target);
   await new Promise((done, fail) => ((socket.onopen = done), (socket.onerror = fail)));
   const waiting = [];
+  // A frame that is taken away answers nothing, ever: the step fails then, and the run goes on.
+  let timer;
+  const lost = new Promise((_, fail) => {
+    const give = (why) => fail(new Error(`no answer from the frame: ${why}`));
+    socket.onclose = () => give("it is gone");
+    timer = setTimeout(give, 10_000, "10 s passed");
+  });
+  lost.catch(() => {});
   socket.onmessage = ({ data }) => {
     const { id, result } = JSON.parse(data);
     waiting[id]?.(result);
@@ -24,8 +32,10 @@ export async function within(target, calls) {
   for (const [id, [method, params]] of calls.entries()) {
     const answer = new Promise((done) => (waiting[id] = done));
     socket.send(JSON.stringify({ id, method, params }));
-    answers.push(await answer);
+    answers.push(await Promise.race([answer, lost]));
   }
+  clearTimeout(timer);
+  socket.onclose = null;
   socket.close();
   return answers;
 }

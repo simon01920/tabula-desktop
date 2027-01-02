@@ -3879,10 +3879,12 @@ dependencies = [
 name = "tabula-core"
 version = "0.1.0"
 dependencies = [
+ "icu_normalizer",
  "jiff",
  "peak_alloc",
  "proptest",
  "sha2",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -3913,6 +3915,7 @@ dependencies = [
  "tabula-helper",
  "tabula-notes",
  "tabula-print",
+ "tabula-school",
  "tabula-store",
  "tabula-update-server",
  "tauri",
@@ -3961,6 +3964,15 @@ dependencies = [
  "tauri",
  "webview2-com",
  "windows",
+]
+
+[[package]]
+name = "tabula-school"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "sha2",
+ "tabula-core",
 ]
 
 [[package]]

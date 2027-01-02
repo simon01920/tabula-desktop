@@ -164,7 +164,8 @@ class Frames {
         if (inside.isCaught) inside.close();
         inside.isCaught = true;
         if (this.#last?.isConnected) this.#send();
-        else inside.iframe?.blur();
+        // Nothing to give it back to: to the selected block, never to nothing.
+        else inside.leave();
       }
     }
     if (inside?.isInside) this.#since = undefined;

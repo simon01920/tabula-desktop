@@ -52,6 +52,9 @@ AFFiNE and BlockSuite (parts of the interface; files listed in docs/PROVENANCE.m
   available under the Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/,
   in source form in this repository.
 
+Unicode CLDR (names of Windows time zones, crates/tabula-core/src/ics/windows.rs)
+  Copyright © 1991-2026 Unicode, Inc. Unicode License V3, https://www.unicode.org/license.txt
+
 spellbook 0.4.2 (spell-check, in a process of its own)
   Copyright (c) the spellbook authors
   https://github.com/helix-editor/spellbook

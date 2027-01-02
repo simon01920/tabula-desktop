@@ -177,6 +177,11 @@ answer! {
         emoji: Option<String>,
         is_active: bool,
         is_archived: bool,
+        /// The name of the school, if the student gave one.
+        school: Option<String>,
+        /// It was made by a connection to a school.
+        is_from_school: bool,
+        lesson_count: u32,
     }
 
     /// Rows of periods and columns of days, or the reverse; one day; or tiles: all from the same data.
@@ -231,12 +236,31 @@ answer! {
         date: String,
     }
 
-    struct SubjectAverageView { subject: SubjectView, average_hundredths: i64, count: u32 }
+    struct SubjectAverageView {
+        subject: SubjectView,
+        average_hundredths: i64,
+        count: u32,
+        credits: Option<CreditsView>,
+    }
+
+    struct CreditsView { hundredths: i64, earned: bool }
+
+    /// Of all subjects of the timetable, whatever the period.
+    struct CreditTotalsView {
+        earned_hundredths: i64,
+        total_hundredths: i64,
+        /// Over the subjects with credits and a grade in the period.
+        average_hundredths: Option<i64>,
+        /// Whether subjects with grades but without credits do not count in the average.
+        leaves_out: bool,
+    }
 
     struct Grades {
         overall_hundredths: Option<i64>,
         subjects: Vec<SubjectAverageView>,
         grades: Vec<GradeView>,
+        /// Absent when no subject has credits.
+        credits: Option<CreditTotalsView>,
     }
 
     struct Exams {

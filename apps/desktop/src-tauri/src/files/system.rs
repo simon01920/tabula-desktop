@@ -25,6 +25,8 @@ pub enum Choice {
 pub trait Desktop: Send + Sync {
     /// Files to add; empty when it was cancelled.
     fn pick(&self, only_pictures: bool) -> Vec<PathBuf>;
+    /// A calendar file to read.
+    fn pick_calendar(&self) -> Option<PathBuf>;
     /// Where to save a copy.
     fn save_as(&self, name: &str) -> Option<PathBuf>;
     /// Before a program, a script or a shortcut. `language`: of the interface.
@@ -89,6 +91,11 @@ impl<R: Runtime> Desktop for System<R> {
             dialog = dialog.add_filter("PNG, JPEG, WebP, GIF, AVIF, BMP, SVG", &endings);
         }
         dialog.pick_files().unwrap_or_default()
+    }
+
+    fn pick_calendar(&self) -> Option<PathBuf> {
+        let dialog = FileDialog::new().set_parent(&self.0);
+        dialog.add_filter("iCalendar", &["ics", "ical"]).pick_file()
     }
 
     fn save_as(&self, name: &str) -> Option<PathBuf> {

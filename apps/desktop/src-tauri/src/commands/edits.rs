@@ -255,7 +255,7 @@ impl From<CommandError> for Stop {
     }
 }
 
-type Answer = Result<EditAnswer, CommandError>;
+pub(super) type Answer = Result<EditAnswer, CommandError>;
 
 fn answer(done: Result<Saved, Stop>) -> Answer {
     match done {
@@ -307,6 +307,7 @@ impl Fields {
             Problem::EndNotAfterStart => self.end,
             Problem::RangeEmpty => self.range,
             Problem::GradeInvalid => "value",
+            Problem::CreditsInvalid => "credits",
             Problem::WeightInvalid => "weight",
             Problem::PeriodMissing => "slot",
             Problem::TermsMissing => "validity",
@@ -332,6 +333,7 @@ impl Fields {
             "occurrence" => "day",
             "occurrence.cycleWeeks" => "cycleWeeks",
             "timeStructure" => "times",
+            "creditsHundredths" => "credits",
             "absenceAllowances" => "allowance",
             "absenceDefaultAllowance" => "defaultAllowance",
             "absenceTypeAllowances" => "typeAllowances",
@@ -471,7 +473,17 @@ fn run(
     fields: Fields,
     change: &Change,
 ) -> Result<Saved, Stop> {
-    run_step(state, Step::Edit(label, change), id, fields)
+    run_step(state, Step::Edit(Some(label), change), id, fields)
+}
+
+/// An edit that comes from a file and not from a form.
+pub(super) fn save_import(
+    state: &AppState,
+    label: &'static str,
+    id: Uuid,
+    change: &Change,
+) -> Answer {
+    answer(run(state, label, id, Fields::default(), change))
 }
 
 fn run_step(state: &AppState, step: Step<'_>, id: Uuid, fields: Fields) -> Result<Saved, Stop> {
@@ -1303,11 +1315,12 @@ fn refuse_foreign_bells(
 }
 
 /// IDs for the periods and the bell schedule that come with a timetable.
-fn ids(seed: Uuid) -> impl FnMut() -> Uuid {
+pub(super) fn ids(seed: Uuid) -> impl FnMut() -> Uuid {
     let count = Cell::new(0);
     move || {
         count.set(count.get() + 1);
-        derived_uuid(&format!("{seed}/{}", count.get()))
+        // Version 4: a derived ID on a lesson or a day change says that a school made it (SCHOOL_SYNC §7).
+        Uuid::from_random(*derived_uuid(&format!("{seed}/{}", count.get())).as_bytes())
     }
 }
 

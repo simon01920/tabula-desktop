@@ -139,6 +139,9 @@ form! {
         default_building: Option<String>,
         default_teacher: Option<String>,
         notes: Option<String>,
+        /// As typed; empty = none.
+        credits: String,
+        credits_earned: bool,
     }
 
     struct LessonInput {
@@ -424,7 +427,7 @@ macro_rules! problems {
 }
 problems! {
     TitleMissing NameMissing NextLessonNeedsSubject NextLessonNotFound RepeatNeedsDue UntilBeforeDue TooManyParts
-    EndNotAfterStart SubjectMissing GradeInvalid WeightInvalid PeriodMissing TermsMissing RangeEmpty NothingChanged
+    EndNotAfterStart SubjectMissing GradeInvalid CreditsInvalid WeightInvalid PeriodMissing TermsMissing RangeEmpty NothingChanged
     DaysMissing SchoolDaysMissing RotationHasLessons CycleTooShort CycleTooLong LessonPeriodMissing ContinuesItself
     NotScheduled LessonCancelled NotStarted;
     /// The text has too many characters.
@@ -931,6 +934,8 @@ impl Input for SubjectInput {
             default_building: form.default_building.clone(),
             default_teacher: form.default_teacher.clone(),
             notes: form.notes.clone(),
+            credits: form.credits.clone(),
+            credits_earned: form.credits_earned,
         }
     }
 
@@ -980,6 +985,9 @@ impl Input for SubjectInput {
             default_building,
             default_teacher,
             notes,
+            // The core reads the number.
+            credits: check.text("credits", &self.credits, None, LINE),
+            credits_earned: self.credits_earned,
         })
     }
 }

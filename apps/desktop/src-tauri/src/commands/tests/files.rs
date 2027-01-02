@@ -51,6 +51,9 @@ impl Desktop for Student {
     fn pick(&self, _only_pictures: bool) -> Vec<PathBuf> {
         self.screen().picks.clone()
     }
+    fn pick_calendar(&self) -> Option<PathBuf> {
+        self.screen().picks.first().cloned()
+    }
     fn save_as(&self, name: &str) -> Option<PathBuf> {
         self.screen().offered = Some(name.to_owned());
         self.screen().save_as.clone()

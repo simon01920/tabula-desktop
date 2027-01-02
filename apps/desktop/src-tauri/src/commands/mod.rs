@@ -4,6 +4,7 @@
 //! wrapper in `src/lib/commands.ts` (the tests fail until all four agree), then
 //! `UPDATE_BINDINGS=1 cargo test -p tabula-desktop`.
 
+mod calendar;
 mod edits;
 mod files;
 mod forms;
@@ -27,6 +28,7 @@ use crate::state::{AppState, Step};
 use crate::updates::{
     Channel, NotesEntry, PreparedResult, UpdateOptions, UpdatePage, UpdateStatus,
 };
+use calendar::{CalendarChoice, CalendarPreview, PickCalendarAnswer};
 use edits::{
     AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
     SubjectAllowances, UndoAnswer, UndoHistory,
@@ -43,7 +45,7 @@ use forms::{
     TimetableInput,
 };
 use notes::{
-    ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
+    Backlinks, ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
     NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageExcerpts, PageInput, PageList,
     PageScope, PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
@@ -60,6 +62,8 @@ pub enum ErrorCode {
     StorageOlderFile,
     StorageUnavailable,
     SearchUnavailable,
+    /// A repeated call whose first answer is no longer kept.
+    MayBeDone,
     NotFound,
     InvalidArgument,
 }
@@ -116,6 +120,7 @@ macro_rules! commands {
             // No command answers with this one.
             NewTimetableInput::export_all(config).expect("NewTimetableInput");
             QuitAnswer::export_all(config).expect("QuitAnswer");
+            CalendarChoice::export_all(config).expect("CalendarChoice");
             // Arguments of the notes.
             PageScope::export_all(config).expect("PageScope");
             PageInput::export_all(config).expect("PageInput");
@@ -361,6 +366,9 @@ commands! {
     page_excerpts(state) -> PageExcerpts {
         notes::page_excerpts(state)
     }
+    page_backlinks(state, id: String) -> Backlinks {
+        notes::page_backlinks(state, &id)
+    }
     deleted_pages(state) -> DeletedPageList {
         notes::deleted_pages(state)
     }
@@ -463,6 +471,17 @@ commands! {
     }
     spell_remove(state, language: String) -> Option<PackError> {
         Ok(state.spelling().remove(&language).err())
+    }
+
+    // A calendar file (SCHOOL_SYNC §3): chosen and read in Rust, looked at, then imported in one edit.
+    pick_calendar(state, name: String, no_school: String, language: String) -> PickCalendarAnswer {
+        calendar::pick_calendar(state, &name, &no_school, &language)
+    }
+    preview_calendar(state, id: String, choices: Vec<CalendarChoice>) -> CalendarPreview {
+        calendar::preview_calendar(state, &id, &choices)
+    }
+    import_calendar(state, id: String, choices: Vec<CalendarChoice>) -> EditAnswer {
+        calendar::import_calendar(state, &id, &choices)
     }
 
     // Files in pages (EDITOR §2.5). Bytes: `pick_files` or `begin_upload` with `upload_piece`, then `finish_upload`.

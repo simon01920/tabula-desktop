@@ -29,6 +29,8 @@ All optional, all top-level, so mobile keeps them without understanding them. Th
 | `timetable` | `schoolYear` | LocalDateRange | for example `{"end":"2027-08-31","start":"2026-09-01"}`. Absent = show under the year the timetable was created, by the mobile 1 Sep–31 Aug rule (CONFIRMED `Core/Model/Absence.swift`) |
 | `timetable` | `school` | string | free text, a grouping label only |
 | `subject` | `continuesSubjectID` | subject ID | "this is the continuation of last year's subject". Set only by the student |
+| `subject` | `creditsHundredths` | integer, 0 to 6000 | **a field of the mobile apps** (STUDENT_TOOLS §7 there): a course's credits in hundredths, 7.5 = 750. Absent = none. A number outside the range is damaged foreign data: kept, reported as an error (`creditsHundredths`), and read as none |
+| `subject` | `creditsEarned` | `true` or absent | **a field of the mobile apps**: the student has earned the credits. Never written as `false`; means nothing without `creditsHundredths` |
 | `task` | `sourceNote` | `{pageID, blockID}` | where the task was written |
 | `task` | `sourceDocument` | `{pageID, part, area?}` | the page of a document it is about; `part` and `area` as `targetPart` and `targetArea` in [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §2 |
 
@@ -576,6 +578,15 @@ The recommended defaults were accepted with the P1 package (2026-12-30, [DECISIO
 
 **Amended once, the same day, before any build existed:** the block `embedBlock`, the `caption` of `image` and the `width` of `fileAttachment` were added on the owner's request and the number stayed 1. Reason and limits of this exception: [EDITOR_SCHEMA.md](EDITOR_SCHEMA.md) §5. **Part of the same amendment, written in on 2027-01-01, still before any build:** the optional fields `pixelWidth` and `pixelHeight` of `attachment` (§3.6), so that a file that has not arrived yet can keep its place in the page. They are not on a block, so they do not touch `blockSchema`, and as new optional fields they do not touch `schemaVersion`.
 
+**Amended on 2027-01-02, approved by the owner** ("Yes, add them", [DECISIONS](../DECISIONS.md)): `creditsHundredths` and `creditsEarned` of `subject` (§2), two optional top-level fields with the names, unit and limits that the mobile apps store already. No number changes: `schemaVersion` stays 1 (§1), `blockSchema` and the SQLite version are not touched, because a record is stored as its JSON.
+
+| Case | What happens |
+|---|---|
+| Older data in this build | opens unchanged; both fields are absent and no key is added |
+| Data with credits in an older build | opens. The fields are unknown to it, so it keeps them, writes them back byte for byte, merges them field by field and copies them with a timetable. It shows nothing and checks no range. Tried on 2027-01-02 with the build before this change: store, backup and canonical JSON of the golden databases with credits |
+| Backup and whole-database JSON | both fields are in it |
+| Share payload | not built here. On mobile it carries the credits (`cr`), never whether they are earned |
+
 **Rule from now on:** any change to a frozen name needs a new block-schema number, a migration note and the owner's word.
 
 **None of the fixtures exists yet:** `every-block` is built by the implementer of the editor, F12 and F13 with the storage and sync work. The link check of the repository (`linkcheck.sh`) looks neither at anchors nor into `docs/specs/prompts/`.
@@ -591,7 +602,7 @@ From this date every name here keeps its meaning; what is listed as "later" can 
 | `page` | `title`, `kind`, `documentKind`, `sourceAttachmentID`, `sourceURL`, `paper`, `spellLanguage`, `spellLanguage2`, `icon`, `subjectID`, `parentPageID`, `sortKey`, `dailyDate`, `isFavourite`, `lastEditedAt`, `deletedWith` (§3.1) | M1; `document`, `documentKind`, `sourceAttachmentID`, `sourceURL` later |
 | `pageLink` | `pageID`, `target`, `role`, `catchUpState`, `subjectID`, `timetableID`, `subjectName`, `start`, `end`, `lessonType` (§3.2) | M1 |
 | `timetable` | `archivedAt`, `schoolYear`, `school` (§2) | built |
-| `subject` | `continuesSubjectID` (§2) | built |
+| `subject` | `continuesSubjectID`, `creditsHundredths`, `creditsEarned` (§2) | built |
 | `task` | `sourceNote` (§2) | built |
 | `task` | `sourceDocument` (§2); specified, not yet in `tabula-core` | with documents |
 | `dictionaryWord` | `word`, `language` (§3.5a) | M1 |

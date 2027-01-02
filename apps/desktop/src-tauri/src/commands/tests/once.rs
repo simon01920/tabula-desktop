@@ -123,6 +123,19 @@ fn a_creation_sent_several_times_at_once_is_done_once() {
 }
 
 #[test]
+fn a_repeat_whose_answer_was_dropped_says_that_it_may_be_done() {
+    let (page, kept) = Page::new();
+    page.create("a");
+    kept.app.state::<AppState>().once().forget("a");
+    let form = json!({ "title": "Page", "icon": null, "paper": null, "subjectId": null, "parentPageId": null, "spellLanguage": "en" });
+    let error = page
+        .send(OWN, "a", "create_page", json!({ "form": form }))
+        .expect_err("refused");
+    assert_eq!(error["code"], "mayBeDone", "{error}");
+    assert_eq!(page.count(), 1);
+}
+
+#[test]
 fn undo_and_redo_sent_twice_take_one_step() {
     let (page, _kept) = Page::new();
     for id in ["a", "b", "c"] {

@@ -62,6 +62,8 @@ macro_rules! open_vocabulary {
     )*};
 }
 
+#[doc(hidden)]
+#[macro_export]
 macro_rules! closed_vocabulary {
     ($($(#[$meta:meta])* $name:ident { $($(#[$variant_meta:meta])* $variant:ident = $text:literal),* $(,)? })*) => {$(
         $(#[$meta])*

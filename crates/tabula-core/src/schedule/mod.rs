@@ -16,6 +16,7 @@ use std::ops::Range;
 pub use conflicts::TemplateConflict;
 pub(crate) use details::is_space;
 pub use resolver::Resolver;
+pub(crate) use rotation::cycle_week;
 
 use crate::model::{
     BellSchedule, CalendarBreak, Color, DayKey, Id, Lesson, LessonType, LocalDate, LocalTime,

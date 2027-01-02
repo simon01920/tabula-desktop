@@ -23,6 +23,8 @@ Status: P1 proposal, nothing implemented. Related: [PRIVACY.md](PRIVACY.md), [SY
 - All networking and auth run in Rust ([../ARCHITECTURE.md](../ARCHITECTURE.md)): the app's own page never talks to Supabase or any network host (embedded websites do, in frames of their own: section 4.2), and tokens never enter it, so injected script cannot read the session.
 - Keychain unavailable or denied: stay signed out with a clear message; never fall back to plain storage.
 
+**School sessions** come in a later step of [SCHOOL_SYNC.md](SCHOOL_SYNC.md) §4; its security table is written before the first request exists. Until then the app holds no secret of a school.
+
 ## 3. Tauri capabilities per window (PROPOSED)
 
 All app commands are callable from every window unless listed in `AppManifest::commands`, so list them there and write one capability file per window label. No `remote` entries. Only Rust or `main` creates windows.
@@ -151,7 +153,7 @@ Common rules: parse in Rust; cap size, counts and nesting; validate everything b
 | Source | Specific checks |
 |---|---|
 | Backup (`.tabulabackup`) | magic line, format and schema version (newer: refuse), declared byte count and SHA-256 (detects damage, **not** authenticity), 64 MB cap as on mobile, ID and reference validation; "replace" needs explicit confirmation |
-| `.ics` | line and event caps, bounded recurrence expansion (proposed −1 to +2 years), no URL or attachment fetching, safe time zone handling |
+| `.ics` (built 2027-01-02, `tabula-core/src/ics`) | 5 MB (one byte more is not read on), 200,000 lines, 8 nested components; 1,000,000 computed dates and 20,000 lessons on their dates, which ends every endless rule; only one year before today to two years after; 200 subjects, 2,000 lessons, 200 breaks and 1,000 exams in one timetable; names of 100 characters without control and direction characters. Over a bound or cut off: an error, never half a timetable. Addresses, attachments, attendees and descriptions are not read, nothing is fetched. A zone is looked up by name in the app's own data, never as a path. Tests: the damaged files of the phones, random files, each bound, 4 MB in every property |
 | Markdown | raw HTML disabled, no remote image load, link rules, relative file references cannot leave the chosen folder |
 | DOCX (only if approved for scope) | zip bomb and entry-path limits, no external entities or relationships fetched, macros and embedded objects ignored |
 | Share codes and share links | size cap before and after decompression, strict schema, fresh IDs on import, user confirmation; never auto-import from a link |

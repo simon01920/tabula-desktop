@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1037 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1077 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 627 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check and page links show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| cs | proposed, awaiting the owner's review; 667 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check, page links, backlinks, the palette, credits and the calendar import show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1072 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -37,6 +37,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | error.storageUnavailable | `store.problem.other.title` |
 | error.storageDamaged | `store.problem.unrecoverable.title` |
 | error.invalidArgument | `share.error.failed` |
+| edit.problem.creditsInvalid | `editor.subject.issue.badCredits` |
 
 `today.timeRange` holds only two times and a dash (English: "to"), so it needs no translation and is in none of the lists.
 
@@ -56,6 +57,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. | Údaje zapísala novšia verzia aplikácie. |
 | `error.storageOlderFile` | The data file is older than the last one saved. | Dátový súbor je starší než posledný uložený. |
 | `error.searchUnavailable` | Search is not available. | Vyhľadávanie nie je dostupné. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. | Odpoveď sa stratila. Ak si niečo pridával alebo menil, možno je to už hotové: skontroluj to skôr, než to skúsiš znova. |
 | `error.notFound` | This item no longer exists. | Táto položka už neexistuje. |
 | `nav.workspace` | Workspace | Pracovný priestor |
 | `nav.sidebar` | Show or hide the sidebar | Zobraziť alebo skryť bočný panel |
@@ -676,6 +678,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page | Na tejto stránke |
 | `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
 | `editor.info.linked` | Linked from | Odkazujú sem |
+| `editor.info.linked.none` | No page links here yet. | Zatiaľ sem neodkazuje žiadna stránka. |
 | `editor.focus` | Focus mode | Režim sústredenia |
 | `editor.table.menu` | Table menu | Ponuka tabuľky |
 | `editor.table.row` | Row %lld | Riadok %lld |
@@ -782,7 +785,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. | one: Ešte ju obsahuje %lld skoršia záloha. / few: Ešte ju obsahujú %lld skoršie zálohy. / many: Ešte ju obsahuje %lld skorších záloh. / other: Ešte ju obsahuje %lld skorších záloh. |
 | `pages.purge.refused` | This page was kept. It could not be deleted. | Stránka zostala. Nedala sa odstrániť. |
 | `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. | Stránka už nie je v Nedávno odstránených, preto zostala. |
-| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. | Každá stránka sa po 30 dňoch odstráni natrvalo, ak v nej niektorý súbor nemá neuložené zmeny. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. | Stránky sa po 30 dňoch odstránia natrvalo, okrem tých, ktoré majú súbor s neuloženými zmenami. |
 | `pages.trash.none` | Nothing was deleted lately. | V poslednom čase sa nič neodstránilo. |
 | `pages.trash.deleted` | Deleted %@ | Odstránené %@ |
 | `pages.trash.subpages` | one: %lld subpage / other: %lld subpages | one: %lld podstránka / few: %lld podstránky / many: %lld podstránok / other: %lld podstránok |
@@ -1048,6 +1051,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) | skladanie (všetko je rozbalené) |
 | `formats.lost.live` | live websites and videos (their address is printed) | živé webové stránky a videá (je tu ich adresa) |
 | `formats.lost.small` | full-size formulas (the longest are very small) | veľkosť vzorcov (najdlhšie sú veľmi malé) |
+| `calendar.import` | Import a calendar file… | Importovať súbor kalendára… |
+| `calendar.title` | Import a calendar file | Import súboru kalendára |
+| `calendar.defaultName` | Imported timetable | Importovaný rozvrh |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. | Z týchto hodín vznikne nový rozvrh a ten bude aktívny. „%@“ zostane: znova ho nastavíš ako aktívny v ponuke rozvrhu, v časti „Rozvrhy…“. |
+| `calendar.new.first` | These lessons become your timetable. | Z týchto hodín vznikne tvoj rozvrh. |
+| `timetables.open` | Timetables… | Rozvrhy… |
+| `timetables.title` | Timetables | Rozvrhy |
+| `timetables.activate` | Make active | Nastaviť ako aktívny |
+| `timetables.active` | Active | Aktívny |
+| `timetables.fromSchool` | From your school | Zo školy |
+| `edit.done.timetable.activate` | Active timetable changed | Aktívny rozvrh je zmenený |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. | Sú tu skúšky, ale žiadne hodiny, preto sa skúšky pridajú do rozvrhu „%@“. Nič iné sa v ňom nezmení. |
+| `calendar.add` | Add as a new timetable | Pridať ako nový rozvrh |
+| `calendar.addExams` | Add the exams | Pridať skúšky |
+| `calendar.leftOut` | %lld left out / %lld left out | %lld vynechaná / %lld vynechané / %lld vynechanej / %lld vynechaných |
+| `calendar.once` | One-time events | Jednorazové udalosti |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. | Neopakujú sa každý týždeň alebo ich názov znie ako skúška. Čo nechceš, to odškrtni. |
+| `calendar.as` | Import as | Importovať ako |
+| `calendar.as.exam` | Exam | Skúška |
+| `calendar.as.lesson` | Single lesson | Jednorazová hodina |
+| `calendar.allDay` | all day | celý deň |
+| `calendar.showAll` | Show all %lld | Zobraziť všetky (%lld) |
+| `calendar.know` | Good to know | Dobré vedieť |
+| `calendar.lessons` | Lessons | Hodiny |
+| `calendar.nothing` | Nothing is ticked. | Nič nie je zaškrtnuté. |
+| `calendar.allThere` | All these exams are already in the timetable. | Všetky tieto skúšky už v rozvrhu sú. |
+| `calendar.failed` | It was not imported. Nothing has changed. | Import sa nepodaril. Nič sa nezmenilo. |
+| `calendar.done` | Imported: %@ | Importované: %@ |
+| `edit.done.calendar.import` | Calendar imported | Kalendár bol importovaný |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. | Tento kalendár je na jeden rozvrh priveľký. Exportuj kratšie obdobie alebo menej predmetov a skús to znova. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. | Toto nie je súbor kalendára. Pohľadaj v školskom systéme export iCal alebo ICS; uložená webová stránka nefunguje. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. | Súbor kalendára je neúplný alebo poškodený. Stiahni ho znova. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. | V tomto kalendári sa nenašli žiadne hodiny ani skúšky. Celodenné udalosti a minulé roky sa vynechávajú. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. | Súbor sa nepodarilo otvoriť. Skontroluj, či tam ešte je a či ho nedrží iný program. |
+| `calendar.refused.busy` | Another file window is open. Close it first. | Je otvorené iné okno na výber súboru. Najprv ho zatvor. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. | Teraz sa súbor nedá vybrať. Skús to o chvíľu znova. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. | Kalendár používa neznáme časové pásmo, preto časy neboli prepočítané. Skontroluj ich. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. | Časy boli prepočítané z časového pásma %@ na tvoje. Skontroluj ich. |
 | `editor.kind.pageLink` | Link to a page | Odkaz na stránku |
 | `editor.hint.pageLink` | Or type [[ and its name | Alebo napíš [[ a jej názov |
 | `editor.pagelink.field` | Find a page | Nájsť stránku |
@@ -1488,6 +1529,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -2109,6 +2151,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -2497,6 +2540,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -2525,6 +2606,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -3146,6 +3228,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -3534,6 +3617,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -3562,6 +3683,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -4183,6 +4305,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -4571,6 +4694,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -4599,6 +4760,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -5220,6 +5382,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -5608,6 +5771,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -5636,6 +5837,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -6257,6 +6459,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -6645,6 +6848,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -6673,6 +6914,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -7294,6 +7536,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -7682,6 +7925,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -7710,6 +7991,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -8331,6 +8613,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -8719,6 +9002,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -8747,6 +9068,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -9368,6 +9690,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -9756,6 +10079,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -9784,6 +10145,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -10405,6 +10767,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -10793,6 +11156,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -10821,6 +11222,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -11442,6 +11844,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -11830,6 +12233,44 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |
@@ -12085,6 +12526,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -12473,6 +12915,45 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `calendar.import` | Import a calendar file… |
+| `calendar.title` | Import a calendar file |
+| `calendar.defaultName` | Imported timetable |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
+| `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
+| `calendar.add` | Add as a new timetable |
+| `calendar.addExams` | Add the exams |
+| `calendar.leftOut` | %lld left out / %lld left out |
+| `calendar.once` | One-time events |
+| `calendar.once.hint` | They do not repeat every week, or their name sounds like an exam. Untick what you do not want. |
+| `calendar.as` | Import as |
+| `calendar.as.exam` | Exam |
+| `calendar.as.lesson` | Single lesson |
+| `calendar.allDay` | all day |
+| `calendar.showAll` | Show all %lld |
+| `calendar.know` | Good to know |
+| `calendar.lessons` | Lessons |
+| `calendar.nothing` | Nothing is ticked. |
+| `calendar.allThere` | All these exams are already in the timetable. |
+| `calendar.failed` | It was not imported. Nothing has changed. |
+| `calendar.done` | Imported: %@ |
+| `edit.done.calendar.import` | Calendar imported |
+| `calendar.refused.tooLarge` | This calendar is too large for one timetable. Export a shorter period or fewer courses and try again. |
+| `calendar.refused.notACalendar` | This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work. |
+| `calendar.refused.damaged` | The calendar file is incomplete or damaged. Download it again. |
+| `calendar.refused.noLessons` | No lessons or exams were found in this calendar. All-day events and past years are left out. |
+| `calendar.refused.unreadable` | The file could not be opened. Check that it is still there and that no other program holds it. |
+| `calendar.refused.busy` | Another file window is open. Close it first. |
+| `calendar.refused.notAvailable` | A file cannot be chosen now. Try again in a moment. |
+| `import.calendar.notice.unknownTimeZone` | The calendar uses an unknown time zone, so its times were not converted. Check them. |
+| `import.calendar.notice.convertedTimeZone` | Times were converted from the time zone %@ to yours. Check them. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `editor.kind.pageLink` | Link to a page |
 | `editor.hint.pageLink` | Or type [[ and its name |
 | `editor.pagelink.field` | Find a page |

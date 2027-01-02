@@ -25,6 +25,8 @@ export function formatDuration(locale: string, ms: number) {
 }
 export const formatHundredths = (locale: string, value: number, least = 0) =>
   new Intl.NumberFormat(locale, { minimumFractionDigits: least, maximumFractionDigits: 2 }).format(value / 100);
+/** "," or ".", as the region writes a decimal number. */
+export const decimalSign = (locale: string) => new Intl.NumberFormat(locale).formatToParts(1.5).find((part) => part.type === "decimal")?.value ?? ".";
 /** "9 days"; today and tomorrow by their names. */
 export const formatDays = (locale: string, days: number) =>
   days < 2 ? inDays(locale, days) : new Intl.NumberFormat(locale, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);

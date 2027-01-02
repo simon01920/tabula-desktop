@@ -191,6 +191,8 @@ fn subject(name: &str) -> SubjectInput {
         default_building: None,
         default_teacher: None,
         notes: None,
+        credits: String::new(),
+        credits_earned: false,
     }
 }
 
@@ -620,7 +622,7 @@ fn what_is_stored_already_does_not_block_a_form() {
         stored.kind = TaskKind::Unknown("newer".to_owned());
         edit.put(&stored)
     };
-    run.change(Step::Edit("test", &put)).expect("stored");
+    run.change(Step::Edit(Some("test"), &put)).expect("stored");
     let opened = task_form(&run, &made.id).expect("form");
     let mut form = opened.clone();
     form.title = "Poem".to_owned();
@@ -682,6 +684,30 @@ fn an_exam_is_finished_with_its_result_and_opened_again() {
     run.saved(|state| complete_exam_command(state, &made, None));
     run.saved(|state| reopen_exam_command(state, &made));
     assert!(!is_done());
+}
+
+#[test]
+fn a_subject_keeps_its_credits() {
+    let run = Run::new();
+    let id = library_view(&run.data().expect("data")).subjects[0]
+        .subject
+        .id
+        .clone();
+    let opened = subject_form(&run, &id).expect("form");
+    assert_eq!((&*opened.credits, opened.credits_earned), ("", false));
+    let with = |credits: &str| SubjectInput {
+        credits: credits.to_owned(),
+        credits_earned: true,
+        ..opened.clone()
+    };
+    for wrong in ["60,5", "six"] {
+        let problems = run.problems(|state| update_subject(state, &id, &opened, &with(wrong)));
+        assert_eq!(problems, at("credits", FieldProblem::CreditsInvalid));
+    }
+    run.saved(|state| update_subject(state, &id, &opened, &with("7,5")));
+    assert_eq!(subject_form(&run, &id).expect("form"), with("7.5"));
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!(subject_form(&run, &id).expect("form"), opened);
 }
 
 #[test]
@@ -1667,7 +1693,8 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
             stored.kind = kind.clone();
             edit.put(&stored)
         };
-        run.change(Step::Edit("test", &change)).expect("stored");
+        run.change(Step::Edit(Some("test"), &change))
+            .expect("stored");
     };
     let long = "x".repeat(600);
     let newer = || TaskKind::Unknown("newer".to_owned());
@@ -1706,7 +1733,8 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
                 }];
                 save_task(edit, id, Some(&opened), &form)
             };
-            run.change(Step::Edit("test", &change)).expect("stored");
+            run.change(Step::Edit(Some("test"), &change))
+                .expect("stored");
         };
         parts(&long);
         let opened = task_form(&run, &made.id).expect("form");
@@ -1800,7 +1828,8 @@ fn an_undo_passes_its_warnings_on() {
     let made = run.saved(|state| create_day_change(state, &timetable, "2026-10-20", &change));
     let lesson: Id<tabula_core::Lesson> = id("22").parse().expect("id");
     let only_lesson = |edit: &mut Editing| edit.delete(lesson);
-    run.change(Step::Edit("test", &only_lesson)).expect("saved");
+    run.change(Step::Edit(Some("test"), &only_lesson))
+        .expect("saved");
     run.saved(|state| delete_day_change_command(state, &made.id));
     let undone = take_back(&run, Step::Undo).expect("answer");
     assert_eq!(undone.outcome, UndoOutcome::Done);
@@ -1832,7 +1861,8 @@ fn a_new_subject_keeps_the_order_on_the_screen() {
         }
         Ok(())
     };
-    run.change(Step::Edit("test", &unordered)).expect("saved");
+    run.change(Step::Edit(Some("test"), &unordered))
+        .expect("saved");
     let shown = || -> Vec<String> {
         let library = library_view(&run.data().expect("data"));
         let own = library.subjects.into_iter();
@@ -1857,7 +1887,7 @@ fn an_edit_that_ends_with_an_error_leaves_no_trace() {
         save_task(edit, Id::new(Uuid::from_bytes([1; 16])), None, &form)?;
         Err(EditError::LastTimetable)
     };
-    let error = run.change(Step::Edit("test", &half)).unwrap_err();
+    let error = run.change(Step::Edit(Some("test"), &half)).unwrap_err();
     assert!(matches!(
         error,
         ChangeError::Refused(EditError::LastTimetable)
@@ -2120,6 +2150,8 @@ fn step(run: &Run, mirror: &mut Mirror, dice: &mut Dice) -> &'static str {
                 default_building: None,
                 default_teacher: None,
                 notes: None,
+                credits: String::new(),
+                credits_earned: false,
             };
             let id = Id::new(answer.1);
             let same = mirror.edit(|edit| save_subject(edit, id, active, &shown, None, &form));

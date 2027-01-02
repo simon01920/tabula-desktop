@@ -491,7 +491,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |
 | Slash menu, height | at most 400 and never past the window; opens upwards when there is more room | P |
 | **Block menu** | 262 wide, submenu 196 wide beside it, 8 apart; opened from the handle, the "⋯" button at the block's end, or the context-menu key. Turn into, Colour, Make homework, Make flashcard, insert above and below, Copy link, Duplicate, Move to another page, Delete | V |
-| Block or table menu at a misspelt word | opens at the word instead of the block's end, and beside it where it would cover it; on top the suggestions in weight 600 without an icon, then Add to dictionary and Ignore for now, a hairline, and the usual rows. While they are looked for: one unavailable row "Looking for suggestions…" | P |
+| Block or table menu at a misspelt word | opens at the word instead of the block's end, beside it wherever there is room, and grows upwards when the suggestions come (a click within 300 ms of rows moving is ignored); on top the suggestions in weight 600 without an icon, then Add to dictionary and Ignore for now, a hairline, and the usual rows. While they are looked for: one unavailable row "Looking for suggestions…" | P |
 | **Table menu** | 236 wide, from the row or column grip (18 × 26, radius 7, `btn`, dots in white); the row is marked with `ink-soft` and a 2 px `ink` outline. Header row, colour, insert, duplicate, clear, delete | V |
 | Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
 | Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
@@ -763,6 +763,7 @@ APPROVED: build as drawn. **This section says how things look, not that their da
 | Grades, line above | "All grades count the same. 1 is the best, 5 the worst." in `pencil`, 13 px; it must state the real rule and scale | V, second half P |
 | Grades row | common row with one line; the single grades as 24 px tiles (radius 7, `sel`, 13 px) in 130; scale 120 × 4 with a 12 px `btn` dot and 2 px `card` ring; average 62 wide, two decimals | V |
 | Many grades | the newest that fit, then "+3" | P |
+| Credits | only when a subject of the timetable has some: under the name in the row "6 credits, Earned"; in the side panel, as the average, "Credit-weighted average" and "Credits earned" with "9 of 25". Built 2027-01-02 without a drawing; the owner has not seen it yet | P |
 | Below 1180 | the scale is left out | V |
 
 | One exam (page) | Specification | Mark |

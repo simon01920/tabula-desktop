@@ -57,8 +57,8 @@
       options: hits.slice(0, MOST[kind]).map((hit): Option => ({ key: hit.kind + hit.id, icon: kinds[hit.kind], title: hit.title.length ? hit.title : plain(t("editor.untitled")), line: hit.excerpt, place: where.of(hit), subject: where.emblem(hit), isExact: isExact(hit, asked), run: () => goto(hitHref(hit)) })),
     }));
     const all: Option = { key: "all", icon: "search", title: plain(t("pages.search.all", asked)), isCommand: true, run: () => goto(resolve(`/search?q=${encodeURIComponent(asked)}`)) };
-    // Subjects and commands first, then notes and the rest.
-    return [...kindsOf.filter((group) => group.kind === "subject"), { label: "pages.group.commands", options: [all, ...commands] }, ...kindsOf.filter((group) => group.kind !== "subject")];
+    // Subjects first, then notes and the rest, commands last (UX_PRINCIPLES §5).
+    return [...kindsOf, { label: "pages.group.commands", options: [all, ...commands] }];
   });
   const options = $derived(groups.flatMap((group) => group.options));
   /** An exact title, else the first thing found, else the first command. */

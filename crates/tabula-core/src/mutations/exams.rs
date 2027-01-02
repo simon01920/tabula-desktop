@@ -260,7 +260,7 @@ impl GradeForm {
     }
 }
 
-fn hundredths_text(hundredths: i64) -> String {
+pub(super) fn hundredths_text(hundredths: i64) -> String {
     let (whole, rest) = (hundredths / 100, hundredths % 100);
     match (rest, rest % 10) {
         (0, _) => whole.to_string(),

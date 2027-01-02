@@ -40,6 +40,11 @@ impl Calendar {
         }
     }
 
+    /// Seconds from UTC at an instant.
+    pub(crate) fn offset(&self, instant: i64) -> i32 {
+        (self.offset)(instant.div_euclid(1000))
+    }
+
     /// The instant of a wall-clock time. A time that a clock change skips moves forward by the length of the gap; of a
     /// time that occurs twice the first is meant.
     pub fn instant(&self, date: LocalDate, time: LocalTime) -> i64 {

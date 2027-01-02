@@ -2,4 +2,8 @@
 import type { ColorNameInput } from "./ColorNameInput";
 import type { SymbolInput } from "./SymbolInput";
 
-export type SubjectInput = { name: string, shortName: string | null, color: string, colorName: ColorNameInput | null, symbol: SymbolInput | null, defaultRoom: string | null, defaultBuilding: string | null, defaultTeacher: string | null, notes: string | null, };
+export type SubjectInput = { name: string, shortName: string | null, color: string, colorName: ColorNameInput | null, symbol: SymbolInput | null, defaultRoom: string | null, defaultBuilding: string | null, defaultTeacher: string | null, notes: string | null, 
+/**
+ * As typed; empty = none.
+ */
+credits: string, creditsEarned: boolean, };
