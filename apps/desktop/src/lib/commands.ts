@@ -358,7 +358,9 @@ export const spellCancel = (language: string) =>
 export const spellRemove = (language: string) =>
   invoke<PackError | null>("spell_remove", { language });
 
-// Export of a note (lib/formats): Rust asks where, writes the text there and the named files into a new folder beside
-// it, whose name replaces `folder` in the text.
-export const exportMarkdown = (pageId: string, fileName: string, text: string, folder: string, ids: Array<string>, names: Array<string>) =>
-  invoke<FileAnswer>("export_markdown", { pageId, fileName, text, folder, ids, names });
+// Export of a note (lib/formats): Rust asks where, writes the text (or, if `isBinary`, the bytes of the base64) there and
+// the named files into a new folder beside it, whose name replaces `folder` in the text.
+export const exportFile = (pageId: string, fileName: string, extension: string, data: string, isBinary: boolean, folder: string, ids: Array<string>, names: Array<string>) =>
+  invoke<FileAnswer>("export_file", { pageId, fileName, extension, data, isBinary, folder, ids, names });
+/** A picture of a page as a data address, to be put inside an export. */
+export const pagePicture = (pageId: string, id: string) => invoke<string | null>("page_picture", { pageId, id });

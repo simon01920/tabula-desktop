@@ -1396,15 +1396,15 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
   // The page's menu and the palette have the note's commands.
-  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name.startsWith("Export as") || name === "Focus mode")`);
   await press("k", 2, "KeyK");
   await sleep(300);
-  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Focus mode"]);
   await press("Escape");
   await sleep(300);
   await js(`document.querySelector("header [data-menu]").click()`);
   await sleep(300);
-  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("menuitem"), ["Export as…", "Focus mode"]);
   await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
   await sleep(500);
   assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
@@ -2308,6 +2308,127 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems 
 }, true);
 
 withApp(at("in-lesson"), media, true);
+
+// Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
+// kept instead and written here; Rust's side of it is covered by its own tests.
+withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const id = await makeNote(js, "Export me", "");
+  const pictures = [];
+  for (const [fileName, bytes] of [
+    ["dot.png", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="],
+    ["box.svg", Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>').toString("base64")],
+  ]) {
+    const { upload } = await ask("begin_upload", { pageId: id, fileName });
+    await ask("upload_piece", { upload, at: 0, piece: bytes });
+    pictures.push((await ask("finish_upload", { upload })).file.id);
+  }
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
+  const { session } = await ask("open_note", { id });
+  await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(doc)), isEdit: true }] });
+  await ask("close_note", { session });
+  const keep = () =>
+    js(`(() => {
+      window.sent = [];
+      window.long = [];
+      new PerformanceObserver((list) => long.push(...list.getEntries().map((entry) => Math.round(entry.duration)))).observe({ type: "longtask" });
+      const real = window.fetch;
+      window.fetch = (address, init) => {
+        if (!String(address).endsWith("/export_file")) return real(address, init);
+        sent.push(JSON.parse(init.body));
+        return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+      };
+    })()`);
+  const toast = () => js(`document.querySelector('[data-region="toast"]')?.innerText ?? ""`);
+  const until = async (count) => {
+    for (let i = 0; (await js("sent.length")) < count && i < 150; i++) await sleep(100);
+    await sleep(300);
+    assert.equal(await js("sent.length"), count, await toast());
+    return js("sent.at(-1)");
+  };
+  await visit(`/page/${id}`);
+  await keep();
+  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/]];
+  for (const [at, [name, extension, starts]] of kinds.entries()) {
+    await js(`document.querySelector("header [data-menu]").click()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((item) => item.innerText.trim() === "Export as…").click()`);
+    await sleep(200);
+    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-format]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
+    if (!at) await shot("export-menu");
+    await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+    const sent = await until(at + 1);
+    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, extension === "docx", "Export me"]);
+    const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
+    writeFileSync(join(shots, `export.${extension}`), data);
+    assert.match(data.toString("utf8"), starts, extension);
+    assert.match(await toast(), new RegExp(`^Saved(\\.| as) ${name}`));
+  }
+  // The palette has the same list.
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
+  assert.equal((await until(5)).extension, "html");
+  // Phone photos: stored lying, turned by their EXIF note. Word gets them upright, all eight ways.
+  const lying = await js(`(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }), draw = canvas.getContext("2d");
+    ["#f00", "#0f0", "#00f", "#ff0"].forEach((colour, at) => ((draw.fillStyle = colour), draw.fillRect((at % 2) * 32, Math.floor(at / 2) * 16, 32, 16)));
+    return canvas.toDataURL("image/jpeg", 1).split(",")[1];
+  })()`);
+  const turned = (turn) => {
+    const note = Buffer.from([0xff, 0xe1, 0, 34, ...Buffer.from("Exif\0\0MM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0]);
+    const bytes = Buffer.from(lying, "base64");
+    return Buffer.concat([bytes.subarray(0, 2), note, bytes.subarray(2)]).toString("base64");
+  };
+  const photos = await makeNote(js, "Photos", "");
+  const images = [];
+  for (let turn = 1; turn <= 8; turn++) {
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: `turned-${turn}.jpg` });
+    await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
+  const opened = await ask("open_note", { id: photos });
+  await ask("write_note", { session: opened.session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify({ type: "doc", content: images })), isEdit: true }] });
+  await ask("close_note", { session: opened.session });
+  await visit(`/page/${photos}`);
+  await keep();
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Word").click()`);
+  const word = Buffer.from((await until(1)).data, "base64");
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
+  const media = [];
+  for (let at = word.indexOf("PK\x01\x02"); at >= 0; at = word.indexOf("PK\x01\x02", at + 4)) {
+    const [size, name, local] = [word.readUInt32LE(at + 20), word.readUInt16LE(at + 28), word.readUInt32LE(at + 42)];
+    const found = /^word\/media\/image(\d+)/.exec(word.toString("utf8", at + 46, at + 46 + name));
+    const from = local + 30 + word.readUInt16LE(local + 26) + word.readUInt16LE(local + 28);
+    if (found) media[found[1] - 1] = word.subarray(from, from + size).toString("base64");
+  }
+  // Without the EXIF note, as Word reads it: size, then the top corners.
+  const seen = await js(`Promise.all(${JSON.stringify(media)}.map(async (data) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: "image/jpeg" }), { imageOrientation: "none" });
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), draw = canvas.getContext("2d");
+    draw.drawImage(image, 0, 0);
+    const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
+    return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
+  }))`);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  writeFileSync(join(shots, "photos.docx"), word);
+  // A very long note: how long the window stands still.
+  const long = await makeNote(js, "Long", update("long", 10_000));
+  await visit(`/page/${long}`);
+  await sleep(3000);
+  await keep();
+  let count = 0;
+  for (const name of ["Markdown", "Word", "Plain text", "Web page"]) {
+    await press("k", 2, "KeyK");
+    await sleep(500);
+    await js(`(long.length = 0, [...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === ${JSON.stringify(`Export as ${name}`)}).click())`);
+    await until(++count);
+    console.log(`${name} of 10,000 blocks: long tasks ${await js("long.join()")} ms`);
+  }
+  console.log("ok export");
+}, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

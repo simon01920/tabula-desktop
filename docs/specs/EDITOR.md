@@ -531,7 +531,7 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 
 ## 7. Document formats
 
-**Only Markdown import/export is committed scope (required baseline). DOCX and PDF rows are recommendations and stay out of committed scope until the owner approves them.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
+**Committed scope: Markdown import and export, and export as Word (DOCX), plain text and HTML (owner, 2027-01-02; §7.4). PDF export and printing are a step of their own. DOCX import stays a recommendation.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
 
 ### 7.1 Recommendations
 
@@ -539,7 +539,9 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 |---|---|---|---|---|
 | Markdown import/export | **Committed (v1)** | M | `@tiptap/markdown` (MIT, tagged Beta) with custom serialisers; fallback `prosemirror-markdown` (MIT) (O: formats) | table below |
 | PDF export | **IN v1** — owner selects | S via print dialog ("Save as PDF"); M later for one-click native | platform WebView print; alternative Typst (Apache-2.0), L | pagination differs per OS |
-| DOCX export | **LATER** — owner selects (strongest alternative: IN v1 if handing in Word files is common) | M; L with native equations | `docx` (MIT), own mapper | equations become LaTeX text unless converted to Word math |
+| DOCX export | **Committed** (owner, 2027-01-02) | M; L with native equations | own writer (`formats/docx.ts`, `zip.ts`); no package | equations are LaTeX text; Word equations come later |
+| HTML export | **Committed** | S | own writer; KaTeX writes MathML | folding kept; attached files by name |
+| Plain text export | **Committed** | S | own writer | words and structure only |
 | DOCX import | **LATER** — owner selects | S–M | `mammoth` (BSD-2) → HTML → editor parser | structure only; styling dropped |
 | DOCX/Markdown via paid Tiptap Conversion | **NO** | — | proprietary, cloud | — |
 
@@ -588,6 +590,24 @@ Export warns once, listing what this page will lose.
 | Toggle "What is a tide?" | heading + body; folding lost | survives as `<details>` | printed expanded |
 | To-do | ☐/☒ characters, plain list | survives | kept visually |
 | Homework block | static text; task link lost | static text; task link lost | static text |
+
+### 7.4 Word, plain text and HTML out
+
+One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss. A long export says that it runs; a failure says its cause (file open elsewhere, over 200 MB, disk). In Word a turned phone photo is drawn upright, no picture is narrower than its room allows, and the finished document is checked (sizes above zero, every relation there) before it is written. Word and HTML keep only `https:` and `mailto:` addresses and name the others.
+
+| Block | Word | HTML (one file, no script, nothing loaded) | Plain text |
+|---|---|---|---|
+| Headings, paragraphs, marks, links | heading styles, real formatting, colours | elements | lines; a link is its text and the address |
+| Lists, checklists | Word lists from their start; ☐ ☒ | lists with disabled checkboxes | markers, numbers, `[ ]` `[x]` |
+| Toggle | Heading 4 and its body (folding lost) | `details`, open | title and indented body |
+| Table | header row, merged cells, cell colours, widths | `colspan`, `rowspan`, colours | rows with `\|` |
+| Picture | inside the file at its width, with caption; WebP, AVIF and SVG drawn as PNG | inside as a `data:` address | its name |
+| Code; formula | monospaced; LaTeX text (named) | `pre`; MathML | as it is; LaTeX |
+| Callout, quote | indented with a bar | `aside`, `blockquote` | indented, `>` |
+| Cue and notes | table of two columns | two columns | one below the other |
+| Website, video | a link | a link and the address | title and address |
+| Attached files, recordings | name (named) | name (named) | name (named) |
+| Homework, exam, chips, other blocks | readable text (named) | readable text (named) | readable text (named) |
 
 ## 8. Hazards and rules
 

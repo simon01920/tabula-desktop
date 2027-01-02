@@ -40,7 +40,7 @@
   });
   $effect(() => {
     if (!toast && !news) held = false; // it went from under the pointer
-    if (!toast || held) return;
+    if (!toast || held || toast.stays) return; // `stays`: something runs, and replaces it
     const timer = setTimeout(() => planner.settle(), toast.undo || toast.redo || toast.isProblem || toast.isLong ? 8000 : 4000);
     return () => clearTimeout(timer);
   });
