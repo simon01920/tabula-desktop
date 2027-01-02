@@ -28,7 +28,7 @@
 .note-text .misspelt { text-decoration: underline wavy var(--red) 1px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .note-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: text; }
 .note-text code { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 0.88em; background: var(--nested); border-radius: 5px; padding: 2px 5px; }
-.note-text .ProseMirror-selectednode:not(img, .media) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.note-text .ProseMirror-selectednode:not(img, .media, :has(> .note-chip)) { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 .note-text :is(ul, ol):not([data-type]) { padding-left: 32px; }
 .note-text > :is(ul, ol):not([data-type]) { padding-left: 34px; }
@@ -120,6 +120,13 @@
 .note-text .page-break::before, .note-text .page-break::after { content: ""; flex: 1; border-top: 1px dashed var(--line2); }
 .note-chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 8px; background: var(--nested); font-size: 0.9em; }
 .note-chip svg { width: 14px; height: 14px; }
+/* The words give the line its baseline, not the emblem before them. */
+.note-chip > * { align-self: center; }
+.note-chip > span:last-child, .note-chip > s { align-self: baseline; }
+a.note-chip { color: var(--text); text-decoration: none; cursor: pointer; }
+a.note-chip:hover { background: var(--sel); }
+.note-chip.gone { color: var(--pencil); }
+.ProseMirror-selectednode > .note-chip { outline: 2px solid var(--btn); }
 
 .tiptap-mathematics-render { cursor: pointer; border-radius: 6px; }
 .tiptap-mathematics-render:hover { background: var(--hover); }

@@ -45,7 +45,7 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | AI audio | `audioBlock` | **CUSTOM** node view | attachment id | — | `/audio` (**Ultra**) | see below |
 | AI infographic | `image` | `image` | attachment id, alt text, width | — | `/infographic` (**Ultra**) | "made by AI" caption comes from the attachment record |
 | Cue and notes | `cueBlock`, `cuePrompt`, `cueNotes` | **CUSTOM** | — | — | `/cue` | one row: a question beside the notes that answer it; rows that follow each other are drawn as one two-column sheet, stacked in a narrow window. Hide and reveal is view state, never stored (N10) |
-| Page link | `pageChip` (inline atom) | **CUSTOM**, on `suggestion` | `pageId`, optionally the block to scroll to, or a page and place inside a document | `[[` then page name | `/link` | title read live from the page row; made by "Copy link" of a block too. Not the record `pageLink`, which joins a page to a lesson or exam |
+| Page link | `pageChip` (inline atom) | **CUSTOM**, on `suggestion` | `pageId`, optionally the block to scroll to, or a page and place inside a document | `[[` then page name | `/link`, Insert panel | **built** for whole pages: title and subject emblem read live; a click or Enter on the selected chip opens the page; a page in "Recently deleted" reads "Deleted page", an unknown one "Page not found". The `[[` menu offers at most 8 rows (never the note itself), the last one "New page: …" (under the note's subject, one undo step with the link: undo says that the page moved to "Recently deleted", and leaves a page that was changed since; redo restores it); with no match, Enter stays the line's until the arrows choose that row. Escape leaves the typed text. From a command, selected words give way to the title. Links to a block, "Copy link" and `targetPart`/`targetArea` are not built. Not the record `pageLink`, which joins a page to a lesson or exam |
 | Lesson recording | `recordingBlock` | **CUSTOM** node view | `transcriptId` (attachment id) | — | `/record` (**Ultra**) | recording, transcribing, waiting, "Make notes", "Transcript" ([VOICE.md](VOICE.md)) |
 | Document | `documentBlock` | **CUSTOM** node view | `pageId` of a page of kind `document`, optionally a page and place in it | — | `/document` | card that opens the document, there if named; its title, kind and file are the page's ([DATA_MODEL.md](DATA_MODEL.md) §3.1) |
 | Handwriting | `inkBlock` | **CUSTOM** node view | `inkId` | — | `/ink` | a drawing area in the note; the strokes are in the part `ink:<inkId>` of the same page, paper and size too (DATA_MODEL §3.6a) |
@@ -615,7 +615,7 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 | Quiz | questions, options and answers as lists | plain lists; **no quiz recreated** | rows, attempts |
 | Mind map | nested list | list | the drawing |
 | Cue and notes | the question in bold, the notes below | paragraphs | the two columns |
-| Page link | link to the exported page, else its title | text or link | id |
+| Page link | its title (named as lost: where it led) | text | id |
 | Lesson recording | link to the exported transcript as text | link or file | states |
 | Document | link to the original file | file | marks and handwriting |
 | Handwriting | PNG image | image | strokes |

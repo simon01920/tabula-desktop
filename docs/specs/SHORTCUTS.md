@@ -65,6 +65,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Inline code | Ctrl+E | Cmd+E | Tiptap default |
 | Highlight | Ctrl+Shift+H | Cmd+Shift+H | Tiptap default |
 | Link | Ctrl+Shift+K | Cmd+Shift+K | Ctrl/Cmd+K is the palette |
+| Link to a page | `[[` then its name; in the menu ↑↓, Enter, Esc | same | a selected link: Enter opens it, Delete removes it |
 | Heading 1, 2, 3 | Ctrl+Shift+1, 2, 3 | Option+Cmd+1, 2, 3 | replaces Tiptap's Ctrl+Alt on Windows (rule 1); avoids the screenshot keys on macOS (rule 4) |
 | Normal text (turn the block into a plain paragraph) | Ctrl+Shift+N | Option+Cmd+0 | Windows: as "Normal" in Word |
 | Numbered list, bullet list, to-do list | Ctrl+Shift+7, 8, 9 | Cmd+Shift+7, 8, 9 | Tiptap default |

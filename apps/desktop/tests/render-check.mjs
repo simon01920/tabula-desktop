@@ -10,6 +10,7 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node:zlib";
+import * as Y from "yjs";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
@@ -3096,6 +3097,130 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   const sheets = await pdf("10000");
   console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
   console.log("ok print");
+}, true);
+
+// A link from one note to another: made by `[[`, shown by the page's title of now, opened, and honest once the page is gone.
+withApp(at("in-lesson"), async ({ js, size, click, send, sleep, press, visit }) => {
+  const pictures = join(root, ".work/page-link-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const until = async (what, why) => {
+    for (let i = 0; !(await js(what)) && i < 100; i++) await sleep(100);
+    assert(await js(what), why);
+  };
+  const type = async (text) => {
+    await send("Input.insertText", { text });
+    await sleep(300);
+  };
+  const snap = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await sleep(400);
+      writeFileSync(join(pictures, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+    await send("Emulation.setEmulatedMedia", { features: [] });
+  };
+  const text = `document.querySelector(".note-text")?.textContent`;
+  const chips = `[...document.querySelectorAll(".note-text .note-chip")].map((chip) => chip.querySelector(":scope > span:not(.tile), :scope > s").textContent.trim())`;
+  const rows = `[...document.querySelectorAll(":popover-open [role=option]")].map((row) => row.querySelector(".title").textContent)`;
+  /** The page links of the stored document. */
+  const stored = async (id) => {
+    await until(`document.querySelector("[data-saved]").dataset.saved === "saved"`, "saved");
+    const { session, updates } = await ask("open_note", { id });
+    const doc = new Y.Doc();
+    for (const one of updates) Y.applyUpdate(doc, Buffer.from(one, "base64"));
+    await ask("close_note", { session });
+    return [...doc.getXmlFragment("default").toString().matchAll(/<pagechip[^>]*pageid="([^"]+)"/gi)].map((found) => found[1]);
+  };
+  const path = () => js("location.pathname");
+  await size(1440, 900);
+  const biology = (await ask("library")).subjects.find((item) => /^Biol/.test(item.subject.name)).subject;
+  const target = await makeNote(js, "Cell wall", update("typing", "Cellulose."), { subjectId: biology.id });
+  const note = await makeNote(js, "Lesson notes", update("typing", "Start."), { subjectId: biology.id });
+  await visit(`/page/${note}`);
+  await until(`!!document.querySelector(".note-text")`, "the editor");
+  await js(`document.querySelector(".note-text").editor.commands.focus("end")`);
+  await type(" see [[Cel");
+  await until(`${rows}.join() === "Cell wall,New page: Cel"`, "the menu: the page, then a new one");
+  await snap("menu");
+  await press("Enter");
+  await until(`${chips}.join() === "Cell wall"`, "a chip with the title");
+  assert.deepEqual(await stored(note), [target.toLowerCase()], "the document holds the page's ID, in one spelling");
+  await type("[[Cel");
+  await press("Escape");
+  assert.equal(await js(`!!document.querySelector(":popover-open [role=option]")`), false, "Escape closes");
+  assert((await js(text)).endsWith("[[Cel"), "and the text stays");
+  // A new page: nothing matches, so Enter alone would be the line's; the arrow chooses it.
+  await type(" [[Zebra");
+  await until(`${rows}.join() === "New page: Zebra"`, "nothing but a new page");
+  await press("ArrowDown");
+  await press("Enter");
+  await until(`${chips}.join() === "Cell wall,Zebra"`, "the new page is linked");
+  const [, made] = await stored(note);
+  assert.equal((await ask("page", { id: made })).page.subjectId, biology.id, "under the note's subject");
+  await press("z", 2, "KeyZ");
+  await until(`${chips}.join() === "Cell wall"`, "one undo takes the link");
+  await sleep(700);
+  assert.equal((await ask("page", { id: made })).isDeleted, true, "and its page");
+  // The Insert panel opens the same pages, with a field of their own.
+  await js(`[...document.querySelectorAll("aside [role=tabpanel] button")].find((b) => b.textContent.trim() === "Link to a page").click()`);
+  await until(`document.activeElement?.matches(":popover-open input[role=combobox]")`, "its field has the focus");
+  await type("wall");
+  assert.equal(await js(`document.querySelectorAll(":popover-open [role=listbox]").length`), 1, "one menu, not that of the typed brackets too");
+  await snap("panel");
+  await press("Escape");
+  // Renamed elsewhere: the chip says the title of now.
+  await ask("rename_page", { id: target, title: "Bunkov\u00e1 stena" });
+  await js(`dispatchEvent(new Event("focus"))`);
+  await until(`${chips}.join() === "Bunkov\u00e1 stena"`, "the new title");
+  await snap("chip");
+  await js(`document.querySelector(".note-text a.note-chip").click()`);
+  await until(`location.pathname === "/page/${target}"`, "a click opens the page");
+  await sleep(500);
+  await js(`history.back()`);
+  await until(`location.pathname === "/page/${note}" && ${chips}.length === 1`, "back returns to the note");
+  await sleep(500);
+  await js(`(() => { const { editor } = document.querySelector(".note-text"); let at; editor.state.doc.descendants((node, pos) => { if (node.type.name === "pageChip") at = pos; }); editor.commands.focus(); editor.commands.setNodeSelection(at); })()`);
+  await sleep(200);
+  await press("Enter");
+  await until(`location.pathname === "/page/${target}"`, "Enter on the selected chip opens it");
+  // Read only, as a note of a newer version is: the link has its title, and a refresh leaves the selection alone.
+  await click('nav a[href$="/tasks"]');
+  const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "Select these words. ", marks: {} }, { type: "pageChip", attrs: { pageId: target.toLowerCase() }, content: [] }] }] } };
+  await answerWith(js, "open_note", { answer: opened });
+  await click(`nav a[href$="${note}"]`);
+  await until(`document.querySelector(".note-text a.note-chip")?.textContent === "Bunkov\u00e1 stena"`, "the read-only chip has the title");
+  await js(`(() => { window.line = document.querySelector(".note-text p"); getSelection().selectAllChildren(line.firstChild.parentNode); })()`);
+  await ask("rename_page", { id: target, title: "Cell wall" });
+  await js(`dispatchEvent(new Event("focus"))`);
+  await until(`document.querySelector(".note-text a.note-chip").textContent === "Cell wall"`, "and follows a rename");
+  assert.deepEqual(await js(`[document.querySelector(".note-text p") === window.line, getSelection().toString().startsWith("Select these words.")]`), [true, true], "nothing was drawn anew");
+  await answerWith(js, "open_note");
+  // Chips that the store accepts and that name no page; `[[` with a slash in it; a caret that only passes an old one.
+  const chip = (attrs) => ({ type: "pageChip", attrs });
+  const line = (...content) => ({ type: "paragraph", content });
+  const odd = await makeNote(js, "Odd", update("json", JSON.stringify({ type: "doc", content: [line(chip({}), chip({ pageId: "nope" })), line({ type: "text", text: "one [[Cel" }), line()] })));
+  await visit(`/page/${odd}`);
+  await until(`${chips}.join() === "Page not found,Page not found"`, "they draw");
+  await js(`(() => { const { editor } = document.querySelector(".note-text"); editor.commands.focus(); editor.commands.setNodeSelection(1); })()`);
+  await press("Enter");
+  assert.equal(await path(), `/page/${odd}`, "Enter opens nothing, as a click does");
+  await js(`document.querySelector(".note-text").editor.commands.focus(14)`);
+  await press("ArrowRight");
+  await press("ArrowLeft");
+  assert.equal(await js(`document.querySelectorAll(":popover-open [role=listbox]").length`), 0, "a passing caret opens nothing");
+  await js(`document.querySelector(".note-text").editor.commands.focus("end")`);
+  await type("[[Cell /ta");
+  assert.deepEqual(await js(`[document.querySelectorAll(":popover-open [role=listbox]").length, ${rows}]`), [1, ["New page: Cell /ta"]], "one menu");
+  await press("Enter");
+  assert.equal(await js(`!!document.querySelector(".note-text table")`), false, "no table");
+  await ask("delete_page", { id: target });
+  await visit(`/page/${note}`);
+  await until(`${chips}.join() === "Deleted page"`, "a deleted page says so");
+  assert.equal(await js(`!!document.querySelector(".note-text a.note-chip")`), false, "and is no link");
+  await snap("deleted");
+  assert.equal(await path(), `/page/${note}`);
+  console.log("ok page-links");
 }, true);
 
 // The app's own menu on a right click, on the menu key and on Shift+F10 (DESIGN_SYSTEM §8.11), and the pictures of it.

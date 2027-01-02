@@ -430,6 +430,7 @@ Keyboard: Enter and Space. A split button is two buttons in the tab order.
 |---|---|---|
 | Chip | 28 high, radius 14, 13 px, `card`, 1 px `line2`, emblem or icon, optional chevron; hover `nested` | V |
 | Chip on a page (note header) | 30 high, radius 9, `nested`, no border | V |
+| Link to a page, in a line of text | radius 8, `nested`, 0.9 em, subject tile 14 (else the page icon) and the title; hover `sel`; selected: 2 px `btn` outline; gone: `pencil`, struck through "Deleted page" / "Page not found", not a link | built |
 | Add chip | dashed 1 px `line2`, `pencil`, "+" | V |
 | Editable chip (quick add, homework) | a chip that opens a menu or a date picker; Tab moves between chips, Backspace on a focused chip resets it to the guess | first V, keys P |
 | Tag | not interactive: 20 high, radius 10, 12 px, `pencil` on `sel` | V |
