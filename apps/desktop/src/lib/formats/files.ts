@@ -70,17 +70,27 @@ export type Format = { id: string; name: string; extension: string; pictures?: "
 /** What Rust takes (state/files.rs). */
 export const MOST_EXPORT = 200 * 1024 * 1024;
 
-/** How a JPEG is to be turned to stand upright, from its EXIF: 1 (as stored) to 8. */
+/** How a JPEG or PNG is to be turned to stand upright, from its EXIF: 1 (as stored) to 8. */
 export function orientation(url: string): number {
-  const at = url.startsWith("data:image/jpeg;base64,") ? url.indexOf(",") + 1 : 0;
-  if (!at) return 1;
+  const kind = /^data:image\/(jpeg|png);base64,/.exec(url);
+  if (!kind) return 1;
+  const at = kind[0].length;
   // The note stands at the start, before the picture itself.
   const bytes = fromBase64(url.slice(at, at + 262_144));
   const view = new DataView(bytes.buffer);
+  /** Where the EXIF block begins: a marker of a JPEG, or the eXIf chunk of a PNG. */
+  const exif = () => {
+    if (kind[1] === "png") {
+      for (let next = 8; view.getUint32(next + 4) !== 0x49444154; next += 12 + view.getUint32(next)) if (view.getUint32(next + 4) === 0x65584966) return next + 8; // "IDAT", "eXIf"
+    } else {
+      for (let next = 2; view.getUint8(next) === 0xff && view.getUint8(next + 1) !== 0xda; next += 2 + view.getUint16(next + 2)) {
+        if (view.getUint8(next + 1) === 0xe1 && view.getUint32(next + 4) === 0x45786966) return next + 10; // "Exif"
+      }
+    }
+  };
   try {
-    for (let next = 2; view.getUint8(next) === 0xff && view.getUint8(next + 1) !== 0xda; next += 2 + view.getUint16(next + 2)) {
-      if (view.getUint8(next + 1) !== 0xe1 || view.getUint32(next + 4) !== 0x45786966) continue; // "Exif"
-      const tiff = next + 10;
+    const tiff = exif();
+    if (tiff !== undefined) {
       const little = view.getUint16(tiff) === 0x4949;
       const list = tiff + view.getUint32(tiff + 4, little);
       for (let entry = list + 2; entry < list + 2 + 12 * view.getUint16(list, little); entry += 12) {
@@ -107,7 +117,7 @@ export async function forWord(url: string): Promise<Picture> {
   if (!isTurned && /^data:image\/(png|jpeg|gif|bmp);/.test(url)) return { url, width, height };
   const canvas = Object.assign(document.createElement("canvas"), { width, height });
   canvas.getContext("2d")!.drawImage(image, 0, 0, width, height);
-  return { url: canvas.toDataURL(isTurned ? "image/jpeg" : "image/png", 0.92), width, height };
+  return { url: canvas.toDataURL(isTurned && url.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png", 0.92), width, height };
 }
 async function picturesOf(doc: Node, pageId: string, store: ExportStore, prepare: (url: string) => Promise<Picture>) {
   const found = new Map<string, Picture>();

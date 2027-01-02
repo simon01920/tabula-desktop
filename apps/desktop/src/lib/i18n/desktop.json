@@ -500,6 +500,37 @@
       "zh-Hans"
     ]
   },
+  "error.mayBeDone": {
+    "en": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "sk": "Odpoveď sa stratila. Ak si niečo pridával alebo menil, možno je to už hotové: skontroluj to skôr, než to skúsiš znova.",
+    "cs": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "de": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "fr": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "hu": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "ja": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "pl": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "ro": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "sr": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "sr-Latn": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "uk": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "zh-Hans": "The answer was lost. If you were adding or changing something, it may already be done: look before you try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "error.notFound": {
     "en": "This item no longer exists.",
     "sk": "Táto položka už neexistuje.",
@@ -24445,7 +24476,7 @@
   },
   "pages.trash.hint": {
     "en": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
-    "sk": "Každá stránka sa po 30 dňoch odstráni natrvalo, ak v nej niektorý súbor nemá neuložené zmeny.",
+    "sk": "Stránky sa po 30 dňoch odstránia natrvalo, okrem tých, ktoré majú súbor s neuloženými zmenami.",
     "cs": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
     "de": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",
     "fr": "Each page is deleted for good after 30 days, unless a file in it has unsaved changes.",

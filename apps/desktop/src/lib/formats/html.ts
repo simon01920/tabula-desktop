@@ -16,6 +16,7 @@ const STYLE = `:root{color-scheme:light}body{margin:0;background:#fff;color:#1c1
 img{max-width:100%;height:auto}figure{margin:1em 0}figcaption,.file{color:#5b5e69;font-size:.9em}pre,code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}pre{white-space:pre-wrap;background:#f4f4f6;padding:.75em 1em;border-radius:6px}
 table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #c9cbd2;padding:.35em .6em;vertical-align:top;text-align:left}th{background:#f4f4f6}td>p,th>p{margin:0}
 blockquote,aside{margin:1em 0;padding:.1em 1em;border-left:4px solid #c9cbd2}aside{background:#f7f7f9;border-color:#3b6ef0}ul.tasks{list-style:none;padding-left:1.25em}.cue{display:grid;grid-template-columns:1fr 2fr;gap:1em;border-top:1px solid #c9cbd2}summary{font-weight:600}
+math{overflow-wrap:normal;word-break:normal;white-space:nowrap}
 .break{border-top:1px dashed #c9cbd2}@media print{.break{border:0;break-after:page}}${Object.entries(COLOURS)
   .map(([name, [ink, fill]]) => `span[data-color="${name}"]{color:color-mix(in srgb,#${ink} 45%,#000)}mark[data-color="${name}"],td[data-color="${name}"],th[data-color="${name}"]{background:#${fill}}`)
   .join("")}`;

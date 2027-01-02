@@ -60,6 +60,8 @@ pub enum ErrorCode {
     StorageOlderFile,
     StorageUnavailable,
     SearchUnavailable,
+    /// A repeated call whose first answer is no longer kept.
+    MayBeDone,
     NotFound,
     InvalidArgument,
 }

@@ -95,7 +95,7 @@ export function importMarkdown(subjectId: string) {
   field.onchange = async () => {
     const [file] = field.files ?? [];
     if (!file) return;
-    say("formats.reading"); // it can take ten seconds
+    planner.toast = { text: t("formats.reading"), lang: langOf("formats.reading"), stays: true }; // it can take ten seconds
     const read = async () => {
       const [{ blocks, schemaOf }, { importFile }] = await Promise.all([import("../editor/schema.ts"), import("./files.ts")]);
       return importFile(file, subjectId, getLocale(), schemaOf(blocks({ words: t })), commands, parse);
