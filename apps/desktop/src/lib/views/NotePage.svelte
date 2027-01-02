@@ -33,6 +33,8 @@
   import { lessonIdOf } from "./logic";
   import { asked, justWritten, leavePage, toggleStar } from "./pageActions.svelte";
   import PageMenu from "./PageMenu.svelte";
+  import { pageCommands, subjectCommands } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { planner } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
 
@@ -188,7 +190,7 @@
 <PageBar>
   {#snippet place()}
     <nav class="crumbs" aria-label={t("editor.location")}>
-      {#if subject}<a href={resolve("/subject/[id]", { id: subject.id })}><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span></a><span class="slash" aria-hidden="true">/</span>{/if}
+      {#if subject}<a href={resolve("/subject/[id]", { id: subject.id })} {@attach offer(() => subjectCommands(subject!.id))}><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span></a><span class="slash" aria-hidden="true">/</span>{/if}
       <span aria-current="page"><span class="cut">{title}</span></span>
     </nav>
   {/snippet}
@@ -201,7 +203,7 @@
   {/snippet}
 </PageBar>
 
-<div {@attach show} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
+<div {@attach show} {@attach area(() => (record ? pageCommands(record, notes.data?.pages ?? [], () => (locked ? toggleStar(record!) : note.change({ isStarred: !record!.isStarred }))) : []))} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
   <div class="scroll">
     <Toolbar {note} {locked} />
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions (only keeps keys of the fields inside) -->

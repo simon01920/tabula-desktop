@@ -4,6 +4,8 @@
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { formatTime } from "./format";
   import { arrows } from "./nav";
+  import { lessonCommands } from "./menus";
+  import { offer } from "../ui/offers";
 
   /** The lessons of one day as rows. `note`: the line under the name. `now`: the lesson that is on. */
   let { lessons, selected, now, note, onpick }: { lessons: LessonView[]; selected?: string; now?: string | null; note: (lesson: LessonView) => string; onpick: (lesson: LessonView) => void } = $props();
@@ -14,7 +16,7 @@
   {#each lessons as lesson, index (lesson.id)}
     {const on = $derived(lesson.id === selected)}
     <li>
-      <button type="button" class={["lesson", { on, cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" data-lesson={lesson.id} aria-current={on ? "true" : undefined} onclick={() => onpick(lesson)}>
+      <button type="button" class={["lesson", { on, cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" data-lesson={lesson.id} aria-current={on ? "true" : undefined} onclick={() => onpick(lesson)} {@attach offer(() => lessonCommands(lesson))}>
         <span class="time num">{time(lesson.startTime)}<small>{time(lesson.endTime)}</small></span>
         <SubjectTile subject={lesson.subject} size={32} />
         <span class="grow"><strong class="cut">{lesson.subject.name}</strong><small class={["cut", lesson.status, { current: lesson.id === now }]}>{note(lesson)}</small></span>

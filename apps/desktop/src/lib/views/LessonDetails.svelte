@@ -3,7 +3,7 @@
   import type { ExamView } from "../bindings/ExamView";
   import type { LessonView } from "../bindings/LessonView";
   import type { TaskView } from "../bindings/TaskView";
-  import { absences, createDayChange, dayChanges, deleteDayChange, exams, lessonDetail, lessonForm, library, pages, setAbsence, tasks, timetableWeek } from "../commands";
+  import { absences, dayChanges, exams, lessonDetail, lessonForm, library, pages, tasks, timetableWeek } from "../commands";
   import { kindName, langOf, region, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
@@ -18,6 +18,8 @@
   import Failure from "./Failure.svelte";
   import { formatDate, formatDays, formatTime } from "./format";
   import LessonChange from "./LessonChange.svelte";
+  import { changesOf, examCommands, modifiedOf, taskCommands, thisLesson } from "./menus";
+  import { offer } from "../ui/offers";
   import { load } from "./load.svelte";
   import { newPage, pageHref } from "./pageActions.svelte";
   import { sortPages } from "./pages.ts";
@@ -87,17 +89,11 @@
     const [now, before] = { timeChanged: [time, usual?.time], roomChanged: [shown.room && roomText(shown.room), usual?.room], teacherChanged: [shown.teacher, usual?.teacher] }[shown.changes[0]] ?? [];
     return [names[0], now && before ? t("lesson.instead", now, before) : ""];
   });
-  const changes = $derived(own.data?.changes.filter(({ date, change }) => date === lesson.date && (change?.kind === "modifyLesson" || change?.kind === "cancelLesson") && change.lessonId === lessonId) ?? []);
-  const cancels = $derived(changes.filter(({ change }) => change?.kind === "cancelLesson"));
-  /** Of several changes the last one counts. */
-  const modified = $derived(changes.map(({ id, change }) => (change?.kind === "modifyLesson" ? { id, patch: change.patch } : undefined)).findLast(Boolean));
-  const begun = $derived(shown.start <= (shell.day.data?.now ?? 0));
+  const changes = $derived(changesOf(own.data, lesson.date, lessonId));
+  const modified = $derived(modifiedOf(changes));
   let changing = $state(false);
+  const only = $derived(thisLesson({ lesson: shown, lessonId, changes, isAbsent: mine?.isAbsent, isTracked: tracked.data && !!tracked.data.summary?.trackingEnabled, begun: shown.start <= (shell.day.data?.now ?? 0), onchange: () => (changing = true) }));
 
-  /** Several changes of one lesson are several edits; the toast takes them back together. */
-  async function takeAway(ids: string[], did: string) {
-    for (const [index, id] of ids.entries()) if (!(await planner.act(() => deleteDayChange(id), { edits: index + 1, did }))) return;
-  }
   const due = (date: string, at: string | null) => [formatDate(region(), date), at && formatTime(region(), at)].filter(Boolean).join(", ");
 </script>
 
@@ -138,7 +134,7 @@
 {#if homework.length}
   <SectionLabel kind="panel">{t("tasks.kind.homework")}</SectionLabel>
   {#each homework as task, index (task.id)}
-    <div class={["line", { done: planner.isDone(task) }]}>
+    <div class={["line", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
       <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
       <span class="grow"><a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>{#if task.dueDate}<small class="num">{due(task.dueDate, task.dueTime)}</small>{/if}</span>
     </div>
@@ -146,29 +142,14 @@
 {/if}
 {#if exam}
   <SectionLabel kind="panel">{t("lesson.badge.exam")}</SectionLabel>
-  <ListRow href={resolve("/exams")}>
+  <ListRow href={resolve("/exams")} {@attach offer(() => examCommands(exam!))}>
     <Icon name="exams" /><span class="grow">{exam.title}<small class="num">{due(exam.date, exam.startTime)}</small></span>
     <strong class="num">{formatDays(region(), exam.daysUntil)}</strong>
   </ListRow>
 {/if}
 
 <SectionLabel kind="panel" lang={langOf("lesson.only")}>{t("lesson.only")}</SectionLabel>
-{#if lessonId}
-  {#if shown.status !== "cancelled"}
-    <Command icon="change" lang={langOf("lesson.change")} onclick={() => (changing = true)}>{t(changes.length ? "lesson.change.edit" : "lesson.change")}</Command>
-    <Command icon="close" lang={langOf("lesson.cancel")} onclick={() => planner.act(() => createDayChange(lesson.timetableId, lesson.date, { kind: "cancelLesson", lessonId }), { did: "edit.done.lesson.cancelled" })}>{t("lesson.cancel")}</Command>
-    {#if changes.length}<Command icon="repeat" lang={langOf("lesson.usual")} onclick={() => takeAway(changes.map(({ id }) => id), "edit.done.dayChange.delete")}>{t("lesson.usual")}</Command>{/if}
-  {:else if cancels.length}
-    <Command icon="repeat" lang={langOf("lesson.restore")} onclick={() => takeAway(cancels.map(({ id }) => id), "edit.done.lesson.restored")}>{t("lesson.restore")}</Command>
-  {/if}
-  {#if mine?.isAbsent}
-    <Command icon="absences" lang={langOf("lesson.present")} onclick={() => planner.act(() => setAbsence(lessonId, lesson.date, false))}>{t("lesson.present")}</Command>
-  {:else if shown.status !== "cancelled"}
-    <Command icon="absences" lang={langOf("lesson.absent")} reason={tracked.data && !tracked.data.summary?.trackingEnabled ? t("onboarding.absences.off") : begun ? undefined : t("edit.problem.notStarted")} onclick={() => planner.act(() => setAbsence(lessonId, lesson.date, true))}>{t("lesson.absent")}</Command>
-  {/if}
-{:else}
-  <Command icon="trash" danger lang={langOf("lesson.remove")} onclick={() => takeAway([lesson.id.replace("override:", "")], "edit.done.lesson.extraRemoved")}>{t("lesson.remove")}</Command>
-{/if}
+{#each only as item (item.label)}<Command icon={item.icon!} lang={item.lang} danger={item.danger} reason={item.reason} onclick={() => item.run?.()}>{item.label}</Command>{/each}
 {#if changing && lessonId}<LessonChange lesson={shown} {lessonId} periods={day?.periods ?? []} {usual} before={modified} onclose={() => (changing = false)} />{/if}
 
 <style>

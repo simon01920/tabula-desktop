@@ -3,6 +3,7 @@
   import { resolve } from "$app/paths";
   import { tick, untrack, type Snippet } from "svelte";
   import { getLocale, region as place, t } from "../i18n/index.svelte";
+  import ContextMenu from "../ui/ContextMenu.svelte";
   import Panel from "../ui/Panel.svelte";
   import Toast from "../ui/Toast.svelte";
   import PageDialogs from "../views/PageDialogs.svelte";
@@ -297,6 +298,7 @@
 </div>
 <!-- Outside: it also speaks while the app is inert. -->
 <p class="hidden" role="status" data-spoken="updates">{launch === "loading" ? "" : updates.spoken}</p>
+<ContextMenu />
 <Tooltip />
 
 <style>

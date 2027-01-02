@@ -31,6 +31,8 @@
   import { newPage } from "./pageActions.svelte";
   import { bySeverity, bySubject } from "./logic";
   import { arrows, focusList } from "./nav";
+  import { command } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { planner, trackAbsences } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
 
@@ -96,13 +98,26 @@
     await goto(resolve("/absences?view=lessons"));
     focusList();
   }
+  /** What a missed lesson's row and page offer. */
+  const ofRecord = (record: Missed) => [
+    !record.isCancelled && record.id !== asked.get("record") && command("absences.catchUp", "page", () => goto(resolve(`/absences?view=lessons&record=${record.id}`))),
+    record.id === asked.get("record") && command("nav.newPage", "plus", () => newPage({ subjectId: record.subject?.id })),
+    record.isCancelled
+      ? command("absences.remove", "trash", () => clear(record), { danger: true })
+      : command("lesson.present", "trash", () => (record.id === asked.get("record") ? remove(record) : clear(record)), { danger: true }),
+  ];
+  const ofGroup = (group: AbsenceGroupView) => [
+    !isOverall && command("absences.limit.change", "priority", () => openLimit(group)),
+    command("absences.excuse", "check", () => {}, { reason: t("soon.excused") }),
+    command("absences.export", "page", () => {}, { reason: t("soon.export") }),
+  ];
   const short = (date: string) => formatDate(region(), date, { weekday: "short", day: "numeric", month: "long" });
 </script>
 
 <svelte:head><title>{t("settings.absences.title")} – Tabula</title></svelte:head>
 
 {#if opened}
-  <div class="pad">
+  <div class="pad" {@attach area(() => ofRecord(opened!))}>
     <a class="crumb" href={resolve("/absences?view=lessons")} lang={langOf("absences.missed")}><Icon name="back" />{t("absences.missed")}</a>
     <div class="paper">
       <h1 lang={langOf("absences.catchUp.title")}>{t("absences.catchUp.title", nameOfRecord(opened))}</h1>
@@ -125,13 +140,13 @@
     <p class="q small" lang={langOf("absences.catchUp.note")}>{t("absences.catchUp.note")}</p>
     {#if sameDay.length}
       <SectionLabel kind="panel" lang={langOf("absences.sameDay")}>{t("absences.sameDay")}</SectionLabel>
-      {#each sameDay as record (record.id)}<ListRow href={link(record)}>{#if record.subject}<SubjectTile subject={record.subject} size={24} />{/if}<span class="grow">{nameOfRecord(record)}<small lang={langOf("today.page.none")}>{t("today.page.none")}</small></span></ListRow>{/each}
+      {#each sameDay as record (record.id)}<ListRow href={link(record)} {@attach offer(() => ofRecord(record))}>{#if record.subject}<SubjectTile subject={record.subject} size={24} />{/if}<span class="grow">{nameOfRecord(record)}<small lang={langOf("today.page.none")}>{t("today.page.none")}</small></span></ListRow>{/each}
     {/if}
     <SectionLabel kind="panel" lang={langOf("tasks.actions")}>{t("tasks.actions")}</SectionLabel>
     <Command icon="trash" danger lang={langOf("lesson.present")} onclick={() => remove(opened)}>{t("lesson.present")}</Command>
   </Details>
 {:else}
-  <div class="pad">
+  <div class="pad" {@attach area(() => (summary?.trackingEnabled ? [command("absences.add", "plus", () => (adding = true))] : []))}>
     <div class="page-top">
       {#if summary?.trackingEnabled}<PlusTile label={t("absences.add")} lang={langOf("absences.add")} onclick={() => (adding = true)} />{/if}
       <h1>{t("settings.absences.title")}</h1>
@@ -179,7 +194,7 @@
           {#each groups as group, index (keyOf(group))}
             {const [icon, words, lang] = $derived(stateOf(group))}
             {const on = $derived(selected === group)}
-            <li>
+            <li {@attach offer(() => ofGroup(group))}>
               <button type="button" class={["entry-row", group.level, { selected: on }]} data-cell="{index},0,1,1" aria-current={on ? "true" : undefined} onclick={() => pick(group)}>
                 {#if group.subject}<SubjectTile subject={group.subject} size={34} />{/if}
                 <span class="grow"><strong class="cut">{nameOf(group)}</strong><small class="num">{counted(group)}</small></span>
@@ -196,7 +211,7 @@
         {#each days as day (day.date)}
           <SectionLabel>{upperFirst(region(), dayText(day.date))}{#snippet action()}<span class="tag num">{t("absences.line.missed", day.records.length)}</span>{/snippet}</SectionLabel>
           {#each day.records as record (record.id)}
-            <div class="entry-row">
+            <div class="entry-row" {@attach offer(() => ofRecord(record))}>
               {#if record.subject}<SubjectTile subject={record.subject} size={34} />{/if}
               <span class="grow"><strong class="cut">{nameOfRecord(record)}</strong><small class="num">{[when(record), record.lessonType && kindName("lessonType", record.lessonType)].filter(Boolean).join(", ")}</small></span>
               {#if record.isCancelled}
@@ -220,7 +235,7 @@
     <Details>
       <div class="top">{#if selected.subject}<SubjectTile subject={selected.subject} size={40} />{/if}<div class="grow"><h2>{nameOf(selected)}</h2><span class="q num">{counted(selected)}</span></div></div>
       {#if !isOverall}<p class={["verdict", selected.level]} {lang}><Icon name={icon} />{words}</p>{/if}
-      {#each ofSelected.slice(0, 6) as record (record.id)}<a class="field" href={resolve(`/absences?view=lessons&record=${record.id}`)}><Icon name="calendar" /><span class="num">{short(record.date)}</span></a>{/each}
+      {#each ofSelected.slice(0, 6) as record (record.id)}<a class="field" href={resolve(`/absences?view=lessons&record=${record.id}`)} {@attach offer(() => ofRecord(record))}><Icon name="calendar" /><span class="num">{short(record.date)}</span></a>{/each}
       {#if !isOverall}
       <h3 lang={langOf("absences.limit")}>{t("absences.limit")}</h3>
       <div class="field"><Icon name="priority" /><span class="grow num" lang={langOf("absences.state.noLimit")}>{selected.allowance === null ? t("absences.state.noLimit") : t("absences.line.count", selected.allowance)}</span><button type="button" class="link" lang={langOf("absences.limit.change")} onclick={() => openLimit(selected)}>{t("absences.limit.change")}</button></div>

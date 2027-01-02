@@ -2361,9 +2361,9 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     await sleep(300);
     await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((item) => item.innerText.trim() === "Export as…").click()`);
     await sleep(200);
-    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-format]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
+    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-sub]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
     if (!at) await shot("export-menu");
-    await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+    await js(`[...document.querySelectorAll(":popover-open [data-sub] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
     const sent = await until(at + 1);
     assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, ["docx", "pdf"].includes(extension), "Export me"]);
     const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
@@ -2660,6 +2660,152 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
   console.log("ok print");
 }, true);
+
+// The app's own menu on a right click, on the menu key and on Shift+F10 (DESIGN_SYSTEM §8.11), and the pictures of it.
+async function menus({ js, size, send, sleep, press, visit }) {
+  const pictures = join(root, ".work/menu-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const theme = (value) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value }] });
+  const open = `[...document.querySelectorAll("[role=menu]:popover-open [role^=menuitem]")]`;
+  const rows = () => js(`${open}.map((item) => item.querySelector(".grow").textContent.trim())`);
+  const pick = async (text) => {
+    await js(`${open}.find((item) => item.innerText.trim() === ${JSON.stringify(text)}).click()`);
+    await sleep(700);
+  };
+  const key = async (name, windowsVirtualKeyCode, modifiers = 0) => {
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode, modifiers });
+    await sleep(500);
+  };
+  /** The real right button. Every menu event of the window must be taken from the web view. */
+  const right = async (selector, { atTop = false } = {}) => {
+    const [x, y] = await js(`(() => { const node = document.querySelector(${JSON.stringify(selector)}); node.scrollIntoView({ block: "nearest" }); const box = node.getBoundingClientRect(); return [box.left + Math.min(40, box.width / 2), box.top + ${atTop ? 4 : "box.height / 2"}]; })()`);
+    await js(`window.prevented = []`);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none" });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "right", buttons: 2, clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "right", buttons: 0, clickCount: 1 });
+    await sleep(600);
+    assert.deepEqual(await js("prevented"), [true], `${selector}: the web view's own menu could open`);
+    assert(await js(`(() => { const menu = document.querySelector("[role=menu]:popover-open"); if (!menu) return true; const box = menu.getBoundingClientRect(); return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })()`), `${selector}: the menu is off screen`);
+    return rows();
+  };
+  const watch = () => js(`addEventListener("contextmenu", (event) => setTimeout(() => (window.prevented ??= []).push(event.defaultPrevented)), true)`);
+  const go = async (path) => {
+    await visit(path);
+    await watch();
+  };
+  const snap = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await theme(scheme);
+      await sleep(300);
+      writeFileSync(join(pictures, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+    await theme("light");
+  };
+  const subject = (await ask("library")).subjects[0].subject;
+  const page = await makeNote(js, "Fotosyntéza", update("typing", "Svetlo a chlorofyl."), { subjectId: subject.id });
+  await theme("light");
+  await size(1280, 800);
+
+  await go("/notes");
+  const card = `main li[data-page="${page}"]`;
+  const pageRows = ["Open", "Rename", "Add star", "New subpage", "Move to…", "Move to Recently deleted"];
+  assert.deepEqual(await right(card), pageRows, "a page card");
+  await snap("page-card");
+  // A right click elsewhere: that menu goes, the other comes.
+  const subjectRows = ["Open", "New page", "Import Markdown file", "Homework", "Exam", "Edit subject"];
+  assert.deepEqual(await right(`nav [role=treeitem][data-row="${subject.id}"]`), subjectRows, "a subject in the sidebar");
+  assert.equal(await js(`document.querySelectorAll("[role=menu]:popover-open").length`), 1);
+  await snap("subject");
+  await pick("Edit subject");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "Edit subject opens the subject's form");
+  assert.deepEqual(await right("dialog[open] h2"), [], "a dialog has no menu of its own");
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await right("nav .gap"), ["New page"], "the empty area of the sidebar");
+  await press("Escape");
+  assert.equal(await js(`document.querySelector("input, textarea") ? 0 : document.body.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }))`), false, "where nothing is offered nothing opens at all");
+
+  // The keys, on the card that has the focus.
+  for (const [name, code, modifiers] of [["ContextMenu", 93, 0], ["F10", 121, 8]]) {
+    await js(`document.querySelector('${card} [data-cell]').focus()`);
+    await key(name, code, modifiers);
+    assert.deepEqual(await rows(), pageRows, `${name} on a focused page card`);
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Open", `${name}: the first row has the focus`);
+    await press("End");
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Move to Recently deleted");
+    await press("r");
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Rename", "a letter finds its row");
+    await press("Escape");
+    assert(await js(`document.activeElement === document.querySelector('${card} [data-cell]') && !document.querySelector(":popover-open[role=menu]")`), `${name}: Escape closes and gives the focus back`);
+  }
+
+  // A command from the menu does what it does elsewhere, and Undo takes it back.
+  await right(card);
+  await pick("Move to Recently deleted");
+  assert(!(await js(`!!document.querySelector('${card}')`)), "the page left the list");
+  assert((await ask("deleted_pages")).pages.some((item) => item.id === page), "it is in Recently deleted");
+  await press("z", 2, "KeyZ");
+  await sleep(900);
+  assert(await js(`!!document.querySelector('${card}')`), "Undo brings it back");
+
+  await right(card);
+  await pick("Move to Recently deleted");
+  await go("/trash");
+  assert.deepEqual(await right(`main li[data-page="${page}"]`), ["Restore", "Delete permanently"], "a row of the trash");
+  await pick("Delete permanently");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "with its question, as the button");
+  await press("Escape");
+  await sleep(300);
+  await right(`main li[data-page="${page}"]`);
+  await pick("Restore");
+  assert(!(await ask("deleted_pages")).pages.some((item) => item.id === page), "put back");
+
+  await go("/");
+  const lesson = "main .rest [data-lesson]";
+  assert.deepEqual(await right(lesson), ["Open notes", "Add homework", "Change time or room", "Cancel this lesson", "Mark me absent"], "a lesson of today");
+  assert.equal(await js(`${open}.at(-1).getAttribute("aria-disabled")`), "true", "not begun yet: disabled, with its reason");
+  await snap("lesson");
+  await pick("Change time or room");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "the same form as in the panel");
+  await press("Escape");
+  await sleep(300);
+  await go("/timetable");
+  assert.equal((await right("main [data-lesson]"))[0], "Open notes", "a cell of the timetable");
+  await press("Escape");
+  assert.deepEqual(await right("main .free"), ["Add lesson"], "a free cell");
+  await press("Escape");
+
+  await go("/tasks");
+  const taskRows = await right("main [data-task]");
+  assert.deepEqual([taskRows[0], taskRows.at(-1), taskRows.includes("Edit task"), taskRows.includes("Set priority")], ["Mark done", "Delete", true, true], `a task: ${taskRows}`);
+  await snap("task");
+  await js(`${open}.find((item) => item.innerText.trim() === "Set priority").focus()`);
+  await press("ArrowRight");
+  assert.deepEqual(await rows(), ["Set priority", "Low", "Normal", "High", "Urgent"]);
+  await press("ArrowLeft");
+  assert.deepEqual(await rows(), taskRows);
+  await press("Escape");
+  assert.deepEqual(await right("main h1"), ["New task", "Homework", "Assignment", "To-do"], "the empty area of the tasks");
+  await press("Escape");
+  await go("/exams");
+  assert.equal((await right("main [data-next] .about h2"))[0], "Open exam", "an exam");
+  await press("Escape");
+
+  await go(`/page/${page}`);
+  // The page's "…" menu is made from the same list.
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(300);
+  await pick("Export as…");
+  assert.deepEqual((await rows()).sort(), ["Export as…", "Markdown", "PDF", "Plain text", "Web page", "Word"], "its formats");
+  await press("Escape");
+  const onSheet = await right("main .chips", { atTop: true });
+  assert(onSheet.includes("Export as…") && onSheet.at(-1) === "Move to Recently deleted", `the open page: ${onSheet}`);
+  await press("Escape");
+  assert.equal(await js(`document.querySelector("main h1 textarea").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }))`), true, "the title keeps the edit menu");
+  console.log("ok menus");
+}
+withApp(at("in-lesson"), menus, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];
