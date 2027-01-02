@@ -120,13 +120,13 @@ fn patiently<T>(work: impl FnOnce() -> T) -> T {
 
 impl Spelling {
     /// `directory`: of the packs.
-    pub fn open(directory: PathBuf, is_on: bool) -> Self {
+    pub fn open(directory: PathBuf, is_on: bool, site: Site) -> Self {
         let program = Program {
             // Without a path of its own no worker starts, and nothing is marked.
             path: std::env::current_exe().unwrap_or_default(),
             arguments: vec![OsString::from(FLAG)],
         };
-        Spelling::with(directory, is_on, Site::of_this_build(), program, LIMITS)
+        Spelling::with(directory, is_on, site, program, LIMITS)
     }
 
     fn with(directory: PathBuf, is_on: bool, site: Site, program: Program, limits: Limits) -> Self {

@@ -50,6 +50,9 @@
       {#if tracks !== undefined}
         <div class="setting"><b class="grow" id="track" lang={langOf("absences.track")}>{t("absences.track")}</b><Switch isOn={tracks} labelledby="track" onclick={() => trackAbsences(!tracks)} /></div>
       {/if}
+      <a class="setting" href={resolve("/settings/[[what]]", { what: "spelling" })}>
+        <span class="grow"><b lang={langOf("spell.title")}>{t("spell.title")}</b><span class="q" lang={langOf("spell.about")}>{t("spell.about")}</span></span><Icon name="forward" />
+      </a>
       <a class="setting" href={resolve("/settings/[[what]]", { what: "updates" })}>
         <span class="grow"><b lang={langOf("settings.updates")}>{t("settings.updates")}</b>{#if info.data}<span class="q num">Tabula {info.data.version}{info.data.profile === "debug" ? " debug" : ""}</span>{/if}</span><Icon name="forward" />
       </a>

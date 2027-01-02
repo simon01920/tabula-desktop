@@ -25,6 +25,7 @@ use tabula_store::{
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::once::Once;
+use crate::packs::Site;
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
 use crate::spell::{Accepted, SpellStatus, Spelling};
@@ -72,6 +73,9 @@ pub struct Dev {
     pub update_fake: Option<String>,
     /// `TABULA_DICTIONARIES`: a folder with dictionary packs, as `tools/dictionaries` makes it, in place of the app's own.
     pub dictionaries: Option<PathBuf>,
+    /// `TABULA_DICTIONARY_SITE`: `http://127.0.0.1:<port>`, from where the packs in `catalogue.json` of that folder can be
+    /// fetched. Without both nothing is offered.
+    pub dictionary_site: Option<String>,
 }
 
 /// Where a test window opens.
@@ -98,6 +102,12 @@ impl WindowAt {
 }
 
 impl Dev {
+    fn dictionary_site(&self) -> Option<(String, String)> {
+        let catalogue = self.dictionaries.as_ref()?.join("catalogue.json");
+        let base = self.dictionary_site.clone()?;
+        Some((base, std::fs::read_to_string(catalogue).ok()?))
+    }
+
     pub fn from_env() -> Self {
         if !DEV {
             return Dev::default();
@@ -117,6 +127,7 @@ impl Dev {
             window_at: var("TABULA_WINDOW_AT"),
             update_fake: var("TABULA_UPDATE_FAKE"),
             dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
+            dictionary_site: var("TABULA_DICTIONARY_SITE"),
         }
     }
 }
@@ -276,7 +287,11 @@ impl AppState {
         // Until `with_dictionaries`, and always in a fixture run: a folder that goes with it.
         let dictionaries = dev.dictionaries.clone();
         let packs = dictionaries.clone().unwrap_or(folder.join(DICTIONARIES));
-        let spelling = Spelling::open(packs, !folder.join(UNCHECKED).exists());
+        let spelling = Spelling::open(
+            packs,
+            !folder.join(UNCHECKED).exists(),
+            Site::of_this_build(dev.dictionary_site()),
+        );
         AppState {
             spelling,
             dictionaries,
@@ -317,7 +332,11 @@ impl AppState {
             return self;
         }
         let is_on = self.spelling.status().is_on;
-        let spelling = Spelling::open(directory.join(DICTIONARIES), is_on);
+        let spelling = Spelling::open(
+            directory.join(DICTIONARIES),
+            is_on,
+            Site::of_this_build(None),
+        );
         AppState { spelling, ..self }
     }
 

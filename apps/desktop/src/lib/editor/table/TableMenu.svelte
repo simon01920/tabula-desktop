@@ -5,6 +5,7 @@
   import { apply } from "../actions.ts";
   import At from "../At.svelte";
   import type { Ask, Note } from "../note.svelte.ts";
+  import SpellRows from "../SpellRows.svelte";
   import { PALETTE } from "../schema.ts";
   import { placed } from "./columns.ts";
   import { columnWidths } from "./extension.ts";
@@ -128,9 +129,10 @@
   {@render row("trash", "editor.table.deleteColumn", does(deleteLines("column", columns)), { danger: true })}
 {/snippet}
 
-<At box={ask.box} label={t("editor.table.menu")} role="group" bare onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
+<At box={ask.box} label={t("editor.table.menu")} role="group" bare beside={!!ask.word} onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
   <div class="both" bind:this={panels}>
     <div class="panel" role="menu" aria-label={t("editor.table.menu")} data-panel>
+      {#if ask.word}<SpellRows {note} word={ask.word} {act} /><hr />{/if}
       {#if axis === "row"}{@render rowCommands(false)}<hr />{@render merging()}
       {:else if axis === "column"}{@render columnCommands(false)}<hr />{@render merging()}
       {:else}

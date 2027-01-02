@@ -722,7 +722,11 @@ fn nothing_is_fetched_until_the_student_asks_for_it() {
 fn this_build_has_no_address_and_says_so() {
     let _alone = alone();
     let folder = tempfile::tempdir().expect("folder");
-    let spelling = Spelling::open(folder.path().join("dictionaries"), true);
+    let spelling = Spelling::open(
+        folder.path().join("dictionaries"),
+        true,
+        Site::of_this_build(None),
+    );
     let status = spelling.status();
     assert!(!status.is_hosted);
     assert_eq!(status.packs.len(), LANGUAGES.len());

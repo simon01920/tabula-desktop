@@ -46,14 +46,28 @@ pub struct Site {
 }
 
 impl Site {
-    pub fn of_this_build() -> Self {
+    /// `elsewhere`: the switch `TABULA_DICTIONARY_SITE`, an address on this computer and the catalogue of what lies there.
+    pub fn of_this_build(elsewhere: Option<(String, String)>) -> Self {
+        #[cfg(any(debug_assertions, feature = "dev-switches"))]
+        if let Some((base, catalogue)) = elsewhere {
+            return Site {
+                base,
+                offers: manifest::catalogue(&catalogue).unwrap_or_default(),
+                transport: Transport {
+                    limits: Limits::NORMAL,
+                    is_local: true,
+                },
+            };
+        }
+        #[cfg(not(any(debug_assertions, feature = "dev-switches")))]
+        let _ = elsewhere;
         let offers = manifest::catalogue(CATALOGUE).filter(|_| !BASE.is_empty());
         Site {
             base: BASE.to_owned(),
             offers: offers.unwrap_or_default(),
             transport: Transport {
                 limits: Limits::NORMAL,
-                #[cfg(any(test, feature = "dev-switches"))]
+                #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
                 is_local: false,
             },
         }

@@ -55,16 +55,17 @@ impl Limits {
 #[derive(Clone, Copy)]
 pub struct Transport {
     pub limits: Limits,
-    /// Tests, and installed builds made for tests, also talk to a server on this computer. Not in any other build.
-    #[cfg(any(test, feature = "dev-switches"))]
+    /// Tests, installed builds made for tests, and debug builds with a switch for it also talk to a server on this computer.
+    /// Not in any build for users.
+    #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
     pub is_local: bool,
 }
 
 impl Transport {
     fn is_local(self) -> bool {
-        #[cfg(any(test, feature = "dev-switches"))]
+        #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
         return self.is_local;
-        #[cfg(not(any(test, feature = "dev-switches")))]
+        #[cfg(not(any(test, debug_assertions, feature = "dev-switches")))]
         false
     }
 

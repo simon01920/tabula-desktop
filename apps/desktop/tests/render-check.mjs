@@ -12,6 +12,7 @@ import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
+import { dictionaries, spell } from "./spell-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -2309,6 +2310,9 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems 
 
 withApp(at("in-lesson"), media, true);
 
+// Spell-check, with dictionaries from this computer.
+const packs = await dictionaries();
+withApp({ ...at("in-lesson"), ...packs.env }, spell(packs), true);
 // Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
 // kept instead and written here; Rust's side of it is covered by its own tests.
 withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
