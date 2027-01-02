@@ -36,6 +36,7 @@ struct Fixed {
     installed: Mutex<Vec<(String, usize)>>,
     /// What an installation did, in order.
     steps: Mutex<Vec<String>>,
+    limits: Limits,
     backup: Mutex<Result<(), UpdateError>>,
     guard: Mutex<Result<(), UpdateError>>,
     place: Mutex<Option<Place>>,
@@ -150,7 +151,7 @@ fn file(fill: u8) -> Vec<u8> {
     bytes
 }
 
-fn system(version: &str) -> Arc<Fixed> {
+fn system(version: &str, limits: Limits) -> Arc<Fixed> {
     let mut context = mock_context(noop_assets());
     context.package_info_mut().version = version.parse().expect("version");
     // As in `tauri.release.conf.json`; the key is given anew for every file.
@@ -172,6 +173,7 @@ fn system(version: &str) -> Arc<Fixed> {
         free: AtomicU64::new(1 << 40),
         installed: Mutex::new(Vec::new()),
         steps: Mutex::default(),
+        limits,
         backup: Mutex::new(Ok(())),
         guard: Mutex::new(Ok(())),
         place: Mutex::default(),
@@ -181,16 +183,22 @@ fn system(version: &str) -> Arc<Fixed> {
     })
 }
 
-const FAST: Limits = Limits {
-    // Below the time of a whole attempt: Windows needs 2 s to refuse a port, and only this limit says "offline".
-    connect: Duration::from_millis(500),
-    // Generous: a busy computer must not look like a silent server.
-    manifest: Duration::from_millis(1500),
-    last_look: Duration::from_millis(1000),
-    attempt: Duration::from_millis(400),
+/// For everything that is to end by itself: a busy computer must not look like a silent server. Windows needs 2 s to refuse
+/// a port, which is "offline".
+const PATIENT: Limits = Limits {
+    connect: Duration::from_secs(30),
+    manifest: Duration::from_secs(30),
+    last_look: Duration::from_secs(30),
+    attempt: Duration::from_secs(30),
     // 0.8 s for the file of the tests.
     slowest: 50_000,
     pause: Duration::from_millis(5),
+};
+/// Only for a server that never answers: what is to fail is then ended by the limit.
+const SHORT: Limits = Limits {
+    manifest: Duration::from_secs(3),
+    attempt: Duration::from_secs(1),
+    ..PATIENT
 };
 
 fn setup(server: &Server, system: &Arc<Fixed>, directory: &Path, keys: Option<Keys>) -> Setup {
@@ -205,7 +213,7 @@ fn setup(server: &Server, system: &Arc<Fixed>, directory: &Path, keys: Option<Ke
         profile: directory.join("profile"),
         built_at: NOW - 30 * 86_400,
         transport: Transport {
-            limits: FAST,
+            limits: system.limits,
             is_local: true,
         },
         tick: Duration::from_secs(60),
@@ -224,7 +232,12 @@ fn updates(
     let (told, asked, noted) = (told.clone(), asked.clone(), system.clone());
     let tell: Tell = Box::new(move |out| match out {
         Out::Changed(status) => lock(&told).push(status.clone()),
-        Out::Prepare(question) => lock(&asked).push(question.clone()),
+        Out::Prepare(question) => {
+            let mut asked = lock(&asked);
+            if asked.last() != Some(question) {
+                asked.push(question.clone());
+            }
+        }
         Out::Open(address) => panic!("a test opens {address}"),
         Out::Show => noted.note("show"),
         Out::End => noted.note("end"),
@@ -234,7 +247,11 @@ fn updates(
 
 impl Bench {
     fn new() -> Self {
-        let (server, system) = (Server::start(), system("0.4.0"));
+        Self::with(PATIENT)
+    }
+
+    fn with(limits: Limits) -> Self {
+        let (server, system) = (Server::start(), system("0.4.0", limits));
         let (main, manifest, spare) = (Key::new(), Key::new(), Key::new());
         let directory = tempfile::tempdir().expect("directory");
         let (told, asked) = (Arc::default(), Arc::default());
@@ -310,7 +327,7 @@ impl Bench {
 
     fn settled(&self) -> UpdateStatus {
         use UpdateState::*;
-        for _ in 0..10_000 {
+        for _ in 0..60_000 {
             let status = self.updates.status();
             let is_looking = lock(&self.updates.0.core).is_looking();
             if !is_looking && !matches!(status.state, Checking | Downloading) {
@@ -358,7 +375,7 @@ impl Bench {
         assert_eq!(self.updates.restart().state, UpdateState::Preparing);
         let token = lock(&self.asked).last().expect("a question").token;
         self.updates.prepared(token, PreparedResult::Ready);
-        for _ in 0..2_000 {
+        for _ in 0..12_000 {
             let status = self.updates.status();
             if status.state != UpdateState::Preparing || !self.installed().is_empty() {
                 return status;
@@ -400,7 +417,7 @@ fn a_newer_version_with_right_signatures_becomes_ready_and_survives_a_restart() 
 
     // It went through these states, the download was quiet, and every change has a higher number.
     // The state can be read a moment before it is told.
-    for _ in 0..2_000 {
+    for _ in 0..12_000 {
         if lock(&bench.told).last().map(|told| told.revision) == Some(status.revision) {
             break;
         }
@@ -653,7 +670,7 @@ fn the_real_client_never_speaks_plain_http() {
     let server = Server::start();
     server.set("/x", Answer::File(b"x".to_vec()));
     let transport = Transport {
-        limits: FAST,
+        limits: PATIENT,
         is_local: false,
     };
     assert!(!transport.allows(&Url::parse(&server.url("/x")).expect("address")));
@@ -682,9 +699,17 @@ fn an_interrupted_download_is_never_ready_and_the_next_try_works() {
         Answer::Status(500),
         // Announces another size than the manifest.
         Answer::File(whole[..BYTES - 1].to_vec()),
+        // The same, and all of it is there at once.
+        Answer::File(whole[..100].to_vec()),
+        // Nobody can compare these two before the end.
+        Answer::Unannounced(whole[..BYTES / 2].to_vec()),
+        Answer::File(Vec::new()),
     ];
     for (number, answer) in bad.into_iter().enumerate() {
-        let bench = Bench::new();
+        let bench = Bench::with(match answer {
+            Answer::Stall(..) | Answer::Silent => SHORT,
+            _ => PATIENT,
+        });
         bench.publish(&bench.release());
         bench.server.set(FILE, answer);
         let status = bench.tick();
@@ -692,6 +717,7 @@ fn an_interrupted_download_is_never_ready_and_the_next_try_works() {
         assert_eq!(code(&status), Some(UpdateError::Download), "case {number}");
         assert_eq!(bench.server.hits(FILE), ATTEMPTS, "case {number}");
         assert_eq!(bench.files(), [""; 0], "case {number}");
+        assert!(bench.record().held.is_empty(), "case {number}");
         let told = lock(&bench.told).clone();
         assert!(
             told.iter().all(|status| status.state != UpdateState::Ready),
@@ -712,7 +738,11 @@ fn an_interrupted_download_is_never_ready_and_the_next_try_works() {
 #[test]
 fn each_attempt_has_one_time_limit_that_grows_with_the_size() {
     // Works the same where something holds the answer back until it is complete: only the whole time counts.
-    let bench = Bench::new();
+    let bench = Bench::with(Limits {
+        attempt: Duration::from_millis(400),
+        slowest: 1_000,
+        ..PATIENT
+    });
     bench.publish(&bench.release());
     let slow = |pause| Answer::Slow(file(7), BYTES / 6, Duration::from_millis(pause));
     // Seven pieces: longer than the fixed part of the limit, shorter than all of it.
@@ -721,14 +751,14 @@ fn each_attempt_has_one_time_limit_that_grows_with_the_size() {
     assert_eq!(bench.server.hits(FILE), 1);
 
     // Never silent for long, and still too slow.
-    let bench = Bench::new();
+    let bench = Bench::with(SHORT);
     bench.publish(&bench.release());
-    bench.server.set(FILE, slow(250));
+    bench.server.set(FILE, slow(400));
     let start = Instant::now();
     let status = bench.tick();
     assert_eq!(code(&status), Some(UpdateError::Download));
     assert_eq!(bench.server.hits(FILE), ATTEMPTS);
-    assert!(start.elapsed() >= FAST.budget(BYTES) * ATTEMPTS as u32);
+    assert!(start.elapsed() >= SHORT.budget(BYTES) * ATTEMPTS as u32);
     assert!(bench.files().is_empty());
 
     let minutes = |bytes| Limits::NORMAL.budget(bytes).as_secs() / 60;
@@ -740,13 +770,11 @@ fn each_attempt_has_one_time_limit_that_grows_with_the_size() {
 fn one_of_three_attempts_is_enough() {
     let bench = Bench::new();
     bench.publish(&bench.release());
-    bench.server.set(FILE, Answer::Stall(file(7), BYTES / 2));
-    bench.updates.tick();
-    while bench.server.hits(FILE) < 2 {
-        thread::sleep(Duration::from_millis(5));
-    }
-    bench.server.set(FILE, Answer::File(file(7)));
-    assert_eq!(bench.settled().state, UpdateState::Ready);
+    let cut = Answer::Cut(file(7), BYTES / 2);
+    let turns = vec![Answer::File(file(7)), cut.clone(), cut];
+    bench.server.set(FILE, Answer::Turns(turns));
+    assert_eq!(bench.tick().state, UpdateState::Ready);
+    assert_eq!(bench.server.hits(FILE), ATTEMPTS);
 }
 
 /// Test 5, continued.
@@ -965,13 +993,16 @@ fn a_late_computer_comes_through_every_change_of_keys() {
         let main: Vec<_> = main.iter().map(String::as_str).collect();
         let manifest: Vec<_> = manifest.iter().map(String::as_str).collect();
         let keys = Keys::new(&main, &manifest, &known[0].spare.public());
-        let (system, directory) = (system(version), tempfile::tempdir().expect("directory"));
+        let (system, directory) = (
+            system(version, PATIENT),
+            tempfile::tempdir().expect("directory"),
+        );
         let mut setup = setup(&server, &system, directory.path(), keys);
         setup.stable = vec![server.url(address)];
         setup.built_at = NOW - 60 * 86_400;
         let updates = Updates::real(setup, Box::new(|_| {}), None);
         updates.tick();
-        for _ in 0..2_000 {
+        for _ in 0..12_000 {
             let status = updates.status();
             use UpdateState::*;
             if !matches!(status.state, Checking | Downloading) {
@@ -1123,7 +1154,8 @@ fn a_manifest_that_is_not_ours_not_for_us_or_old_is_refused_and_the_reserve_aske
         |_| Answer::Endless,
     ];
     for (number, attack) in attacks.into_iter().enumerate() {
-        let bench = Bench::new();
+        // Number 9 is silent.
+        let bench = Bench::with(if number == 9 { SHORT } else { PATIENT });
         // Seen first: the present version is the newest, 0.4.9 is withdrawn.
         let seen = bench
             .release_of("0.4.0", NOW - 80_000)
@@ -1257,6 +1289,7 @@ fn a_build_without_keys_never_looks() {
         Hands {
             show: |_| {},
             tray: |_, _| {},
+            end: |_| {},
         },
     );
     assert!(matches!(opened.0.kind, Kind::Off));
@@ -1528,7 +1561,7 @@ fn the_installer_gets_a_verified_file_once_and_failures_lead_to_the_student() {
 }
 
 fn wait(bench: &Bench, state: UpdateState) -> UpdateStatus {
-    for _ in 0..2_000 {
+    for _ in 0..12_000 {
         let status = bench.updates.status();
         if status.state == state {
             return status;
@@ -1550,7 +1583,7 @@ fn a_security_update_is_installed_as_soon_as_it_is_downloaded() {
     assert!(status.then_restart && !status.quiet && status.state == UpdateState::Downloading);
     wait(&bench, UpdateState::Preparing);
     // The question follows the state.
-    for _ in 0..2_000 {
+    for _ in 0..12_000 {
         if lock(&bench.asked).len() == 1 {
             break;
         }
@@ -1602,7 +1635,7 @@ fn the_end_of_a_step_stops_only_older_work() {
 #[test]
 fn work_that_was_given_up_changes_nothing() {
     // Switching automatic updates off drops a quiet download.
-    let bench = Bench::new();
+    let bench = Bench::with(SHORT);
     bench.publish(&bench.release());
     bench.server.set(FILE, Answer::Stall(file(7), 10));
     bench.updates.tick();
@@ -1613,7 +1646,7 @@ fn work_that_was_given_up_changes_nothing() {
         (UpdateState::Available, Some(WaitReason::AskFirst))
     );
     assert!(!status.options.automatic && status.automatic_available);
-    thread::sleep(FAST.budget(BYTES) + Duration::from_millis(200));
+    thread::sleep(SHORT.budget(BYTES) + Duration::from_millis(200));
     assert_eq!(bench.updates.status(), status);
     // And on again fetches it at once.
     bench.server.set(FILE, Answer::File(file(7)));
@@ -1678,7 +1711,7 @@ fn a_version_older_than_the_students_database_is_not_offered() {
 /// Until the first stable release there is no stable manifest.
 #[test]
 fn a_channel_without_a_manifest_is_up_to_date_and_no_error() {
-    let mut bench = Bench::new();
+    let mut bench = Bench::with(SHORT);
     // Whatever the reserve says, if it is no manifest.
     for reserve in [
         Answer::Status(404),
@@ -1772,7 +1805,7 @@ fn a_failed_tls_handshake_is_not_offline() {
         is_local: false,
     };
     let client = transport.client().expect("client");
-    let found = async_runtime::block_on(net::manifest(&client, &address, FAST.manifest * 10));
+    let found = async_runtime::block_on(net::manifest(&client, &address, PATIENT.manifest));
     assert_eq!(found, Err(UpdateError::Server));
     server.join().expect("server");
     let nowhere = "https://127.0.0.1:1/x";

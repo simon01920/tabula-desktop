@@ -143,8 +143,7 @@ fn text(doc: &Doc) -> Vec<String> {
 }
 
 fn sql(run: &Run, sql: &str) {
-    let path =
-        std::env::temp_dir().join(format!("tabula-fixture-{}/tabula.db", std::process::id()));
+    let path = run.folder().join("tabula.db");
     let conn = rusqlite::Connection::open(path).expect("open");
     conn.busy_timeout(Duration::from_secs(5)).expect("wait");
     conn.execute_batch(sql).expect("done");
@@ -1118,8 +1117,7 @@ fn random_requests_never_panic_and_lose_nothing_acknowledged() {
         stored.extra.remove("dictionaryWords");
         stored.encode()
     });
-    let path =
-        std::env::temp_dir().join(format!("tabula-fixture-{}/tabula.db", std::process::id()));
+    let path = run.folder().join("tabula.db");
     let conn = rusqlite::Connection::open(path).expect("open");
     let mut read = conn
         .prepare("SELECT page_id, bytes FROM note_ops WHERE op_id = ?1")

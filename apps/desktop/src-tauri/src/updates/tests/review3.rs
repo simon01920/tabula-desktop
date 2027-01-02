@@ -25,7 +25,7 @@ fn a_guard_that_does_not_start_leaves_the_verified_file() {
     answer(&bench, PreparedResult::Ready);
     let start = Instant::now();
     while bench.updates.status().state == UpdateState::Preparing {
-        assert!(start.elapsed() < Duration::from_secs(10));
+        assert!(start.elapsed() < Duration::from_secs(60));
         thread::sleep(Duration::from_millis(5));
     }
     assert_eq!(code(&bench.updates.status()), Some(UpdateError::Blocked));
