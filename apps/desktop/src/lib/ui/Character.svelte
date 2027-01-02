@@ -3,15 +3,16 @@
   import { filesOf, loops, pictures, type Shown } from "./characters";
 
   /** `size` is the longer side, at most 160. Without a `label` it is decoration: the state's own text says what is so. */
-  let { character, pose, size = 120, label = "" }: Shown & { size?: number; label?: string } = $props();
+  let { character, pose, size = 120, label = "", still = false }: Shown & { size?: number; label?: string; still?: boolean } = $props();
   const name = $derived(`${character}-${pose}` as keyof typeof pictures);
-  const loop = $derived(loops[name]);
-  const files = $derived(filesOf(name));
+  const loop = $derived(still ? undefined : loops[name]);
+  const files = $derived(still ? [name] : filesOf(name));
   const box = $derived(pictures[name].map((side) => Math.round((side / Math.max(...pictures[name])) * Math.min(size, 160))));
 </script>
 
 <!-- All drawings are in the page at once, so that no change blinks; static/launch.css shows them in turn. -->
-<span class={["character", pose, loop ? `loop loop-${loop}` : "still"]}>
+<!-- `still`: the first drawing alone, and nothing moves. -->
+<span class={["character", !still && [pose, loop ? `loop loop-${loop}` : "still"]]}>
   {#each files as file, i (file)}<img src={asset(`characters/${file}.webp` as Parameters<typeof asset>[0])} alt={i ? "" : label} width={box[0]} height={box[1]} draggable="false" decoding="sync" />{/each}
 </span>
 

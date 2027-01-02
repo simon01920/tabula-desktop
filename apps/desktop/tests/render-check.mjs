@@ -1927,7 +1927,7 @@ withApp(at("in-lesson"), async (app) => {
   await size(1440, 900);
   // The subject's page, and a new page from it with the keyboard.
   await visit(`/subject/${biology.id}`);
-  await until(`!!document.querySelector("main .add, main .cover")`, "the subject offers a new page");
+  await until(`!!document.querySelector("main .add, main .empty")`, "the subject offers a new page");
   await shot("pages-subject-none");
   await press("n", 2, "KeyN");
   await until(`location.pathname.startsWith("/page/") && document.activeElement?.matches("h1 textarea")`, "Ctrl+N: a new page with its title focused");
@@ -2116,6 +2116,140 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   })()`), true, "no frame with the words alone");
   console.log("ok characters");
 });
+
+// The fox in more places, and the greeting on Today (DESIGN_SYSTEM §7.1). Pictures for the owner: .work/fox-shots.
+const foxShots = join(root, ".work/fox-shots");
+function foxKit({ js, send, sleep }) {
+  mkdirSync(foxShots, { recursive: true });
+  const theme = (scheme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  /** Of the one character in the content: its file, loaded, its box, its alt. */
+  const drawn = () => js(`(() => { const all = document.querySelectorAll("main .character"), i = all[0]?.querySelector("img"); return i ? [all.length, i.getAttribute("src"), i.complete && i.naturalWidth > 0, i.width, i.height, i.alt] : null; })()`);
+  const picture = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await theme(scheme);
+      await sleep(300);
+      writeFileSync(join(foxShots, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+  };
+  /** Clicks a link as the student does, and says whether the first frame with the words has the loaded picture too. */
+  const firstFrame = (link, words) => js(`(async () => {
+    ${link}.click();
+    do await new Promise((done) => requestAnimationFrame(done)); while (!document.querySelector(${JSON.stringify(words)}));
+    const i = document.querySelector("main .character img");
+    return !!i && i.complete && i.naturalWidth > 0 && document.querySelector("main .character").getAnimations({ subtree: true }).length;
+  })()`);
+  return { drawn, picture, firstFrame };
+}
+
+withApp(at("in-lesson"), async (app) => {
+  const { js, size, click, visit, send, sleep, press } = app;
+  const { drawn, picture, firstFrame } = foxKit(app);
+  const greeting = [1, "/characters/fox-hello.webp", true, 64, 64, ""];
+  await size(1440, 900);
+  await visit("/");
+  assert.deepEqual(await drawn(), greeting, "the greeting by day");
+  assert.deepEqual(await js(`[document.querySelectorAll("main .character img").length, document.querySelector("main .character").getAnimations({ subtree: true }).length, !!document.querySelector("main .character").closest("a, button")]`), [1, 0, false], "one still drawing, not a control");
+  const top = `document.querySelector("main [data-state]").getBoundingClientRect().top`;
+  const withIt = await js(top);
+  await js(`document.querySelector("main .greeting").style.display = "none"`);
+  assert.equal(await js(top), withIt, "the greeting pushes nothing");
+  await js(`document.querySelector("main .greeting").style.display = ""`);
+  await picture("today-1440");
+  await size(600, 800);
+  await picture("today-600");
+  // A long date, with the side panels as they open: never more lines of facts, nor a lower card, than without the fox.
+  const head = `(() => {
+    const meta = document.querySelector("main .meta"), fox = document.querySelector("main .greeting");
+    return [Math.round((meta.offsetHeight - 4) / parseFloat(getComputedStyle(meta).lineHeight)), document.querySelector("main [data-state]").getBoundingClientRect().top, fox.checkVisibility()];
+  })()`;
+  for (const [locale, date] of [["sk", "Streda 23. septembra"], ["de", "Donnerstag, 24. September"]]) {
+    await size(1440, 900);
+    await app.start(locale);
+    for (const [width, isShown] of [[1440, true], [1200, false], [600, false]]) {
+      await size(width, 900);
+      if (width === 1200) assert.equal(await js(`document.querySelectorAll("nav, aside").length`), 2, "both panels are open");
+      await js(`document.querySelector("main h1").textContent = ${JSON.stringify(date)}`);
+      const [lines, cardTop, shown] = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = "none"`);
+      const without = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = ""`);
+      assert.equal(shown, isShown, `${locale} at ${width}: the greeting`);
+      assert(lines <= without[0] && Math.abs(cardTop - without[1]) < 1, `${locale} at ${width}: ${lines} lines, card at ${cardTop}; without the fox ${without}`);
+    }
+  }
+  await app.start("en");
+  await size(1440, 900);
+
+  // Tasks: a search that matches nothing.
+  await click(nav("/tasks"));
+  await click('main [aria-label="Search tasks"]');
+  await js(`(() => { const field = document.querySelector(':popover-open input[type="search"]'); field.value = "zzzzqq"; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await sleep(500);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "tasks not found");
+
+  // An empty note: the fox under the first line, outside the document.
+  const id = await makeNote(js, "Fox", "");
+  await visit(`/page/${id}`);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-writing.webp", true, 120, 115, ""], "empty note");
+  assert.equal(await js(`!!document.querySelector(".ProseMirror .character")`), false, "not in the document");
+  await picture("note-empty");
+  await js(`(() => {
+    window.sent = [];
+    const real = window.fetch;
+    window.fetch = (address, init) => {
+      if (!String(address).endsWith("/export_file")) return real(address, init);
+      sent.push(JSON.parse(init.body));
+      return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+    };
+    document.querySelector(".ProseMirror").focus();
+  })()`);
+  await send("Input.insertText", { text: "abc" });
+  await sleep(300);
+  assert.equal(await drawn(), null, "gone after typing");
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Plain text").click()`);
+  for (let i = 0; !(await js("sent.length")) && i < 100; i++) await sleep(100);
+  assert.equal((await js("sent[0].data")).trim(), "Fox\n\nabc", "the export has the words only");
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await press("a", 2, "KeyA");
+  await press("Delete");
+  await sleep(300);
+  assert.equal((await drawn())?.[1], "/characters/fox-writing.webp", "back when emptied");
+
+  // A subject without pages and an address that is not there: in the first frame, and still with Animations None.
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  assert.equal(await firstFrame(`document.querySelector('nav a[href^="/subject/"]')`, "main .empty p"), 0, "subject without pages");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-hello.webp", true, 120, 120, ""], "subject without pages");
+  await picture("subject-no-pages");
+  const gone = `Object.assign(document.querySelector("main").appendChild(document.createElement("a")), { href: "/page/00000000-0000-4000-8000-000000000000" })`;
+  assert.equal(await firstFrame(gone, "main .missing h1"), 0, "page not found");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "page not found");
+  assert(await js(`document.querySelector("main .missing a").getAttribute("href").endsWith("/notes")`), "the way back");
+  await picture("page-not-found");
+  await visit("/no-such-route");
+  assert.equal((await drawn())?.[1], "/characters/fox-search.webp", "a route that is not there");
+  console.log("ok characters");
+}, true);
+
+// 21:30 of the same day in the app's zone, whatever the system's clock says.
+withApp({ ...at("in-lesson"), TABULA_TZ: "Asia/Tokyo", TABULA_NOW: "1791894600000" }, async (app) => {
+  const { drawn, picture } = foxKit(app);
+  await app.size(1440, 900);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 57, 64, ""], "the greeting after 20:00 in the app's zone");
+  assert.equal(await app.js(`document.querySelector("main .character").getAnimations({ subtree: true }).length`), 0, "still");
+  await picture("today-evening");
+  console.log("ok characters");
+}, true);
+
+withApp(at("holiday"), async (app) => {
+  const { drawn } = foxKit(app);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 107, 120, ""], "a holiday: one fox, no second greeting");
+  console.log("ok characters");
+}, true);
 
 // The formula box: buttons that write LaTeX, Tab between the braces, the rows by keyboard.
 withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
