@@ -35,6 +35,7 @@ Rule: every file that is copied or adapted from another project is listed here *
 | npm `prosemirror-*` (11 packages), `orderedmap`, `rope-sequence`, `w3c-keyname` | https://github.com/ProseMirror | as listed in `NOTICE` | MIT | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
 | npm `katex` (program and style sheet) | https://github.com/KaTeX/KaTeX | 0.18.10 | MIT | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
 | 20 fonts `KaTeX_*.woff2` of `katex` | https://github.com/KaTeX/KaTeX | 0.18.10; licence read in the name table of the font files on 2026-12-31 | OFL-1.1 | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
+| npm `mathlive` (the visual formula field; without its fonts and sounds) | https://github.com/arnog/mathlive | 0.112.1 | MIT | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
 | npm `highlight.js` | https://github.com/highlightjs/highlight.js | 11.11.1 | BSD-3-Clause | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
 | npm `lowlight`, `devlop` | https://github.com/wooorm/lowlight | 3.3.0, 1.1.0 | MIT | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |
 | npm `marked` (reads imported Markdown; only its tokens are used, never its HTML) | https://github.com/markedjs/marked | 18.4.5 | MIT | dependency, bundled into the interface; not copied into the repository | — | `NOTICE` |

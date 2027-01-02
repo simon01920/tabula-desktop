@@ -253,6 +253,9 @@ importers:
       marked:
         specifier: 18.4.5
         version: 18.4.5
+      mathlive:
+        specifier: 0.112.1
+        version: 0.112.1
       yjs:
         specifier: 13.6.33
         version: 13.6.33
@@ -1374,6 +1377,9 @@ packages:
     resolution: {integrity: sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==}
     engines: {node: '>= 20'}
     hasBin: true
+
+  mathlive@0.112.1:
+    resolution: {integrity: sha512-DErJzYBcgsM2bUrffI+AxZgULIht/2InGIGCWyfd95/PIvvsanwsNYRPURSoNehxfaGKXcydIcVPjvRAQvHs7A==}
 
   minimatch@11.0.30:
     resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
@@ -2759,6 +2765,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   marked@18.4.5: {}
+
+  mathlive@0.112.1: {}
 
   minimatch@11.0.30:
     dependencies:

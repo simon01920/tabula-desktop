@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-955 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+963 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 545 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column and the exports show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 950 show the English text |
+| cs | proposed, awaiting the owner's review; 553 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column and the exports show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 958 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -511,6 +511,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview | Náhľad |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. | Tento vzorec sa ešte nedá zobraziť. Skontroluj, či sú všetky zátvorky uzavreté. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. | Tab skočí do ďalších zložených zátvoriek, Shift+Tab do predošlých. |
+| `editor.formula.view` | How to write the formula | Ako písať vzorec |
+| `editor.formula.visual` | Visual | Vizuálne |
+| `editor.formula.field` | Formula, as it will look | Vzorec tak, ako bude vyzerať |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. | `/` urobí zlomok, `^` mocninu, `_` dolný index. `Tab` prejde do ďalšieho poľa, šípky sa pohybujú po vzorci. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. | Tento vzorec sa dá upraviť len ako LaTeX. Nič sa v ňom nezmenilo. |
+| `editor.formula.unfit` | The note cannot show this formula yet. | Poznámka zatiaľ nevie tento vzorec zobraziť. |
+| `editor.formula.long` | The formula is too long. Split it into two. | Vzorec je príliš dlhý. Rozdeľ ho na dva. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. | Nevložené: obsahuje príkazy, ktoré vo vzorci nie sú povolené. |
 | `editor.formula.group.basic` | Basic | Základné |
 | `editor.formula.group.greek` | Greek | Grécke |
 | `editor.formula.group.sets` | Sets | Množiny |
@@ -1860,6 +1868,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -2815,6 +2831,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -3770,6 +3794,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -4725,6 +4757,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -5680,6 +5720,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -6635,6 +6683,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -7590,6 +7646,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -8545,6 +8609,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -9500,6 +9572,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -10455,6 +10535,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -11015,6 +11103,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |

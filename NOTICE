@@ -117,6 +117,8 @@ Libraries in the interface (bundled into the app; versions in pnpm-lock.yaml)
     Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others. https://prosemirror.net
   KaTeX 0.18.10 (its fonts: below)
     Copyright (c) 2013-2020 Khan Academy and other contributors. https://katex.org
+  MathLive 0.112.1 (its program only; its fonts are KaTeX's, its sounds are not used)
+    Copyright (c) 2017 - present Arno Gourdol. All rights reserved. https://github.com/arnog/mathlive
   lowlight 3.3.0 and devlop 1.1.0
     Copyright (c) Titus Wormer <tituswormer@gmail.com>. https://github.com/wooorm/lowlight, https://github.com/wooorm/devlop
   marked 18.4.5

@@ -96,7 +96,7 @@ async function startApp(env, runs, early) {
     };
     // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
     const press = async (key, modifiers = 0, code = key) => {
-      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Backspace: 8, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
       const text = key === "Enter" ? "\r" : undefined;
       await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
@@ -2116,7 +2116,8 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   console.log("ok characters");
 });
 
-// The formula box: buttons that write LaTeX, Tab between the braces, the rows by keyboard.
+// The formula box. Visual: the formula is edited as it looks, with the buttons and by keys alone. LaTeX: buttons that write
+// it, Tab between the braces, the rows by keyboard. Between the two nothing is lost.
 withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   const pictures = join(root, ".work/formula-shots");
   mkdirSync(pictures, { recursive: true });
@@ -2134,15 +2135,278 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   };
   const field = `document.querySelector("[popover] textarea")`;
   const focused = `(document.activeElement.getAttribute("aria-label") ?? document.activeElement.value ?? document.activeElement.tagName)`;
-  const open = async () => {
+  const openAny = async () => {
     await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").run()`);
     await sleep(200); // the focus comes with the next frame
     await type("/formula");
     await press("Enter");
+  };
+  const open = async () => {
+    await openAny();
     assert.equal(await js(`document.activeElement === ${field}`), true, "the formula box does not open with the caret in the field");
   };
   await size(1440, 900);
   await visit(page);
+
+  const beside = join(root, ".work/formula-visual-shots");
+  mkdirSync(beside, { recursive: true });
+  const picture = async (name) => writeFileSync(join(beside, `${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  const math = `document.querySelector("[popover] math-field")`;
+  const stored = () => js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`);
+  const openVisual = async () => {
+    await openAny();
+    for (let i = 0; !(await js(`!!${math}?.shadowRoot.activeElement`)) && i < 40; i++) await sleep(50);
+    assert.equal(await js(`document.activeElement === ${math} && ${math}.shadowRoot.activeElement?.role === "textbox"`), true, "the formula box does not open with the caret in the visual field");
+  };
+  const tab = async (name) => {
+    await js(`[...document.querySelectorAll('[popover] [role=tab]')].find((one) => one.textContent === "${name}").click()`);
+    await sleep(400);
+  };
+  const chosen = () => js(`document.querySelector('[popover] [role=tab][aria-selected=true]').textContent`);
+  await js(`void (window.caretAfter = new Promise((done) => { let from; document.addEventListener("keydown", (event) => { if (event.key !== "Enter") return; from = performance.now(); const look = () => (${math}?.shadowRoot.activeElement ? done(Math.round(performance.now() - from)) : requestAnimationFrame(look)); look(); }, true); }))`);
+  await openVisual();
+  console.log("   ms from Enter to the caret in the visual field, its first opening:", await js("window.caretAfter"));
+  console.log("   visual field, first opening:", await js(`(() => { const all = performance.getEntriesByType("resource").filter((one) => one.name.endsWith(".js")).sort((a, b) => b.decodedBodySize - a.decodedBodySize); return all.slice(0, 4).map((one) => Math.round(one.decodedBodySize / 1024) + " KB in " + Math.round(one.duration) + " ms").join(", "); })()`));
+  assert.equal(await chosen(), "Visual");
+  await press$("Fraction");
+  await sleep(200);
+  await picture("1440-places");
+  await type("3");
+  await press("Tab");
+  await type("4");
+  await press("Enter");
+  assert.deepEqual(await stored(), ["\\frac{3}{4}"]);
+  const drawnInNote = (index) => js(`(() => { const all = [...document.querySelectorAll(".ProseMirror .katex-display")]; return all.at(${index}).querySelector(".katex-html").innerText.replace(/\\s|\\u200b/g, ""); })()`);
+  assert.match(await drawnInNote(-1), /^(34|43)$/);
+  assert.equal(await js(`!!document.querySelector(".ProseMirror .katex-display .mfrac")`), true);
+
+  // By keyboard alone, as the hint says. The square root and plus or minus are reached with Shift+Tab and the arrows.
+  const button$ = async (stops, name) => {
+    for (let i = 0; i < 20 && (await js(focused)) !== name; i++) {
+      if (i < stops) await press("Tab", 8);
+      else await press("ArrowRight");
+    }
+    assert.equal(await js(focused), name);
+    await press("Enter");
+    assert.equal(await js(`document.activeElement === ${math}`), true, "a button gives the focus back");
+  };
+  await openVisual();
+  await type("x=/-b+-");
+  await press("Tab", 8); // no place before the numerator: out of the field
+  assert.notEqual(await js(`document.activeElement === ${math}`), true);
+  assert.equal(await js(focused), "Plus or minus", "the row of symbols is the stop before the field");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await button$(3, "Square root");
+  await type("b^2");
+  await press("ArrowRight");
+  await type("-4ac");
+  await press("Tab");
+  await type("2a");
+  await sleep(200);
+  await picture("1440-light");
+  const place = await js(`(() => { const r = document.querySelector("[popover] .place").getBoundingClientRect(); const f = ${math}.getBoundingClientRect(); return { width: r.width, height: r.height, below: r.top > f.top + f.height / 2 - 4 }; })()`);
+  assert(place.width > 15 && place.width < 60 && place.height > 12 && place.below, `the denominator is not what is tinted: ${JSON.stringify(place)}`);
+  await tab("LaTeX");
+  const quadratic = "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}";
+  assert.equal(await js(`${field}.value`), quadratic);
+  await js(`${field}.select()`);
+  await type("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
+  await tab("Visual");
+  await tab("LaTeX");
+  assert.equal(await js(`${field}.value`), "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "there and back: not a character changed");
+  await js(`${field}.select()`);
+  await type("\\boldsymbol{x}");
+  await tab("Visual");
+  assert.equal(await chosen(), "LaTeX", "what the field cannot show stays LaTeX");
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /only be edited as LaTeX/);
+  assert.equal(await js(`${field}.value`), "\\boldsymbol{x}");
+  await picture("1440-latex-only");
+  await js(`${field}.select()`);
+  await type(quadratic);
+  await tab("Visual");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await press("Enter");
+  assert.deepEqual(await stored(), ["\\frac{3}{4}", quadratic]);
+
+  await openVisual();
+  await press$("Integral");
+  for (const part of ["0", "1", "x^2"]) {
+    await type(part);
+    if (part !== "x^2") await press("Tab");
+  }
+  await press("Tab"); // the exponent was the last place
+  assert.equal(await js("document.activeElement.type"), "checkbox", "after the last place Tab goes on to the controls");
+  await press("Tab", 8);
+  await press("Enter");
+  assert.equal((await stored()).at(-1), "\\int_{0}^{1}x^{2}\\,dx");
+
+  // Slovak keys: the slash and the index are not where an English keyboard has them, and Ctrl+Z is another key.
+  await openVisual();
+  const key = async (key, code, modifiers = 0) => {
+    await send("Input.dispatchKeyEvent", { type: modifiers & 2 ? "rawKeyDown" : "keyDown", key, code, modifiers, text: modifiers & 2 ? undefined : key, windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers });
+    await sleep(60);
+  };
+  for (const [name, code, shift] of [["a", "KeyA"], ["-", "Slash"], ["b", "KeyB"], ["/", "BracketLeft", 8], ["c", "KeyC"], ["_", "Slash", 8], ["1", "Digit1", 8]]) await key(name, code, shift);
+  const shownLatex = async () => { await tab("LaTeX"); const latex = await js(`${field}.value`); await tab("Visual"); await js(`${math}.focus()`); await sleep(300); return latex; };
+  assert.equal(await shownLatex(), "a-\\frac{b}{c_{1}}");
+  await press("End");
+  await key("+", "Equal");
+  await key("z", "KeyY", 2);
+  assert.equal(await shownLatex(), "a-\\frac{b}{c_{1}}", "Ctrl+Z with a Slovak keyboard");
+  await key("\\", "KeyQ"); // no LaTeX mode, no menu of commands
+  assert.equal(await js(`${math}.mode`), "math");
+  await press("Backspace");
+  await press("Escape");
+  assert.equal((await stored()).length, 3, "Escape leaves everything as it was");
+  assert.equal(await js(`!!document.querySelector("[popover] form")`), false);
+
+  // A click goes into the place that it meets; the button of the piece around the caret is marked. A dead key's ^ comes as text.
+  await openVisual();
+  await type("7/8");
+  await sleep(200);
+  const marked$ = () => js(`[...document.querySelectorAll("[popover] .tools .on")].map((one) => one.ariaLabel).join()`);
+  assert.equal(await marked$(), "Fraction");
+  const over = await js(`(() => { const r = [...${math}.shadowRoot.querySelectorAll(".ML__content *")].find((one) => one.textContent === "7" && !one.children.length).getBoundingClientRect(); return { x: r.right - 2, y: r.top + r.height / 2 }; })()`);
+  for (const kind of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type: kind, ...over, button: "left", clickCount: 1 });
+  await sleep(200);
+  await send("Input.insertText", { text: "^" });
+  await type("2");
+  await sleep(200);
+  assert.equal(await marked$(), "Power");
+  const paste = (text) => js(`(() => { const data = new DataTransfer(); data.setData("text/plain", ${JSON.stringify(text)}); ${math}.shadowRoot.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, composed: true, cancelable: true })); })()`);
+  await press("End");
+  await paste("\\href{https://example.org}{x}");
+  await paste("\\frac{1}{2}");
+  assert.equal(await shownLatex(), "\\frac{7^{2}}{8}\\frac{1}{2}", "a command that reaches out of the formula is not pasted");
+  await send("Accessibility.enable");
+  await sleep(300);
+  const names = (await send("Accessibility.getFullAXTree")).nodes.filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value}`);
+  await send("Accessibility.disable");
+  for (const name of ["textbox: Formula, as it will look: the fraction 7 squared over 8", "tab: Visual", "tab: LaTeX", "tabpanel: Visual"]) assert(names.some((one) => one.startsWith(name)), `a screen reader does not get "${name}": ${names.filter((one) => /^(textbox|tab|tabpanel|group|dialog)/.test(one)).join("; ")}`);
+  await press("ArrowLeft");
+  assert.match(await js(`${math}.shadowRoot.querySelector("[role=status]").textContent`), /2/, "MathLive says where the caret is");
+  await press("Escape");
+
+  // A formula that is in the note: opened and saved unread it stays as it was written; one that the field cannot show opens as LaTeX.
+  const change = async (latex) => {
+    await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").insertContent({ type: "blockMath", attrs: { latex: ${JSON.stringify(latex)} } }).run()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll(".ProseMirror .katex-display")].at(-1).click()`);
+    await sleep(900);
+  };
+  const were = await stored();
+  // A giant one from a note: the field keeps its size and Save stays in sight.
+  const inSight = (name) => js(`(() => { const b = [...document.querySelectorAll("[popover] button")].find((one) => one.textContent.trim() === "${name}"); const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })()`);
+  await change("\\rule{900em}{900em}");
+  assert.equal(await chosen(), "Visual");
+  assert.equal(await inSight("Save"), true, "a giant formula pushes Save away");
+  await press("Escape");
+  await js(`document.querySelector(".ProseMirror").editor.commands.undo()`);
+  assert.deepEqual(await stored(), were);
+
+  // What a pasted formula must not do, however it is spelt: set a style of its own, and with it cover the box.
+  await openVisual();
+  await type("a+b");
+  for (const command of ["htmlData{style=position:fixed;inset:0;width:200vw;height:200vh;background:red}", "htmlStyle{margin:-99em}", "href{https://example.org}"]) {
+    await paste(`\\csname ${command.replace("{", "\\endcsname{")}{x}`);
+    await sleep(200);
+    assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /^Not pasted/);
+    assert.equal(await inSight("Insert"), true, command);
+    await press("Tab", 8);
+    await js(`${math}.focus()`);
+    await sleep(200);
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "y", code: "KeyY", modifiers: 2, windowsVirtualKeyCode: 89 });
+    await sleep(200);
+    assert.equal(await inSight("Insert"), true, "redo does not bring it back");
+  }
+  assert.equal(await shownLatex(), "a+b");
+  // Even put in past every guard, it paints nothing outside the field.
+  await js(`${math}.setValue("\\\\htmlData{style=position:fixed}{x}\\\\htmlStyle{margin:-99em;font-size:99em}{x}")`);
+  await sleep(300);
+  assert.equal(await inSight("Insert"), true);
+  await press("Escape");
+
+  await change("{a} ^ 2");
+  assert.equal(await chosen(), "Visual");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await press("Enter");
+  assert.deepEqual(await stored(), [...were, "{a} ^ 2"]);
+  await change("\\boldsymbol{y}");
+  assert.equal(await chosen(), "LaTeX");
+  assert.equal(await js(`document.activeElement === ${field} && ${field}.value`), "\\boldsymbol{y}");
+  await press("Escape");
+
+  // Chemistry, and the last character of a place.
+  await openVisual();
+  await press$("Chemistry");
+  await type("H_2");
+  await press("ArrowRight");
+  await type("O");
+  assert.equal(await js(`document.querySelector('[popover] [aria-label="Chemistry"]').ariaPressed`), "true");
+  await press$("Chemistry");
+  await press$("Fraction");
+  await type("1");
+  await press("Backspace");
+  await sleep(200);
+  await picture("1440-chemistry");
+  await press("Enter");
+  assert.equal((await stored()).at(-1), "\\mathrm{H_{2}O}\\frac{}{}");
+
+  for (const [width, height] of [[1440, 900], [600, 640]]) {
+    for (const scheme of ["light", "dark"]) {
+      await size(width, height);
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await openVisual();
+      await type("x=/-b+-");
+      await press$("Square root");
+      await type("b^2");
+      await press("ArrowRight");
+      await type("-4ac");
+      await press("Tab");
+      await type("2a");
+      await sleep(300);
+      const box = await js(`(() => { const b = document.querySelector("[popover] form").closest("[popover]"); const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom, over: b.scrollWidth - b.clientWidth }; })()`);
+      assert(box.left >= 0 && box.right <= width && box.bottom <= height && box.over <= 0, `the box does not fit at ${width}: ${JSON.stringify(box)}`);
+      await picture(`${width}-${scheme}`);
+      // Longer than the field: it stays inside, and the caret in view, at the end and at the start.
+      await press("ArrowRight");
+      await type("+1234567890+abcdefghijklmn+1234567890+abcdefghijklmn");
+      for (const where of ["End", "Home"]) {
+        await press(where);
+        await sleep(200);
+        const seen = await js(`(() => { const f = document.querySelector("[popover] .visual").getBoundingClientRect(); const c = ${math}.shadowRoot.querySelector(".ML__caret").getBoundingClientRect(); const b = document.querySelector("[popover] form").closest("[popover]"); return { from: f.left, to: f.right, caret: c.left, over: b.scrollWidth - b.clientWidth }; })()`);
+        assert(seen.caret >= seen.from && seen.caret <= seen.to && seen.over <= 0, `the caret of a long formula is out of view at ${width}, ${where}: ${JSON.stringify(seen)}`);
+      }
+      await press("End");
+      await picture(`${width}-${scheme}-long`);
+      await press("Escape");
+    }
+  }
+  await size(1440, 900);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  const paper = await js(`(() => { const sheet = document.querySelector(".ProseMirror").closest("[data-paper]"); const was = sheet.dataset.paper; sheet.dataset.paper = "dark"; return was; })()`);
+  await openVisual();
+  await type("1/2");
+  await sleep(300);
+  await picture("1440-dark-paper");
+  await press("Escape");
+  await js(`document.querySelector(".ProseMirror").closest("[data-paper]").dataset.paper = ${JSON.stringify(paper)}`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await openVisual();
+  await type("a");
+  assert.equal(await js(`(() => { const caret = ${math}.shadowRoot.querySelector(".ML__caret"); return caret && getComputedStyle(caret, "::after").animationName; })()`), "none", "the caret stands still when nothing may move");
+  await press("Escape");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+
+  // The LaTeX tab, which is remembered from here on.
+  await openVisual();
+  await tab("LaTeX");
+  await press("Escape");
+  const kept = await stored();
   await open();
   await press$("Fraction");
   await type("3");
@@ -2156,7 +2420,7 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   assert.equal(await js(`document.activeElement !== ${field}`), true, "no further braces: Tab leaves the field");
   await js(`${field}.focus()`);
   await press("Enter");
-  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), ["\\frac{3}{4}"]);
+  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), [...kept, "\\frac{3}{4}"]);
 
   await open();
   await js(`document.querySelector('[popover] [role=toolbar] button').focus()`);

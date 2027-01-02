@@ -5,14 +5,16 @@
   /**
    * One of a few values. The boxed control is a radio group: the arrows choose. `tabs` is the view switch above a page:
    * the arrows only move, Enter or Space chooses. `icons` shows the icons alone, on a floating plate.
+   * `panel`, with `tabs`: the id of the part that they switch; they look like the boxed control then, and its label is `<panel>-<value>`.
    */
-  let { label, describedby, options, value, tabs = false, icons = false, onpick }: {
+  let { label, describedby, options, value, tabs = false, panel, icons = false, onpick }: {
     label: string;
     describedby?: string;
     options: { value: T; text: string; lang?: string; icon?: IconName; count?: number }[];
     /** None of them is on when it is not in the list. */
     value?: T;
     tabs?: boolean;
+    panel?: string;
     icons?: boolean;
     onpick: (value: T) => void;
   } = $props();
@@ -28,10 +30,10 @@
   }
 </script>
 
-<div class={tabs ? "tabs" : icons ? "icons" : "box"} role={tabs ? "tablist" : "radiogroup"} tabindex="-1" aria-label={label} aria-describedby={describedby} {onkeydown}>
+<div class={tabs && !panel ? "tabs" : icons ? "icons" : "box"} role={tabs ? "tablist" : "radiogroup"} tabindex="-1" aria-label={label} aria-describedby={describedby} {onkeydown}>
   {#each options as option, index (option.value)}
     {const on = $derived(option.value === value)}
-    <button type="button" class={{ on }} lang={option.lang} role={tabs ? "tab" : "radio"} aria-selected={tabs ? on : undefined} aria-checked={tabs ? undefined : on} tabindex={on || (index === 0 && !options.some((item) => item.value === value)) ? 0 : -1} aria-label={icons ? option.text : undefined} data-tip={icons ? option.text : undefined} onclick={() => onpick(option.value)}>
+    <button type="button" class={{ on }} lang={option.lang} id={panel && `${panel}-${option.value}`} aria-controls={panel} role={tabs ? "tab" : "radio"} aria-selected={tabs ? on : undefined} aria-checked={tabs ? undefined : on} tabindex={on || (index === 0 && !options.some((item) => item.value === value)) ? 0 : -1} aria-label={icons ? option.text : undefined} data-tip={icons ? option.text : undefined} onclick={() => onpick(option.value)}>
       {#if option.icon}<Icon name={option.icon} size={icons ? 18 : 16} />{/if}{#if !icons}<span data-text={option.text}>{option.text}</span>{/if}{#if option.count}<small class="num">{option.count}</small>{/if}
     </button>
   {/each}
@@ -46,6 +48,7 @@
   .on { font-weight: 600; }
   .box { padding: 3px; border-radius: 17px; background: var(--sel); }
   .box button { height: 26px; min-width: 32px; padding: 0 11px; border-radius: 13px; }
+  .box [role="tab"]:not(.on) { color: var(--pencil); }
   .box button:hover { background: var(--hover); }
   .box .on, .box .on:hover { background: var(--seg-on); box-shadow: 0 1px 3px rgba(20, 30, 70, 0.16); }
   .tabs { gap: 2px; margin: 0 0 14px -4px; }
