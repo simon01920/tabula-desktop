@@ -1742,7 +1742,27 @@ async function pageFixes({ js, size, click, send, sleep, press, visit }) {
     await sleep(500);
     await snap("palette-results");
     assert.equal(await js(`document.querySelector("dialog [role=option] .title").textContent`), "Biológia", "the subject comes first");
+    assert.equal(await js(`[...document.querySelectorAll("dialog [role=group]")].at(-1).getAttribute("aria-label")`), "Commands", "the commands come last");
     await press("Escape");
+  });
+  // S3: in the cards the arrows go where they point.
+  await fix("S3", async () => {
+    await visit("/trash");
+    await js(`localStorage.setItem("notes.view", "grid")`);
+    await visit("/notes");
+    await until(`document.querySelectorAll("ul.grid a[data-cell]").length > 6`, "cards");
+    await js(`document.querySelector("ul.grid a[data-cell]").focus()`);
+    const at = () => js(`(() => { const { left, top } = document.activeElement.getBoundingClientRect(); return [Math.round(left), Math.round(top)]; })()`);
+    const first = await at();
+    await press("ArrowRight");
+    const right = await at();
+    assert(right[0] > first[0] && right[1] === first[1], `right: ${first} ${right}`);
+    await press("ArrowDown");
+    const under = await at();
+    assert(under[0] === right[0] && under[1] > right[1], `down: ${right} ${under}`);
+    await press("ArrowLeft");
+    assert.deepEqual(await at(), [first[0], under[1]], "left");
+    await js(`localStorage.removeItem("notes.view")`);
   });
   await fix("B2", async () => {
     await visit("/notes");
@@ -2394,6 +2414,17 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
     images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
   }
+  // A PNG with the same note (turn 6, in an eXIf chunk) is turned too.
+  {
+    const png = Buffer.from(await js(`(() => { const image = new Image(); image.src = "data:image/jpeg;base64,${lying}"; return image.decode().then(() => { const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }); canvas.getContext("2d").drawImage(image, 0, 0); return canvas.toDataURL("image/png").split(",")[1]; }); })()`), "base64");
+    const chunk = Buffer.from([...Buffer.from("eXIfMM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]);
+    const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    length.writeUInt32BE(chunk.length - 4);
+    sum.writeUInt32BE(crc32(chunk));
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: "turned.png" });
+    await ask("upload_piece", { upload, at: 0, piece: Buffer.concat([png.subarray(0, 33), length, chunk, sum, png.subarray(33)]).toString("base64") }); // after IHDR
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
   const opened = await ask("open_note", { id: photos });
   await ask("write_note", { session: opened.session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify({ type: "doc", content: images })), isEdit: true }] });
   await ask("close_note", { session: opened.session });
@@ -2419,7 +2450,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
     return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
   }))`);
-  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow", "32 64 blue red"]);
   writeFileSync(join(shots, "photos.docx"), word);
   // A very long note: how long the window stands still.
   const long = await makeNote(js, "Long", update("long", 10_000));
@@ -2491,6 +2522,8 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
     node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `c_{${at}}`).join("+")}}{2}=X` }),
     node("table", {}, node("tableRow", {}, cell("tableHeader", "one"), cell("tableHeader", "two")), node("tableRow", {}, cell("tableCell", "words"), node("tableCell", {}, node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `d_{${at}}`).join("+")}}{2}=W` })))),
     p("שלום עולם."),
+    // A number in a narrow column is never cut to its first line.
+    node("table", {}, node("tableRow", {}, ...Array.from({ length: 8 }, (_, at) => cell("tableHeader", `c${at}`))), node("tableRow", {}, node("tableCell", {}, node("paragraph", {}, node("inlineMath", { latex: "12345670" }))), ...Array.from({ length: 7 }, () => cell("tableCell", "words")))),
     p("Lastword."),
   );
   const file = join(pictures, "note.json"); // too long for a command line
@@ -2565,6 +2598,7 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   assert(pages.length > 4, `${pages.length} pages`);
   for (const words of ["Príliv a odliv", "Togglebody", "Hiddenanswer", "Why two tides?", "(https://example.org/tides?year=2026)", "https://www.youtube.com/watch?v=abcdefghijk", "The pier", "Lastword"]) assert(all.includes(words), words);
   for (const words of ["Saved", "Show all", "Export", "Today", "tauri.localhost"]) assert(!all.includes(words), `${words} is not the note's`);
+  assert(all.includes("12345670"), "the number in the narrow column is whole");
   for (const last of ["𝑍", "𝑌", "𝑋", "𝑊"]) assert(all.includes(last), `the end of the formula ${last}`);
   const withRows = pages.filter((page) => /\d+\.1 m/.test(page));
   assert(withRows.length > 1 && withRows.every((page) => /Harbour/.test(page) && /Readings/.test(page) && /high/.test(page)), "the header rows are on every page of the table");

@@ -305,7 +305,8 @@ const relations = (all: string) => `${HEAD}<Relationships xmlns="http://schemas.
 /** The last look: a file that Word would refuse is not written. */
 export function assertOpens(body: string, relations: string) {
   for (const [, size] of body.matchAll(/(?: c[xy]=|<w:(?:gridCol|tcW) w:w=)"([^"]*)"/g)) if (!(Number(size) > 0)) throw new Error(`A size of ${size} in the Word file`);
-  for (const [, id] of body.matchAll(/ r:(?:id|embed)="([^"]*)"/g)) if (!relations.includes(` Id="${id}" `)) throw new Error(`No relation ${id} in the Word file`);
+  const known = new Set(Array.from(relations.matchAll(/ Id="([^"]*)" /g), ([, id]) => id));
+  for (const [, id] of body.matchAll(/ r:(?:id|embed)="([^"]*)"/g)) if (!known.has(id)) throw new Error(`No relation ${id} in the Word file`);
 }
 
 export async function toDocx(doc: Node, facts: Facts): Promise<Made> {

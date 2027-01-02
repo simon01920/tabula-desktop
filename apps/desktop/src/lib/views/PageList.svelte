@@ -37,7 +37,7 @@
   }
 </script>
 
-<ul class={[layout, { library }]} {@attach arrows}>
+<ul class={[layout, { library }]} data-flow={layout === "list" ? undefined : true} {@attach arrows}>
   {#each pages as page, index (page.id)}
     {const subject = $derived(page.subjectId ? subjects?.get(page.subjectId) : undefined)}
     <li data-page={page.id}>

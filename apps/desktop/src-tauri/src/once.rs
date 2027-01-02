@@ -74,7 +74,7 @@ impl Once {
             return match before.wait_for(Option::is_some).await.as_deref() {
                 Ok(Some(answer)) => answer.clone(),
                 _ => Err(CommandError::new(
-                    ErrorCode::StorageUnavailable,
+                    ErrorCode::MayBeDone,
                     "The command was sent twice, and its answer is gone.",
                 )),
             };
@@ -84,6 +84,14 @@ impl Once {
         self.calls()
             .is_done(id, answer.as_ref().map_or(0, String::len));
         answer
+    }
+
+    /// As when the answer was pushed out by others.
+    #[cfg(test)]
+    pub(crate) fn forget(&self, id: &str) {
+        self.calls()
+            .known
+            .insert(id.to_owned(), watch::channel(None).1);
     }
 
     fn calls(&self) -> std::sync::MutexGuard<'_, Calls> {

@@ -53,7 +53,7 @@ Sizes, colours and component states are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md);
 | Observed | Notion separates search/recent from in-page find: https://www.notion.com/help/keyboard-shortcuts. Craft documents name search, content search and find in page: https://craft-support.mintlify.app/en/organize-and-find/search. Scoped search should be labelled and easy to widen: https://www.nngroup.com/articles/scoped-search/ |
 | Student problem | "Where was that note about osmosis?" |
 | Flow | Palette from anywhere; find-in-page inside a note ([SHORTCUTS](specs/SHORTCUTS.md)) |
-| Proposed UI | Palette searches everything by default: recents before typing, then results grouped Notes, Tasks, Lessons, Subjects, Commands, each command showing its shortcut; the same key closes it. Find-in-page is a small bar labelled "In this note" with a "Search everywhere" button that keeps the query |
+| Proposed UI | Palette searches everything by default: recents before typing, then results grouped Subjects, Notes, Tasks, Lessons, Commands last (built: exams stand after tasks; search finds no lessons yet), each command showing its shortcut; the same key closes it. Find-in-page is a small bar labelled "In this note" with a "Search everywhere" button that keeps the query |
 | Check | A known item is opened in under 3 seconds in test. Each scope's label is visible while typing |
 
 ## 6. The present moment is the loudest thing

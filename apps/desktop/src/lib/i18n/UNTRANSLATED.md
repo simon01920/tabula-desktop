@@ -56,6 +56,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. | Údaje zapísala novšia verzia aplikácie. |
 | `error.storageOlderFile` | The data file is older than the last one saved. | Dátový súbor je starší než posledný uložený. |
 | `error.searchUnavailable` | Search is not available. | Vyhľadávanie nie je dostupné. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. | Odpoveď sa stratila. Ak si niečo pridával alebo menil, možno je to už hotové: skontroluj to skôr, než to skúsiš znova. |
 | `error.notFound` | This item no longer exists. | Táto položka už neexistuje. |
 | `nav.workspace` | Workspace | Pracovný priestor |
 | `nav.sidebar` | Show or hide the sidebar | Zobraziť alebo skryť bočný panel |
@@ -773,7 +774,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `pages.purge.backups` | one: %lld backup made before still has it. / other: %lld backups made before still have it. | one: Ešte ju obsahuje %lld skoršia záloha. / few: Ešte ju obsahujú %lld skoršie zálohy. / many: Ešte ju obsahuje %lld skorších záloh. / other: Ešte ju obsahuje %lld skorších záloh. |
 | `pages.purge.refused` | This page was kept. It could not be deleted. | Stránka zostala. Nedala sa odstrániť. |
 | `pages.purge.refused.notDeleted` | This page is not in Recently deleted any more, so it was kept. | Stránka už nie je v Nedávno odstránených, preto zostala. |
-| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. | Každá stránka sa po 30 dňoch odstráni natrvalo, ak v nej niektorý súbor nemá neuložené zmeny. |
+| `pages.trash.hint` | Each page is deleted for good after 30 days, unless a file in it has unsaved changes. | Stránky sa po 30 dňoch odstránia natrvalo, okrem tých, ktoré majú súbor s neuloženými zmenami. |
 | `pages.trash.none` | Nothing was deleted lately. | V poslednom čase sa nič neodstránilo. |
 | `pages.trash.deleted` | Deleted %@ | Odstránené %@ |
 | `pages.trash.subpages` | one: %lld subpage / other: %lld subpages | one: %lld podstránka / few: %lld podstránky / many: %lld podstránok / other: %lld podstránok |
@@ -1468,6 +1469,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -2485,6 +2487,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -3502,6 +3505,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -4519,6 +4523,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -5536,6 +5541,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -6553,6 +6559,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -7570,6 +7577,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -8587,6 +8595,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -9604,6 +9613,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -10621,6 +10631,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `error.storageNewer` | The data was written by a newer version of the app. |
 | `error.storageOlderFile` | The data file is older than the last one saved. |
 | `error.searchUnavailable` | Search is not available. |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
 | `error.notFound` | This item no longer exists. |
 | `nav.workspace` | Workspace |
 | `nav.sidebar` | Show or hide the sidebar |
@@ -12244,3 +12255,4 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |

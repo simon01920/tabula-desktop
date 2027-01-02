@@ -55,6 +55,9 @@ export function arrows(node: HTMLElement) {
     for (const cell of all) cell.tabIndex = cell === chosen ? 0 : -1;
   };
   const spot = (cell: HTMLElement): Spot => {
+    // Cards that flow into as many columns as fit are where they are drawn.
+    const item = node.hasAttribute("data-flow") ? cell.closest("li") : null;
+    if (item) return { r: item.offsetTop, c: item.offsetLeft, rs: 1, cs: 1 };
     const [r, c, rs, cs, lane] = cell.dataset.cell!.split(",").map(Number);
     return { r, c, rs, cs, lane };
   };
