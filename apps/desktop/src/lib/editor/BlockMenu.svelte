@@ -26,7 +26,7 @@
   /** A line with nothing but the address of a website. */
   const line = site ? undefined : lineAt(editor.state, pos);
   const kind = kindOf(editor.state);
-  const isText = !unit.node.isAtom && unit.node.type.name !== "table";
+  const isText = !unit.node.isAtom && unit.node.type.name !== "table" && unit.node.type.name !== "cueBlock";
   const inner = unit.node.type.name === "callout" ? "callout" : unit.node.type.name === "codeBlock" ? "language" : undefined;
   /** In a table the two "insert" are about its rows, and cells can be merged from here too. */
   const isInTable = !!placeOf(editor.state);
