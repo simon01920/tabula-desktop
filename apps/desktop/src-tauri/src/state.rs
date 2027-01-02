@@ -25,6 +25,7 @@ use tabula_store::{
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::once::Once;
+use crate::packs::Site;
 use crate::print::Printer;
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
@@ -73,6 +74,9 @@ pub struct Dev {
     pub update_fake: Option<String>,
     /// `TABULA_DICTIONARIES`: a folder with dictionary packs, as `tools/dictionaries` makes it, in place of the app's own.
     pub dictionaries: Option<PathBuf>,
+    /// `TABULA_DICTIONARY_SITE`: `http://127.0.0.1:<port>`, from where the packs in `catalogue.json` of that folder can be
+    /// fetched. Without both nothing is offered.
+    pub dictionary_site: Option<String>,
 }
 
 /// Where a test window opens.
@@ -99,6 +103,12 @@ impl WindowAt {
 }
 
 impl Dev {
+    fn dictionary_site(&self) -> Option<(String, String)> {
+        let catalogue = self.dictionaries.as_ref()?.join("catalogue.json");
+        let base = self.dictionary_site.clone()?;
+        Some((base, std::fs::read_to_string(catalogue).ok()?))
+    }
+
     pub fn from_env() -> Self {
         if !DEV {
             return Dev::default();
@@ -118,6 +128,7 @@ impl Dev {
             window_at: var("TABULA_WINDOW_AT"),
             update_fake: var("TABULA_UPDATE_FAKE"),
             dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
+            dictionary_site: var("TABULA_DICTIONARY_SITE"),
         }
     }
 }
@@ -253,14 +264,16 @@ impl AppState {
         if DEV {
             remove_stale(&std::env::temp_dir(), Duration::from_secs(24 * 60 * 60));
         }
+        let run = run_id();
         let temporary = dev
             .fixture
             .as_ref()
-            .map(|_| std::env::temp_dir().join(format!("{TEMPORARY}{}", std::process::id())));
+            .map(|_| std::env::temp_dir().join(format!("{TEMPORARY}{run}")));
         let dir = temporary.as_deref().unwrap_or(profile);
         // A fixture run must not read or clear the real profile's interface settings.
         let own_webview = (temporary.is_some() && dev.webview.is_none())
-            .then(|| std::env::temp_dir().join(format!("{WEBVIEW}{}", std::process::id())));
+            .then(|| std::env::temp_dir().join(format!("{WEBVIEW}{run}")));
+        remove_left(temporary.iter().chain(&own_webview));
         // A fixture run's own folder is gone before the next start could read it.
         let notes = if temporary.is_some() {
             std::env::temp_dir()
@@ -276,7 +289,11 @@ impl AppState {
         // Until `with_dictionaries`, and always in a fixture run: a folder that goes with it.
         let dictionaries = dev.dictionaries.clone();
         let packs = dictionaries.clone().unwrap_or(folder.join(DICTIONARIES));
-        let spelling = Spelling::open(packs, !folder.join(UNCHECKED).exists());
+        let spelling = Spelling::open(
+            packs,
+            !folder.join(UNCHECKED).exists(),
+            Site::of_this_build(dev.dictionary_site()),
+        );
         AppState {
             spelling,
             dictionaries,
@@ -326,12 +343,21 @@ impl AppState {
             return self;
         }
         let is_on = self.spelling.status().is_on;
-        let spelling = Spelling::open(directory.join(DICTIONARIES), is_on);
+        let spelling = Spelling::open(
+            directory.join(DICTIONARIES),
+            is_on,
+            Site::of_this_build(None),
+        );
         AppState { spelling, ..self }
     }
 
     pub fn spelling(&self) -> &Spelling {
         &self.spelling
+    }
+
+    #[cfg(test)]
+    pub fn folder(&self) -> &Path {
+        &self.folder
     }
 
     #[cfg(test)]
@@ -887,7 +913,25 @@ pub fn fixture(name: &str) -> Result<Database, CommandError> {
     Database::open(&bytes).map_err(|_| invalid())
 }
 
-/// The exact form of a fixture run's folders: a prefix and the process ID.
+/// Names the folders of a fixture run: by the process, so that `scripts/test-copy.mjs` finds them. The tests are many runs in
+/// one process, and a test that keeps its folder must not stand in the way of the others.
+fn run_id() -> String {
+    if cfg!(test) {
+        return getrandom::u64().expect("a number").to_string();
+    }
+    std::process::id().to_string()
+}
+
+/// The system gives a process ID again. What lies under ours before we begin is of a run that was killed: its lock went with
+/// it, its data did not, and would be taken for this run's. For fixture runs only.
+fn remove_left<'a>(folders: impl Iterator<Item = &'a PathBuf>) {
+    for folder in folders {
+        // Best effort, as at the end.
+        let _ = std::fs::remove_dir_all(folder);
+    }
+}
+
+/// The exact form of a fixture run's folders: a prefix and digits.
 fn is_fixture_folder(name: &str) -> bool {
     [TEMPORARY, WEBVIEW].iter().any(|prefix| {
         name.strip_prefix(prefix)
@@ -1009,7 +1053,8 @@ mod tests {
 
     #[test]
     fn records_that_were_read_again_are_told_too() {
-        let dir = std::env::temp_dir().join(format!("tabula-reload-{}", std::process::id()));
+        let own = tempfile::tempdir().expect("folder");
+        let dir = own.path().join("profile");
         let state = AppState::open(&dir, Dev::default());
         let told = || state.reminders.told.load(Ordering::Relaxed);
         let week_start = |day| {
@@ -1035,12 +1080,12 @@ mod tests {
         state.change(Step::Edit("test", &next)).expect("saved");
         assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
         state.close();
-        std::fs::remove_dir_all(&dir).expect("clear");
     }
 
     #[test]
     fn a_store_that_could_not_be_opened_is_opened_when_it_can_be() {
-        let dir = std::env::temp_dir().join(format!("tabula-reopen-{}", std::process::id()));
+        let own = tempfile::tempdir().expect("folder");
+        let dir = own.path().join("profile");
         // A file where the folder should be.
         std::fs::write(&dir, "").expect("file");
         let state = Arc::new(AppState::open(&dir, Dev::default()));
@@ -1068,13 +1113,13 @@ mod tests {
         state.close();
         other.reopen().expect("free again");
         other.close();
-        std::fs::remove_dir_all(&dir).expect("clear");
     }
 
     #[test]
     fn the_backup_of_the_day_goes_on_after_an_installation_that_failed() {
         const DAY: i64 = 24 * 60 * 60 * 1000;
-        let dir = std::env::temp_dir().join(format!("tabula-daily-{}", std::process::id()));
+        let own = tempfile::tempdir().expect("folder");
+        let dir = own.path().join("profile");
         let mut state = AppState::open(&dir, Dev::default());
         let count = |state: &AppState| state.backup_times().len();
         let start = 1_800_000_000_000;
@@ -1095,12 +1140,12 @@ mod tests {
         assert!(before.iter().all(|time| after.contains(time)));
         state.close();
         assert!(!state.keep_a_day_or_wait(), "closed for good");
-        std::fs::remove_dir_all(&dir).expect("clear");
     }
 
     #[test]
     fn closing_keeps_running_until_the_student_chooses_and_is_told_once() {
-        let dir = std::env::temp_dir().join(format!("tabula-close-{}", std::process::id()));
+        let own = tempfile::tempdir().expect("folder");
+        let dir = own.path().join("profile");
         let state = AppState::open(&dir, Dev::default());
         assert!(state.keeps_running());
         for choice in [false, false, true, true] {
@@ -1119,12 +1164,12 @@ mod tests {
         state.set_hidden(false);
         assert!(state.hidden_for().is_none());
         state.close();
-        std::fs::remove_dir_all(&dir).expect("clear");
     }
 
     #[test]
     fn only_old_fixture_stores_that_nobody_holds_are_removed() {
-        let root = std::env::temp_dir().join(format!("tabula-stale-{}", std::process::id()));
+        let own = tempfile::tempdir().expect("folder");
+        let root = own.path();
         let make = |name: &str| {
             let directory = root.join(name);
             std::fs::create_dir_all(&directory).expect("directory");
@@ -1153,14 +1198,34 @@ mod tests {
             .expect("open");
         lock.try_lock().expect("lock");
 
-        remove_stale(&root, Duration::from_secs(3600));
+        remove_stale(root, Duration::from_secs(3600));
         assert!(left.exists(), "too young");
-        remove_stale(&root, Duration::ZERO);
+        remove_stale(root, Duration::ZERO);
         assert!(!left.exists() && held.exists());
         assert!(!left_web.exists() && held_web.exists(), "held by its run");
         assert!(others.iter().all(|directory| directory.exists()));
         drop(lock);
-        std::fs::remove_dir_all(&root).expect("clear");
+    }
+
+    /// A run that was killed had the process ID that we have now.
+    #[test]
+    fn what_an_earlier_run_with_our_id_left_is_not_ours() {
+        let own = tempfile::tempdir().expect("folder");
+        let left = own
+            .path()
+            .join(format!("{TEMPORARY}{}", std::process::id()));
+        let (store, records) = open_session(&left, Some("secondary")).expect("opened");
+        assert!(!records.tasks.is_empty());
+        let begun = || open_session(&left, Some("empty")).map(|(_, records)| records.tasks.len());
+        // While its owner lives the lock holds; the file alone, without an owner, holds nobody up.
+        assert_eq!(begun().expect_err("held").code, ErrorCode::StorageInUse);
+        store.search("x", 1).expect("still whole");
+        drop(store);
+        assert!(left.join("tabula.lock").exists());
+        assert!(begun().expect("free") > 0, "but the data is still there");
+
+        remove_left([&left].into_iter());
+        assert_eq!(begun().expect("new"), 0);
     }
 
     #[test]

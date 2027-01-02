@@ -7,8 +7,8 @@ import type { Node } from "@tiptap/pm/model";
 
 const { toText } = await import("../src/lib/formats/text.ts");
 const { toHtml } = await import("../src/lib/formats/html.ts");
-const { toDocx } = await import("../src/lib/formats/docx.ts");
-const { exportNote } = await import("../src/lib/formats/files.ts");
+const { assertOpens, toDocx } = await import("../src/lib/formats/docx.ts");
+const { exportNote, forWord, orientation } = await import("../src/lib/formats/files.ts");
 const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
 const { everyBlock, longNote } = await import("./fixtures.ts");
 type Facts = Parameters<typeof toText>[1];
@@ -162,4 +162,57 @@ test("a very long note does not hold up the window", async (context) => {
     context.diagnostic(`${name}: ${Math.round(longest)} ms longest block, ${Math.round(performance.now() - from)} ms in all`);
     assert.ok(longest < 1_000, `${name} ${longest}`);
   }
+});
+
+/** A JPEG's head with an EXIF note that turns it, in either byte order. */
+const jpeg = (turn: number, little: boolean) => {
+  const two = (value: number) => (little ? [value & 255, value >> 8] : [value >> 8, value & 255]);
+  const four = (value: number) => (little ? [...two(value), 0, 0] : [0, 0, ...two(value)]);
+  const tiff = [...(little ? [0x49, 0x49] : [0x4d, 0x4d]), ...two(42), ...four(8), ...two(1), ...two(0x0112), ...two(3), ...four(1), ...two(turn), 0, 0, ...four(0)];
+  const bytes = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xe1, 0, tiff.length + 8, 0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff, 0xff, 0xda];
+  return `data:image/jpeg;base64,${Buffer.from(bytes).toString("base64")}`;
+};
+
+test("Word: a turned photo is drawn upright, one that is not goes in as it is", async (context) => {
+  for (let turn = 1; turn <= 8; turn++) for (const little of [true, false]) assert.equal(orientation(jpeg(turn, little)), turn);
+  assert.deepEqual([orientation(PIXEL), orientation("data:image/jpeg;base64,/9j/4QAI"), orientation(jpeg(9, true))], [1, 1, 1]);
+  const drawn: string[] = [];
+  // The browser's picture and canvas; the turned pixels themselves are looked at in the running app (render-check).
+  const own = { Image: globalThis.Image, create: document.createElement };
+  globalThis.Image = class { naturalWidth = 20; naturalHeight = 40; src = ""; decode = async () => {}; } as unknown as typeof Image;
+  document.createElement = (() => ({ getContext: () => ({ drawImage: () => drawn.push("drawn") }), toDataURL: (type: string) => `data:${type};base64,AA==` })) as unknown as typeof document.createElement;
+  context.after(() => {
+    globalThis.Image = own.Image;
+    document.createElement = own.create;
+  });
+  assert.equal((await forWord(jpeg(1, true))).url, jpeg(1, true));
+  for (let turn = 2; turn <= 8; turn++) assert.deepEqual(await forWord(jpeg(turn, false)), { url: "data:image/jpeg;base64,AA==", width: 20, height: 40 });
+  assert.equal(drawn.length, 7);
+});
+
+test("too large is refused before a picture is read, and a refusal keeps its reason", async () => {
+  let asked = 0;
+  let refusal = "inUse";
+  const store = (byteCount: number) =>
+    ({
+      pageFiles: async () => [{ fileName: "a.png", isMissing: false, byteCount }],
+      pagePicture: async () => (asked++, PIXEL),
+      exportFile: async () => ({ status: "refused", reason: refusal }),
+    }) as unknown as Parameters<typeof exportNote>[3];
+  const image = { type: "image", attrs: { attachmentId: "p" } };
+  const doc = schema.nodeFromJSON({ type: "doc", content: [image, image] });
+  const format = { id: "html", name: "HTML", extension: "html", pictures: "any" as const, make: toHtml };
+  const run = (byteCount: number) => exportNote(format, doc, { id: "P", title: "T" }, store(byteCount), (key) => key);
+  assert.deepEqual([await run(80 * 1024 * 1024), asked], [{ status: "failed", reason: "tooLarge" }, 0]);
+  assert.deepEqual(await run(10), { status: "failed", reason: "inUse" });
+  refusal = "diskFull";
+  assert.deepEqual(await run(10), { status: "failed", reason: "diskFull" });
+});
+
+test("a link that is not https is named when it is dropped; a broken Word file is not written", async () => {
+  const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "old site", marks: [{ type: "link", attrs: { href: "http://example.org" } }] }] }] });
+  for (const make of [toHtml, toDocx]) assert.deepEqual((await make(doc, facts)).lost, ["links"]);
+  assert.throws(() => assertOpens('<wp:extent cx="-5" cy="1"/>', ""), /size of -5/);
+  assert.throws(() => assertOpens('<w:gridCol w:w="0"/>', ""), /size of 0/);
+  assert.throws(() => assertOpens('<a:blip r:embed="image2"/>', '<Relationship Id="image1" />'), /image2/);
 });

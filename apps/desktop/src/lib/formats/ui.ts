@@ -33,13 +33,18 @@ export const formats: Format[] = [
   { id: "docx", name: "Word", extension: "docx", pictures: "word", make: async (doc, facts) => (await import("./docx.ts")).toDocx(doc, facts) },
   { id: "txt", name: "formats.name.text", extension: "txt", make: async (doc, facts) => (await import("./text.ts")).toText(doc, facts) },
   { id: "html", name: "formats.name.web", extension: "html", pictures: "any", make: async (doc, facts) => (await import("./html.ts")).toHtml(doc, facts) },
-  { id: "pdf", name: "PDF", extension: "pdf", pictures: "any", make: async (doc, facts) => (await import("./print.ts")).toPdf(doc, facts, { ...paper }, commands.pagePdf) },
+  { id: "pdf", name: "PDF", extension: "pdf", pictures: "paper", make: async (doc, facts) => (await import("./print.ts")).toPdf(doc, facts, { ...paper }, commands.pagePdf) },
 ];
 /** Not in the list: it writes no file. */
-const printing: Format = { id: "print", name: "", extension: "", pictures: "any", make: async (doc, facts) => (await import("./print.ts")).print(doc, facts, { ...paper }, commands.printPage) };
+const printing: Format = { id: "print", name: "", extension: "", pictures: "paper", make: async (doc, facts) => (await import("./print.ts")).print(doc, facts, { ...paper }, commands.printPage) };
 export const formatName = (format: Format) => (format.name.startsWith("formats.") ? t(format.name) : format.name);
 
-let isBusy = false;
+const FAILED: Record<string, string> = { inUse: "formats.export.inUse", tooLarge: "formats.export.tooLarge", diskFull: "formats.export.disk" };
+/** A quick export says nothing until it is done; a long one says that it runs, until then. */
+const SLOW_MS = 400;
+
+/** What is under way. */
+let running: Format | undefined;
 export async function exportAs(note: Note, wanted: Format) {
   // macOS makes a PDF only in its print dialog.
   const format = wanted.id === "pdf" && /Mac/.test(navigator.userAgent) ? printing : wanted;
@@ -47,24 +52,29 @@ export async function exportAs(note: Note, wanted: Format) {
   const { editor } = note;
   // A note that is only shown has no editor; one that is pasting is not whole yet. Both say why.
   if (!editor || note.paste !== undefined) return void (note.locked && say(note.locked, true));
-  if (isBusy) return;
-  isBusy = true;
+  const tell = () => {
+    const key = running === printing ? "formats.preparing" : "formats.exporting";
+    planner.toast = { text: t(key), lang: langOf(key), stays: true };
+  };
+  if (running) return void tell();
+  running = format;
   const failed = isPrint ? "formats.print.failed" : "formats.export.failed";
+  const slow = setTimeout(tell, SLOW_MS);
   try {
-    const preparing = isPrint || format.id === "pdf" ? say("formats.preparing") : undefined;
     const { exportNote } = await import("./files.ts");
     const page = { id: note.page.id, title: note.page.title.trim() || t("editor.untitled"), language: note.page.spellLanguage ?? getLocale() };
     const answer = await exportNote(format, editor.state.doc, page, isPrint ? { ...commands, exportFile: async () => ({ status: "done" }) } : commands, t);
-    if (answer.status === "failed") return say(failed, true);
+    if (answer.status === "failed") return say(FAILED[answer.reason ?? ""] ?? failed, true);
     if (wanted !== format) return say("formats.pdf.dialog");
-    if (preparing && planner.toast === preparing) planner.toast = undefined;
     if (isPrint || answer.status !== "done") return;
     if (!answer.lost.length) return say("formats.saved", false, formatName(format));
     say("formats.saved.lost", false, formatName(format), new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
   } catch {
     say(failed, true);
   } finally {
-    isBusy = false;
+    clearTimeout(slow);
+    if (planner.toast?.stays) planner.toast = undefined;
+    running = undefined;
   }
 }
 /** Ctrl+P, the page's menu, the palette and the note's panel. */

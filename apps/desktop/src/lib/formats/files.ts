@@ -2,9 +2,10 @@
 import type { Node, Schema } from "@tiptap/pm/model";
 import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
+import type { FileRefusal } from "../bindings/FileRefusal";
 import type * as Commands from "../commands";
 import { FIELD } from "../editor/session.ts";
-import { toBase64 } from "../editor/store.ts";
+import { fromBase64, toBase64 } from "../editor/store.ts";
 import { MOST_BYTES } from "../editor/large.ts";
 import type { Facts, Lost, Made, Picture } from "./export.ts";
 import { fromMarkdown, type Refused } from "./import.ts";
@@ -21,7 +22,7 @@ const ids = (doc: Node, type: string, attribute: string) => {
   return [...found];
 };
 /** What the records say that the note only names. A record that cannot be read leaves the block's name. */
-async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Facts["word"]): Promise<Facts> {
+async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Facts["word"]): Promise<Facts & { bytes: (id: string) => number }> {
   const quiet = <T>(ask: Promise<T>) => ask.catch(() => undefined);
   const files = new Set<string>();
   doc.descendants((node) => {
@@ -39,10 +40,11 @@ async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Fact
     if (found?.page.title) pages.set(id, found.page.title);
   }
   const names = new Map<string, string>();
+  const sizes = new Map<string, number>();
   const asked = [...files];
   for (let at = 0; at < asked.length; at += 100) {
     const some = asked.slice(at, at + 100);
-    (await quiet(store.pageFiles(pageId, some)))?.forEach((file, index) => file && !file.isMissing && names.set(some[index], file.fileName));
+    (await quiet(store.pageFiles(pageId, some)))?.forEach((file, index) => file && !file.isMissing && (names.set(some[index], file.fileName), sizes.set(some[index], file.byteCount)));
   }
   return {
     word,
@@ -58,22 +60,54 @@ async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Fact
     lesson: (id) => lessons.find((item) => item.id.startsWith(id))?.subject.name,
     page: (id) => pages.get(id),
     file: (id) => names.get(id),
+    bytes: (id: string) => sizes.get(id) ?? 0,
   };
 }
 
-/** One way a note leaves the app (the list is in ui.ts). `pictures`: they go into the file, for Word as it can show them. */
-export type Format = { id: string; name: string; extension: string; pictures?: "any" | "word"; make: (doc: Node, facts: Facts) => Made | Promise<Made> };
+/** One way a note leaves the app (the list is in ui.ts). `pictures`: they go into the file, for Word as it can show them. "paper": onto the print page. */
+export type Format = { id: string; name: string; extension: string; pictures?: "any" | "word" | "paper"; make: (doc: Node, facts: Facts) => Made | Promise<Made> };
 
-/** Word shows only some kinds and wants the size: the others are drawn again as PNG. */
-async function forWord(url: string): Promise<Picture> {
+/** What Rust takes (state/files.rs). */
+export const MOST_EXPORT = 200 * 1024 * 1024;
+
+/** How a JPEG is to be turned to stand upright, from its EXIF: 1 (as stored) to 8. */
+export function orientation(url: string): number {
+  const at = url.startsWith("data:image/jpeg;base64,") ? url.indexOf(",") + 1 : 0;
+  if (!at) return 1;
+  // The note stands at the start, before the picture itself.
+  const bytes = fromBase64(url.slice(at, at + 262_144));
+  const view = new DataView(bytes.buffer);
+  try {
+    for (let next = 2; view.getUint8(next) === 0xff && view.getUint8(next + 1) !== 0xda; next += 2 + view.getUint16(next + 2)) {
+      if (view.getUint8(next + 1) !== 0xe1 || view.getUint32(next + 4) !== 0x45786966) continue; // "Exif"
+      const tiff = next + 10;
+      const little = view.getUint16(tiff) === 0x4949;
+      const list = tiff + view.getUint32(tiff + 4, little);
+      for (let entry = list + 2; entry < list + 2 + 12 * view.getUint16(list, little); entry += 12) {
+        const value = view.getUint16(entry + 8, little);
+        if (view.getUint16(entry, little) === 0x0112) return value >= 1 && value <= 8 ? value : 1;
+      }
+    }
+  } catch {
+    // A note that is cut off or wrong says nothing.
+  }
+  return 1;
+}
+
+/**
+ * Word shows only some kinds, wants the size, and ignores the EXIF note that turns a phone's photo: such a photo is drawn
+ * upright (the browser applies the note), the other kinds as PNG.
+ */
+export async function forWord(url: string): Promise<Picture> {
   const image = new Image();
   image.src = url;
   await image.decode();
   const [width, height] = [image.naturalWidth || 600, image.naturalHeight || 400];
-  if (/^data:image\/(png|jpeg|gif|bmp);/.test(url)) return { url, width, height };
+  const isTurned = orientation(url) > 1;
+  if (!isTurned && /^data:image\/(png|jpeg|gif|bmp);/.test(url)) return { url, width, height };
   const canvas = Object.assign(document.createElement("canvas"), { width, height });
   canvas.getContext("2d")!.drawImage(image, 0, 0, width, height);
-  return { url: canvas.toDataURL("image/png"), width, height };
+  return { url: canvas.toDataURL(isTurned ? "image/jpeg" : "image/png", 0.92), width, height };
 }
 async function picturesOf(doc: Node, pageId: string, store: ExportStore, prepare: (url: string) => Promise<Picture>) {
   const found = new Map<string, Picture>();
@@ -85,16 +119,27 @@ async function picturesOf(doc: Node, pageId: string, store: ExportStore, prepare
   return found;
 }
 
-export async function exportNote(format: Format, doc: Node, page: { id: string; title: string; language?: string }, store: ExportStore, word: Facts["word"], draw = forWord): Promise<{ status: "done"; lost: Lost[] } | { status: "cancelled" | "failed" }> {
+export type Outcome = { status: "done"; lost: Lost[] } | { status: "cancelled" } | { status: "failed"; reason?: FileRefusal };
+
+export async function exportNote(format: Format, doc: Node, page: { id: string; title: string; language?: string }, store: ExportStore, word: Facts["word"], draw = forWord): Promise<Outcome> {
   const folder = crypto.randomUUID();
+  const own = await factsOf(doc, page.id, store, word);
+  if (format.pictures && format.id !== "print") {
+    // Before any picture is read: each use of one is in the file, and HTML writes it in base64.
+    let size = 0;
+    doc.descendants((node) => void (node.type.name === "image" && (size += own.bytes(node.attrs.attachmentId))));
+    if (size > (format.pictures === "any" ? MOST_EXPORT * 0.75 : MOST_EXPORT)) return { status: "failed", reason: "tooLarge" };
+  }
   const prepare = format.pictures === "word" ? draw : async (url: string) => ({ url });
   const pictures = format.pictures ? await picturesOf(doc, page.id, store, prepare) : undefined;
-  const facts = { ...(await factsOf(doc, page.id, store, word)), folder, title: page.title, language: page.language, picture: (id: string) => pictures?.get(id) };
+  const facts = { ...own, folder, title: page.title, language: page.language, picture: (id: string) => pictures?.get(id) };
   const { data, files = [], lost } = await format.make(doc, facts);
   const isBinary = typeof data !== "string";
+  if (data.length > MOST_EXPORT) return { status: "failed", reason: "tooLarge" };
   const sent = isBinary ? (data.toBase64?.() ?? toBase64(data)) : data;
   const answer = await store.exportFile(page.id, page.title, format.extension, sent, isBinary, folder, files.map((file) => file.id), files.map((file) => file.name));
-  return answer.status === "done" ? { status: "done", lost } : { status: answer.status === "cancelled" ? "cancelled" : "failed" };
+  if (answer.status === "done") return { status: "done", lost };
+  return answer.status === "cancelled" ? { status: "cancelled" } : { status: "failed", reason: answer.reason };
 }
 
 /** A new page under the subject with what the file holds, or a plain reason and nothing. */

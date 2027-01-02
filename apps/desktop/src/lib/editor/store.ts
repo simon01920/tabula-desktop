@@ -17,7 +17,7 @@ export type { OpenedNote, RecoveredText, WriteAnswer };
 export type Operation = NoteOperationInput;
 
 /** `paper`: null and anything unknown = plain. The links (DATA_MODEL §3.2) have no command yet, so nothing gives them. */
-export type Page = Pick<PageView, "id" | "title" | "icon" | "subjectId" | "paper" | "isStarred" | "spellLanguage"> & {
+export type Page = Pick<PageView, "id" | "title" | "icon" | "subjectId" | "paper" | "isStarred" | "spellLanguage" | "spellLanguage2"> & {
   /** `lessonId`: the lesson, not the occurrence. */
   lesson?: { lessonId: string; date: string };
   examId?: string;
@@ -52,6 +52,8 @@ export interface NoteStore {
   starPage(id: string, isStarred: boolean): Promise<PageAnswer>;
   /** Sets both: what is left out goes. */
   decoratePage(id: string, icon?: string, paper?: string): Promise<PageAnswer>;
+  /** Both at once: without `second` it goes. Undefined: it failed, and the student has been told. */
+  setPageLanguages(id: string, first: string, second?: string): Promise<PageAnswer | undefined>;
   noteHistory(id: string): Promise<NoteHistory>;
   recoveredTexts(id: string): Promise<{ texts: RecoveredText[] }>;
   settleRecoveredText(id: string, number: number, isInserted: boolean): Promise<unknown>;

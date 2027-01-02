@@ -216,6 +216,7 @@ pub fn perform(updates: &Updates, work: Work, run: u64, step: Duration) {
             }
             updates.step(|core, now| core.downloaded(run, now));
         }
+        // `Updates::perform` has done them, as in the real thing.
         Work::Prepare(_) | Work::Wait(_) | Work::End => {}
         Work::Install(..) => {
             thread::sleep(step * 5);

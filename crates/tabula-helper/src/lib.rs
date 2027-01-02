@@ -37,9 +37,10 @@ pub struct Limit {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Fault {
-    /// A limit passed. The helper still runs until it is dropped.
+    /// A limit passed, also when the helper has ended since: who asks may not have had a turn for a while. One that still
+    /// runs does so until it is dropped.
     Late,
-    /// It ended by itself, or answers nonsense.
+    /// It ended by itself within its limits, or answers nonsense.
     Died,
 }
 
@@ -192,15 +193,17 @@ impl Helper {
                     self.buffer.extend(bytes);
                     return Ok(());
                 }
-                Err(RecvTimeoutError::Disconnected) => return Err(Fault::Died),
-                Err(RecvTimeoutError::Timeout) => {
-                    let used = worked.map(|_| self.spent(budget));
-                    match used {
-                        Some(used) if used < limit.work && Instant::now() < end => {
-                            until = end.min(Instant::now() + (limit.work - used).max(TICK));
-                        }
-                        _ => return Err(Fault::Late),
+                Err(ended) => {
+                    let now = Instant::now();
+                    // Where the system does not tell the work, only the clock counts.
+                    let used = worked.map_or(Duration::ZERO, |_| self.spent(budget));
+                    if now >= end || used >= limit.work {
+                        return Err(Fault::Late);
                     }
+                    if ended == RecvTimeoutError::Disconnected {
+                        return Err(Fault::Died);
+                    }
+                    until = end.min(now + (limit.work - used).max(TICK));
                 }
             }
         }

@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-965 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1016 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 555 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column and the exports show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 960 show the English text |
+| cs | proposed, awaiting the owner's review; 606 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -923,6 +923,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page | Webová stránka |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) | vzorce ako rovnice (sú zapísané v LaTeXe) |
 | `formats.lost.attached` | the content of files (only their names) | obsah súborov (len ich názvy) |
+| `formats.exporting` | Exporting… | Exportuje sa… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. | Súbor sa nepodarilo nahradiť. Zatvorte ho v druhom programe a skúste to znova. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). | Poznámka je s obrázkami na export príliš veľká (viac ako 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. | Disk súbor neprijal. Skontrolujte voľné miesto a priečinok a skúste to znova. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) | adresy, ktoré nezačínajú https (text zostal) |
 | `pages.group.notes` | Notes | Poznámky |
 | `pages.group.commands` | Commands | Príkazy |
 | `pages.column.name` | Name | Názov |
@@ -973,9 +978,55 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. | Web tvoj súbor nikdy nedostane. |
 | `settings.embeds` | Load embedded pages only when I click them | Vložené stránky načítať, až keď na ne kliknem |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. | Stránka v poznámke sa spojí so svojím webom, keď ju poznámka zobrazí, ako v prehliadači. Tvoju poznámku web nevidí. |
+| `spell.title` | Spell-check | Kontrola pravopisu |
+| `spell.about` | Dictionaries and your own words | Slovníky a tvoje vlastné slová |
+| `spell.switch` | Mark misspelt words in notes | Označovať preklepy v poznámkach |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. | Kontrola beží v tomto počítači. Tvoje poznámky ho neopustia. |
+| `spell.packs` | Dictionaries | Slovníky |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. | Táto verzia Tabuly ešte nevie sťahovať slovníky. |
+| `spell.others` | No dictionary yet: %@ | Zatiaľ bez slovníka: %@ |
+| `spell.pack.offered` | Not installed, %@ | Nenainštalovaný, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ | Sťahuje sa, %@ z %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. | Nainštalovaný, %@. Funguje aj bez internetu. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. | Tento slovník je poškodený a nepoužíva sa. |
+| `spell.error.offline` | Not downloaded: no internet connection. | Nestiahol sa: chýba pripojenie na internet. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. | Nestiahol sa: server neodpovedal tak, ako má. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. | Nestiahol sa: súbor prišiel poškodený, preto sa zahodil. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. | Nestiahol sa: na disku nie je dosť miesta. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. | Nestiahol sa: do jeho priečinka sa nedá zapisovať. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. | Nestiahol sa: v Tabule sa niečo pokazilo. |
+| `spell.download` | Download (%@) | Stiahnuť (%@) |
+| `spell.update` | Update (%@) | Aktualizovať (%@) |
+| `spell.remove` | Remove | Odstrániť |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. | Slovník sa už nepoužíva, ale jeho súbory sa nepodarilo vymazať. |
+| `spell.source` | where it comes from | odkiaľ pochádza |
+| `spell.own` | Your own words | Tvoje vlastné slová |
+| `spell.own.none` | Words that you add from a note are listed here. | Tu nájdeš slová, ktoré pridáš z poznámky. |
+| `spell.own.remove` | Remove %@ | Odstrániť %@ |
+| `spell.wait` | Looking for suggestions… | Hľadám návrhy… |
+| `spell.none` | No suggestions | Žiadne návrhy |
+| `spell.add` | Add to dictionary | Pridať do slovníka |
+| `spell.ignore` | Ignore for now | Zatiaľ ignorovať |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. | Preklepy sa neoznačujú. Chýba slovník: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. | Preklepy sa čoskoro označia. Sťahuje sa slovník: %@. |
+| `spell.line.off` | Spell-check is switched off. | Kontrola pravopisu je vypnutá. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. | Kontrola pravopisu zatiaľ nie je dostupná pre jazyk: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. | Preklepy sa neoznačujú. Poškodený slovník: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. | Kontrola pravopisu počká, kým znova spustíš Tabulu. Jazyk: %@. |
+| `spell.line.noWorker` | Spell-check could not start. | Kontrolu pravopisu sa nepodarilo spustiť. |
+| `spell.settings` | Spell-check settings | Nastavenia pravopisu |
+| `spell.dismiss` | Don't show this again | Už nezobrazovať |
+| `edit.done.word.add` | Word added to your dictionary | Slovo je v tvojom slovníku |
+| `edit.done.word.remove` | Word removed from your dictionary | Slovo už nie je v tvojom slovníku |
+| `spell.language` | Language | Jazyk |
+| `spell.language.second` | Second language | Druhý jazyk |
+| `spell.language.none` | No spell-check | Bez kontroly pravopisu |
+| `spell.language.noSecond` | No second language | Bez druhého jazyka |
+| `spell.language.lacks` | %@ (no dictionary) | %@ (bez slovníka) |
+| `edit.done.page.languages` | Language of the note changed | Jazyk poznámky sa zmenil |
 | `formats.print` | Print… | Tlačiť… |
 | `formats.print.failed` | The print window could not be opened. | Okno tlače sa nepodarilo otvoriť. |
-| `formats.preparing` | Preparing the pages. You can go on writing. | Pripravujú sa strany. Môžeš písať ďalej. |
+| `formats.preparing` | Preparing the pages… | Pripravujú sa strany… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. | V okne tlače vyber „Uložiť ako PDF“. |
 | `formats.paper` | Paper and margins | Papier a okraje |
 | `formats.paper.open` | Paper and margins… | Papier a okraje… |
@@ -2285,6 +2336,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -2335,6 +2391,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -2351,7 +2453,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -3250,6 +3352,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -3300,6 +3407,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -3316,7 +3469,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -4215,6 +4368,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -4265,6 +4423,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -4281,7 +4485,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -5180,6 +5384,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5230,6 +5439,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -5246,7 +5501,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -6145,6 +6400,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -6195,6 +6455,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -6211,7 +6517,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -7110,6 +7416,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -7160,6 +7471,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -7176,7 +7533,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -8075,6 +8432,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -8125,6 +8487,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -8141,7 +8549,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -9040,6 +9448,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -9090,6 +9503,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -9106,7 +9565,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -10005,6 +10464,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -10055,6 +10519,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -10071,7 +10581,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -10970,6 +11480,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -11020,6 +11535,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -11036,7 +11597,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |
@@ -11541,6 +12102,11 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.name.web` | Web page |
 | `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
 | `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -11591,6 +12157,52 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `spell.title` | Spell-check |
+| `spell.about` | Dictionaries and your own words |
+| `spell.switch` | Mark misspelt words in notes |
+| `spell.switch.text` | The check runs on this computer. Your notes don't leave it. |
+| `spell.packs` | Dictionaries |
+| `spell.unhosted` | This version of Tabula can't download dictionaries yet. |
+| `spell.others` | No dictionary yet: %@ |
+| `spell.pack.offered` | Not installed, %@ |
+| `spell.pack.downloading` | Downloading, %@ of %@ |
+| `spell.pack.ready` | Installed, %@. Works offline. |
+| `spell.pack.damaged` | This dictionary is damaged and isn't used. |
+| `spell.error.offline` | Not downloaded: no internet connection. |
+| `spell.error.server` | Not downloaded: the server didn't answer as it should. |
+| `spell.error.damaged` | Not downloaded: the file arrived damaged, so it was thrown away. |
+| `spell.error.diskSpace` | Not downloaded: there isn't enough space on the disk. |
+| `spell.error.blocked` | Not downloaded: its folder can't be written to. |
+| `spell.error.internal` | Not downloaded: something went wrong in Tabula. |
+| `spell.download` | Download (%@) |
+| `spell.update` | Update (%@) |
+| `spell.remove` | Remove |
+| `spell.remove.left` | The dictionary isn't used any more, but its files could not be deleted. |
+| `spell.source` | where it comes from |
+| `spell.own` | Your own words |
+| `spell.own.none` | Words that you add from a note are listed here. |
+| `spell.own.remove` | Remove %@ |
+| `spell.wait` | Looking for suggestions… |
+| `spell.none` | No suggestions |
+| `spell.add` | Add to dictionary |
+| `spell.ignore` | Ignore for now |
+| `spell.line.noPack` | Misspelt words aren't marked. Missing dictionary: %@. |
+| `spell.line.coming` | Misspelt words will be marked soon. Downloading the dictionary: %@. |
+| `spell.line.off` | Spell-check is switched off. |
+| `spell.line.notAvailable` | Spell-check isn't available yet for: %@. |
+| `spell.line.damaged` | Misspelt words aren't marked. Damaged dictionary: %@. |
+| `spell.line.paused` | Spell-check rests until you start Tabula again. Language: %@. |
+| `spell.line.noWorker` | Spell-check could not start. |
+| `spell.settings` | Spell-check settings |
+| `spell.dismiss` | Don't show this again |
+| `edit.done.word.add` | Word added to your dictionary |
+| `edit.done.word.remove` | Word removed from your dictionary |
+| `spell.language` | Language |
+| `spell.language.second` | Second language |
+| `spell.language.none` | No spell-check |
+| `spell.language.noSecond` | No second language |
+| `spell.language.lacks` | %@ (no dictionary) |
+| `edit.done.page.languages` | Language of the note changed |
 | `editor.cue.group` | Hide notes to test yourself |
 | `editor.cue.all` | Show all |
 | `editor.cue.hide` | Hide notes |
@@ -11607,7 +12219,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 | `formats.print` | Print… |
 | `formats.print.failed` | The print window could not be opened. |
-| `formats.preparing` | Preparing the pages. You can go on writing. |
+| `formats.preparing` | Preparing the pages… |
 | `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
 | `formats.paper` | Paper and margins |
 | `formats.paper.open` | Paper and margins… |

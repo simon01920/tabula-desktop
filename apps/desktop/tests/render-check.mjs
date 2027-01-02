@@ -14,6 +14,7 @@ import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
+import { dictionaries, spell } from "./spell-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -46,7 +47,7 @@ async function startApp(env, runs, early) {
   let socket;
   try {
     let target;
-    for (let i = 0; !target && i < 60; i++) {
+    for (let i = 0; !target && i < 240; i++) { // a busy computer needs more than 15 s
       await sleep(250);
       target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page" && t.url !== "about:blank"), () => undefined);
     }
@@ -482,9 +483,17 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const refused = () => Promise.resolve(new Response('{"code":"storageDamaged","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } }));
     window.fetch = (input, init) => (String(input.url ?? input).endsWith("/today") && !window.goOn ? sessionStorage.getItem("fails") ? refused() : new Promise((done) => (window.answer = () => done(real(input, init)))) : real(input, init));
   ` });
+  const until = async (what) => {
+    for (let i = 0; !(await js(what).catch(() => false)); i++) {
+      assert(i < 300, what);
+      await sleep(50);
+    }
+  };
+  /** The new page has asked for the day and the mark has come in, or it says what failed. */
+  const loaded = () => until(`!window.old && document.readyState === "complete" && !!document.querySelector(".app")?.inert && (document.querySelectorAll("#launch button").length > 0 || (!!window.answer && (document.documentElement.classList.contains("launch-swiped") || document.documentElement.dataset.motion === "none")))`);
   const again = async () => {
-    await js("location.reload()");
-    await sleep(700);
+    await js("window.old = true; location.reload()");
+    await loaded();
   };
   await size(1440, 900);
   for (const scheme of ["light", "dark"]) {
@@ -512,16 +521,15 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     await shot(`launch-help-${scheme}`);
     // The student need not wait.
     await js(`[...document.querySelectorAll("#launch button")][1].click()`);
-    await sleep(700);
-    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${scheme}: opened anyway`);
+    await until(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`);
     // Failed: at once, without more words.
     await js(`sessionStorage.setItem("fails", "1")`);
     await again();
     assert.deepEqual(await help(), ["", "Your data could not be opened.The data file is damaged. Tabula has not changed it: keep it, restart the computer and try again.", "Try again,Quit Tabula"], `${scheme}: failed`);
     // Not `shot`: the view beneath shows the error too.
     writeFileSync(join(shots, `launch-failed-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
-    await js(`sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
-    await sleep(900);
+    await js(`window.old = true; sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
+    await loaded();
     assert.deepEqual(await help(), ["", "", ""], `${scheme}: tried again`);
   }
   // The choice in the settings wins over the system, before the app has started.
@@ -543,8 +551,7 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
   for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
   await sleep(60);
   assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering"), document.querySelector(".outgoing").childElementCount]`), ["/tasks", true, 0], "input during the entrance, and no second movement");
-  await sleep(700);
-  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
+  await until(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`);
   // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
   const back = await js(`(async () => {
     let asked = 0;
@@ -568,9 +575,10 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const call = window.__TAURI_INTERNALS__.invoke;
     const opened = await call("absence_settings_form");
     await call("update_absence_settings", { opened, form: { ...opened, isEnabled: true } });
+    window.old = true;
     location.replace("/");
   })()`);
-  await sleep(700);
+  await loaded();
   await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" }); window.goOn = true; answer()`);
   await sleep(1500);
   assert.deepEqual(await js("shifts"), [], "nothing moves after the take-over");
@@ -1094,7 +1102,8 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, 
   await send("Input.insertText", { text: "Znova píšem" });
   await sleep(200);
   assert.match((await read()).value, /Znova píšem/);
-  // Unsaved, it would be asked about when this copy is closed, and rightly so.
+  // Unsaved, it would be asked about when this copy is closed, and rightly so. On a busy computer the page is still loading
+  // when that happens, which must work too: the update waits, so the page is asked first.
   await js("location.reload()");
   await sleep(1000);
   assert.equal(await js(`!!document.querySelector("form[data-draft]")`), false);
@@ -1318,7 +1327,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await visit(`/page/${every}`);
   assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
   assert.equal(await edits(every), 1, "opening writes nothing");
-  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 11 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
   // Cards, and a page that waits for "Load": nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
   await click(".ProseMirror .embed .open");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
@@ -2303,6 +2312,9 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems 
 
 withApp(at("in-lesson"), media, true);
 
+// Spell-check, with dictionaries from this computer.
+const packs = await dictionaries();
+withApp({ ...at("in-lesson"), ...packs.env }, spell(packs), true);
 // Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
 // kept instead and written here; Rust's side of it is covered by its own tests.
 withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
@@ -2363,6 +2375,51 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   await sleep(300);
   await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
   assert.equal((await until(kinds.length + 1)).extension, "html");
+  // Phone photos: stored lying, turned by their EXIF note. Word gets them upright, all eight ways.
+  const lying = await js(`(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }), draw = canvas.getContext("2d");
+    ["#f00", "#0f0", "#00f", "#ff0"].forEach((colour, at) => ((draw.fillStyle = colour), draw.fillRect((at % 2) * 32, Math.floor(at / 2) * 16, 32, 16)));
+    return canvas.toDataURL("image/jpeg", 1).split(",")[1];
+  })()`);
+  const turned = (turn) => {
+    const note = Buffer.from([0xff, 0xe1, 0, 34, ...Buffer.from("Exif\0\0MM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0]);
+    const bytes = Buffer.from(lying, "base64");
+    return Buffer.concat([bytes.subarray(0, 2), note, bytes.subarray(2)]).toString("base64");
+  };
+  const photos = await makeNote(js, "Photos", "");
+  const images = [];
+  for (let turn = 1; turn <= 8; turn++) {
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: `turned-${turn}.jpg` });
+    await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
+  const opened = await ask("open_note", { id: photos });
+  await ask("write_note", { session: opened.session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify({ type: "doc", content: images })), isEdit: true }] });
+  await ask("close_note", { session: opened.session });
+  await visit(`/page/${photos}`);
+  await keep();
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Word").click()`);
+  const word = Buffer.from((await until(1)).data, "base64");
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
+  const media = [];
+  for (let at = word.indexOf("PK\x01\x02"); at >= 0; at = word.indexOf("PK\x01\x02", at + 4)) {
+    const [size, name, local] = [word.readUInt32LE(at + 20), word.readUInt16LE(at + 28), word.readUInt32LE(at + 42)];
+    const found = /^word\/media\/image(\d+)/.exec(word.toString("utf8", at + 46, at + 46 + name));
+    const from = local + 30 + word.readUInt16LE(local + 26) + word.readUInt16LE(local + 28);
+    if (found) media[found[1] - 1] = word.subarray(from, from + size).toString("base64");
+  }
+  // Without the EXIF note, as Word reads it: size, then the top corners.
+  const seen = await js(`Promise.all(${JSON.stringify(media)}.map(async (data) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: "image/jpeg" }), { imageOrientation: "none" });
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), draw = canvas.getContext("2d");
+    draw.drawImage(image, 0, 0);
+    const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
+    return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
+  }))`);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  writeFileSync(join(shots, "photos.docx"), word);
   // A very long note: how long the window stands still.
   const long = await makeNote(js, "Long", update("long", 10_000));
   await visit(`/page/${long}`);

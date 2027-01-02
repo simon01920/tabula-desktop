@@ -483,6 +483,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |
 | Slash menu, height | at most 400 and never past the window; opens upwards when there is more room | P |
 | **Block menu** | 262 wide, submenu 196 wide beside it, 8 apart; opened from the handle, the "⋯" button at the block's end, or the context-menu key. Turn into, Colour, Make homework, Make flashcard, insert above and below, Copy link, Duplicate, Move to another page, Delete | V |
+| Block or table menu at a misspelt word | opens at the word instead of the block's end, and beside it where it would cover it; on top the suggestions in weight 600 without an icon, then Add to dictionary and Ignore for now, a hairline, and the usual rows. While they are looked for: one unavailable row "Looking for suggestions…" | P |
 | **Table menu** | 236 wide, from the row or column grip (18 × 26, radius 7, `btn`, dots in white); the row is marked with `ink-soft` and a 2 px `ink` outline. Header row, colour, insert, duplicate, clear, delete | V |
 | Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
 | Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
@@ -505,6 +506,9 @@ Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, 
 | Selected cells | `ink-soft` and a 2 px `ink` outline | V |
 | Callout | `nested`, radius 14, padding 12 15, icon 20 in `ink` | V |
 | Homework block | `card`, 1 px `line2`, `lift`, radius 14, padding 11 15: round checkbox, title, "Homework, due tomorrow, 2nd period", **Open task** | V |
+| Misspelt word | wavy line 1 px in `red`, 3 below the letters, in every paper, callout, highlight and coloured cell at least 3:1 (`contrast.test.ts`). No motion | P |
+| Language of the note | inspector, tab Info, above the outline: two selects 32 high, 8 apart, as wide as the panel; the second is gone with "No spell-check" | P |
+| Line under the page | why words are not marked: 13 px, `pencil`, above it a hairline, icon 15, link in `ink`, "×". It takes its height from the bottom of the sheet, so the text does not move | P |
 | Papers | Plain, Cream, Subject tint, Dark (§4). In a dark paper all tokens inside the sheet switch to the dark values | choice V, on the sheet P |
 | Link bar ("Link this page to today's lesson") | a notice under the chips, one line, dismissible | P |
 
@@ -1054,7 +1058,7 @@ An implementer who reaches one of these **stops and asks for a specification**. 
 | **Forms** | editing a lesson, a change on one day, a task, an exam, an absence, a grade, a subject; select, time field, radio choice, colour choice, validation and unsaved changes. The text field in §8.15 is a proposal only | inspector actions such as "Edit the change" |
 | **Find in page** and replace; the search results page | the bar, its place, match marks, counts; result rows and filters | [DESIGN_PROPOSAL §5](DESIGN_PROPOSAL.md#5-finding-things) |
 | **Reminders** | what the bell in the title bar opens; list, empty state, permission request | every screen |
-| **Settings** | page layout, sections, rows; the settings named in this document have no place yet | §2.4, §8.3, §8.18, §8.20 |
+| **Settings** (Updates and Spell-check are built in the look of the first settings page: cards with rows, one 15 px title above each card) | page layout, sections, rows; the settings named in this document have no place yet | §2.4, §8.3, §8.18, §8.20 |
 | Recently deleted; "Earlier year" and sample-data banners | rows, restore, look of a banner | DESIGN_PROPOSAL §2, §4.10, §4.11 |
 | Title bar of an inactive window | colours of text, buttons and window controls | custom decorations |
 

@@ -94,7 +94,7 @@ In both paths editable chips (title, subject, due = next lesson, type) show **be
 
 ### 2.2 Spellcheck and text direction
 
-**Requirement** (owner, 2026-12-30: spell-check "for at least all supported languages"; M1). **The Rust side is built (2027-01-01)**: worker, commands, packs and the tool that makes them (`spell/`, `packs/`, `crates/tabula-helper`, `tools/dictionaries`). Nothing of the interface is, and no pack is published. The trial: [spikes/spell/REPORT.md](../../spikes/spell/REPORT.md).
+**Requirement** (owner, 2026-12-30: spell-check "for at least all supported languages"; M1). **The Rust side is built (2027-01-01)**: worker, commands, packs and the tool that makes them (`spell/`, `packs/`, `crates/tabula-helper`, `tools/dictionaries`). **The interface is built (2027-01-02)**: marks, menu and Settings, see "Built in the editor" below. No pack is published. The trial: [spikes/spell/REPORT.md](../../spikes/spell/REPORT.md).
 
 | Requirement | Rule |
 |---|---|
@@ -180,6 +180,27 @@ Speed, MEASURED by that review (single runs, development PC, older dictionary fi
 | Accessibility | wavy underline (shape, not colour alone), 3:1 contrast in both themes; `aria-invalid="spelling"` on the mark (screen-reader support UNVERIFIED); menu from the context-menu key, plus "next misspelling" (keys go into [SHORTCUTS.md](SHORTCUTS.md)); menu items are words with accessible names, focus returns to the text |
 
 **The spike falls back to C++ Hunspell** (same worker process) if, on the fixtures, any of these holds (PROPOSED): a listed right word is refused; the intended word is among the first five suggestions for under 90 % of the typos; a dictionary loads in over 600 ms; 10,000 words take over 500 ms; the 95th percentile of suggestions is over 2 s; an ordinary word hits a limit.
+
+#### Built in the editor (2027-01-02)
+
+Code: `lib/editor/spell.ts`, `SpellRows.svelte`, `SpellLine.svelte`, `lib/views/SpellSettings.svelte`. Tests: `tests/spell.test.ts`, `tests/spell-in-app.mjs`.
+
+| Topic | Rule |
+|---|---|
+| When | 1 s after the last change or move of the caret, 0.4 s after scrolling; never on the way of a key. Drawing the marks is one update of the view, which in a note of 10,000 blocks takes about 55 ms; that is why it waits for a real pause. Undo and changes from other devices replace the text in the editor, so their marks are drawn again at once |
+| What is asked | only the blocks in the window, and of them only words that have no answer yet; each word once for the note; at most 2,000 at a time, one question at a time. A paragraph over 100,000 characters is left out |
+| Left out | code, linked text, addresses (also "sme.sk"), words with a digit or "_", what a school block shows |
+| Late answers | an answer belongs to a word, not to a place, and the marks are made from the text as it is when they are drawn. So an answer about text that is gone marks nothing. After Add, Ignore, Remove or Undo of these, an answer from before is thrown away |
+| `unchecked` | no mark; asked once more, at most 200 at a time; then not again until the note is opened anew |
+| The word at the caret | gets no new mark while the caret is in or at it, the text has the focus and the last change was the student's own writing (not Undo, not the opening of the note). A mark that is there stays until the word is changed |
+| While a word is composed | nothing is drawn |
+| A language that cannot judge | no marks where it might have known the word, and one line under the text says which language and why, with a link to Settings. Its "×" hides it for good for this reason and language; Settings still says it. A note with "No spell-check" has no line, and "not available yet" is said only by a version that can fetch dictionaries at all |
+| Menu | the menu of the block, or of the table, at the word, with its own rows unchanged and above them: up to five suggestions, Add to dictionary (in the note's **first** language), Ignore for now. By right click, the menu key and F7. Until the suggestions come, one row says so and has the focus; then the first suggestion gets it. The place of five rows is kept from the start, so the rows below never move. A longer word is cut, with its whole text in the tooltip |
+| A suggestion | keeps the formatting; one step of undo of its own; does nothing if the word has changed meanwhile |
+| Screen readers | `aria-invalid="spelling"` on the mark: ARIA has the value for exactly this, and it needs no text of ours in the note. **Checked** in Edge, which has the web view's engine: its accessibility tree (`edge://accessibility`) then carries the same "spelling" marker on the words as the browser's own checker sets, without a role or a name of ours. **Not checked:** what a screen reader says. Live messages for each wrong word were rejected: they would speak into the typing |
+| Settings → Spell-check | the switch; a row for each language with a dictionary: size, licence, source, and one button that follows the state (Download, Cancel, Remove, Try again, Update), so that the focus stays on it; the languages without one in one sentence; own words by language. The state is asked every half second only during a download |
+| The language of a note | panel, tab Info, "Language": a first one (the 13 and "No spell-check") and an optional second one; each says if it has no dictionary here. Stored by `set_page_languages` like every change of the page's record, one step of Undo ("Language of the note changed"). Marks and the `lang` of the text follow at once. A new note has the app's language. An own word is stored for the first language at that moment |
+| **Not built** | the choice of the language in the palette. "Next misspelling". The offer of a pack at the first note (the line leads to Settings instead) |
 
 #### Dictionary packs
 
@@ -601,7 +622,7 @@ Export warns once, listing what this page will lose.
 
 ### 7.4 Word, plain text, HTML and PDF out
 
-One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss.
+One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss. A long export says that it runs; a failure says its cause (file open elsewhere, over 200 MB, disk). In Word a turned phone photo is drawn upright, no picture is narrower than its room allows, and the finished document is checked (sizes above zero, every relation there) before it is written. Word and HTML keep only `https:` and `mailto:` addresses and name the others.
 
 | Block | Word | HTML (one file, no script, nothing loaded) | Plain text |
 |---|---|---|---|

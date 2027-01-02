@@ -55,16 +55,17 @@ impl Limits {
 #[derive(Clone, Copy)]
 pub struct Transport {
     pub limits: Limits,
-    /// Tests, and installed builds made for tests, also talk to a server on this computer. Not in any other build.
-    #[cfg(any(test, feature = "dev-switches"))]
+    /// Tests, installed builds made for tests, and debug builds with a switch for it also talk to a server on this computer.
+    /// Not in any build for users.
+    #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
     pub is_local: bool,
 }
 
 impl Transport {
     fn is_local(self) -> bool {
-        #[cfg(any(test, feature = "dev-switches"))]
+        #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
         return self.is_local;
-        #[cfg(not(any(test, feature = "dev-switches")))]
+        #[cfg(not(any(test, debug_assertions, feature = "dev-switches")))]
         false
     }
 
@@ -208,7 +209,7 @@ pub async fn file(
         },
         || {},
     );
-    tokio::select! {
+    let found = tokio::select! {
         biased;
         Ok(()) = stopped => Err(UpdateError::Download),
         () = sleep(limit) => Err(UpdateError::Download),
@@ -219,5 +220,11 @@ pub async fn file(
             Err(Error::Reqwest(_) | Error::Network(_)) => Err(UpdateError::Download),
             Err(_) => Err(UpdateError::Verification),
         },
+    };
+    // A file of another size is a broken download, whatever its signature: it can be complete, and refused, before anybody
+    // saw its size, and not every answer announces one.
+    if stop.is_none() || (matches!(found, Err(UpdateError::Verification)) && done != bytes) {
+        return Err(UpdateError::Download);
     }
+    found
 }

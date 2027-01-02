@@ -40,8 +40,8 @@
     const note = focusMode.note;
     const commands: Option[] = [make];
     if (note) commands.push(
-      ...formats.map((format): Option => ({ key: `export-${format.id}`, icon: "page", title: plain(t("formats.export.as", formatName(format))), isCommand: true, run: () => exportAs(note, format) })),
-      { key: "print", icon: "print", title: plain(t("formats.print")), isCommand: true, run: () => printNote(note) },
+      ...formats.map((format): Option => ({ key: `export-${format.id}`, icon: "page", title: plain(t("formats.export.as", formatName(format))), isCommand: true, run: () => { note.editor?.commands.focus(); return exportAs(note, format); } })),
+      { key: "print", icon: "print", title: plain(t("formats.print")), isCommand: true, run: () => { note.editor?.commands.focus(); return printNote(note); } },
       { key: "paper", icon: "settings", title: plain(t("formats.paper.open")), isCommand: true, run: () => (paper.isAsked = true) },
       { key: "focus", icon: "sidebar", title: plain(t("editor.focus")), isCommand: true, run: () => { setFocusMode(!focusMode.isOn); note.editor?.commands.focus(); } },
     );

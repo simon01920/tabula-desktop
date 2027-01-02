@@ -113,12 +113,8 @@ impl Desk {
         added(finish_upload(&self.run, &upload))
     }
 
-    fn folder(&self) -> PathBuf {
-        std::env::temp_dir().join(format!("tabula-fixture-{}", std::process::id()))
-    }
-
     fn stored(&self) -> Vec<PathBuf> {
-        let entries = fs::read_dir(self.folder().join("attachments"));
+        let entries = fs::read_dir(self.run.folder().join("attachments"));
         let entries = entries.into_iter().flatten();
         entries.map(|entry| entry.expect("entry").path()).collect()
     }
@@ -557,7 +553,7 @@ fn the_protocol_refuses_ai_pages_foreign_files_and_purged_ones() {
     let desk = Desk::new();
     let file = desk.add("a.png", &png());
     let sql = |sql: &str| {
-        let conn = rusqlite::Connection::open(desk.folder().join("tabula.db")).expect("open");
+        let conn = rusqlite::Connection::open(desk.run.folder().join("tabula.db")).expect("open");
         conn.busy_timeout(Duration::from_secs(5)).expect("wait");
         conn.execute_batch(sql).expect("done");
     };
@@ -689,7 +685,7 @@ fn a_player_gets_parts() {
             .open(&desk.stored()[0])
             .expect("file");
         stored.set_len(bytes).expect("sparse");
-        let conn = rusqlite::Connection::open(desk.folder().join("tabula.db")).expect("open");
+        let conn = rusqlite::Connection::open(desk.run.folder().join("tabula.db")).expect("open");
         let sql = format!("UPDATE attachments SET byte_count = {bytes}");
         conn.execute_batch(&sql).expect("done");
     };
@@ -1236,7 +1232,7 @@ fn random_requests_never_panic_and_lose_no_file() {
         let found = page_files(state, page, std::slice::from_ref(id)).expect("answer");
         let found = found[0].as_ref().expect("the record");
         assert!(!found.is_missing);
-        let stored = desk.folder().join("attachments").join(hash(content));
+        let stored = desk.run.folder().join("attachments").join(hash(content));
         assert_eq!(&fs::read(stored).expect("the file"), content);
     }
     // And every file is what its name says.
@@ -1269,8 +1265,12 @@ fn endless_files() {
         .id
         .clone();
     let mut number = u64::from(std::process::id()) << 32;
-    let mut err = std::io::stderr();
-    writeln!(err, "\ngo").expect("told");
+    // Each line in one piece: killed between two pieces, it would name a file without its ID.
+    let tell = |line: String| {
+        let told = std::io::stderr().write_all(line.as_bytes());
+        told.expect("told");
+    };
+    tell("\ngo\n".to_owned());
     loop {
         number += 1;
         // Up to 600 KB, every one different.
@@ -1286,12 +1286,12 @@ fn endless_files() {
             let picked = picked(&state, &page).remove(0).upload;
             added(finish_upload(&state, &picked))
         };
-        writeln!(err, "file {}", file.id).expect("told");
+        tell(format!("file {}\n", file.id));
         assert!(matches!(
             put_block(&state, &page, &file.id),
             WriteAnswer::Stored { .. }
         ));
-        writeln!(err, "block {}", file.id).expect("told");
+        tell(format!("block {}\n", file.id));
     }
 }
 
@@ -1895,6 +1895,33 @@ fn bytes_are_written_whole_under_a_name_made_safe() {
     );
     desk.student.screen().save_as = Some(desk.own.path().join("Note.pdf"));
     assert_eq!(run("Note", "pdf", "AP8="), FileAnswer::Done {});
+}
+
+#[test]
+fn a_failed_export_says_why() {
+    let desk = Desk::new();
+    let folder = new_id().expect("id").to_string();
+    let run =
+        |data: String| export(&desk, "Note", "txt", &data, &folder, &[], &[]).expect("answer");
+    let refused = |reason| FileAnswer::Refused { reason };
+    let to = desk.own.path().join("Note.txt");
+    desk.student.screen().save_as = Some(to.clone());
+    let large = "x".repeat(crate::state::files::MAX_EXPORT + 1);
+    assert_eq!(run(large), refused(FileRefusal::TooLarge));
+    assert!(!to.exists(), "refused before anything is written");
+    desk.student.screen().save_as = Some(desk.own.path().join("gone").join("Note.txt"));
+    assert_eq!(run("x".into()), refused(FileRefusal::DiskFull));
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        fs::write(&to, "open elsewhere").expect("file");
+        // As a program that holds the file open and shares it with nobody.
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(&to);
+        desk.student.screen().save_as = Some(to.clone());
+        assert_eq!(run("x".into()), refused(FileRefusal::InUse));
+        drop(held);
+        assert_eq!(fs::read(&to).expect("kept"), b"open elsewhere");
+    }
 }
 
 #[test]

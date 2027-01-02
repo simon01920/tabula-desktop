@@ -79,6 +79,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Formula box, in the LaTeX field: next, previous pair of braces; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | Enter saves, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
 | Formula box, a row of buttons (one Tab stop) | ← →, Home, End; Enter or Space presses | same | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
+| The menu of the misspelt word at the caret: suggestions, Add to dictionary, Ignore. Without one the key does nothing | F7, or the menu key | F7 | as in Word; taken from the web view, which would ask about browsing with a caret ([EDITOR §2.2](EDITOR.md#22-spellcheck-and-text-direction)) |
 | Undo, redo | Ctrl+Z; Ctrl+Y or Ctrl+Shift+Z | Cmd+Z; Cmd+Shift+Z | |
 | Embedded website or video, selected: go into the page; a card opens in the browser. **Proposed** | Enter; out again with Tab past the last control or Shift+Tab before the first | same | keys inside a page of another site do not reach the app ([EDITOR §2.4](EDITOR.md#24-websites-and-online-videos-embedblock)) |
 | Menu after pasting an address: Embed, Link card, Plain link. **Proposed** | ↓ enters it, Enter chooses, Esc or typing keeps the link | same | |
@@ -103,7 +104,7 @@ Markdown shortcuts and slash commands are listed in [EDITOR.md](EDITOR.md).
 | Ctrl+Y, Ctrl/Cmd+Z | Y and Z change places on Slovak, Czech and German keyboards | bound to the letter, not to the physical key (the opposite of rule 7, which is for digits) |
 | Backspace | deletes the item in a list | a chip is not a list item. Where chips stand inside a list, Backspace on the chip must not reach the list |
 | Shift+↑, Shift+↓ | selecting text in the editor | only in page lists; Alt+Shift+↑ ↓ still moves a block |
-| F2, F6 | nothing else | – |
+| F2, F6, F7 | nothing else (F7 only in the text of a note) | – |
 | Space, Enter, ← →, Tab on a selected block (2027-01-01) | typing, a new line, the caret; Tab indents a list, changes the cell, or is a tab in the text elsewhere | only while the block itself is selected, never with the caret in text; ↑ ↓ on the block itself always leave it; on the handle of a height they change it |
 
 ## 5. Checks before these are final
