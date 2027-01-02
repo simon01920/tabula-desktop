@@ -12,6 +12,8 @@
   import { dayText } from "./texts";
   import { asked, pageHref, toggleStar, trashPage } from "./pageActions.svelte";
   import PageMenu from "./PageMenu.svelte";
+  import { pageItems } from "./menus";
+  import { offer } from "../ui/offers";
   import { edited, firstLine } from "./pages.ts";
 
   /**
@@ -37,10 +39,10 @@
   }
 </script>
 
-<ul class={[layout, { library }]} {@attach arrows}>
+<ul class={[layout, { library }]} data-flow={layout === "list" ? undefined : true} {@attach arrows}>
   {#each pages as page, index (page.id)}
     {const subject = $derived(page.subjectId ? subjects?.get(page.subjectId) : undefined)}
-    <li data-page={page.id}>
+    <li data-page={page.id} {@attach offer(() => pageItems(page, all))}>
       {#if layout === "list" && library}
         <a class="row" data-cell="{index},0,1,1" href={pageHref(page.id)} onkeydown={(event) => onkeydown(event, page)}>
           <span class="name">

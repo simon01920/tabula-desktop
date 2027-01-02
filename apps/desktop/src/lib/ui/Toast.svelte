@@ -53,7 +53,7 @@
     {#if toast}
       {#key toast}
         <div class="toast" data-region="toast" tabindex="-1">
-          <span class={["sign", { problem: toast.isProblem }]}><Icon name={toast.isProblem ? "warning" : "check"} /></span>
+          <span class={["sign", { problem: toast.isProblem }]}>{#if toast.stays}<i class="turning" aria-hidden="true"></i>{:else}<Icon name={toast.isProblem ? "warning" : "check"} />{/if}</span>
           <span class="text" lang={toast.lang}>{toast.text}</span>
           {#if toast.undo}<Button kind="quiet" lang={langOf("edit.undo")} onclick={() => back(() => planner.undo(toast.undo))}>{t("edit.undo")}</Button>{/if}
           {#if toast.redo}<Button kind="quiet" lang={langOf("edit.redo")} onclick={() => back(() => planner.redo())}>{t("edit.redo")}</Button>{/if}
@@ -80,6 +80,9 @@
   .news .sign { color: var(--ink); }
   .sign { color: var(--pencil); display: grid; }
   .problem { color: var(--red); }
+  /* Something runs: no tick until it is done. */
+  .turning { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--sel); border-top-color: var(--btn); animation: turn 0.8s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
   .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .toast:not(.news) :global(.button) { color: var(--ink); }
   .toast { animation: rise 0.16s var(--out); }

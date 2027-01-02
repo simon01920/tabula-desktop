@@ -45,7 +45,7 @@ test("plain text: every block leaves words or a named loss", async () => {
   assert.match(text, /\(https:\/\/example\.org\/tides\)/);
   assert.match(text, /def tide\(h\):\n {4}return h \* 2/);
   assert.match(text, /a \(1\)\.png: A pier at low tide/);
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "tables"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "tables", "targets"]);
 });
 
 test("HTML: one file, every block, no script and nothing from elsewhere", async () => {
@@ -62,7 +62,7 @@ test("HTML: one file, every block, no script and nothing from elsewhere", async 
   assert.ok(page.querySelector('th[colspan="2"]') && page.querySelector('td[rowspan="2"]') && page.querySelector('td[data-color="plum-new"]') === null);
   assert.ok(page.querySelectorAll("math").length >= 4 && page.querySelector("details summary"));
   assert.ok(page.querySelector('a[href^="https://www.youtube.com/"]'));
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "targets"]);
   // Hostile text stays text, and a link that is not safe is none.
   const hostile = schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: '<script>x()</script>"', marks: [{ type: "link", attrs: { href: "javascript:x()" } }] }] }] });
   assert.doesNotMatch((await toHtml(hostile, facts)).data as string, /<script|javascript:/);
@@ -115,7 +115,7 @@ test("Word: well-formed parts, heading styles, merged cells, pictures, formulas 
   assert.match(relations, /Id="image1"[^>]+Target="media\/image1\.png"/);
   assert.match(relations, /Target="https:\/\/example\.org\/tides" TargetMode="External"/);
   assert.ok(files.has("word/media/image1.png") && files.has("[Content_Types].xml"));
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "formulas", "look", "school"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "formulas", "look", "school", "targets"]);
 });
 
 test("Word: characters that XML refuses are left out; a picture that cannot be put in is named", async () => {
@@ -215,4 +215,47 @@ test("a link that is not https is named when it is dropped; a broken Word file i
   assert.throws(() => assertOpens('<wp:extent cx="-5" cy="1"/>', ""), /size of -5/);
   assert.throws(() => assertOpens('<w:gridCol w:w="0"/>', ""), /size of 0/);
   assert.throws(() => assertOpens('<a:blip r:embed="image2"/>', '<Relationship Id="image1" />'), /image2/);
+});
+
+test("Word: 10,000 links are checked without searching a list for each", () => {
+  const ids = Array.from({ length: 20_000 }, (_, at) => `link${at + 1}`);
+  const body = ids.map((id) => `<w:hyperlink r:id="${id}">`).join("");
+  const relations = ids.map((id) => `<Relationship Id="${id}" Type="t" Target="https://example.org/a/long/address/of/a/page"/>`).join("");
+  const begun = performance.now();
+  assertOpens(body, relations);
+  assert.ok(performance.now() - begun < 500, `${Math.round(performance.now() - begun)} ms`);
+});
+
+// Fails when toDocx no longer takes the last look: nothing else stands in the way of this width.
+test("Word: toDocx itself refuses a file with a size that Word would not open", async () => {
+  const cell = (attrs: object) => ({ type: "tableCell", attrs, content: [{ type: "paragraph" }] });
+  const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "table", content: [{ type: "tableRow", content: [cell({ colwidth: [100] }), cell({})] }] }] });
+  // Set past the schema's own check of a width.
+  doc.child(0).child(0).child(0).attrs.colwidth[0] = -100;
+  await assert.rejects(toDocx(doc, facts), /A size of -/);
+});
+
+test("HTML: a number in a formula is never broken over two lines", async () => {
+  const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "blockMath", attrs: { latex: "12345670" } }] });
+  assert.ok(((await toHtml(doc, facts)).data as string).includes("math{overflow-wrap:normal;word-break:normal;white-space:nowrap}"));
+});
+
+/** A PNG's head with an eXIf note, before the pixels. */
+const png = (turn: number) => {
+  const tiff = [0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0];
+  const chunk = (name: string, data: number[]) => [0, 0, 0, data.length, ...Buffer.from(name), ...data, 0, 0, 0, 0];
+  return `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, ...chunk("IHDR", new Array(13).fill(0)), ...chunk("eXIf", tiff), ...chunk("IDAT", [0])]).toString("base64")}`;
+};
+
+test("Word: a PNG with a turn note is read as turned and drawn upright, as PNG", async (context) => {
+  for (let turn = 1; turn <= 8; turn++) assert.equal(orientation(png(turn)), turn);
+  const own = { Image: globalThis.Image, create: document.createElement };
+  globalThis.Image = class { naturalWidth = 20; naturalHeight = 40; src = ""; decode = async () => {}; } as unknown as typeof Image;
+  document.createElement = (() => ({ getContext: () => ({ drawImage: () => {} }), toDataURL: (type: string) => `data:${type};base64,AA==` })) as unknown as typeof document.createElement;
+  context.after(() => {
+    globalThis.Image = own.Image;
+    document.createElement = own.create;
+  });
+  assert.equal((await forWord(png(1))).url, png(1));
+  assert.equal((await forWord(png(6))).url, "data:image/png;base64,AA==");
 });

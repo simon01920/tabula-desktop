@@ -53,7 +53,7 @@ Sizes, colours and component states are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md);
 | Observed | Notion separates search/recent from in-page find: https://www.notion.com/help/keyboard-shortcuts. Craft documents name search, content search and find in page: https://craft-support.mintlify.app/en/organize-and-find/search. Scoped search should be labelled and easy to widen: https://www.nngroup.com/articles/scoped-search/ |
 | Student problem | "Where was that note about osmosis?" |
 | Flow | Palette from anywhere; find-in-page inside a note ([SHORTCUTS](specs/SHORTCUTS.md)) |
-| Proposed UI | Palette searches everything by default: recents before typing, then results grouped Notes, Tasks, Lessons, Subjects, Commands, each command showing its shortcut; the same key closes it. Find-in-page is a small bar labelled "In this note" with a "Search everywhere" button that keeps the query |
+| Proposed UI | Palette searches everything by default: recents before typing, then results grouped Subjects, Notes, Tasks, Lessons, Commands last (built: exams stand after tasks; search finds no lessons yet), each command showing its shortcut; the same key closes it. Find-in-page is a small bar labelled "In this note" with a "Search everywhere" button that keeps the query |
 | Check | A known item is opened in under 3 seconds in test. Each scope's label is visible while typing |
 
 ## 6. The present moment is the loudest thing
@@ -83,7 +83,7 @@ Sizes, colours and component states are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md);
 | Observed | Notion offers slash commands, Markdown shortcuts and block keys: https://www.notion.com/help/keyboard-shortcuts. Craft's slash menu filters and navigates by arrows: https://craft-support.mintlify.app/en/introduction/slash-menu. WCAG 2.2 SC 2.1.1 and 2.5.7: https://www.w3.org/TR/WCAG22/ |
 | Student problem | Reaching for menus loses the thread of a lecture |
 | Flow | Type, format, insert, move, tick, navigate |
-| Proposed UI | `/` menu filters as typed, shows only what applies here (table commands only in tables) and at most about 10 items before typing. Markdown shortcuts for headings, lists, to-dos, quotes. Context menus open from the keyboard. Keys are listed in [SHORTCUTS](specs/SHORTCUTS.md). Anything draggable also has move commands |
+| Proposed UI | `/` menu filters as typed, shows only what applies here (table commands only in tables) and at most about 10 items before typing. Markdown shortcuts for headings, lists, to-dos, quotes. A right click, the menu key and Shift+F10 open the house menu of the thing (the web view's own is shown never in the app's own page; inside an embedded website the site's frame keeps the web view's menu until the filter is built (KI-56)), with no command that has no other way (built). Context menus open from the keyboard. Keys are listed in [SHORTCUTS](specs/SHORTCUTS.md). Anything draggable also has move commands |
 | Check | A scripted pass creates a timetable entry, a note with every block type and a completed task with no mouse |
 
 ## 9. Return the student to where they were

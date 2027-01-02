@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Full-text search. The FTS5 table holds folded text; `search_docs` the original with the same row IDs. Both are
-//! derived from `entities` and the notes, and can be dropped at any time.
+//! Full-text search. The FTS5 table holds folded text; `search_docs` the original with the same row IDs; `search_links`
+//! which page links to which. All are derived from `entities` and the notes, and can be dropped at any time.
 //!
 //! The text of a note is not read here: only the editor's format knows it. A note with newer operations waits in
-//! `search_pending` under [`NOTE`] until the app has made its text and calls `put_note_text`.
+//! `search_pending` under [`NOTE`] until the app has made its text and links and calls `put_note_text`.
 
 use std::iter;
 use std::ops::Range;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
-use tabula_core::{EntityType, Json};
+use tabula_core::{EntityType, Json, Uuid};
 
 use crate::error::{Result, StoreError};
 use crate::notes::pages::RecordType;
 use crate::notes::{MAIN, NOTE_ENGINE, StaleNote};
 
 /// Raise it whenever `fold`, `document` or the tables change: every database is then indexed again at its next start.
-const VERSION: i64 = 2;
+const VERSION: i64 = 3;
 
 /// In `search_pending`: the content of the page with this ID, not its record.
 pub(crate) const NOTE: &str = "note";
@@ -38,6 +38,14 @@ CREATE VIRTUAL TABLE search_fts USING fts5(
 INSERT INTO search_fts (search_fts, rank) VALUES ('rank', 'bm25(10.0, 1.0)');
 -- Deleted words are taken out of the index at once, not at some later merge.
 INSERT INTO search_fts (search_fts, rank) VALUES ('secure-delete', 1);
+CREATE TABLE search_links (
+    source  TEXT NOT NULL,
+    target  TEXT NOT NULL,
+    count   INTEGER NOT NULL,
+    excerpt TEXT NOT NULL,
+    PRIMARY KEY (target, source)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX search_links_source ON search_links (source);
 ";
 
 const START: char = '\u{1}';
@@ -137,8 +145,16 @@ pub(crate) fn index<'a>(
     Ok(tx.commit()?)
 }
 
-/// Returns the size of the text. `note` is the new text of a page; without it the page keeps the one it has.
-fn index_one(tx: &Transaction<'_>, kind: &str, id: &str, note: Option<&str>) -> Result<usize> {
+/// A page of a note's links: its ID as the note has it, how often, and the text around the first link.
+type Link = (String, u32, String);
+
+/// Returns the size of the text. `note` is the new text and links of a page; without it the page keeps what it has.
+fn index_one(
+    tx: &Transaction<'_>,
+    kind: &str,
+    id: &str,
+    note: Option<(&str, &[Link])>,
+) -> Result<usize> {
     let old: Option<(i64, String)> = tx
         .prepare_cached(
             "DELETE FROM search_docs WHERE kind = ?1 AND id = ?2 RETURNING rowid, body",
@@ -156,14 +172,35 @@ fn index_one(tx: &Transaction<'_>, kind: &str, id: &str, note: Option<&str>) -> 
         .prepare_cached("SELECT payload FROM entities WHERE type = ?1 AND id = ?2")?
         .query_row([kind, id], |row| row.get(0))
         .optional()?;
-    let (Some(record_type), Some(payload)) = (RecordType::from_name(kind), payload) else {
-        return Ok(0);
+    let found = match (RecordType::from_name(kind), payload) {
+        (Some(record_type), Some(payload)) => {
+            document(record_type, &Json::parse(payload.as_bytes())?)
+                .map(|found| (record_type, found))
+        }
+        _ => None,
     };
-    let Some((title, mut body)) = document(record_type, &Json::parse(payload.as_bytes())?) else {
+    let Some((record_type, (title, mut body))) = found else {
+        // Gone or in "Recently deleted": nothing of its note stays. Restoring makes both again.
+        if kind == PAGE {
+            unlink(tx, id)?;
+        }
         return Ok(0);
     };
     if record_type == RecordType::Page {
-        match note.map(str::to_owned).or(old_body) {
+        if let Some((_, links)) = note {
+            unlink(tx, id)?;
+            let mut insert =
+                tx.prepare_cached("INSERT OR REPLACE INTO search_links VALUES (?1, ?2, ?3, ?4)")?;
+            for (target, count, excerpt) in links {
+                // Written as this store writes IDs. What is no ID links to nothing.
+                if let Ok(target) = target.parse::<Uuid>().map(|target| target.to_string())
+                    && target != id
+                {
+                    insert.execute(params![id, target, count, excerpt])?;
+                }
+            }
+        }
+        match note.map(|(text, _)| text.to_owned()).or(old_body) {
             Some(text) => body = text,
             // New here, or back from "Recently deleted".
             None => mark_note(tx, id)?,
@@ -174,6 +211,25 @@ fn index_one(tx: &Transaction<'_>, kind: &str, id: &str, note: Option<&str>) -> 
     tx.prepare_cached("INSERT INTO search_fts (rowid, title, body) VALUES (?1, ?2, ?3)")?
         .execute(params![tx.last_insert_rowid(), fold(&title), fold(&body)])?;
     Ok(title.len() + body.len())
+}
+
+/// Forgets the links that are in this page.
+fn unlink(tx: &Transaction<'_>, source: &str) -> Result<()> {
+    tx.prepare_cached("DELETE FROM search_links WHERE source = ?1")?
+        .execute([source])?;
+    Ok(())
+}
+
+/// Which pages link to `page`: their ID, how often, and the text around the first link, or else how they begin.
+pub(crate) fn links_to(conn: &Connection, page: &str) -> Result<Vec<Link>> {
+    let mut statement = conn.prepare_cached(
+        "SELECT l.source, l.count,
+                iif(l.excerpt <> '', l.excerpt, coalesce(substr(d.body, 1, 200), ''))
+         FROM search_links l LEFT JOIN search_docs d ON d.kind = 'page' AND d.id = l.source
+         WHERE l.target = ?1",
+    )?;
+    let rows = statement.query_map([page], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
 /// Lets the text of a page wait for `put_note_text`, if it has any.
@@ -207,10 +263,15 @@ pub(crate) fn stale_notes(conn: &Connection, limit: usize) -> Result<Vec<StaleNo
     Ok(found)
 }
 
-pub(crate) fn put_note_text(conn: &mut Connection, note: &StaleNote, text: &str) -> Result<()> {
+pub(crate) fn put_note_text(
+    conn: &mut Connection,
+    note: &StaleNote,
+    text: &str,
+    links: &[Link],
+) -> Result<()> {
     let page = note.page.to_string();
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    index_one(&tx, PAGE, &page, Some(text))?;
+    index_one(&tx, PAGE, &page, Some((text, links)))?;
     let newest: i64 = tx.query_row(NEWEST, [&page], |row| row.get(0))?;
     // Written to since the text was made: it stays in the queue.
     if newest <= note.arrival {
@@ -250,7 +311,10 @@ pub(crate) fn page_texts(conn: &Connection) -> Result<Vec<(String, String)>> {
 /// Empties the index and lets every record wait for `catch_up`.
 pub(crate) fn reset(conn: &mut Connection) -> Result<()> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    tx.execute_batch("DROP TABLE IF EXISTS search_fts; DROP TABLE IF EXISTS search_docs;")?;
+    tx.execute_batch(
+        "DROP TABLE IF EXISTS search_fts; DROP TABLE IF EXISTS search_docs;
+         DROP TABLE IF EXISTS search_links;",
+    )?;
     tx.execute_batch(TABLES)?;
     tx.execute_batch("INSERT OR IGNORE INTO search_pending SELECT type, id FROM entities")?;
     tx.execute("UPDATE search_state SET version = ?1", [VERSION])?;

@@ -244,6 +244,7 @@ pub fn today_view(data: &Database, calendar: &Calendar, now: i64) -> Today {
     let mut today = Today {
         now,
         date: date.to_string(),
+        is_evening: calendar.local(now).1.minute_of_day() >= 20 * 60,
         state: TodayState::NoTimetable,
         holiday_name: None,
         rotation: None,

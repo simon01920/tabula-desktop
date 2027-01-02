@@ -11,6 +11,7 @@
   import NotePanel from "../editor/NotePanel.svelte";
   import { embedCard } from "../editor/blocks/embed/view.svelte.ts";
   import { contentOf } from "../editor/editor.ts";
+  import { pageOf } from "../editor/page-links.ts";
   import { render } from "../editor/reader.ts";
   import { blocks, foreign, schemaOf } from "../editor/schema.ts";
   import { NoteSession, type Listener } from "../editor/session.ts";
@@ -31,8 +32,10 @@
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { load } from "./load.svelte";
   import { lessonIdOf } from "./logic";
-  import { asked, justWritten, leavePage, toggleStar } from "./pageActions.svelte";
+  import { asked, justWritten, leavePage, pageHref, toggleStar } from "./pageActions.svelte";
   import PageMenu from "./PageMenu.svelte";
+  import { pageCommands, subjectCommands } from "./menus";
+  import { area, named, offer } from "../ui/offers";
   import { planner } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
 
@@ -121,6 +124,11 @@
   const soon = $derived(t("editor.soon"));
 
   const notes = load(() => pages({ kind: "library" }), 30_000);
+  // For the links in the text.
+  $effect(() => {
+    note.pages = notes.data?.pages;
+    note.subjects = all.data?.subjects.map((item) => item.subject) ?? [];
+  });
   const mine = $derived(notes.data?.pages.find((item) => item.id === note.page.id));
   /** What the menu acts on: the list's record with what this page knows already. */
   const record = $derived(mine && { ...mine, title: note.page.title, isStarred: note.page.isStarred, subjectId: note.page.subjectId });
@@ -178,6 +186,19 @@
   const told = $derived(shown === "failed" && note.session?.isOver && note.stopped ? "editor.save.over" : `editor.save.${shown}`);
   const paper = $derived(["cream", "tint", "dark"].includes(note.page.paper ?? "") ? note.page.paper! : "plain");
   const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, embed: embedCard, known: (name) => name in nodes })));
+  /** Only the words of the links, and only those that changed: a text drawn anew would lose the selection. */
+  const retitle = (holder: HTMLElement) => {
+    for (const chip of holder.querySelectorAll<HTMLAnchorElement>("a[data-page]")) {
+      const found = pageOf(note.pages, chip.dataset.page);
+      if (!found) {
+        chip.removeAttribute("href");
+        continue;
+      }
+      const words = found.title.trim() || t("editor.untitled");
+      if (chip.textContent !== words) chip.textContent = words;
+      if (chip.getAttribute("href") !== pageHref(found.id)) chip.setAttribute("href", pageHref(found.id));
+    }
+  };
   const lang = $derived(languagesOf(note.page, getLocale())[0]);
   const title = $derived(note.page.title.trim() || t("editor.untitled"));
 </script>
@@ -188,7 +209,7 @@
 <PageBar>
   {#snippet place()}
     <nav class="crumbs" aria-label={t("editor.location")}>
-      {#if subject}<a href={resolve("/subject/[id]", { id: subject.id })}><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span></a><span class="slash" aria-hidden="true">/</span>{/if}
+      {#if subject}<a href={resolve("/subject/[id]", { id: subject.id })} {@attach offer(() => subjectCommands(subject!))}><SubjectTile {subject} size={18} /><span class="cut">{subject.name}</span></a><span class="slash" aria-hidden="true">/</span>{/if}
       <span aria-current="page"><span class="cut">{title}</span></span>
     </nav>
   {/snippet}
@@ -201,7 +222,7 @@
   {/snippet}
 </PageBar>
 
-<div {@attach show} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
+<div {@attach show} {@attach area(() => (record ? named(title, pageCommands(record, notes.data?.pages ?? [], () => (locked ? toggleStar(record!) : note.change({ isStarred: !record!.isStarred })))) : []))} class={["paper", paper]} data-paper={paper} style:--s={subject?.color ?? "var(--btn)"}>
   <div class="scroll">
     <Toolbar {note} {locked} />
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions (only keeps keys of the fields inside) -->
@@ -237,7 +258,7 @@
           </div>
         </section>
       {/if}
-      {#if session}<NoteEditor {note} {session} />{:else}<div class="note-text read" {lang} {@attach read}></div>{/if}
+      {#if session}<NoteEditor {note} {session} />{:else}<div class="note-text read" {lang} {@attach read} {@attach retitle}></div>{/if}
     </article>
   </div>
   {#if note.unspelt && !locked}<SpellLine {note} unspelt={note.unspelt} />{/if}

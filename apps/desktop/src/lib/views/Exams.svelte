@@ -38,6 +38,8 @@
   import { addDays, formatDate, formatDays, formatHundredths, formatTime, upperFirst } from "./format";
   import GradeDialog from "./GradeDialog.svelte";
   import { load } from "./load.svelte";
+  import { command, examCommands, gradeAsk, taskCommands } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { newPage } from "./pageActions.svelte";
   import { arrows } from "./nav";
   import { planner } from "./planner.svelte";
@@ -111,9 +113,7 @@
   });
   /** An exam that has a grade already opens it: a second result would be dropped. */
   function addGrade(exam?: ExamView) {
-    const found = exam && gradeOf(exam);
-    if (found) grading = { id: found.grade.id, form: found.form };
-    else grading = { finishes: !!exam && !exam.completed, form: { subjectId: exam?.subject?.id ?? (subject || null), title: exam?.title ?? "", value: "", weight: "1", date: exam && exam.date < today ? exam.date : today, examId: exam?.id ?? null } };
+    grading = gradeAsk(exam, exam && gradeOf(exam), today, subject || null);
   }
   const editGrade = (id: string) => gradeForm(id).then((form) => (grading = { id, form }), planner.fail);
   const plan = (exam: ExamView) =>
@@ -135,7 +135,7 @@
 <svelte:head><title>{opened?.title ?? t("exams.title")} – Tabula</title></svelte:head>
 
 {#snippet row(exam: ExamView, index: number)}
-  <li>
+  <li {@attach offer(() => examCommands(exam))}>
     <a class="entry-row" href={resolve(`/exams?exam=${exam.id}`)} data-cell="{index},0,1,1">
       <DateTile date={exam.date} />
       {#if exam.subject}<SubjectTile subject={exam.subject} size={34} />{/if}
@@ -153,7 +153,7 @@
 {#if opened}
   {#key opened.id}<ExamPage exam={opened} {subjects} {timetableId} history={data?.history ?? []} {gradeOf} ongrade={addGrade} onplan={plan} />{/key}
 {:else}
-  <div class="pad">
+  <div class="pad" {@attach area(() => [command("exams.new", "plus", () => (creating = blank())), ...["written", "oral", "test"].map((kind) => ({ label: kindName("exams.kind", kind), run: () => (creating = { ...blank(), kind }) }))])}>
     <div class="page-top"><PlusTile label={t("exams.new")} lang={langOf("exams.new")} onclick={() => (creating = blank())} /><h1>{t("exams.title")}</h1></div>
     {#if answer.error ?? shell.day.error}<Failure error={(answer.error ?? shell.day.error)!} />{/if}
     <div class="page-tools">
@@ -192,7 +192,7 @@
     {#if data && view === "upcoming"}
       {#if next}
         <Card data-next>
-          <div class="next">
+          <div class="next" {@attach offer(() => examCommands(next!))}>
             <div class="about">
               <div class="head">
                 {#if next.subject}<SubjectTile subject={next.subject} size={46} />{:else}<Icon name="exams" size={24} />{/if}
@@ -222,7 +222,7 @@
       <ul {@attach arrows}>
         {#each past as exam, index (exam.id)}
           {const result = $derived(gradeOf(exam)?.grade)}
-          <li class="split">
+          <li class="split" {@attach offer(() => examCommands(exam))}>
             <a class="entry-row" href={resolve(`/exams?exam=${exam.id}`)} data-cell="{index},0,1,1">
               {#if exam.subject}<SubjectTile subject={exam.subject} size={34} />{/if}
               <span class="grow"><strong class="cut">{exam.title}</strong><small>{exam.subject?.name ?? t("today.noSubject")}</small></span>
@@ -250,7 +250,7 @@
             </summary>
             <ul class="grades">
               {#each own as grade (grade.id)}
-                <li><button type="button" onclick={() => editGrade(grade.id)}><b class="num">{formatHundredths(region(), grade.valueHundredths)}</b><span class="grow">{grade.title || t("grades.untitled")}</span><span class="q num">{t("grades.weight", formatHundredths(region(), grade.weightHundredths))}</span><span class="q num when">{formatDate(region(), grade.date)}</span></button></li>
+                <li {@attach offer(() => [command("grades.edit", "edit", () => editGrade(grade.id))])}><button type="button" onclick={() => editGrade(grade.id)}><b class="num">{formatHundredths(region(), grade.valueHundredths)}</b><span class="grow">{grade.title || t("grades.untitled")}</span><span class="q num">{t("grades.weight", formatHundredths(region(), grade.weightHundredths))}</span><span class="q num when">{formatDate(region(), grade.date)}</span></button></li>
               {/each}
             </ul>
           </details>
@@ -263,7 +263,7 @@
   <Details>
     <h2 class="panel" lang={langOf("exams.revision.week")}>{t("exams.revision.week")}</h2>
     {#each sessions as task, index (task.id)}
-      <div class={["session", { done: planner.isDone(task) }]}>
+      <div class={["session", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
         <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
         <span class="grow"><a href="{resolve('/tasks')}?task={task.id}">{task.title}</a><small class="num">{[task.dueDate && dayText(task.dueDate, today, { weekday: "long" }), task.studyStart && task.dueTime && t("today.timeRange", time(task.studyStart), time(task.dueTime))].filter(Boolean).join(", ")}</small></span>
         {#if task.subject}<SubjectTile subject={task.subject} />{/if}
@@ -274,7 +274,7 @@
         {#snippet below(start)}
           <ul class="key">
             {#each [...(data?.next ? [data.next] : []), ...others].filter((exam) => exam.date.slice(0, 7) === start.slice(0, 7)) as exam (exam.id)}
-              <li>{#if exam.subject}<SubjectTile subject={exam.subject} size={18} />{/if}<a class="cut" href={resolve(`/exams?exam=${exam.id}`)}>{exam.title}</a><span class="q num">{formatDate(region(), exam.date, { day: "numeric", month: "short" })}</span></li>
+              <li {@attach offer(() => examCommands(exam))}>{#if exam.subject}<SubjectTile subject={exam.subject} size={18} />{/if}<a class="cut" href={resolve(`/exams?exam=${exam.id}`)}>{exam.title}</a><span class="q num">{formatDate(region(), exam.date, { day: "numeric", month: "short" })}</span></li>
             {/each}
           </ul>
         {/snippet}

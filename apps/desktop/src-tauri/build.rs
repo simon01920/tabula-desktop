@@ -88,6 +88,7 @@ fn main() {
             "pages",
             "page",
             "page_excerpts",
+            "page_backlinks",
             "deleted_pages",
             "create_page",
             "rename_page",

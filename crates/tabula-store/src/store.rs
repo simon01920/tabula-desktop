@@ -968,6 +968,12 @@ impl Store {
         self.note_index_failure(search::page_texts(&self.conn))
     }
 
+    /// The pages that link to `page`, as far as the index has their notes: ID, how often, and the text around the
+    /// first link.
+    pub fn links_to(&self, page: Uuid) -> Result<Vec<(String, u32, String)>> {
+        self.note_index_failure(search::links_to(&self.conn, &page.to_string()))
+    }
+
     /// Whether the search index holds the newest state of every record.
     pub fn search_is_complete(&self) -> Result<bool> {
         search::is_complete(&self.conn)

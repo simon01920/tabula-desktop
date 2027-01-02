@@ -41,7 +41,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Move focus to a toast while one is shown: it joins the regions of F6. **Proposed** | F6, Shift+F6 | F6, Shift+F6 |
 | Confirm a dialog or an editing form. Not the question before a program is opened: it is a dialog of the system and has no such key | Ctrl+Enter | Cmd+Enter |
 | Close an overlay, cancel chips or a form, leave focus mode | Esc | Esc |
-| **Context menu** for whatever has focus. In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
+| **Context menu** for whatever has focus: pages, subjects, lessons, tasks, exams, absences, rows of the trash and of search, and in an empty view what can be made there (built; a right click does the same). A field for words has the web view's edit menu; so does, with more in it, the frame of an embedded website (KI-56). In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
 
 ## 3. Lists and grids (only while the list or grid has focus)
 
@@ -65,6 +65,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Inline code | Ctrl+E | Cmd+E | Tiptap default |
 | Highlight | Ctrl+Shift+H | Cmd+Shift+H | Tiptap default |
 | Link | Ctrl+Shift+K | Cmd+Shift+K | Ctrl/Cmd+K is the palette |
+| Link to a page | `[[` then its name; in the menu ↑↓, Enter, Esc | same | a selected link: Enter opens it, Delete removes it |
 | Heading 1, 2, 3 | Ctrl+Shift+1, 2, 3 | Option+Cmd+1, 2, 3 | replaces Tiptap's Ctrl+Alt on Windows (rule 1); avoids the screenshot keys on macOS (rule 4) |
 | Normal text (turn the block into a plain paragraph) | Ctrl+Shift+N | Option+Cmd+0 | Windows: as "Normal" in Word |
 | Numbered list, bullet list, to-do list | Ctrl+Shift+7, 8, 9 | Cmd+Shift+7, 8, 9 | Tiptap default |
@@ -76,6 +77,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Leave the text by keyboard | Escape, then Tab | same | **Tab alone never leaves the text while the caret is in it** (owner, 2027-01-01). Keyboard-only users need this way out (WCAG 2.1.2) |
 | Select cells | Shift+arrows; Escape ends it | same | at the edge of the table nothing further happens |
 | Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Formula box, in the visual field: next, previous place of the formula; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | `/` makes a fraction, `^` a power, `_` an index; the arrows move through the formula and stop at its ends; Ctrl+Z undoes inside it. Enter inserts, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
 | Formula box, in the LaTeX field: next, previous pair of braces; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | Enter saves, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
 | Formula box, a row of buttons (one Tab stop) | ← →, Home, End; Enter or Space presses | same | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |

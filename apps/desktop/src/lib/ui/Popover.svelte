@@ -7,26 +7,44 @@
    * `above`: a selector for what it stands above, when that is not the opener. `calm`: the focus starts on the popover
    * itself, not on its first button, and comes back there when the content changes under it.
    */
-  let { label, role = "dialog", at = "below", width, above, calm = false, trigger, children }: {
+  let { label, lang, role = "dialog", at = "below", width, above, calm = false, trigger, children }: {
     label: string;
+    /** For a label that is an English stand-in. */
+    lang?: string;
     role?: "menu" | "dialog";
     at?: "below" | "below-end" | "above";
     width?: number;
     above?: string;
     calm?: boolean;
-    /** Spread the attributes on a button. */
-    trigger: Snippet<[{ popovertarget: string; "aria-haspopup": "menu" | "dialog"; "aria-expanded": boolean }]>;
+    /** Spread the attributes on a button. Without one it opens by `openAt` only. */
+    trigger?: Snippet<[{ popovertarget: string; "aria-haspopup": "menu" | "dialog"; "aria-expanded": boolean }]>;
     children: Snippet<[() => void]>;
   } = $props();
   const id = $props.id();
   let node = $state<HTMLElement>();
   let open = $state(false);
 
+  /** The place of the pointer, for a menu without a button. */
+  let point: { x: number; y: number } | undefined;
+  export function openAt(x: number, y: number) {
+    point = { x, y };
+    node?.showPopover();
+  }
+  export const hide = () => node?.hidePopover();
+
   const stops = () => [...node!.querySelectorAll<HTMLElement>(role === "menu" ? '[role^="menuitem"]' : 'a[href], button:not([tabindex="-1"]), input, select, textarea, summary')].filter((item) => !item.matches(":disabled"));
   const close = () => node?.hidePopover();
   function place() {
     const from = (above ? document.querySelector(above) : document.querySelector(`[popovertarget="${id}"]`))?.getBoundingClientRect();
-    if (!node || !from) return;
+    if (!node) return;
+    if (point) {
+      // Turned to the other side of the pointer where it would not fit.
+      const { x, y } = point;
+      node.style.left = `${Math.max(8, x + node.offsetWidth > innerWidth - 8 ? x - node.offsetWidth : x)}px`;
+      node.style.top = `${Math.max(8, y + node.offsetHeight > innerHeight - 8 ? Math.min(y - node.offsetHeight, innerHeight - node.offsetHeight - 8) : y)}px`;
+      return;
+    }
+    if (!from) return;
     const left = at === "below-end" ? from.right - node.offsetWidth : from.left;
     node.style.left = `${Math.max(8, Math.min(left, innerWidth - node.offsetWidth - 8))}px`;
     const top = at === "above" ? from.top - node.offsetHeight - (above ? 11 : 6) : from.bottom + 6;
@@ -76,8 +94,8 @@
 
 <svelte:window onresize={() => open && place()} />
 
-{@render trigger({ popovertarget: id, "aria-haspopup": role, "aria-expanded": open })}
-<div {id} popover="auto" {role} aria-label={label} tabindex="-1" class={[at, { calm }]} bind:this={node} style:width={width ? `${width}px` : undefined} {ontoggle} {onkeydown}>
+{@render trigger?.({ popovertarget: id, "aria-haspopup": role, "aria-expanded": open })}
+<div {id} popover="auto" {role} {lang} aria-label={label} tabindex="-1" class={[at, { calm }]} bind:this={node} style:width={width ? `${width}px` : undefined} {ontoggle} {onkeydown}>
   {#if open}{#if calm}<span {@attach settle}>{@render children(close)}</span>{:else}{@render children(close)}{/if}{/if}
 </div>
 

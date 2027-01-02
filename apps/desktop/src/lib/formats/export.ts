@@ -27,7 +27,7 @@ export type Picture = { url: string; width?: number; height?: number };
 /** What a format makes of a note. `files` go into a folder beside it. `isBase64`: the text is bytes, packed already. */
 export type Made = { data: string | Uint8Array<ArrayBuffer>; isBase64?: boolean; files?: Exported["files"]; lost: Lost[] };
 /** `formats.lost.*` in the catalogue. */
-export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai" | "formulas" | "attached" | "folding" | "live" | "small" | "links";
+export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai" | "formulas" | "attached" | "folding" | "live" | "small" | "links" | "targets";
 export type Exported = { text: string; files: { id: string; name: string }[]; lost: Lost[] };
 
 /** Signs that would be read as Markdown, wherever they stand. */
@@ -94,7 +94,7 @@ function written(parent: Node, out: Writer, signs: Record<string, [string, strin
       own = `${ticks}${pad}${own}${pad}${ticks}`;
     } else own = escape(own);
     if (/^\d/.test(own) && at && parent.child(at - 1).type.name === "inlineMath") own = `&#${own.charCodeAt(0)};${own.slice(1)}`;
-    if (/Chip$/.test(node.type.name)) out.lost.add("school");
+    if (/Chip$/.test(node.type.name)) out.lost.add(node.type.name === "pageChip" ? "targets" : "school");
     let same = 0;
     while (same < open.length && same < marks.length && open[same].eq(marks[same])) same++;
     if (same < open.length) close(same);
@@ -136,7 +136,7 @@ function htmlTable(node: Node, out: Writer): string {
   const swap = (child: Node): Node[] => {
     const { attrs } = child;
     if (/Chip$/.test(child.type.name)) {
-      out.lost.add("school");
+      out.lost.add(child.type.name === "pageChip" ? "targets" : "school");
       const name = child.type.name === "lessonChip" ? `@${out.facts.lesson?.(attrs.lessonId) ?? out.name("lessonChip")}` : (out.facts.page?.(attrs.pageId) ?? out.name("pageChip"));
       return [schema.text(name, child.marks)];
     }

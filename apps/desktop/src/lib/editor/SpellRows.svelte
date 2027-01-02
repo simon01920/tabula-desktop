@@ -17,8 +17,11 @@
   let rows: HTMLElement;
   void spellSuggest(languages, word.text).then(({ words }) => words, () => []).then(async (words) => {
     const isWaiting = !!rows?.querySelector("button:focus");
+    const before = rows?.offsetHeight ?? 0;
     found = words;
     await tick();
+    // The menu grows upwards, so that the rows below stay under the pointer (At).
+    rows?.dispatchEvent(new CustomEvent("rise", { bubbles: true, detail: rows.offsetHeight - before }));
     if (isWaiting) rows?.querySelector("button")?.focus();
   });
   async function ignore() {
@@ -39,7 +42,5 @@
 <MenuItem icon="close" lang={langOf("spell.ignore")} onpick={() => act(ignore)}>{t("spell.ignore")}</MenuItem>
 
 <style>
-  /* For five rows from the start: those below do not move under the pointer when suggestions arrive. */
-  .place { min-height: 165px; }
   b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

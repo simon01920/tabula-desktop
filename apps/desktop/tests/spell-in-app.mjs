@@ -169,7 +169,65 @@ export const spell = ({ faults }) => async ({ js, size, sleep, press, visit, sen
   await marks(WRONG, "undone in one step");
   assert.equal(await textOf(1), "Každý deň píšu poznamky do zošita a potom ich opakujú.");
 
-  // One very long suggestion: cut, with its whole text in the tooltip, and the rows below stand where they stood for five.
+  // Five suggestions that come late: the menu grows upwards, and the rows below stay where they were.
+  const addTop = () => js(`[...${menu}.querySelectorAll("button")].find((b) => b.textContent.includes("Add to")).getBoundingClientRect().top`);
+  await answerWith(js, "spell_suggest", { answer: { words: ["a", "b", "c", "d", "e"], states: ["checked"] } });
+  await js(`(() => { const fake = window.fetch; window.slow = fake; window.fetch = (address, ...rest) => String(address).endsWith("/spell_suggest") ? new Promise((done) => setTimeout(done, 1500)).then(() => fake(address, ...rest)) : fake(address, ...rest); })()`);
+  await mouse("poznamky", "right");
+  const before = await addTop();
+  await arrived();
+  await sleep(200);
+  assert(Math.abs((await addTop()) - before) < 1.5, `the rows below moved by ${(await addTop()) - before}`);
+  await press("Escape");
+  await js(`void (window.fetch = window.realFetch)`);
+
+  // The same near the top and the bottom of the default window; in a low one the rows move, and a click that follows at once is ignored.
+  const para = (value) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
+  const filler = Array.from({ length: 30 }, () => para("bunka"));
+  const tall = `/page/${await makeNote(js, "Tall", update("json", JSON.stringify({ type: "doc", content: [...filler, para("poznamky"), ...filler] })), { spellLanguage: "sk" })}`;
+  const FIVE = { answer: { words: ["a", "b", "c", "d", "e"], states: ["checked"] } };
+  const late = async (height, block, isClicking) => {
+    await size(1280, height);
+    await visit(tall);
+    // Only what is in view is marked: to the word first.
+    await js(`[...document.querySelectorAll(".ProseMirror p")].find((p) => p.textContent === "poznamky").scrollIntoView({ block: "${block}" })`);
+    await marks(["poznamky"]);
+    await sleep(300);
+    await answerWith(js, "spell_suggest", FIVE);
+    // 1.5 s late.
+    await js(`(() => { const fake = window.fetch; window.fetch = (address, ...rest) => String(address).endsWith("/spell_suggest") ? new Promise((done) => setTimeout(done, 1500)).then(() => fake(address, ...rest)) : fake(address, ...rest); })()`);
+    await mouse("poznamky", "right");
+    const before = await addTop();
+    // Where a click follows at once: a pointer's click on "Add to dictionary" as soon as the rows have come.
+    if (isClicking) {
+      await js(`void (window.early = new Promise((done) => new MutationObserver((_, watch) => {
+        const all = [...document.querySelectorAll(":popover-open [role=menuitem]")];
+        if (!all.some((b) => b.textContent.trim() === "e")) return;
+        watch.disconnect();
+        setTimeout(() => { all.find((b) => b.textContent.includes("Add to")).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); setTimeout(() => done(!!document.querySelector(":popover-open [role=menu]")), 50); });
+      }).observe(document.body, { subtree: true, childList: true })))`);
+      assert(await js("window.early"), "a click right after the rows moved is taken");
+    } else await arrived();
+    await sleep(200);
+    const moved = Math.round((await addTop()) - before);
+    await press("Escape");
+    return moved;
+  };
+  for (const block of ["start", "end"]) {
+    const moved = await late(800, block);
+    console.log(`   word at the ${block} of 800 px: the rows moved by ${moved} px`);
+    assert(Math.abs(moved) < 2, `the rows move: ${moved}`);
+  }
+  const low = await late(640, "start", true);
+  console.log(`   640 px: the rows moved by ${low} px, and a click right after is ignored`);
+  assert(low > 30, "a window of 640 px has no room: the click's check says nothing");
+  await js(`void (window.fetch = window.realFetch)`);
+  await answerWith(js, "spell_suggest");
+  await size(1180, 860);
+  await visit(page);
+  await marks(WRONG);
+
+  // One very long suggestion: cut, with its whole text in the tooltip, and no room is held for more.
   const long = "ž".repeat(80);
   await answerWith(js, "spell_suggest", { answer: { words: [long], states: ["checked"] } });
   await mouse("poznamky", "right");
@@ -177,7 +235,7 @@ export const spell = ({ faults }) => async ({ js, size, sleep, press, visit, sen
   assert.deepEqual(await js(`(() => {
     const first = ${menu}.querySelector("button"), add = [...${menu}.querySelectorAll("button")].find((b) => b.textContent.includes("Add to"));
     return [first.dataset.tip, ${menu}.scrollWidth - ${menu}.clientWidth, Math.round(add.getBoundingClientRect().top - first.getBoundingClientRect().top)];
-  })()`), [long, 0, 165]);
+  })()`), [long, 0, 33]);
   await press("Escape");
   await answerWith(js, "spell_suggest");
 

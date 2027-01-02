@@ -28,6 +28,8 @@
   import { columns, dayCells, lessonIdOf, weeksTo, type Cell } from "./logic";
   import MoreLessons from "./MoreLessons.svelte";
   import { arrows } from "./nav";
+  import { command } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { dayText, periodText, rotationName } from "./texts";
   import TimetablesDialog from "./TimetablesDialog.svelte";
   import WeekByTime from "./WeekByTime.svelte";
@@ -110,6 +112,7 @@
     [timetableId, date, dayDate] = [undefined, from, from];
   }
   const time = (value: string) => formatTime(region(), value);
+  const addLesson = (start: NewLesson) => [command("timetable.add", "plus", () => (adding = start))];
   const current = (lesson: LessonView) => lesson.id === week?.currentLessonId;
   const grid = $derived(week?.days.map((item) => ({ day: item, cells: dayCells(item.lessons, cols) })) ?? []);
   const nowColumn = $derived(grid.flatMap((row) => row.cells).find((cell) => cell.lessons.some(current))?.col ?? -1);
@@ -163,11 +166,12 @@
       data-cell={spot}
       aria-label={[formatDate(region(), on.date, { weekday: "long" }), col.number === null ? time(col.startTime) : t("timetable.detail.period", col.number), t("timetable.list.free"), t("timetable.add")].join(", ")}
       onclick={() => (adding = { weekday: on.weekday, cycleDay: on.rotation?.kind === "day" ? on.rotation.index : undefined, periodId: col.id, start: col.startTime, end: col.endTime })}
+      {@attach offer(() => addLesson({ weekday: on.weekday, cycleDay: on.rotation?.kind === "day" ? on.rotation.index : undefined, periodId: col.id, start: col.startTime, end: col.endTime }))}
     ><Icon name="plus" /></button>
   {/if}
 {/snippet}
 
-<div class="page">
+<div class="page" {@attach area(() => (week ? addLesson({ weekday: day?.weekday ?? 1, cycleDay: day?.rotation?.kind === "day" ? day.rotation.index : undefined }) : []))}>
   <div class="top">
     <PlusTile label={t("timetable.add")} lang={langOf("timetable.add")} aria-disabled={!week} onclick={() => week && (adding = { weekday: day?.weekday ?? 1, cycleDay: day?.rotation?.kind === "day" ? day.rotation.index : undefined })} />
     <h1 aria-live="polite">{week ? formatRange(region(), week.days[0]?.date ?? week.weekStart, week.days.at(-1)?.date ?? week.weekStart) : t("shell.tab.timetable")}</h1>

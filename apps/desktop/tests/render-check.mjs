@@ -9,8 +9,10 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { constants, crc32, deflateSync, inflateSync } from "node:zlib";
+import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node:zlib";
+import * as Y from "yjs";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { backlinksReview } from "./backlinks-in-app.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
@@ -100,7 +102,7 @@ async function startApp(env, runs, early) {
     };
     // Modifiers: 1 Alt, 2 Ctrl, 8 Shift.
     const press = async (key, modifiers = 0, code = key) => {
-      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Backspace: 8, Tab: 9, " ": 32, F6: 117, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0);
       const text = key === "Enter" ? "\r" : undefined;
       await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, modifiers, windowsVirtualKeyCode, text });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode });
@@ -1403,7 +1405,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name.startsWith("Export as") || name === "Focus mode")`);
   await press("k", 2, "KeyK");
   await sleep(300);
-  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Focus mode"]);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Export as PDF", "Focus mode"]);
   await press("Escape");
   await sleep(300);
   await js(`document.querySelector("header [data-menu]").click()`);
@@ -1742,7 +1744,27 @@ async function pageFixes({ js, size, click, send, sleep, press, visit }) {
     await sleep(500);
     await snap("palette-results");
     assert.equal(await js(`document.querySelector("dialog [role=option] .title").textContent`), "Biológia", "the subject comes first");
+    assert.equal(await js(`[...document.querySelectorAll("dialog [role=group]")].at(-1).getAttribute("aria-label")`), "Commands", "the commands come last");
     await press("Escape");
+  });
+  // S3: in the cards the arrows go where they point.
+  await fix("S3", async () => {
+    await visit("/trash");
+    await js(`localStorage.setItem("notes.view", "grid")`);
+    await visit("/notes");
+    await until(`document.querySelectorAll("ul.grid a[data-cell]").length > 6`, "cards");
+    await js(`document.querySelector("ul.grid a[data-cell]").focus()`);
+    const at = () => js(`(() => { const { left, top } = document.activeElement.getBoundingClientRect(); return [Math.round(left), Math.round(top)]; })()`);
+    const first = await at();
+    await press("ArrowRight");
+    const right = await at();
+    assert(right[0] > first[0] && right[1] === first[1], `right: ${first} ${right}`);
+    await press("ArrowDown");
+    const under = await at();
+    assert(under[0] === right[0] && under[1] > right[1], `down: ${right} ${under}`);
+    await press("ArrowLeft");
+    assert.deepEqual(await at(), [first[0], under[1]], "left");
+    await js(`localStorage.removeItem("notes.view")`);
   });
   await fix("B2", async () => {
     await visit("/notes");
@@ -1930,7 +1952,7 @@ withApp(at("in-lesson"), async (app) => {
   await size(1440, 900);
   // The subject's page, and a new page from it with the keyboard.
   await visit(`/subject/${biology.id}`);
-  await until(`!!document.querySelector("main .add, main .cover")`, "the subject offers a new page");
+  await until(`!!document.querySelector("main .add, main .empty")`, "the subject offers a new page");
   await shot("pages-subject-none");
   await press("n", 2, "KeyN");
   await until(`location.pathname.startsWith("/page/") && document.activeElement?.matches("h1 textarea")`, "Ctrl+N: a new page with its title focused");
@@ -2120,7 +2142,142 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   console.log("ok characters");
 });
 
-// The formula box: buttons that write LaTeX, Tab between the braces, the rows by keyboard.
+// The fox in more places, and the greeting on Today (DESIGN_SYSTEM §7.1). Pictures for the owner: .work/fox-shots.
+const foxShots = join(root, ".work/fox-shots");
+function foxKit({ js, send, sleep }) {
+  mkdirSync(foxShots, { recursive: true });
+  const theme = (scheme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  /** Of the one character in the content: its file, loaded, its box, its alt. */
+  const drawn = () => js(`(() => { const all = document.querySelectorAll("main .character"), i = all[0]?.querySelector("img"); return i ? [all.length, i.getAttribute("src"), i.complete && i.naturalWidth > 0, i.width, i.height, i.alt] : null; })()`);
+  const picture = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await theme(scheme);
+      await sleep(300);
+      writeFileSync(join(foxShots, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+  };
+  /** Clicks a link as the student does, and says whether the first frame with the words has the loaded picture too. */
+  const firstFrame = (link, words) => js(`(async () => {
+    ${link}.click();
+    do await new Promise((done) => requestAnimationFrame(done)); while (!document.querySelector(${JSON.stringify(words)}));
+    const i = document.querySelector("main .character img");
+    return !!i && i.complete && i.naturalWidth > 0 && document.querySelector("main .character").getAnimations({ subtree: true }).length;
+  })()`);
+  return { drawn, picture, firstFrame };
+}
+
+withApp(at("in-lesson"), async (app) => {
+  const { js, size, click, visit, send, sleep, press } = app;
+  const { drawn, picture, firstFrame } = foxKit(app);
+  const greeting = [1, "/characters/fox-hello.webp", true, 64, 64, ""];
+  await size(1440, 900);
+  await visit("/");
+  assert.deepEqual(await drawn(), greeting, "the greeting by day");
+  assert.deepEqual(await js(`[document.querySelectorAll("main .character img").length, document.querySelector("main .character").getAnimations({ subtree: true }).length, !!document.querySelector("main .character").closest("a, button")]`), [1, 0, false], "one still drawing, not a control");
+  const top = `document.querySelector("main [data-state]").getBoundingClientRect().top`;
+  const withIt = await js(top);
+  await js(`document.querySelector("main .greeting").style.display = "none"`);
+  assert.equal(await js(top), withIt, "the greeting pushes nothing");
+  await js(`document.querySelector("main .greeting").style.display = ""`);
+  await picture("today-1440");
+  await size(600, 800);
+  await picture("today-600");
+  // A long date, with the side panels as they open: never more lines of facts, nor a lower card, than without the fox.
+  const head = `(() => {
+    const meta = document.querySelector("main .meta"), fox = document.querySelector("main .greeting");
+    return [Math.round((meta.offsetHeight - 4) / parseFloat(getComputedStyle(meta).lineHeight)), document.querySelector("main [data-state]").getBoundingClientRect().top, fox.checkVisibility()];
+  })()`;
+  for (const [locale, date] of [["sk", "Streda 23. septembra"], ["de", "Donnerstag, 24. September"]]) {
+    await size(1440, 900);
+    await app.start(locale);
+    for (const [width, isShown] of [[1440, true], [1200, false], [600, false]]) {
+      await size(width, 900);
+      if (width === 1200) assert.equal(await js(`document.querySelectorAll("nav, aside").length`), 2, "both panels are open");
+      await js(`document.querySelector("main h1").textContent = ${JSON.stringify(date)}`);
+      const [lines, cardTop, shown] = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = "none"`);
+      const without = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = ""`);
+      assert.equal(shown, isShown, `${locale} at ${width}: the greeting`);
+      assert(lines <= without[0] && Math.abs(cardTop - without[1]) < 1, `${locale} at ${width}: ${lines} lines, card at ${cardTop}; without the fox ${without}`);
+    }
+  }
+  await app.start("en");
+  await size(1440, 900);
+
+  // Tasks: a search that matches nothing.
+  await click(nav("/tasks"));
+  await click('main [aria-label="Search tasks"]');
+  await js(`(() => { const field = document.querySelector(':popover-open input[type="search"]'); field.value = "zzzzqq"; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await sleep(500);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "tasks not found");
+
+  // An empty note: the fox under the first line, outside the document.
+  const id = await makeNote(js, "Fox", "");
+  await visit(`/page/${id}`);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-writing.webp", true, 120, 115, ""], "empty note");
+  assert.equal(await js(`!!document.querySelector(".ProseMirror .character")`), false, "not in the document");
+  await picture("note-empty");
+  await js(`(() => {
+    window.sent = [];
+    const real = window.fetch;
+    window.fetch = (address, init) => {
+      if (!String(address).endsWith("/export_file")) return real(address, init);
+      sent.push(JSON.parse(init.body));
+      return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+    };
+    document.querySelector(".ProseMirror").focus();
+  })()`);
+  await send("Input.insertText", { text: "abc" });
+  await sleep(300);
+  assert.equal(await drawn(), null, "gone after typing");
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Plain text").click()`);
+  for (let i = 0; !(await js("sent.length")) && i < 100; i++) await sleep(100);
+  assert.equal((await js("sent[0].data")).trim(), "Fox\n\nabc", "the export has the words only");
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await press("a", 2, "KeyA");
+  await press("Delete");
+  await sleep(300);
+  assert.equal((await drawn())?.[1], "/characters/fox-writing.webp", "back when emptied");
+
+  // A subject without pages and an address that is not there: in the first frame, and still with Animations None.
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  assert.equal(await firstFrame(`document.querySelector('nav a[href^="/subject/"]')`, "main .empty p"), 0, "subject without pages");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-hello.webp", true, 120, 120, ""], "subject without pages");
+  await picture("subject-no-pages");
+  const gone = `Object.assign(document.querySelector("main").appendChild(document.createElement("a")), { href: "/page/00000000-0000-4000-8000-000000000000" })`;
+  assert.equal(await firstFrame(gone, "main .missing h1"), 0, "page not found");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "page not found");
+  assert(await js(`document.querySelector("main .missing a").getAttribute("href").endsWith("/notes")`), "the way back");
+  await picture("page-not-found");
+  await visit("/no-such-route");
+  assert.equal((await drawn())?.[1], "/characters/fox-search.webp", "a route that is not there");
+  console.log("ok characters");
+}, true);
+
+// 21:30 of the same day in the app's zone, whatever the system's clock says.
+withApp({ ...at("in-lesson"), TABULA_TZ: "Asia/Tokyo", TABULA_NOW: "1791894600000" }, async (app) => {
+  const { drawn, picture } = foxKit(app);
+  await app.size(1440, 900);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 57, 64, ""], "the greeting after 20:00 in the app's zone");
+  assert.equal(await app.js(`document.querySelector("main .character").getAnimations({ subtree: true }).length`), 0, "still");
+  await picture("today-evening");
+  console.log("ok characters");
+}, true);
+
+withApp(at("holiday"), async (app) => {
+  const { drawn } = foxKit(app);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 107, 120, ""], "a holiday: one fox, no second greeting");
+  console.log("ok characters");
+}, true);
+
+// The formula box. Visual: the formula is edited as it looks, with the buttons and by keys alone. LaTeX: buttons that write
+// it, Tab between the braces, the rows by keyboard. Between the two nothing is lost.
 withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   const pictures = join(root, ".work/formula-shots");
   mkdirSync(pictures, { recursive: true });
@@ -2138,15 +2295,303 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   };
   const field = `document.querySelector("[popover] textarea")`;
   const focused = `(document.activeElement.getAttribute("aria-label") ?? document.activeElement.value ?? document.activeElement.tagName)`;
-  const open = async () => {
+  const openAny = async () => {
     await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").run()`);
     await sleep(200); // the focus comes with the next frame
     await type("/formula");
     await press("Enter");
+  };
+  const open = async () => {
+    await openAny();
     assert.equal(await js(`document.activeElement === ${field}`), true, "the formula box does not open with the caret in the field");
   };
   await size(1440, 900);
   await visit(page);
+
+  const beside = join(root, ".work/formula-visual-shots");
+  mkdirSync(beside, { recursive: true });
+  const picture = async (name) => writeFileSync(join(beside, `${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  const math = `document.querySelector("[popover] math-field")`;
+  const stored = () => js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`);
+  const openVisual = async () => {
+    await openAny();
+    for (let i = 0; !(await js(`!!${math}?.shadowRoot.activeElement`)) && i < 40; i++) await sleep(50);
+    assert.equal(await js(`document.activeElement === ${math} && ${math}.shadowRoot.activeElement?.role === "textbox"`), true, "the formula box does not open with the caret in the visual field");
+  };
+  const tab = async (name) => {
+    await js(`[...document.querySelectorAll('[popover] [role=tab]')].find((one) => one.textContent === "${name}").click()`);
+    await sleep(400);
+  };
+  const chosen = () => js(`document.querySelector('[popover] [role=tab][aria-selected=true]').textContent`);
+  await js(`void (window.caretAfter = new Promise((done) => { let from; document.addEventListener("keydown", (event) => { if (event.key !== "Enter") return; from = performance.now(); const look = () => (${math}?.shadowRoot.activeElement ? done(Math.round(performance.now() - from)) : requestAnimationFrame(look)); look(); }, true); }))`);
+  await openVisual();
+  console.log("   ms from Enter to the caret in the visual field, its first opening:", await js("window.caretAfter"));
+  console.log("   visual field, first opening:", await js(`(() => { const all = performance.getEntriesByType("resource").filter((one) => one.name.endsWith(".js")).sort((a, b) => b.decodedBodySize - a.decodedBodySize); return all.slice(0, 4).map((one) => Math.round(one.decodedBodySize / 1024) + " KB in " + Math.round(one.duration) + " ms").join(", "); })()`));
+  assert.equal(await chosen(), "Visual");
+  await press$("Fraction");
+  await sleep(200);
+  await picture("1440-places");
+  await type("3");
+  await press("Tab");
+  await type("4");
+  await press("Enter");
+  assert.deepEqual(await stored(), ["\\frac{3}{4}"]);
+  const drawnInNote = (index) => js(`(() => { const all = [...document.querySelectorAll(".ProseMirror .katex-display")]; return all.at(${index}).querySelector(".katex-html").innerText.replace(/\\s|\\u200b/g, ""); })()`);
+  assert.match(await drawnInNote(-1), /^(34|43)$/);
+  assert.equal(await js(`!!document.querySelector(".ProseMirror .katex-display .mfrac")`), true);
+
+  // By keyboard alone, as the hint says. The square root and plus or minus are reached with Shift+Tab and the arrows.
+  const button$ = async (stops, name) => {
+    for (let i = 0; i < 20 && (await js(focused)) !== name; i++) {
+      if (i < stops) await press("Tab", 8);
+      else await press("ArrowRight");
+    }
+    assert.equal(await js(focused), name);
+    await press("Enter");
+    assert.equal(await js(`document.activeElement === ${math}`), true, "a button gives the focus back");
+  };
+  await openVisual();
+  await type("x=/-b+-");
+  await press("Tab", 8); // no place before the numerator: out of the field
+  assert.notEqual(await js(`document.activeElement === ${math}`), true);
+  assert.equal(await js(focused), "Plus or minus", "the row of symbols is the stop before the field");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await button$(3, "Square root");
+  await type("b^2");
+  await press("ArrowRight");
+  await type("-4ac");
+  await press("Tab");
+  await type("2a");
+  await sleep(200);
+  await picture("1440-light");
+  const place = await js(`(() => { const r = document.querySelector("[popover] .place").getBoundingClientRect(); const f = ${math}.getBoundingClientRect(); return { width: r.width, height: r.height, below: r.top > f.top + f.height / 2 - 4 }; })()`);
+  assert(place.width > 15 && place.width < 60 && place.height > 12 && place.below, `the denominator is not what is tinted: ${JSON.stringify(place)}`);
+  await tab("LaTeX");
+  const quadratic = "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}";
+  assert.equal(await js(`${field}.value`), quadratic);
+  await js(`${field}.select()`);
+  await type("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
+  await tab("Visual");
+  await tab("LaTeX");
+  assert.equal(await js(`${field}.value`), "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "there and back: not a character changed");
+  await js(`${field}.select()`);
+  await type("\\boldsymbol{x}");
+  await tab("Visual");
+  assert.equal(await chosen(), "LaTeX", "what the field cannot show stays LaTeX");
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /only be edited as LaTeX/);
+  assert.equal(await js(`${field}.value`), "\\boldsymbol{x}");
+  await picture("1440-latex-only");
+  await js(`${field}.select()`);
+  await type(quadratic);
+  await tab("Visual");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await press("Enter");
+  assert.deepEqual(await stored(), ["\\frac{3}{4}", quadratic]);
+
+  await openVisual();
+  await press$("Integral");
+  for (const part of ["0", "1", "x^2"]) {
+    await type(part);
+    if (part !== "x^2") await press("Tab");
+  }
+  await press("Tab"); // the exponent was the last place
+  assert.equal(await js("document.activeElement.type"), "checkbox", "after the last place Tab goes on to the controls");
+  await press("Tab", 8);
+  await press("Enter");
+  assert.equal((await stored()).at(-1), "\\int_{0}^{1}x^{2}\\,dx");
+
+  // Slovak keys: the slash and the index are not where an English keyboard has them, and Ctrl+Z is another key.
+  await openVisual();
+  const key = async (key, code, modifiers = 0) => {
+    await send("Input.dispatchKeyEvent", { type: modifiers & 2 ? "rawKeyDown" : "keyDown", key, code, modifiers, text: modifiers & 2 ? undefined : key, windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers });
+    await sleep(60);
+  };
+  for (const [name, code, shift] of [["a", "KeyA"], ["-", "Slash"], ["b", "KeyB"], ["/", "BracketLeft", 8], ["c", "KeyC"], ["_", "Slash", 8], ["1", "Digit1", 8]]) await key(name, code, shift);
+  const shownLatex = async () => { await tab("LaTeX"); const latex = await js(`${field}.value`); await tab("Visual"); await js(`${math}.focus()`); await sleep(300); return latex; };
+  assert.equal(await shownLatex(), "a-\\frac{b}{c_{1}}");
+  await press("End");
+  await key("+", "Equal");
+  await key("z", "KeyY", 2);
+  assert.equal(await shownLatex(), "a-\\frac{b}{c_{1}}", "Ctrl+Z with a Slovak keyboard");
+  await key("\\", "KeyQ"); // no LaTeX mode, no menu of commands
+  assert.equal(await js(`${math}.mode`), "math");
+  await press("Backspace");
+  await press("Escape");
+  assert.equal((await stored()).length, 3, "Escape leaves everything as it was");
+  assert.equal(await js(`!!document.querySelector("[popover] form")`), false);
+
+  // A click goes into the place that it meets; the button of the piece around the caret is marked. A dead key's ^ comes as text.
+  await openVisual();
+  await type("7/8");
+  await sleep(200);
+  const marked$ = () => js(`[...document.querySelectorAll("[popover] .tools .on")].map((one) => one.ariaLabel).join()`);
+  assert.equal(await marked$(), "Fraction");
+  const over = await js(`(() => { const r = [...${math}.shadowRoot.querySelectorAll(".ML__content *")].find((one) => one.textContent === "7" && !one.children.length).getBoundingClientRect(); return { x: r.right - 2, y: r.top + r.height / 2 }; })()`);
+  for (const kind of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type: kind, ...over, button: "left", clickCount: 1 });
+  await sleep(200);
+  await send("Input.insertText", { text: "^" });
+  await type("2");
+  await sleep(200);
+  assert.equal(await marked$(), "Power");
+  const paste = (text) => js(`(() => { const data = new DataTransfer(); data.setData("text/plain", ${JSON.stringify(text)}); ${math}.shadowRoot.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, composed: true, cancelable: true })); })()`);
+  await press("End");
+  await paste("\\href{https://example.org}{x}");
+  await paste("\\frac{1}{2}");
+  assert.equal(await shownLatex(), "\\frac{7^{2}}{8}\\frac{1}{2}", "a command that reaches out of the formula is not pasted");
+  await send("Accessibility.enable");
+  await sleep(300);
+  const names = (await send("Accessibility.getFullAXTree")).nodes.filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value}`);
+  await send("Accessibility.disable");
+  for (const name of ["textbox: Formula, as it will look: the fraction 7 squared over 8", "tab: Visual", "tab: LaTeX", "tabpanel: Visual"]) assert(names.some((one) => one.startsWith(name)), `a screen reader does not get "${name}": ${names.filter((one) => /^(textbox|tab|tabpanel|group|dialog)/.test(one)).join("; ")}`);
+  await press("ArrowLeft");
+  assert.match(await js(`${math}.shadowRoot.querySelector("[role=status]").textContent`), /2/, "MathLive says where the caret is");
+  await press("Escape");
+
+  // A formula that is in the note: opened and saved unread it stays as it was written; one that the field cannot show opens as LaTeX.
+  const change = async (latex) => {
+    await js(`document.querySelector(".ProseMirror").editor.chain().focus("end").insertContent({ type: "blockMath", attrs: { latex: ${JSON.stringify(latex)} } }).run()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll(".ProseMirror .katex-display")].at(-1).click()`);
+    await sleep(900);
+  };
+  const were = await stored();
+  // A giant one from a note: the field keeps its size and Save stays in sight.
+  const inSight = (name) => js(`(() => { const b = [...document.querySelectorAll("[popover] button")].find((one) => one.textContent.trim() === "${name}"); const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })()`);
+  await change("\\rule{900em}{900em}");
+  assert.equal(await chosen(), "Visual");
+  assert.equal(await inSight("Save"), true, "a giant formula pushes Save away");
+  await press("Escape");
+  await js(`document.querySelector(".ProseMirror").editor.commands.undo()`);
+  assert.deepEqual(await stored(), were);
+
+  // What a pasted formula must not do, however it is spelt: set a style of its own, and with it cover the box.
+  await openVisual();
+  await type("a+b");
+  for (const command of ["htmlData{style=position:fixed;inset:0;width:200vw;height:200vh;background:red}", "htmlStyle{margin:-99em}", "href{https://example.org}"]) {
+    await paste(`\\csname ${command.replace("{", "\\endcsname{")}{x}`);
+    await sleep(200);
+    assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /^Not pasted/);
+    assert.equal(await inSight("Insert"), true, command);
+    await press("Tab", 8);
+    await js(`${math}.focus()`);
+    await sleep(200);
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "y", code: "KeyY", modifiers: 2, windowsVirtualKeyCode: 89 });
+    await sleep(200);
+    assert.equal(await inSight("Insert"), true, "redo does not bring it back");
+  }
+  assert.equal(await shownLatex(), "a+b");
+  // Even put in past every guard, it paints nothing outside the field.
+  await js(`${math}.setValue("\\\\htmlData{style=position:fixed}{x}\\\\htmlStyle{margin:-99em;font-size:99em}{x}")`);
+  await sleep(300);
+  assert.equal(await inSight("Insert"), true);
+  await press("Escape");
+
+  await change("{a} ^ 2");
+  assert.equal(await chosen(), "Visual");
+  await js(`${math}.focus()`);
+  await sleep(300);
+  await press("Enter");
+  assert.deepEqual(await stored(), [...were, "{a} ^ 2"]);
+  await change("\\boldsymbol{y}");
+  assert.equal(await chosen(), "LaTeX");
+  assert.equal(await js(`document.activeElement === ${field} && ${field}.value`), "\\boldsymbol{y}");
+  await press("Escape");
+
+  // A note in Slovak: the comma is the decimal sign, and a list stays a list. The note draws both, and \vec has its arrow.
+  const slovak = await makeNote(js, "", undefined, { spellLanguage: "sk" });
+  await visit(`/page/${slovak}`);
+  for (const [keys, latex] of [["3,5/2", "\\frac{3{,}5}{2}"], ["(3, 5)", "\\left(3,5\\right)"]]) {
+    await openVisual();
+    await type(keys);
+    await press("Enter");
+    assert.equal((await stored()).at(-1), latex);
+  }
+  assert.match(await js(`document.querySelector(".ProseMirror .katex-display .katex-html").innerText.replace(/\\s|\\u200b/g, "")`), /3,5/);
+  await change("\\vec{v}");
+  await press("Escape");
+  assert(await js(`[...document.querySelectorAll(".ProseMirror .katex-display")].at(-1).querySelector("svg").getBoundingClientRect().width > 5`), "\\vec has no arrow");
+  await openVisual();
+  await paste("\\sqrt{".repeat(200) + "x" + "}".repeat(200));
+  await sleep(200);
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /nested too deeply/);
+  await paste("x+".repeat(6000));
+  await sleep(200);
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /too long/);
+  assert.equal(await js(`document.querySelectorAll("math-field").length`), 1);
+  await picture("1440-slovak-note");
+  await press("Escape");
+  await visit(page);
+
+  // Chemistry, and the last character of a place.
+  await openVisual();
+  await press$("Chemistry");
+  await type("H_2");
+  await press("ArrowRight");
+  await type("O");
+  assert.equal(await js(`document.querySelector('[popover] [aria-label="Chemistry"]').ariaPressed`), "true");
+  await press$("Chemistry");
+  await press$("Fraction");
+  await type("1");
+  await press("Backspace");
+  await sleep(200);
+  await picture("1440-chemistry");
+  await press("Enter");
+  assert.equal((await stored()).at(-1), "\\mathrm{H_{2}O}\\frac{}{}");
+
+  for (const [width, height] of [[1440, 900], [600, 640]]) {
+    for (const scheme of ["light", "dark"]) {
+      await size(width, height);
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await openVisual();
+      await type("x=/-b+-");
+      await press$("Square root");
+      await type("b^2");
+      await press("ArrowRight");
+      await type("-4ac");
+      await press("Tab");
+      await type("2a");
+      await sleep(300);
+      const box = await js(`(() => { const b = document.querySelector("[popover] form").closest("[popover]"); const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom, over: b.scrollWidth - b.clientWidth }; })()`);
+      assert(box.left >= 0 && box.right <= width && box.bottom <= height && box.over <= 0, `the box does not fit at ${width}: ${JSON.stringify(box)}`);
+      await picture(`${width}-${scheme}`);
+      // Longer than the field: it stays inside, and the caret in view, at the end and at the start.
+      await press("ArrowRight");
+      await type("+1234567890+abcdefghijklmn+1234567890+abcdefghijklmn");
+      for (const where of ["End", "Home"]) {
+        await press(where);
+        await sleep(200);
+        const seen = await js(`(() => { const f = document.querySelector("[popover] .visual").getBoundingClientRect(); const c = ${math}.shadowRoot.querySelector(".ML__caret").getBoundingClientRect(); const b = document.querySelector("[popover] form").closest("[popover]"); return { from: f.left, to: f.right, caret: c.left, over: b.scrollWidth - b.clientWidth }; })()`);
+        assert(seen.caret >= seen.from && seen.caret <= seen.to && seen.over <= 0, `the caret of a long formula is out of view at ${width}, ${where}: ${JSON.stringify(seen)}`);
+      }
+      await press("End");
+      await picture(`${width}-${scheme}-long`);
+      await press("Escape");
+    }
+  }
+  await size(1440, 900);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  const paper = await js(`(() => { const sheet = document.querySelector(".ProseMirror").closest("[data-paper]"); const was = sheet.dataset.paper; sheet.dataset.paper = "dark"; return was; })()`);
+  await openVisual();
+  await type("1/2");
+  await sleep(300);
+  await picture("1440-dark-paper");
+  await press("Escape");
+  await js(`document.querySelector(".ProseMirror").closest("[data-paper]").dataset.paper = ${JSON.stringify(paper)}`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await openVisual();
+  await type("a");
+  assert.equal(await js(`(() => { const caret = ${math}.shadowRoot.querySelector(".ML__caret"); return caret && getComputedStyle(caret, "::after").animationName; })()`), "none", "the caret stands still when nothing may move");
+  await press("Escape");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+
+  // The LaTeX tab, which is remembered from here on.
+  await openVisual();
+  await tab("LaTeX");
+  await press("Escape");
+  const kept = await stored();
   await open();
   await press$("Fraction");
   await type("3");
@@ -2160,7 +2605,7 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   assert.equal(await js(`document.activeElement !== ${field}`), true, "no further braces: Tab leaves the field");
   await js(`${field}.focus()`);
   await press("Enter");
-  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), ["\\frac{3}{4}"]);
+  assert.deepEqual(await js(`document.querySelector(".ProseMirror").editor.getJSON().content.filter((n) => n.type === "blockMath").map((n) => n.attrs.latex)`), [...kept, "\\frac{3}{4}"]);
 
   await open();
   await js(`document.querySelector('[popover] [role=toolbar] button').focus()`);
@@ -2330,7 +2775,8 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     await ask("upload_piece", { upload, at: 0, piece: bytes });
     pictures.push((await ask("finish_upload", { upload })).file.id);
   }
-  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
+  const visual = "x=\\frac{3{,}5-b}{2a^{2}}"; // as the visual formula field writes it
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, { type: "blockMath", attrs: { latex: visual } }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
   const { session } = await ask("open_note", { id });
   await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(doc)), isEdit: true }] });
   await ask("close_note", { session });
@@ -2353,6 +2799,17 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     assert.equal(await js("sent.length"), count, await toast());
     return js("sent.at(-1)");
   };
+  /** One file of a Word document. */
+  const partOf = (zip, name) => {
+    for (let at = zip.indexOf("PK\x01\x02"); at >= 0; at = zip.indexOf("PK\x01\x02", at + 4)) {
+      if (zip.toString("utf8", at + 46, at + 46 + zip.readUInt16LE(at + 28)) !== name) continue;
+      const local = zip.readUInt32LE(at + 42);
+      const from = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const bytes = zip.subarray(from, from + zip.readUInt32LE(at + 20));
+      return (zip.readUInt16LE(at + 10) ? inflateRawSync(bytes) : bytes).toString("utf8");
+    }
+    return "";
+  };
   await visit(`/page/${id}`);
   await keep();
   const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/], ["PDF", "pdf", /^%PDF/]];
@@ -2361,14 +2818,16 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     await sleep(300);
     await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((item) => item.innerText.trim() === "Export as…").click()`);
     await sleep(200);
-    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-format]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
+    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-sub]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
     if (!at) await shot("export-menu");
-    await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+    await js(`[...document.querySelectorAll(":popover-open [data-sub] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
     const sent = await until(at + 1);
     assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, ["docx", "pdf"].includes(extension), "Export me"]);
     const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
     writeFileSync(join(shots, `export.${extension}`), data);
     assert.match(data.toString("utf8"), starts, extension);
+    const words = extension === "docx" ? partOf(data, "word/document.xml") : extension === "pdf" ? execFileSync("pdftotext", ["-enc", "UTF-8", join(shots, "export.pdf"), "-"], { encoding: "utf8" }) : data.toString("utf8");
+    assert(extension === "html" ? /<mfrac>/.test(words) : extension === "pdf" ? /3,\s*5/.test(words) && /[a\u{1d44e}]/u.test(words) : words.includes(visual), `${extension}: the formula`);
     assert.match(await toast(), new RegExp(`^Saved(\\.| as) ${name}`));
   }
   // The palette has the same list.
@@ -2392,6 +2851,17 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   for (let turn = 1; turn <= 8; turn++) {
     const { upload } = await ask("begin_upload", { pageId: photos, fileName: `turned-${turn}.jpg` });
     await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
+  // A PNG with the same note (turn 6, in an eXIf chunk) is turned too.
+  {
+    const png = Buffer.from(await js(`(() => { const image = new Image(); image.src = "data:image/jpeg;base64,${lying}"; return image.decode().then(() => { const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }); canvas.getContext("2d").drawImage(image, 0, 0); return canvas.toDataURL("image/png").split(",")[1]; }); })()`), "base64");
+    const chunk = Buffer.from([...Buffer.from("eXIfMM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]);
+    const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    length.writeUInt32BE(chunk.length - 4);
+    sum.writeUInt32BE(crc32(chunk));
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: "turned.png" });
+    await ask("upload_piece", { upload, at: 0, piece: Buffer.concat([png.subarray(0, 33), length, chunk, sum, png.subarray(33)]).toString("base64") }); // after IHDR
     images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
   }
   const opened = await ask("open_note", { id: photos });
@@ -2419,7 +2889,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
     return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
   }))`);
-  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow", "32 64 blue red"]);
   writeFileSync(join(shots, "photos.docx"), word);
   // A very long note: how long the window stands still.
   const long = await makeNote(js, "Long", update("long", 10_000));
@@ -2491,6 +2961,8 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
     node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `c_{${at}}`).join("+")}}{2}=X` }),
     node("table", {}, node("tableRow", {}, cell("tableHeader", "one"), cell("tableHeader", "two")), node("tableRow", {}, cell("tableCell", "words"), node("tableCell", {}, node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `d_{${at}}`).join("+")}}{2}=W` })))),
     p("שלום עולם."),
+    // A number in a narrow column is never cut to its first line.
+    node("table", {}, node("tableRow", {}, ...Array.from({ length: 8 }, (_, at) => cell("tableHeader", `c${at}`))), node("tableRow", {}, node("tableCell", {}, node("paragraph", {}, node("inlineMath", { latex: "12345670" }))), ...Array.from({ length: 7 }, () => cell("tableCell", "words")))),
     p("Lastword."),
   );
   const file = join(pictures, "note.json"); // too long for a command line
@@ -2565,6 +3037,7 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   assert(pages.length > 4, `${pages.length} pages`);
   for (const words of ["Príliv a odliv", "Togglebody", "Hiddenanswer", "Why two tides?", "(https://example.org/tides?year=2026)", "https://www.youtube.com/watch?v=abcdefghijk", "The pier", "Lastword"]) assert(all.includes(words), words);
   for (const words of ["Saved", "Show all", "Export", "Today", "tauri.localhost"]) assert(!all.includes(words), `${words} is not the note's`);
+  assert(all.includes("12345670"), "the number in the narrow column is whole");
   for (const last of ["𝑍", "𝑌", "𝑋", "𝑊"]) assert(all.includes(last), `the end of the formula ${last}`);
   const withRows = pages.filter((page) => /\d+\.1 m/.test(page));
   assert(withRows.length > 1 && withRows.every((page) => /Harbour/.test(page) && /Readings/.test(page) && /high/.test(page)), "the header rows are on every page of the table");
@@ -2776,6 +3249,331 @@ withApp({ ...at("in-lesson"), TABULA_CALENDAR_FILE: join(root, "tests/fixtures/s
   await js(`localStorage.setItem("locale", "en")`);
   console.log("ok calendar import");
 }, true);
+
+
+// "Linked from" in a note's Info tab: two notes link to a third, and one of them is deleted.
+withApp(at("in-lesson"), async ({ js, size, visit, send, press, sleep }) => {
+  const pictures = join(root, ".work/backlinks-shots");
+  mkdirSync(pictures, { recursive: true });
+  const target = await makeNote(js, "Vectors", "");
+  const linking = (title, text) => makeNote(js, title, update("json", JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }, { type: "pageChip", attrs: { pageId: target } }] }] })));
+  const [one, two] = [await linking("Dot product", "The angle needs "), await linking("Forces", "Add them as in ")];
+  const rows = `[...document.querySelectorAll("[data-backlink]")].map((row) => row.dataset.backlink).sort().join()`;
+  const until = async (wanted) => {
+    for (let i = 0; (await js(rows)) !== wanted && i < 200; i++) await sleep(100);
+    assert.equal(await js(rows), wanted);
+  };
+  await size(1440, 900);
+  await visit(`/page/${target}`);
+  await js(`[...document.querySelectorAll("[role=tab]")].find((tab) => tab.textContent === "Info").click()`);
+  await until([one, two].sort().join());
+  assert.match(await js(`document.querySelector('[data-backlink="${one}"]').innerText`), /Dot product[\s\S]*The angle needs/);
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await js(`document.querySelector("[data-backlink]").scrollIntoView({ block: "center" })`);
+    await sleep(500);
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(pictures, `${scheme}.png`), Buffer.from(data, "base64"));
+  }
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  await js(`window.__TAURI_INTERNALS__.invoke("delete_page", { id: "${two}" })`);
+  await until(one);
+  await js(`document.querySelector('[data-backlink="${one}"]').focus()`);
+  await press("Enter");
+  assert.equal(await js("location.pathname"), `/page/${one}`);
+  console.log("ok backlinks");
+}, true);
+
+withApp(at("in-lesson"), backlinksReview, true);
+
+// A link from one note to another: made by `[[`, shown by the page's title of now, opened, and honest once the page is gone.
+withApp(at("in-lesson"), async ({ js, size, click, send, sleep, press, visit }) => {
+  const pictures = join(root, ".work/page-link-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const until = async (what, why) => {
+    for (let i = 0; !(await js(what)) && i < 100; i++) await sleep(100);
+    assert(await js(what), why);
+  };
+  const type = async (text) => {
+    await send("Input.insertText", { text });
+    await sleep(300);
+  };
+  const snap = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await sleep(400);
+      writeFileSync(join(pictures, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+    await send("Emulation.setEmulatedMedia", { features: [] });
+  };
+  const text = `document.querySelector(".note-text")?.textContent`;
+  const chips = `[...document.querySelectorAll(".note-text .note-chip")].map((chip) => chip.querySelector(":scope > span:not(.tile), :scope > s").textContent.trim())`;
+  const rows = `[...document.querySelectorAll(":popover-open [role=option]")].map((row) => row.querySelector(".title").textContent)`;
+  /** The page links of the stored document. */
+  const stored = async (id) => {
+    await until(`document.querySelector("[data-saved]").dataset.saved === "saved"`, "saved");
+    const { session, updates } = await ask("open_note", { id });
+    const doc = new Y.Doc();
+    for (const one of updates) Y.applyUpdate(doc, Buffer.from(one, "base64"));
+    await ask("close_note", { session });
+    return [...doc.getXmlFragment("default").toString().matchAll(/<pagechip[^>]*pageid="([^"]+)"/gi)].map((found) => found[1]);
+  };
+  const path = () => js("location.pathname");
+  await size(1440, 900);
+  const biology = (await ask("library")).subjects.find((item) => /^Biol/.test(item.subject.name)).subject;
+  const target = await makeNote(js, "Cell wall", update("typing", "Cellulose."), { subjectId: biology.id });
+  const note = await makeNote(js, "Lesson notes", update("typing", "Start."), { subjectId: biology.id });
+  await visit(`/page/${note}`);
+  await until(`!!document.querySelector(".note-text")`, "the editor");
+  await js(`document.querySelector(".note-text").editor.commands.focus("end")`);
+  await type(" see [[Cel");
+  await until(`${rows}.join() === "Cell wall,New page: Cel"`, "the menu: the page, then a new one");
+  await snap("menu");
+  await press("Enter");
+  await until(`${chips}.join() === "Cell wall"`, "a chip with the title");
+  assert.deepEqual(await stored(note), [target.toLowerCase()], "the document holds the page's ID, in one spelling");
+  await type("[[Cel");
+  await press("Escape");
+  assert.equal(await js(`!!document.querySelector(":popover-open [role=option]")`), false, "Escape closes");
+  assert((await js(text)).endsWith("[[Cel"), "and the text stays");
+  // A new page: nothing matches, so Enter alone would be the line's; the arrow chooses it.
+  await type(" [[Zebra");
+  await until(`${rows}.join() === "New page: Zebra"`, "nothing but a new page");
+  await press("ArrowDown");
+  await press("Enter");
+  await until(`${chips}.join() === "Cell wall,Zebra"`, "the new page is linked");
+  const [, made] = await stored(note);
+  assert.equal((await ask("page", { id: made })).page.subjectId, biology.id, "under the note's subject");
+  await press("z", 2, "KeyZ");
+  await until(`${chips}.join() === "Cell wall"`, "one undo takes the link");
+  await sleep(700);
+  assert.equal((await ask("page", { id: made })).isDeleted, true, "and its page");
+  // The Insert panel opens the same pages, with a field of their own.
+  await js(`[...document.querySelectorAll("aside [role=tabpanel] button")].find((b) => b.textContent.trim() === "Link to a page").click()`);
+  await until(`document.activeElement?.matches(":popover-open input[role=combobox]")`, "its field has the focus");
+  await type("wall");
+  assert.equal(await js(`document.querySelectorAll(":popover-open [role=listbox]").length`), 1, "one menu, not that of the typed brackets too");
+  await snap("panel");
+  await press("Escape");
+  // Renamed elsewhere: the chip says the title of now.
+  await ask("rename_page", { id: target, title: "Bunkov\u00e1 stena" });
+  await js(`dispatchEvent(new Event("focus"))`);
+  await until(`${chips}.join() === "Bunkov\u00e1 stena"`, "the new title");
+  await snap("chip");
+  await js(`document.querySelector(".note-text a.note-chip").click()`);
+  await until(`location.pathname === "/page/${target}"`, "a click opens the page");
+  await sleep(500);
+  await js(`history.back()`);
+  await until(`location.pathname === "/page/${note}" && ${chips}.length === 1`, "back returns to the note");
+  await sleep(500);
+  await js(`(() => { const { editor } = document.querySelector(".note-text"); let at; editor.state.doc.descendants((node, pos) => { if (node.type.name === "pageChip") at = pos; }); editor.commands.focus(); editor.commands.setNodeSelection(at); })()`);
+  await sleep(200);
+  await press("Enter");
+  await until(`location.pathname === "/page/${target}"`, "Enter on the selected chip opens it");
+  // Read only, as a note of a newer version is: the link has its title, and a refresh leaves the selection alone.
+  await click('nav a[href$="/tasks"]');
+  const opened = { status: "readOnly", reason: "newer", recovered: 0, note: { text: "", content: [{ type: "paragraph", attrs: {}, content: [{ text: "Select these words. ", marks: {} }, { type: "pageChip", attrs: { pageId: target.toLowerCase() }, content: [] }] }] } };
+  await answerWith(js, "open_note", { answer: opened });
+  await click(`nav a[href$="${note}"]`);
+  await until(`document.querySelector(".note-text a.note-chip")?.textContent === "Bunkov\u00e1 stena"`, "the read-only chip has the title");
+  await js(`(() => { window.line = document.querySelector(".note-text p"); getSelection().selectAllChildren(line.firstChild.parentNode); })()`);
+  await ask("rename_page", { id: target, title: "Cell wall" });
+  await js(`dispatchEvent(new Event("focus"))`);
+  await until(`document.querySelector(".note-text a.note-chip").textContent === "Cell wall"`, "and follows a rename");
+  assert.deepEqual(await js(`[document.querySelector(".note-text p") === window.line, getSelection().toString().startsWith("Select these words.")]`), [true, true], "nothing was drawn anew");
+  await answerWith(js, "open_note");
+  // Chips that the store accepts and that name no page; `[[` with a slash in it; a caret that only passes an old one.
+  const chip = (attrs) => ({ type: "pageChip", attrs });
+  const line = (...content) => ({ type: "paragraph", content });
+  const odd = await makeNote(js, "Odd", update("json", JSON.stringify({ type: "doc", content: [line(chip({}), chip({ pageId: "nope" })), line({ type: "text", text: "one [[Cel" }), line()] })));
+  await visit(`/page/${odd}`);
+  await until(`${chips}.join() === "Page not found,Page not found"`, "they draw");
+  await js(`(() => { const { editor } = document.querySelector(".note-text"); editor.commands.focus(); editor.commands.setNodeSelection(1); })()`);
+  await press("Enter");
+  assert.equal(await path(), `/page/${odd}`, "Enter opens nothing, as a click does");
+  await js(`document.querySelector(".note-text").editor.commands.focus(14)`);
+  await press("ArrowRight");
+  await press("ArrowLeft");
+  assert.equal(await js(`document.querySelectorAll(":popover-open [role=listbox]").length`), 0, "a passing caret opens nothing");
+  await js(`document.querySelector(".note-text").editor.commands.focus("end")`);
+  await type("[[Cell /ta");
+  assert.deepEqual(await js(`[document.querySelectorAll(":popover-open [role=listbox]").length, ${rows}]`), [1, ["New page: Cell /ta"]], "one menu");
+  await press("Enter");
+  assert.equal(await js(`!!document.querySelector(".note-text table")`), false, "no table");
+  await ask("delete_page", { id: target });
+  await visit(`/page/${note}`);
+  await until(`${chips}.join() === "Deleted page"`, "a deleted page says so");
+  assert.equal(await js(`!!document.querySelector(".note-text a.note-chip")`), false, "and is no link");
+  await snap("deleted");
+  assert.equal(await path(), `/page/${note}`);
+  console.log("ok page-links");
+}, true);
+
+// The app's own menu on a right click, on the menu key and on Shift+F10 (DESIGN_SYSTEM §8.11), and the pictures of it.
+async function menus({ js, size, send, sleep, press, visit }) {
+  const pictures = join(root, ".work/menu-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const theme = (value) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value }] });
+  const open = `[...document.querySelectorAll("[role=menu]:popover-open [role^=menuitem]")]`;
+  const rows = () => js(`${open}.map((item) => item.querySelector(".grow").textContent.trim())`);
+  const pick = async (text) => {
+    await js(`${open}.find((item) => item.innerText.trim() === ${JSON.stringify(text)}).click()`);
+    await sleep(700);
+  };
+  const key = async (name, windowsVirtualKeyCode, modifiers = 0) => {
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode, modifiers });
+    await sleep(500);
+  };
+  /** The real right button. Every menu event of the window must be taken from the web view. */
+  const right = async (selector, { atTop = false } = {}) => {
+    const [x, y] = await js(`(() => { const node = document.querySelector(${JSON.stringify(selector)}); node.scrollIntoView({ block: "nearest" }); const box = node.getBoundingClientRect(); return [box.left + Math.min(40, box.width / 2), box.top + ${atTop ? 4 : "box.height / 2"}]; })()`);
+    await js(`window.prevented = []`);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none" });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "right", buttons: 2, clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "right", buttons: 0, clickCount: 1 });
+    await sleep(600);
+    assert.deepEqual(await js("prevented"), [true], `${selector}: the web view's own menu could open`);
+    assert(await js(`(() => { const menu = document.querySelector("[role=menu]:popover-open"); if (!menu) return true; const box = menu.getBoundingClientRect(); return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })()`), `${selector}: the menu is off screen`);
+    return rows();
+  };
+  const watch = () => js(`addEventListener("contextmenu", (event) => setTimeout(() => (window.prevented ??= []).push(event.defaultPrevented)), true)`);
+  const go = async (path) => {
+    await visit(path);
+    await watch();
+  };
+  const snap = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await theme(scheme);
+      await sleep(300);
+      writeFileSync(join(pictures, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+    await theme("light");
+  };
+  const subject = (await ask("library")).subjects[0].subject;
+  const page = await makeNote(js, "Fotosyntéza", update("typing", "Svetlo a chlorofyl."), { subjectId: subject.id });
+  await theme("light");
+  await size(1280, 800);
+
+  await go("/notes");
+  const card = `main li[data-page="${page}"]`;
+  const pageRows = ["Open", "Rename", "Add star", "New subpage", "Move to…", "Move to Recently deleted"];
+  assert.deepEqual(await right(card), pageRows, "a page card");
+  await snap("page-card");
+  // A right click elsewhere: that menu goes, the other comes.
+  const subjectRows = ["Open", "New page", "Import Markdown file", "Add homework", "Add exam", "Edit subject"];
+  const name = () => js(`document.querySelector("[role=menu]:popover-open").getAttribute("aria-label")`);
+  assert.deepEqual(await right(`nav [role=treeitem][data-row="${subject.id}"]`), subjectRows, "a subject in the sidebar");
+  assert.equal(await js(`document.querySelectorAll("[role=menu]:popover-open").length`), 1);
+  assert.equal(await name(), `Actions for ${subject.name}`);
+  assert(!(await js(`!!document.querySelector("[role=menu]:popover-open kbd")`)), "Ctrl+N would not make the page in this subject");
+  await snap("subject");
+  await pick("Edit subject");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "Edit subject opens the subject's form");
+  assert.deepEqual(await right("dialog[open] h2"), [], "a dialog has no menu of its own");
+  await press("Escape");
+  await sleep(300);
+  assert.deepEqual(await right("nav .gap"), ["New page"], "the empty area of the sidebar");
+  await press("Escape");
+  assert.equal(await js(`document.querySelector("input, textarea") ? 0 : document.body.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }))`), false, "where nothing is offered nothing opens at all");
+
+  // The keys, on the card that has the focus.
+  for (const [name, code, modifiers] of [["ContextMenu", 93, 0], ["F10", 121, 8]]) {
+    await js(`document.querySelector('${card} [data-cell]').focus()`);
+    await key(name, code, modifiers);
+    assert.deepEqual(await rows(), pageRows, `${name} on a focused page card`);
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Open", `${name}: the first row has the focus`);
+    await press("End");
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Move to Recently deleted");
+    await press("r");
+    assert.equal(await js(`document.activeElement.innerText.trim()`), "Rename", "a letter finds its row");
+    await press("Escape");
+    assert(await js(`document.activeElement === document.querySelector('${card} [data-cell]') && !document.querySelector(":popover-open[role=menu]")`), `${name}: Escape closes and gives the focus back`);
+  }
+
+  // A command from the menu does what it does elsewhere, and Undo takes it back.
+  await right(card);
+  await pick("Move to Recently deleted");
+  assert(!(await js(`!!document.querySelector('${card}')`)), "the page left the list");
+  assert((await ask("deleted_pages")).pages.some((item) => item.id === page), "it is in Recently deleted");
+  await press("z", 2, "KeyZ");
+  await sleep(900);
+  assert(await js(`!!document.querySelector('${card}')`), "Undo brings it back");
+
+  await right(card);
+  await pick("Move to Recently deleted");
+  await go("/trash");
+  assert.deepEqual(await right(`main li[data-page="${page}"]`), ["Restore", "Delete permanently"], "a row of the trash");
+  await pick("Delete permanently");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "with its question, as the button");
+  await press("Escape");
+  await sleep(300);
+  await right(`main li[data-page="${page}"]`);
+  await pick("Restore");
+  assert(!(await ask("deleted_pages")).pages.some((item) => item.id === page), "put back");
+
+  await go("/");
+  const lesson = "main .rest [data-lesson]";
+  assert.deepEqual(await right(lesson), ["Open notes", "Add homework", "Change time or room", "Cancel this lesson", "Mark me absent"], "a lesson of today");
+  assert.equal(await js(`${open}.at(-1).getAttribute("aria-disabled")`), "true", "not begun yet: disabled, with its reason");
+  await snap("lesson");
+  await pick("Change time or room");
+  assert(await js(`!!document.querySelector("dialog[open]")`), "the same form as in the panel");
+  await press("Escape");
+  await sleep(300);
+  await go("/timetable");
+  assert.equal((await right("main [data-lesson]"))[0], "Open notes", "a cell of the timetable");
+  await press("Escape");
+  assert.deepEqual(await right("main .free"), ["Add lesson"], "a free cell");
+  await press("Escape");
+
+  // A menu that is still being asked for does not open over the next view.
+  await go("/");
+  await js(`document.querySelector("${lesson}").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 })); document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(900);
+  assert.equal(await js(`document.querySelectorAll("[role=menu]:popover-open").length`), 0, "no lesson's menu over the tasks");
+
+  // The tick box of a to-do in a note has the editor's menu, not the web view's.
+  const node = (type, attrs, ...content) => ({ type, attrs, ...(content.length && { content }) });
+  const doc = node("doc", {}, node("taskList", {}, node("taskItem", {}, node("paragraph", {}, { type: "text", text: "learn" }))));
+  const todo = await makeNote(js, "To do", update("json", JSON.stringify(doc)));
+  await go(`/page/${todo}`);
+  // Its panel stands in a popover of its own, not in one that is a menu.
+  await right(".ProseMirror ul[data-type=taskList] input");
+  assert(await js(`!!document.querySelector("[data-panel][role=menu]")?.textContent.includes("Turn into")`), "the tick box has the editor's menu");
+  await press("Escape");
+
+  await go("/tasks");
+  const taskRows = await right("main [data-task]");
+  assert.deepEqual([taskRows[0], taskRows.at(-1), taskRows.includes("Edit task"), taskRows.includes("Set priority")], ["Mark done", "Delete", true, true], `a task: ${taskRows}`);
+  await snap("task");
+  await js(`${open}.find((item) => item.innerText.trim() === "Set priority").focus()`);
+  await press("ArrowRight");
+  assert.deepEqual(await rows(), ["Set priority", "Low", "Normal", "High", "Urgent"]);
+  await press("ArrowLeft");
+  assert.deepEqual(await rows(), taskRows);
+  await press("Escape");
+  assert.deepEqual(await right("main h1"), ["New task", "Homework", "Assignment", "To-do"], "the empty area of the tasks");
+  await press("Escape");
+  await go("/exams");
+  assert.equal((await right("main [data-next] .about h2"))[0], "Open exam", "an exam");
+  await press("Escape");
+
+  await go(`/page/${page}`);
+  // The page's "…" menu is made from the same list.
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(300);
+  await pick("Export as…");
+  assert.deepEqual((await rows()).sort(), ["Export as…", "Markdown", "PDF", "Plain text", "Web page", "Word"], "its formats");
+  await press("Escape");
+  const onSheet = await right("main .chips", { atTop: true });
+  assert(onSheet.includes("Export as…") && onSheet.at(-1) === "Move to Recently deleted", `the open page: ${onSheet}`);
+  await press("Escape");
+  assert.equal(await js(`document.querySelector("main h1 textarea").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }))`), true, "the title keeps the edit menu");
+  console.log("ok menus");
+}
+withApp(at("in-lesson"), menus, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

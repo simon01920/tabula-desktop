@@ -40,9 +40,10 @@ const shared = (options: Partial<Hooks>) => Collaboration.extend({
   },
 });
 /** The last step made a block and its task: undo and redo take both. */
-export function linkStep(editor: Editor, task: string) {
+/** `isMade`: what it names is stored already, as a linked page is. */
+export function linkStep(editor: Editor, task: string, isMade = false) {
   yUndoPluginKey.getState(editor.state)?.undoManager.undoStack.at(-1)?.meta.set(TASK, task);
-  making.set(editor, (making.get(editor) ?? new Set()).add(task));
+  if (!isMade) making.set(editor, (making.get(editor) ?? new Set()).add(task));
 }
 /** Storage has answered. True: the task is there, but undo has taken its block out meanwhile, so it has to go too. */
 export function isOrphan(editor: Editor, task: string, isStored: boolean): boolean {
