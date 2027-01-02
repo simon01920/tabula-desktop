@@ -195,3 +195,161 @@ fn a_refresh_leaves_an_archived_timetable_alone() {
     );
     assert_eq!(run.lesson("Maths").room.as_deref(), Some("A"));
 }
+
+// Added by the review of step 3: what an Undo of an older step does after refreshes that are no steps.
+
+/// Live records of the school's timetable that are left, and whether the timetable itself is live.
+fn what_is_left(run: &Run, answer: &SchoolSnapshot) -> (bool, usize, usize) {
+    let data = run.data().expect("data");
+    let id = answer.timetable_id();
+    let is_live = data
+        .timetables
+        .iter()
+        .any(|item| item.id == id && !item.is_deleted());
+    let lessons = data.lessons.iter().filter(|item| item.timetable_id == id);
+    let subjects = data.subjects.iter().filter(|item| item.timetable_id == id);
+    (
+        is_live,
+        lessons.filter(|item| !item.is_deleted()).count(),
+        subjects.filter(|item| !item.is_deleted()).count(),
+    )
+}
+
+#[test]
+#[ignore = "open finding 1 of the review of step 3: for step 4"]
+fn review_undo_of_connecting_after_a_refresh_leaves_nothing_behind() {
+    let (first, second) = (answer("A", false), answer("A", true));
+    let run = connected(&first);
+    run.refresh(&first, &second);
+    let undone = run.change(Step::Undo).expect("undo");
+    println!("{:?} {:?}", undone.outcome, undone.skipped);
+    assert_eq!(what_is_left(&run, &first), (false, 0, 0));
+}
+
+#[test]
+#[ignore = "open finding 2 of the review of step 3: for step 4"]
+fn review_an_undone_deletion_has_what_the_school_changed_meanwhile() {
+    let (first, second) = (answer("A", true), answer("B", true));
+    let run = connected(&first);
+    let id: Id<Lesson> = first.id("lesson", "Maths");
+    let delete = |edit: &mut Editing| edit.delete(id);
+    run.change(Step::Edit(Some("lesson.delete"), &delete))
+        .expect("deleted");
+    run.refresh(&first, &second);
+    run.change(Step::Undo).expect("undo");
+    run.refresh(&second, &second);
+    assert_eq!(run.lesson("Maths").room.as_deref(), Some("B"));
+}
+
+#[test]
+#[ignore = "open finding 2 of the review of step 3: for step 4"]
+fn review_an_undone_deletion_does_not_bring_back_what_the_school_removed() {
+    let (first, second) = (answer("A", true), answer("A", false));
+    let run = connected(&first);
+    let id: Id<Lesson> = first.id("lesson", "Physics");
+    let delete = |edit: &mut Editing| edit.delete(id);
+    run.change(Step::Edit(Some("lesson.delete"), &delete))
+        .expect("deleted");
+    run.refresh(&first, &second);
+    run.change(Step::Undo).expect("undo");
+    run.refresh(&second, &second);
+    let lesson = run.lesson("Physics");
+    println!("{} {:?}", lesson.is_deleted(), lesson.validity);
+    assert!(lesson.is_deleted());
+}
+
+#[test]
+#[ignore = "open finding 3 of the review of step 3: for step 4"]
+fn review_a_deleted_archived_timetable_can_be_connected_again() {
+    let first = answer("A", true);
+    let run = connected(&first);
+    let id = first.timetable_id();
+    let away = |edit: &mut Editing| archive_timetable(edit, id);
+    run.change(Step::Edit(Some("timetable.archive"), &away))
+        .expect("archived");
+    let gone = |edit: &mut Editing| tabula_core::mutations::timetables::delete_timetable(edit, id);
+    run.change(Step::Edit(Some("timetable.delete"), &gone))
+        .expect("deleted");
+    run.sync(CONNECT, None, &first, false).expect("again");
+}
+
+/// Two refreshes in a row, one in between that is refused, and a restart of the store: as on the disk.
+#[test]
+fn review_refreshes_are_on_the_disk_and_keep_undo_and_redo() {
+    let (a, b) = (answer("A", true), answer("B", true));
+    let run = connected(&a);
+    run.note("Maths");
+    run.change(Step::Undo).expect("undo");
+    let before = run.labels();
+    for (old, new) in [(&a, &b), (&b, &a), (&a, &b)] {
+        run.refresh(old, new);
+        assert_eq!(run.stored().to_json(), run.data().expect("data").to_json());
+    }
+    let mut empty = b.clone();
+    empty.timetable.as_mut().expect("timetable").lessons.clear();
+    assert!(run.sync(None, Some(&b), &empty, false).is_err());
+    assert_eq!(run.labels(), before);
+    run.change(Step::Redo).expect("redo");
+    let lesson = run.lesson("Maths");
+    assert_eq!(
+        (lesson.notes.as_deref(), lesson.room.as_deref()),
+        (Some("mine"), Some("B"))
+    );
+}
+
+/// The same with what stands outside the timetable: tasks and exams show up in their lists.
+#[test]
+#[ignore = "open finding 1 of the review of step 3: for step 4"]
+fn review_undo_of_connecting_after_a_refresh_leaves_no_task_and_no_exam() {
+    let first = answer("A", true);
+    let json = first.to_json().to_canonical();
+    let parts = r#""tasks":{"items":[{"externalID":"t","title":"Essay","kind":"homework","subjectID":"Maths","due":"2026-10-20"}]},
+        "exams":{"items":[{"externalID":"e","title":"Test","kind":"test","subjectID":"Maths","date":"2026-10-21"}]},"#;
+    let json = json.replacen('{', &format!("{{{parts}"), 1);
+    let second = SchoolSnapshot::from_json(&Json::parse(json.as_bytes()).expect("JSON"));
+    let second = second.expect("snapshot");
+    let run = connected(&first);
+    run.refresh(&first, &second);
+    run.change(Step::Undo).expect("undo");
+    let data = run.data().expect("data");
+    let id = Some(first.timetable_id());
+    let tasks = data.tasks.iter().filter(|item| item.timetable_id == id);
+    let exams = data.exams.iter().filter(|item| item.timetable_id == id);
+    let left = (
+        tasks.filter(|item| !item.is_deleted()).count(),
+        exams.filter(|item| !item.is_deleted()).count(),
+    );
+    assert_eq!(left, (0, 0));
+}
+
+/// The synced timetable took the place of the student's own; the Undo gives the own one back.
+#[test]
+#[ignore = "open finding 1 of the review of step 3: for step 4"]
+fn review_undo_of_replacing_after_a_refresh_leaves_nothing_behind() {
+    let (first, second) = (answer("A", false), answer("A", true));
+    let run = Run::new();
+    let old = run
+        .data()
+        .expect("data")
+        .active_timetable()
+        .map(|own| own.id);
+    let replace = |edit: &mut Editing| {
+        let answer = Answer {
+            previous: None,
+            current: &first,
+            is_confirmed: true,
+            today: Some(edit.today()),
+        };
+        sync(edit, &answer, old)
+    };
+    run.sync_school(Some("school.replace"), replace)
+        .expect("replaced");
+    run.refresh(&first, &second);
+    run.change(Step::Undo).expect("undo");
+    let active = run
+        .data()
+        .expect("data")
+        .active_timetable()
+        .map(|own| own.id);
+    assert_eq!((active, what_is_left(&run, &first)), (old, (false, 0, 0)));
+}
