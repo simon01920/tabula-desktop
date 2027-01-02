@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-976 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1001 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 566 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 971 show the English text |
+| cs | proposed, awaiting the owner's review; 591 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -897,8 +897,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. | Tu to nie je možné. |
 | `formats.export` | Export as Markdown | Exportovať ako Markdown |
 | `formats.import` | Import Markdown file | Importovať súbor Markdown |
-| `formats.saved` | Saved as Markdown. | Uložené ako Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. | Uložené. Markdown nezachoval: %@. |
+| `formats.saved` | Saved as %@. | Uložené ako %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. | Uložené. Formát %@ nezachoval: %@. |
 | `formats.lost.look` | colours and layout | farby a rozloženie |
 | `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
 | `formats.lost.blocks` | special blocks | špeciálne bloky |
@@ -917,6 +917,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. | Importované. Blok s nastaveniami na začiatku súboru sme vynechali. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. | Tento súbor je príliš zložitý na prečítanie. Nič sa nepridalo. |
 | `formats.reading` | Reading the file… | Číta sa súbor… |
+| `formats.exportAs` | Export as… | Exportovať ako… |
+| `formats.export.as` | Export as %@ | Exportovať ako %@ |
+| `formats.name.text` | Plain text | Čistý text |
+| `formats.name.web` | Web page | Webová stránka |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) | vzorce ako rovnice (sú zapísané v LaTeXe) |
+| `formats.lost.attached` | the content of files (only their names) | obsah súborov (len ich názvy) |
+| `formats.exporting` | Exporting… | Exportuje sa… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. | Súbor sa nepodarilo nahradiť. Zatvorte ho v druhom programe a skúste to znova. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). | Poznámka je s obrázkami na export príliš veľká (viac ako 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. | Disk súbor neprijal. Skontrolujte voľné miesto a priečinok a skúste to znova. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) | adresy, ktoré nezačínajú https (text zostal) |
 | `pages.group.notes` | Notes | Poznámky |
 | `pages.group.commands` | Commands | Príkazy |
 | `pages.column.name` | Name | Názov |
@@ -2285,8 +2296,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -2305,6 +2316,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -2401,6 +2423,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## fr (untranslated)
 
@@ -3261,8 +3297,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -3281,6 +3317,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -3377,6 +3424,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## hu (untranslated)
 
@@ -4237,8 +4298,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -4257,6 +4318,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -4353,6 +4425,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## ja (untranslated)
 
@@ -5213,8 +5299,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -5233,6 +5319,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5329,6 +5426,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## pl (untranslated)
 
@@ -6189,8 +6300,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -6209,6 +6320,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -6305,6 +6427,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## ro (untranslated)
 
@@ -7165,8 +7301,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -7185,6 +7321,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -7281,6 +7428,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sr (untranslated)
 
@@ -8141,8 +8302,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -8161,6 +8322,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -8257,6 +8429,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sr-Latn (untranslated)
 
@@ -9117,8 +9303,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -9137,6 +9323,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -9233,6 +9430,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## uk (untranslated)
 
@@ -10093,8 +10304,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -10113,6 +10324,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -10209,6 +10431,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## zh-Hans (untranslated)
 
@@ -11069,8 +11305,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -11089,6 +11325,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -11185,6 +11432,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sk (untranslated)
 
@@ -11650,8 +11911,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -11670,6 +11931,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
+| `formats.exporting` | Exporting… |
+| `formats.export.inUse` | The file could not be replaced. Close it in the other program and try again. |
+| `formats.export.tooLarge` | The note is too large to export with its pictures (over 200 MB). |
+| `formats.export.disk` | The disk did not accept the file. Check the free space and the folder, then try again. |
+| `formats.lost.links` | addresses that do not start with https (their words stay) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -11766,3 +12038,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language |
 | `spell.language.lacks` | %@ (no dictionary) |
 | `edit.done.page.languages` | Language of the note changed |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |

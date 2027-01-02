@@ -24,6 +24,8 @@ export class Preparation {
   #question?: Question;
   /** The request that is being worked on. Undefined: the back-end no longer waits. */
   #token?: number;
+  /** The newest request that was heard. The back-end repeats it until it has an answer; the numbers only grow. */
+  #heard = 0;
   /** Of the newest state that was heard. */
   #revision = 0;
 
@@ -54,6 +56,8 @@ export class Preparation {
 
   /** `left`: milliseconds until the back-end stops waiting for an answer. */
   async asked({ token, reason }: Question, left = SAVES) {
+    if (token <= this.#heard) return;
+    this.#heard = token;
     if (this.#question) this.#ask();
     // One second for the way of the answer.
     if (await this.#close(token, left - 1_000)) return;

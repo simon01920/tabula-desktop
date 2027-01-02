@@ -264,9 +264,11 @@ test("Escape leaves focus mode from the text, after what is open; Ctrl+P never r
 
 test("the export names a folder that Rust fills in", async () => {
   let sent: unknown[] = [];
-  const store = { pageFiles: async () => [{ fileName: "a.png", isMissing: false }], exportMarkdown: async (...args: unknown[]) => ((sent = args), { status: "done" }) };
-  await exportNote(docOf(node("image", { attachmentId: "abc" })), "P", "T", store as unknown as Parameters<typeof exportNote>[3], (k) => k);
-  const [, , markdown, folder] = sent as string[];
+  const store = { pageFiles: async () => [{ fileName: "a.png", isMissing: false }], exportFile: async (...args: unknown[]) => ((sent = args), { status: "done" }) };
+  const markdownFormat = { id: "md", name: "Markdown", extension: "md", make: (doc: Node, f: Parameters<typeof toMarkdown>[1]) => (({ text, files, lost }) => ({ data: text, files, lost }))(toMarkdown(doc, f)) };
+  await exportNote(markdownFormat, docOf(node("image", { attachmentId: "abc" })), { id: "P", title: "T" }, store as unknown as Parameters<typeof exportNote>[3], (k) => k);
+  const [, , extension, markdown, isBinary, folder] = sent as string[];
+  assert.deepEqual([extension, isBinary], ["md", false]);
   assert.match(folder, /^[0-9a-f-]{36}$/);
   assert.ok(markdown.includes(`(<${folder}/abc-a.png>)`), markdown);
 });

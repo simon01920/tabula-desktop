@@ -24,12 +24,16 @@ pub enum Answer {
     Cut(Vec<u8>, usize),
     /// Sends so many bytes and then nothing more, without hanging up.
     Stall(Vec<u8>, usize),
+    /// The file without a length; its end is the end of the connection.
+    Unannounced(Vec<u8>),
     /// Takes the request and never answers.
     Silent,
     /// Bytes without end and without an announced length.
     Endless,
     /// The file in pieces of so many bytes, with a pause before each.
     Slow(Vec<u8>, usize, Duration),
+    /// One for each request, from the end; the first one stays.
+    Turns(Vec<Answer>),
 }
 
 #[derive(Default)]
@@ -128,14 +132,18 @@ fn serve(shared: &Shared, mut stream: TcpStream) -> std::io::Result<()> {
     let request = String::from_utf8_lossy(&request).into_owned();
     let path = request.split(' ').nth(1).unwrap_or_default().to_owned();
     lock(&shared.requests).push(request);
-    let answer = lock(&shared.answers).get(&path).cloned();
+    let answer = match lock(&shared.answers).get_mut(&path) {
+        Some(Answer::Turns(turns)) if turns.len() > 1 => turns.pop(),
+        Some(Answer::Turns(turns)) => turns.first().cloned(),
+        answer => answer.cloned(),
+    };
 
     let wait = || {
         while !shared.stopped.load(Ordering::Relaxed) {
             thread::sleep(Duration::from_millis(5));
         }
     };
-    let head = |stream: &mut TcpStream, length: usize| {
+    let head = |stream: &mut dyn Write, length: usize| {
         write!(
             stream,
             "HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n"
@@ -143,8 +151,11 @@ fn serve(shared: &Shared, mut stream: TcpStream) -> std::io::Result<()> {
     };
     match answer.unwrap_or(Answer::Status(404)) {
         Answer::File(bytes) => {
-            head(&mut stream, bytes.len())?;
-            stream.write_all(&bytes)?;
+            // At once, so that a short file arrives together with its head.
+            let mut all = Vec::new();
+            head(&mut all, bytes.len())?;
+            all.extend(bytes);
+            stream.write_all(&all)?;
         }
         Answer::Status(code) => {
             write!(
@@ -152,6 +163,7 @@ fn serve(shared: &Shared, mut stream: TcpStream) -> std::io::Result<()> {
                 "HTTP/1.1 {code} Test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             )?;
         }
+        Answer::Turns(_) => unreachable!("one of them was taken"),
         Answer::Redirect(to) => {
             write!(
                 stream,
@@ -167,6 +179,10 @@ fn serve(shared: &Shared, mut stream: TcpStream) -> std::io::Result<()> {
             stream.write_all(&bytes[..after])?;
             stream.flush()?;
             wait();
+        }
+        Answer::Unannounced(bytes) => {
+            write!(stream, "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n")?;
+            stream.write_all(&bytes)?;
         }
         Answer::Silent => wait(),
         Answer::Endless => {

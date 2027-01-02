@@ -40,6 +40,10 @@ fn the_helper_itself() {
                 child::reply(b"had it");
             }
             b'l' => child::reply(&vec![0; 1 << 20]),
+            b'q' => {
+                std::thread::sleep(Duration::from_millis(300));
+                break;
+            }
             _ => break,
         }
     }
@@ -129,6 +133,26 @@ fn a_helper_that_waits_is_not_killed_for_it() {
     let start = Instant::now();
     assert_eq!(idle.reply(1000, limit(500)), Err(Fault::Late));
     assert!((500..5000).contains(&start.elapsed().as_millis()));
+}
+
+/// On a busy computer the one who asks gets its turn only when the late helper has ended. It was late all the same, and
+/// spell-check does not blame a word for that.
+#[test]
+fn a_late_helper_that_ended_before_anybody_looked_was_late() {
+    for (clock, fault) in [(50, Fault::Late), (60_000, Fault::Died)] {
+        let mut helper = helper();
+        let budget = helper.budget(Limit {
+            work: Duration::from_secs(5),
+            clock: Duration::from_millis(clock),
+        });
+        helper.send(frame(b'q', &[]));
+        while helper.is_running() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        // Until its end has arrived here too.
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(helper.take(1, &budget), Err(fault));
+    }
 }
 
 #[test]

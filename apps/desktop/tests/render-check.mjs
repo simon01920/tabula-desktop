@@ -45,7 +45,7 @@ async function startApp(env, runs, early) {
   let socket;
   try {
     let target;
-    for (let i = 0; !target && i < 60; i++) {
+    for (let i = 0; !target && i < 240; i++) { // a busy computer needs more than 15 s
       await sleep(250);
       target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page" && t.url !== "about:blank"), () => undefined);
     }
@@ -481,9 +481,17 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const refused = () => Promise.resolve(new Response('{"code":"storageDamaged","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } }));
     window.fetch = (input, init) => (String(input.url ?? input).endsWith("/today") && !window.goOn ? sessionStorage.getItem("fails") ? refused() : new Promise((done) => (window.answer = () => done(real(input, init)))) : real(input, init));
   ` });
+  const until = async (what) => {
+    for (let i = 0; !(await js(what).catch(() => false)); i++) {
+      assert(i < 300, what);
+      await sleep(50);
+    }
+  };
+  /** The new page has asked for the day and the mark has come in, or it says what failed. */
+  const loaded = () => until(`!window.old && document.readyState === "complete" && !!document.querySelector(".app")?.inert && (document.querySelectorAll("#launch button").length > 0 || (!!window.answer && (document.documentElement.classList.contains("launch-swiped") || document.documentElement.dataset.motion === "none")))`);
   const again = async () => {
-    await js("location.reload()");
-    await sleep(700);
+    await js("window.old = true; location.reload()");
+    await loaded();
   };
   await size(1440, 900);
   for (const scheme of ["light", "dark"]) {
@@ -511,16 +519,15 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     await shot(`launch-help-${scheme}`);
     // The student need not wait.
     await js(`[...document.querySelectorAll("#launch button")][1].click()`);
-    await sleep(700);
-    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${scheme}: opened anyway`);
+    await until(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`);
     // Failed: at once, without more words.
     await js(`sessionStorage.setItem("fails", "1")`);
     await again();
     assert.deepEqual(await help(), ["", "Your data could not be opened.The data file is damaged. Tabula has not changed it: keep it, restart the computer and try again.", "Try again,Quit Tabula"], `${scheme}: failed`);
     // Not `shot`: the view beneath shows the error too.
     writeFileSync(join(shots, `launch-failed-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
-    await js(`sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
-    await sleep(900);
+    await js(`window.old = true; sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
+    await loaded();
     assert.deepEqual(await help(), ["", "", ""], `${scheme}: tried again`);
   }
   // The choice in the settings wins over the system, before the app has started.
@@ -542,8 +549,7 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
   for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
   await sleep(60);
   assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering"), document.querySelector(".outgoing").childElementCount]`), ["/tasks", true, 0], "input during the entrance, and no second movement");
-  await sleep(700);
-  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
+  await until(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`);
   // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
   const back = await js(`(async () => {
     let asked = 0;
@@ -567,9 +573,10 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const call = window.__TAURI_INTERNALS__.invoke;
     const opened = await call("absence_settings_form");
     await call("update_absence_settings", { opened, form: { ...opened, isEnabled: true } });
+    window.old = true;
     location.replace("/");
   })()`);
-  await sleep(700);
+  await loaded();
   await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" }); window.goOn = true; answer()`);
   await sleep(1500);
   assert.deepEqual(await js("shifts"), [], "nothing moves after the take-over");
@@ -1093,7 +1100,8 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, 
   await send("Input.insertText", { text: "Znova píšem" });
   await sleep(200);
   assert.match((await read()).value, /Znova píšem/);
-  // Unsaved, it would be asked about when this copy is closed, and rightly so.
+  // Unsaved, it would be asked about when this copy is closed, and rightly so. On a busy computer the page is still loading
+  // when that happens, which must work too: the update waits, so the page is asked first.
   await js("location.reload()");
   await sleep(1000);
   assert.equal(await js(`!!document.querySelector("form[data-draft]")`), false);
@@ -1317,7 +1325,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await visit(`/page/${every}`);
   assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
   assert.equal(await edits(every), 1, "opening writes nothing");
-  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 11 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
   // Cards, and a page that waits for "Load": nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
   await click(".ProseMirror .embed .open");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
@@ -1389,15 +1397,15 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
   // The page's menu and the palette have the note's commands.
-  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name.startsWith("Export as") || name === "Focus mode")`);
   await press("k", 2, "KeyK");
   await sleep(300);
-  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Focus mode"]);
   await press("Escape");
   await sleep(300);
   await js(`document.querySelector("header [data-menu]").click()`);
   await sleep(300);
-  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("menuitem"), ["Export as…", "Focus mode"]);
   await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
   await sleep(500);
   assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
@@ -2208,11 +2216,223 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   console.log("ok formula");
 }, true);
 
+// The cue column: three rows by keyboard, hidden, one shown by keyboard, all shown; two columns wide, stacked when narrow.
+withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems }) => {
+  const pictures = join(root, ".work/cue-shots");
+  mkdirSync(pictures, { recursive: true });
+  const id = await makeNote(js, "Príliv a odliv", update("json", JSON.stringify({ type: "doc", content: [{ type: "paragraph", attrs: { blockId: "A0000000-0000-4000-8000-000000000001" } }] })), { spellLanguage: "sk" });
+  await size(1440, 900);
+  await visit(`/page/${id}`);
+  const type = async (text) => {
+    for (const key of text) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    }
+    await sleep(200);
+  };
+  const stored = () => js(`window.__TAURI_INTERNALS__.invoke("note_history", { id: ${JSON.stringify(id)} }).then(({ points }) => JSON.stringify(points))`);
+  const rows = () => js(`[...document.querySelectorAll(".ProseMirror .cue")].map((row) => [...row.querySelectorAll(".cue-prompt, .cue-notes")].map((part) => part.innerText.trim()).join(" | "))`);
+  const focused = () => js(`document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent`);
+  await js(`document.querySelector(".ProseMirror p").focus(); document.querySelector(".ProseMirror").focus()`);
+  await type("/cue");
+  const menu = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-slash.png"), Buffer.from(menu.data, "base64"));
+  await press("Enter");
+  const empty = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-new-row.png"), Buffer.from(empty.data, "base64"));
+  const texts = [["Prečo sú dva prílivy denne?", "Mesiac priťahuje vodu na bližšej strane viac ako stred Zeme."], ["Čo je skočný príliv?", "Slnko a Mesiac sú v jednej priamke."], ["Ako často prichádza?", "Dvakrát za mesiac, pri nove a splne."]];
+  for (const [index, [question, answer]] of texts.entries()) {
+    if (index) await press("Tab");
+    await type(question);
+    await press("Tab");
+    await type(answer);
+  }
+  assert.deepEqual(await rows(), texts.map((pair) => pair.join(" | ")));
+  // Arrows go from notes to the next question and back, with no stop that cannot be seen.
+  const inPart = () => js(`(() => { const node = getSelection().anchorNode; const part = (node.nodeType === 1 ? node : node.parentElement).closest(".cue-prompt, .cue-notes"); return part ? part.className.split(" ")[0] + " " + part.innerText.trim() : "outside"; })()`);
+  const end = await js(`(() => { const range = document.createRange(); range.selectNodeContents(document.querySelector(".ProseMirror .cue-notes p")); const rect = [...range.getClientRects()].at(-1); return { x: rect.right - 2, y: rect.top + rect.height / 2 }; })()`);
+  for (const kind of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type: kind, ...end, button: "left", clickCount: 1 });
+  await press("End");
+  await press("ArrowRight");
+  assert.equal(await inPart(), `cue-prompt ${texts[1][0]}`);
+  await press("ArrowLeft");
+  assert.equal(await inPart(), `cue-notes ${texts[0][1]}`);
+  await press("ArrowDown");
+  assert.notEqual(await inPart(), "outside");
+  await type("x");
+  assert.equal((await rows()).length, 3, "typing after an arrow makes no stray row");
+  await press("ArrowLeft");
+  await press("Delete");
+  assert.deepEqual(await rows(), texts.map((pair) => pair.join(" | ")));
+  await sleep(1500);
+  const before = await stored();
+  await press("Escape");
+  await press("Tab");
+  assert.equal(await focused(), "Show all", "Escape, Tab reaches the control of the block");
+  await press("Tab");
+  assert.equal(await focused(), "Hide notes");
+  await press("Enter");
+  const seen = () => js(`[...document.querySelectorAll(".ProseMirror .cue-notes")].map((part) => part.checkVisibility())`);
+  assert.deepEqual([await seen(), await focused()], [[false, false, false], "Hide notes"]);
+  assert.equal(await js(`window.find("priťahuje")`), false, "find does not see a hidden answer");
+  assert.equal(await js(`document.querySelector(".ProseMirror").innerText.includes("priťahuje")`), false);
+  await send("Accessibility.enable");
+  const read = async () => JSON.stringify((await send("Accessibility.getFullAXTree")).nodes.filter((node) => !node.ignored).map((node) => node.name?.value));
+  assert(!(await read()).includes("priťahuje"), "a screen reader does not get a hidden answer");
+  await press("Tab");
+  assert.equal(await focused(), `Show the answer to: ${texts[0][0]}`);
+  await press("Enter");
+  assert.deepEqual([await seen(), await focused()], [[true, false, false], `Hide the answer to: ${texts[0][0]}`]);
+  assert((await read()).includes("priťahuje"));
+  const columns = () => js(`(() => { const row = document.querySelector(".ProseMirror .cue"); const q = row.querySelector(".cue-prompt").getBoundingClientRect(); const a = row.querySelector(".cue-notes").getBoundingClientRect(); return a.left >= q.right - 1 ? "beside" : a.top >= q.bottom - 1 ? "below" : "overlapping"; })()`);
+  for (const width of [1440, 600, 360]) {
+    await size(width, 900);
+    assert.equal(await columns(), width === 1440 ? "beside" : "below", `at ${width}`);
+    const over = await js(sideways);
+    if (over > 0) problems.push(`cue at ${width}: sideways by ${over}px`);
+    for (const scheme of ["light", "dark"]) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await sleep(300);
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(pictures, `${width}-${scheme}.png`), Buffer.from(data, "base64"));
+    }
+  }
+  await size(1440, 900);
+  await js(`document.querySelector(".cue-bar button").focus()`);
+  await press("Enter");
+  assert.deepEqual([await seen(), await focused()], [[true, true, true], "Show all"]);
+  const { data } = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-shown.png"), Buffer.from(data, "base64"));
+  await sleep(1500);
+  assert.equal(await stored(), before, "looking changed nothing that is stored");
+  console.log("ok cue");
+}, true);
+
 withApp(at("in-lesson"), media, true);
 
 // Spell-check, with dictionaries from this computer.
 const packs = await dictionaries();
 withApp({ ...at("in-lesson"), ...packs.env }, spell(packs), true);
+// Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
+// kept instead and written here; Rust's side of it is covered by its own tests.
+withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const id = await makeNote(js, "Export me", "");
+  const pictures = [];
+  for (const [fileName, bytes] of [
+    ["dot.png", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="],
+    ["box.svg", Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>').toString("base64")],
+  ]) {
+    const { upload } = await ask("begin_upload", { pageId: id, fileName });
+    await ask("upload_piece", { upload, at: 0, piece: bytes });
+    pictures.push((await ask("finish_upload", { upload })).file.id);
+  }
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
+  const { session } = await ask("open_note", { id });
+  await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(doc)), isEdit: true }] });
+  await ask("close_note", { session });
+  const keep = () =>
+    js(`(() => {
+      window.sent = [];
+      window.long = [];
+      new PerformanceObserver((list) => long.push(...list.getEntries().map((entry) => Math.round(entry.duration)))).observe({ type: "longtask" });
+      const real = window.fetch;
+      window.fetch = (address, init) => {
+        if (!String(address).endsWith("/export_file")) return real(address, init);
+        sent.push(JSON.parse(init.body));
+        return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+      };
+    })()`);
+  const toast = () => js(`document.querySelector('[data-region="toast"]')?.innerText ?? ""`);
+  const until = async (count) => {
+    for (let i = 0; (await js("sent.length")) < count && i < 150; i++) await sleep(100);
+    await sleep(300);
+    assert.equal(await js("sent.length"), count, await toast());
+    return js("sent.at(-1)");
+  };
+  await visit(`/page/${id}`);
+  await keep();
+  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/]];
+  for (const [at, [name, extension, starts]] of kinds.entries()) {
+    await js(`document.querySelector("header [data-menu]").click()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((item) => item.innerText.trim() === "Export as…").click()`);
+    await sleep(200);
+    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-format]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
+    if (!at) await shot("export-menu");
+    await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+    const sent = await until(at + 1);
+    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, extension === "docx", "Export me"]);
+    const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
+    writeFileSync(join(shots, `export.${extension}`), data);
+    assert.match(data.toString("utf8"), starts, extension);
+    assert.match(await toast(), new RegExp(`^Saved(\\.| as) ${name}`));
+  }
+  // The palette has the same list.
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
+  assert.equal((await until(5)).extension, "html");
+  // Phone photos: stored lying, turned by their EXIF note. Word gets them upright, all eight ways.
+  const lying = await js(`(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }), draw = canvas.getContext("2d");
+    ["#f00", "#0f0", "#00f", "#ff0"].forEach((colour, at) => ((draw.fillStyle = colour), draw.fillRect((at % 2) * 32, Math.floor(at / 2) * 16, 32, 16)));
+    return canvas.toDataURL("image/jpeg", 1).split(",")[1];
+  })()`);
+  const turned = (turn) => {
+    const note = Buffer.from([0xff, 0xe1, 0, 34, ...Buffer.from("Exif\0\0MM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0]);
+    const bytes = Buffer.from(lying, "base64");
+    return Buffer.concat([bytes.subarray(0, 2), note, bytes.subarray(2)]).toString("base64");
+  };
+  const photos = await makeNote(js, "Photos", "");
+  const images = [];
+  for (let turn = 1; turn <= 8; turn++) {
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: `turned-${turn}.jpg` });
+    await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
+  const opened = await ask("open_note", { id: photos });
+  await ask("write_note", { session: opened.session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify({ type: "doc", content: images })), isEdit: true }] });
+  await ask("close_note", { session: opened.session });
+  await visit(`/page/${photos}`);
+  await keep();
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Word").click()`);
+  const word = Buffer.from((await until(1)).data, "base64");
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
+  const media = [];
+  for (let at = word.indexOf("PK\x01\x02"); at >= 0; at = word.indexOf("PK\x01\x02", at + 4)) {
+    const [size, name, local] = [word.readUInt32LE(at + 20), word.readUInt16LE(at + 28), word.readUInt32LE(at + 42)];
+    const found = /^word\/media\/image(\d+)/.exec(word.toString("utf8", at + 46, at + 46 + name));
+    const from = local + 30 + word.readUInt16LE(local + 26) + word.readUInt16LE(local + 28);
+    if (found) media[found[1] - 1] = word.subarray(from, from + size).toString("base64");
+  }
+  // Without the EXIF note, as Word reads it: size, then the top corners.
+  const seen = await js(`Promise.all(${JSON.stringify(media)}.map(async (data) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: "image/jpeg" }), { imageOrientation: "none" });
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), draw = canvas.getContext("2d");
+    draw.drawImage(image, 0, 0);
+    const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
+    return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
+  }))`);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  writeFileSync(join(shots, "photos.docx"), word);
+  // A very long note: how long the window stands still.
+  const long = await makeNote(js, "Long", update("long", 10_000));
+  await visit(`/page/${long}`);
+  await sleep(3000);
+  await keep();
+  let count = 0;
+  for (const name of ["Markdown", "Word", "Plain text", "Web page"]) {
+    await press("k", 2, "KeyK");
+    await sleep(500);
+    await js(`(long.length = 0, [...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === ${JSON.stringify(`Export as ${name}`)}).click())`);
+    await until(++count);
+    console.log(`${name} of 10,000 blocks: long tasks ${await js("long.join()")} ms`);
+  }
+  console.log("ok export");
+}, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

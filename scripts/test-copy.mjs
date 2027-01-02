@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const WAIT_MINUTES = 10;
+/** The app itself waits up to 10 s for a page that says nothing (UPDATES §5.3); as much again for a busy computer. */
+const CLOSES_WITHIN = 20_000;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 /** `exit 0`: a `Get-Process` that finds nothing is an answer, not a failure. */
 const ps = (command) => execFileSync("powershell.exe", ["-NoProfile", "-Command", `${command}; exit 0`], { encoding: "utf8", windowsHide: true }).trim();
@@ -77,16 +79,19 @@ export async function end(app) {
     for (const until = Date.now() + ms; !isOver() && Date.now() < until; ) await sleep(50);
     return isOver();
   };
+  const asked = Date.now();
   // Again and again: at first there may be no window yet.
-  for (const until = Date.now() + 10_000; !isOver() && Date.now() < until; await over(2000)) {
+  for (const until = Date.now() + CLOSES_WITHIN; !isOver() && Date.now() < until; await over(2000)) {
     ps(`$app = Get-Process -Id ${app.pid} -ErrorAction SilentlyContinue; if ($app) { [void]$app.CloseMainWindow() }`);
   }
   if (!isOver()) {
-    console.log(`test copy ${app.pid} did not close within 10 s: killed`);
+    console.log(`test copy ${app.pid} did not close within ${CLOSES_WITHIN / 1000} s: killed`);
     process.exitCode = 1; // a copy that had to be killed fails the run
     app.kill();
     assert(await over(5000), `test copy ${app.pid} is still running`);
   } else if (app.exitCode !== 0) console.log(`test copy ${app.pid} ended with code ${app.exitCode}`);
+  const seconds = Math.round((Date.now() - asked) / 1000);
+  if (seconds >= 10) console.log(`test copy ${app.pid} took ${seconds} s to close`);
   started.delete(app);
   // The web view's processes hold their files a moment longer.
   for (const kind of ["fixture", "webview"]) {

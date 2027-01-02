@@ -498,8 +498,12 @@ commands! {
     save_file(state, page_id: String, id: String) -> FileAnswer {
         files::save_file(state, &page_id, &id)
     }
-    export_markdown(state, page_id: String, file_name: String, text: String, folder: String, ids: Vec<String>, names: Vec<String>) -> FileAnswer {
-        files::export_markdown(state, &page_id, &file_name, &text, &folder, &ids, &names)
+    page_picture(state, page_id: String, id: String) -> Option<String> {
+        files::page_picture(state, &page_id, &id)
+    }
+    export_file(state, page_id: String, file_name: String, extension: String, data: String, is_binary: bool, folder: String, ids: Vec<String>, names: Vec<String>) -> FileAnswer {
+        let export = files::Export { file_name: &file_name, extension: &extension, data, is_binary };
+        files::export_file(state, &page_id, export, &folder, &ids, &names)
     }
     keep_new_version(state, page_id: String, id: String) -> AddFileAnswer {
         files::keep_new_version(state, &page_id, &id)

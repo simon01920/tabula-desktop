@@ -63,6 +63,8 @@ function draw(node: Stored, options: Options, depth: number): Node {
     }
     return holder;
   }
+  if (type === "cueBlock") return make("div", "cue cue-first cue-last", make("div", "cue-grid", ...inside));
+  if (type === "cuePrompt" || type === "cueNotes") return make("div", type === "cuePrompt" ? "cue-prompt" : "cue-notes", ...inside);
   if (TAGS[type]) {
     const element = make(TAGS[type], "", ...inside);
     for (const span of ["colspan", "rowspan"]) if (Number(attrs[span]) > 1 && type.startsWith("table")) element.setAttribute(span, String(Math.min(1_000, Number(attrs[span]))));

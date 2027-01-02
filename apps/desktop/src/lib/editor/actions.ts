@@ -9,7 +9,7 @@ import { startsItem } from "./schema.ts";
 import { withColumns } from "./table/columns.ts";
 
 const LISTS = new Set(["bulletList", "orderedList", "taskList"]);
-const PLACES = new Set(["doc", "detailsContent"]);
+const PLACES = new Set(["doc", "detailsContent", "cueNotes"]);
 /** Moved and deleted as one, whatever is in them. */
 const WHOLE = new Set(["callout", "blockquote", "table"]);
 
@@ -347,6 +347,7 @@ export function whyNot({ selection }: EditorState, group: Group): string | undef
   }
   if ("$anchorCell" in selection && (group === "style" || group === "insert" || group === "table" || group === "divider")) return "editor.why.cells";
   if (inside("codeBlock")) return "editor.why.code";
+  if (inside("cuePrompt") && group !== "marks") return "editor.why.cue";
   if (inside("detailsSummary") && group !== "marks") return "editor.why.toggle";
   if (inside("table") && (group === "table" || group === "divider")) return "editor.why.table";
 }

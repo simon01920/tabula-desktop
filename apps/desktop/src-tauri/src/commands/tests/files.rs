@@ -19,6 +19,7 @@ use super::super::files::*;
 use super::super::forms::new_id;
 use super::super::notes::*;
 use super::edits::Run;
+use crate::commands::CommandError;
 use crate::files::system::{Choice, Desktop, is_from_the_web, mark_as_from_the_web};
 use crate::files::{Danger, protocol};
 use crate::state::{AppState, Dev, Step};
@@ -27,6 +28,8 @@ use crate::state::{AppState, Dev, Step};
 struct Screen {
     picks: Vec<PathBuf>,
     save_as: Option<PathBuf>,
+    /// The name that the last save dialog offered.
+    offered: Option<String>,
     choice: Option<Choice>,
     asked: Vec<(String, Danger)>,
     opened: Vec<PathBuf>,
@@ -48,7 +51,8 @@ impl Desktop for Student {
     fn pick(&self, _only_pictures: bool) -> Vec<PathBuf> {
         self.screen().picks.clone()
     }
-    fn save_as(&self, _name: &str) -> Option<PathBuf> {
+    fn save_as(&self, name: &str) -> Option<PathBuf> {
+        self.screen().offered = Some(name.to_owned());
         self.screen().save_as.clone()
     }
     fn ask(&self, name: &str, danger: Danger, _language: &str) -> Choice {
@@ -109,12 +113,8 @@ impl Desk {
         added(finish_upload(&self.run, &upload))
     }
 
-    fn folder(&self) -> PathBuf {
-        std::env::temp_dir().join(format!("tabula-fixture-{}", std::process::id()))
-    }
-
     fn stored(&self) -> Vec<PathBuf> {
-        let entries = fs::read_dir(self.folder().join("attachments"));
+        let entries = fs::read_dir(self.run.folder().join("attachments"));
         let entries = entries.into_iter().flatten();
         entries.map(|entry| entry.expect("entry").path()).collect()
     }
@@ -553,7 +553,7 @@ fn the_protocol_refuses_ai_pages_foreign_files_and_purged_ones() {
     let desk = Desk::new();
     let file = desk.add("a.png", &png());
     let sql = |sql: &str| {
-        let conn = rusqlite::Connection::open(desk.folder().join("tabula.db")).expect("open");
+        let conn = rusqlite::Connection::open(desk.run.folder().join("tabula.db")).expect("open");
         conn.busy_timeout(Duration::from_secs(5)).expect("wait");
         conn.execute_batch(sql).expect("done");
     };
@@ -685,7 +685,7 @@ fn a_player_gets_parts() {
             .open(&desk.stored()[0])
             .expect("file");
         stored.set_len(bytes).expect("sparse");
-        let conn = rusqlite::Connection::open(desk.folder().join("tabula.db")).expect("open");
+        let conn = rusqlite::Connection::open(desk.run.folder().join("tabula.db")).expect("open");
         let sql = format!("UPDATE attachments SET byte_count = {bytes}");
         conn.execute_batch(&sql).expect("done");
     };
@@ -1232,7 +1232,7 @@ fn random_requests_never_panic_and_lose_no_file() {
         let found = page_files(state, page, std::slice::from_ref(id)).expect("answer");
         let found = found[0].as_ref().expect("the record");
         assert!(!found.is_missing);
-        let stored = desk.folder().join("attachments").join(hash(content));
+        let stored = desk.run.folder().join("attachments").join(hash(content));
         assert_eq!(&fs::read(stored).expect("the file"), content);
     }
     // And every file is what its name says.
@@ -1265,8 +1265,12 @@ fn endless_files() {
         .id
         .clone();
     let mut number = u64::from(std::process::id()) << 32;
-    let mut err = std::io::stderr();
-    writeln!(err, "\ngo").expect("told");
+    // Each line in one piece: killed between two pieces, it would name a file without its ID.
+    let tell = |line: String| {
+        let told = std::io::stderr().write_all(line.as_bytes());
+        told.expect("told");
+    };
+    tell("\ngo\n".to_owned());
     loop {
         number += 1;
         // Up to 600 KB, every one different.
@@ -1282,12 +1286,12 @@ fn endless_files() {
             let picked = picked(&state, &page).remove(0).upload;
             added(finish_upload(&state, &picked))
         };
-        writeln!(err, "file {}", file.id).expect("told");
+        tell(format!("file {}\n", file.id));
         assert!(matches!(
             put_block(&state, &page, &file.id),
             WriteAnswer::Stored { .. }
         ));
-        writeln!(err, "block {}", file.id).expect("told");
+        tell(format!("block {}\n", file.id));
     }
 }
 
@@ -1842,6 +1846,94 @@ fn review_a_start_keeps_what_was_saved_after_the_purge() {
     }
 }
 
+fn export(
+    desk: &Desk,
+    name: &str,
+    extension: &str,
+    text: &str,
+    folder: &str,
+    ids: &[String],
+    names: &[String],
+) -> Result<FileAnswer, CommandError> {
+    let export = Export {
+        file_name: name,
+        extension,
+        data: text.to_owned(),
+        is_binary: false,
+    };
+    export_file(&desk.run, &desk.page, export, folder, ids, names)
+}
+
+#[test]
+fn bytes_are_written_whole_under_a_name_made_safe() {
+    let desk = Desk::new();
+    let folder = new_id().expect("id").to_string();
+    let run = |name: &str, extension: &str, data: &str| {
+        let export = Export {
+            file_name: name,
+            extension,
+            data: data.to_owned(),
+            is_binary: true,
+        };
+        export_file(&desk.run, &desk.page, export, &folder, &[], &[]).expect("answer")
+    };
+    let to = desk.own.path().join("Note.docx");
+    // Cancelled: nothing is written.
+    assert_eq!(run("Note", "docx", "AP8="), FileAnswer::Cancelled {});
+    assert_eq!(fs::read_dir(desk.own.path()).expect("folder").count(), 0);
+    desk.student.screen().save_as = Some(to.clone());
+    for (extension, data) in [("exe", "AP8="), ("docx", "not base64")] {
+        let answer = run("Note", extension, data);
+        assert!(matches!(answer, FileAnswer::Refused { .. }), "{extension}");
+    }
+    assert_eq!(run("..\\a/b: CON?*", "docx", "AP8="), FileAnswer::Done {});
+    assert_eq!(fs::read(&to).expect("bytes"), [0, 255]);
+    let offered = desk.student.screen().offered.clone().expect("a name");
+    assert!(
+        offered.ends_with(".docx") && !offered.contains(['/', '\\', ':', '?', '*']),
+        "{offered}"
+    );
+}
+
+#[test]
+fn a_failed_export_says_why() {
+    let desk = Desk::new();
+    let folder = new_id().expect("id").to_string();
+    let run =
+        |data: String| export(&desk, "Note", "txt", &data, &folder, &[], &[]).expect("answer");
+    let refused = |reason| FileAnswer::Refused { reason };
+    let to = desk.own.path().join("Note.txt");
+    desk.student.screen().save_as = Some(to.clone());
+    let large = "x".repeat(crate::state::files::MAX_EXPORT + 1);
+    assert_eq!(run(large), refused(FileRefusal::TooLarge));
+    assert!(!to.exists(), "refused before anything is written");
+    desk.student.screen().save_as = Some(desk.own.path().join("gone").join("Note.txt"));
+    assert_eq!(run("x".into()), refused(FileRefusal::DiskFull));
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        fs::write(&to, "open elsewhere").expect("file");
+        // As a program that holds the file open and shares it with nobody.
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(&to);
+        desk.student.screen().save_as = Some(to.clone());
+        assert_eq!(run("x".into()), refused(FileRefusal::InUse));
+        drop(held);
+        assert_eq!(fs::read(&to).expect("kept"), b"open elsewhere");
+    }
+}
+
+#[test]
+fn a_picture_is_given_as_data_and_nothing_else_is() {
+    let desk = Desk::new();
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let picture = desk.add("a.png", &STANDARD.decode(png).expect("png"));
+    let text = desk.add("a.txt", b"words");
+    let given = |id: &str| page_picture(&desk.run, &desk.page, id).expect("answer");
+    assert!(given(&picture.id).is_some_and(|url| url.starts_with("data:image/png;base64,iVBOR")));
+    assert_eq!(given(&text.id), None);
+    assert_eq!(given(&new_id().expect("id").to_string()), None);
+}
+
 #[test]
 fn markdown_is_written_with_its_files_beside_it() {
     let desk = Desk::new();
@@ -1852,16 +1944,7 @@ fn markdown_is_written_with_its_files_beside_it() {
         let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
         let ids = vec![file.id.clone(); names.len()];
         let text = format!("[a](<{folder}/1-a.txt>)\n");
-        export_markdown(
-            &desk.run,
-            &desk.page,
-            "Tides: 1/2",
-            &text,
-            &folder,
-            &ids,
-            &names,
-        )
-        .expect("answer")
+        export(&desk, "Tides: 1/2", "md", &text, &folder, &ids, &names).expect("answer")
     };
     // A name that would leave the folder, and a cancelled dialog: nothing is written.
     desk.student.screen().save_as = Some(to.clone());
@@ -1905,7 +1988,7 @@ fn an_exported_file_from_the_internet_stays_marked() {
     let folder = new_id().expect("id").to_string();
     let ids = [file.id];
     let names = ["b.docm".to_owned()];
-    let answer = export_markdown(&desk.run, &desk.page, "Note", "x", &folder, &ids, &names);
+    let answer = export(&desk, "Note", "md", "x", &folder, &ids, &names);
     assert_eq!(answer.expect("answer"), FileAnswer::Done {});
     assert!(is_from_the_web(
         &desk.own.path().join("Note assets").join("b.docm")

@@ -35,7 +35,7 @@ use tauri::{AppHandle, Emitter, Runtime};
 use tauri_plugin_updater::Update;
 
 use crate::state::{DEV, Dev};
-use core::{ASKING, Candidate, Core, Facts, HOUR, PREPARE, Stop, Work};
+use core::{ASKING, Candidate, Core, Facts, HOUR, PREPARE, REPEAT, Stop, Work};
 use manifest::{Keys, Manifest, Notes, Refusal, TARGET, notes_in};
 use net::{Limits, Transport};
 use record::{Record, write_whole};
@@ -253,6 +253,7 @@ fn recover(site: Site, folder: &Path, directory: &Path) {
         let hands = Hands {
             show: |_| {},
             tray: |_, _| {},
+            end: |app| app.exit(0),
         };
         let updates = open(handle, directory, &profile, &Dev::default(), begun, hands);
         matches!(updates.0.kind, Kind::Real(..)).then_some(updates)
@@ -329,6 +330,8 @@ pub struct Hands<R: Runtime> {
     pub show: fn(&AppHandle<R>),
     /// Takes the tray icon away for good, or brings it back.
     pub tray: fn(&AppHandle<R>, bool),
+    /// Ends the app.
+    pub end: fn(&AppHandle<R>),
 }
 
 /// For the app. `directory`: its local data folder. `profile`: that of the database, which may not be open yet.
@@ -341,7 +344,7 @@ pub fn open<R: Runtime>(
     hands: Hands<R>,
 ) -> Updates {
     let handle = app.clone();
-    let show = hands.show;
+    let (show, end) = (hands.show, hands.end);
     let is_quiet = dev.window_at.is_some() || dev.update_fake.is_some();
     let tell: Tell = Box::new(move |out| {
         // Without a window there is nobody to tell; the next `update_status` says the same.
@@ -351,7 +354,7 @@ pub fn open<R: Runtime>(
             Out::Open(address) if is_quiet => eprintln!("updates: would open {address}"),
             Out::Open(address) => system::open(address),
             Out::Show => show(&handle),
-            Out::End => handle.exit(0),
+            Out::End => end(&handle),
         }
     });
     if DEV && let Some(name) = &dev.update_fake {
@@ -771,10 +774,19 @@ impl Updates {
             _ => {}
         }
         let updates = self.clone();
-        let task = match &self.0.kind {
-            Kind::Off => return,
-            Kind::Fake(step) => return fake::perform(self, work, run, *step),
-            Kind::Real(..) => async_runtime::spawn(async move { updates.work(work, run).await }),
+        let task = match (&self.0.kind, work) {
+            (Kind::Off, _) => return,
+            (_, Work::Prepare(question)) => {
+                async_runtime::spawn(async move { updates.wait_for_answer(question).await })
+            }
+            (_, Work::Wait(token)) => async_runtime::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(ASKING as u64)).await;
+                updates.step(|core, _| core.unanswered(token, true));
+            }),
+            (Kind::Fake(step), work) => return fake::perform(self, work, run, *step),
+            (Kind::Real(..), work) => {
+                async_runtime::spawn(async move { updates.work(work, run).await })
+            }
         };
         let mut slot = lock(&self.0.task);
         // Somebody may have been faster.
@@ -783,6 +795,20 @@ impl Updates {
         } else if let Some((_, old)) = slot.replace((run, task)) {
             old.abort();
         }
+    }
+
+    /// Asks again and again: a page that is still loading, or was loaded again, has not heard the question. One that has
+    /// heard it takes no notice (`prepare.ts`).
+    async fn wait_for_answer(&self, question: UpdatePrepare) {
+        for _ in 1..PREPARE / REPEAT {
+            tokio::time::sleep(Duration::from_millis(REPEAT as u64)).await;
+            if !lock(&self.0.core).is_open(question.token) {
+                return;
+            }
+            (self.0.tell)(Out::Prepare(&question));
+        }
+        tokio::time::sleep(Duration::from_millis(REPEAT as u64)).await;
+        self.step(|core, _| core.unanswered(question.token, false));
     }
 
     async fn work(&self, work: Work, run: u64) {
@@ -817,14 +843,6 @@ impl Updates {
                     }
                 });
             }
-            Work::Prepare(question) => {
-                tokio::time::sleep(Duration::from_millis(PREPARE as u64)).await;
-                self.step(|core, _| core.unanswered(question.token, false));
-            }
-            Work::Wait(token) => {
-                tokio::time::sleep(Duration::from_millis(ASKING as u64)).await;
-                self.step(|core, _| core.unanswered(token, true));
-            }
             Work::Install(candidate, occasion) => {
                 let done = self.install(setup, keys, &candidate, occasion, run).await;
                 self.step(|core, now| match done {
@@ -833,7 +851,8 @@ impl Updates {
                     Err(code) => core.install_failed(run, code, now),
                 });
             }
-            Work::End => {}
+            // `perform` has done them.
+            Work::Prepare(_) | Work::Wait(_) | Work::End => {}
         }
     }
 

@@ -15,7 +15,7 @@ use super::notes::parse;
 use super::{CommandError, ErrorCode};
 use crate::files::Show;
 use crate::state::AppState;
-use crate::state::files::{FileError, Found, MAX_PIECE, Opening};
+use crate::state::files::{FileError, Found, MAX_EXPORT, MAX_PIECE, Opening};
 
 /// Blocks of one note with a file.
 const MAX_IDS: usize = 2_000;
@@ -322,12 +322,30 @@ pub fn save_file(state: &AppState, page: &str, id: &str) -> Result<FileAnswer, C
     })
 }
 
-/// The Markdown of a note, and the files that it links, by the names that the links use.
-pub fn export_markdown(
+/// A picture as a data address, by the rule of `tabula-file:` and of `attachment_in` (also of another page). The page may show it by `tabula-file:`, but may not read it there.
+pub fn page_picture(
     state: &AppState,
     page: &str,
-    name: &str,
-    text: &str,
+    id: &str,
+) -> Result<Option<String>, CommandError> {
+    // A picture that cannot be given is named in the export instead.
+    let picture = state.picture(parse(page)?, parse(id)?).ok();
+    Ok(picture.map(|(mime, bytes)| format!("data:{mime};base64,{}", STANDARD.encode(bytes))))
+}
+
+/// What an export writes: a text, or the bytes of a base64.
+pub struct Export<'a> {
+    pub file_name: &'a str,
+    pub extension: &'a str,
+    pub data: String,
+    pub is_binary: bool,
+}
+
+/// An exported note, and the files that it links, by the names that the links use.
+pub fn export_file(
+    state: &AppState,
+    page: &str,
+    export: Export<'_>,
     folder: &str,
     ids: &[String],
     names: &[String],
@@ -340,7 +358,31 @@ pub fn export_markdown(
         .into_iter()
         .zip(names.iter().map(String::as_str))
         .collect();
-    let exported = state.export_markdown(parse(page)?, name, text, parse(folder)?, &files);
+    // Before the memory for the bytes is taken: base64 has four letters for three.
+    let most = if export.is_binary {
+        MAX_EXPORT.div_ceil(3) * 4
+    } else {
+        MAX_EXPORT
+    };
+    if export.data.len() > most {
+        return Ok(FileRefusal::TooLarge.into());
+    }
+    let data = if export.is_binary {
+        match STANDARD.decode(&export.data) {
+            Ok(bytes) => bytes,
+            Err(_) => return Ok(FileRefusal::Malformed.into()),
+        }
+    } else {
+        export.data.into_bytes()
+    };
+    let exported = state.export_file(
+        parse(page)?,
+        export.file_name,
+        export.extension,
+        data,
+        parse(folder)?,
+        &files,
+    );
     answer(exported, |is_saved| {
         if is_saved {
             FileAnswer::Done {}

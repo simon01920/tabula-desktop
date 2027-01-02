@@ -42,7 +42,7 @@ use crate::commands::{CommandError, ErrorCode};
 use crate::state::notes::RecordType;
 use crate::state::{AppState, ChangeError, Changed, Dev, Step};
 
-/// Fixture runs of one process share a folder.
+/// Fixture runs of one process share the notice for the next start.
 pub fn one_at_a_time() -> MutexGuard<'static, ()> {
     static RUNS: Mutex<()> = Mutex::new(());
     RUNS.lock().unwrap_or_else(PoisonError::into_inner)
@@ -1392,7 +1392,8 @@ fn files(directory: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
 
 #[test]
 fn a_fixture_run_never_writes_to_the_real_profile() {
-    let profile = std::env::temp_dir().join(format!("tabula-real-{}", std::process::id()));
+    let own = tempfile::tempdir().expect("folder");
+    let profile = own.path().join("profile");
     let real = AppState::open(&profile, Dev::default());
     assert!(matches!(
         create_task(&real, &task("Mine")),
@@ -1422,7 +1423,6 @@ fn a_fixture_run_never_writes_to_the_real_profile() {
     real.close();
     let error = create_task(&real, &task("Later")).unwrap_err();
     assert_eq!(error.code, ErrorCode::StorageUnavailable);
-    std::fs::remove_dir_all(&profile).expect("clear");
 }
 
 #[derive(Clone, Copy, PartialEq)]

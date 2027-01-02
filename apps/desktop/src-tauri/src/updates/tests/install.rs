@@ -30,7 +30,7 @@ fn answer(bench: &Bench, result: PreparedResult) {
 /// Until the given step was done.
 fn steps(bench: &Bench, last: &str) -> Vec<String> {
     let mut all = Vec::new();
-    for _ in 0..2_000 {
+    for _ in 0..12_000 {
         all.extend(bench.system.steps());
         if all.iter().any(|step| step == last) {
             return all;
