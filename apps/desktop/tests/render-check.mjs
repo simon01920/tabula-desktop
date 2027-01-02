@@ -3134,6 +3134,123 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   console.log("ok print");
 }, true);
 
+// A calendar file: the system's dialog cannot be driven, so `TABULA_CALENDAR_FILE` is what the student chooses in it.
+withApp({ ...at("in-lesson"), TABULA_CALENDAR_FILE: join(root, "tests/fixtures/school/week-and-exams.ics") }, async ({ js, send, size, visit, press, more, sleep }) => {
+  const pictures = join(root, ".work/school-shots");
+  mkdirSync(pictures, { recursive: true });
+  const shoot = async (name) => writeFileSync(join(pictures, `${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const names = async () => (await ask("library")).timetables.map((item) => item.name);
+  const dialog = (expression) => js(`(() => { const d = document.querySelector("dialog[open]"); return d && (${expression}); })()`);
+  const until = async (expression, why) => {
+    for (let i = 0; !(await js(expression)) && i < 60; i++) await sleep(100);
+    assert(await js(expression), why);
+  };
+  const open = async () => {
+    await more("Import a calendar file…");
+    await until(`!!document.querySelector("dialog[open]")`, "the preview opens");
+    await sleep(200);
+  };
+  await size(1440, 900);
+  await js(`localStorage.setItem("locale", "en")`);
+  await visit("/timetable");
+  const before = await names();
+  const exams = (await ask("exams")).next?.id;
+  await open();
+  assert.equal(await dialog(`d.querySelector(".sum p").textContent`), "6 lessons, 2 exams");
+  assert.deepEqual(await dialog(`[...d.querySelectorAll("section")].map((s) => [s.querySelector("h3").textContent, s.querySelectorAll("li").length])`), [["One-time events", 3], ["Good to know", 1], ["Lessons", 4]], "the events that take place once stand apart");
+  assert.deepEqual(await dialog(`[...d.querySelectorAll(".how")].map((how) => [...how.querySelectorAll("select")].map((s) => s.selectedOptions[0].textContent))`), [["Single lesson"], ["Exam", "Fyzika"], ["Exam", "Algebra"]]);
+  assert(await dialog(`[...d.querySelectorAll("input[type=checkbox]")].every((box) => box.checked) && document.activeElement === d.querySelector("input")`), "all are ticked, and the first has the focus");
+  for (const theme of ["light", "dark"]) {
+    await js(`document.documentElement.dataset.theme = "${theme}"`);
+    await sleep(200);
+    await shoot(`preview-${theme}`);
+    await dialog(`d.querySelector(".body").scrollTo(0, 9999)`);
+    await sleep(100);
+    await shoot(`preview-${theme}-lessons`);
+    await dialog(`d.querySelector(".body").scrollTo(0, 0)`);
+  }
+  await js(`document.documentElement.dataset.theme = "light"`);
+
+  // With the keyboard alone: every control is reached, named and has a ring; Space unticks the exam in physics.
+  const seen = [];
+  for (let i = 0; i < 20; i++) {
+    const stop = await js(`(() => { const e = document.activeElement; if (e === document.body) return null; const style = getComputedStyle(e); return { name: e.getAttribute("aria-label") ?? e.textContent.trim(), ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 1.5 }; })()`);
+    // After the last control the browser has its turn.
+    if (!stop || seen.includes(stop.name)) break;
+    seen.push(stop.name);
+    assert(stop.name && (stop.ring || i === 0), `no name or no focus ring: ${JSON.stringify(stop)}`);
+    if (stop.name.startsWith("Skúška z fyziky")) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+      await until(`document.querySelector("dialog .sum p").textContent === "6 lessons, 1 exam, 1 left out"`, "the numbers follow");
+    }
+    await press("Tab");
+  }
+  assert.deepEqual([seen.length, seen.at(-1)], [8, "Add as a new timetable"], `Tab reaches every control: ${seen.join(" | ")}`);
+  await shoot("preview-one-left-out");
+
+  // Narrow, and in Slovak: nothing scrolls sideways.
+  await size(600, 800);
+  assert(await dialog(`d.scrollWidth <= d.clientWidth && d.querySelector(".body").scrollWidth <= d.querySelector(".body").clientWidth`), "600 px");
+  await shoot("preview-600");
+  await size(1440, 900);
+
+  // Escape writes nothing.
+  await press("Escape");
+  await sleep(200);
+  assert.deepEqual([await dialog("true"), await names()], [null, before]);
+
+  await open();
+  await dialog(`d.querySelectorAll("input[type=checkbox]")[1].click()`);
+  await until(`document.querySelector("dialog .sum p").textContent.endsWith("1 left out")`, "unticked");
+  await js(`document.querySelector("dialog button[type=submit]").click()`);
+  await until(`!document.querySelector("dialog[open]")`, "it closes");
+  await sleep(500);
+  assert.equal(await js(`document.querySelector(".toast .text").textContent`), "Imported: 6 lessons, 1 exam");
+  assert.deepEqual(await names(), [...before, "Zimný semester"]);
+  assert(await js(`document.querySelectorAll("main .lesson").length > 0`), "a week with lessons of the new timetable");
+  await shoot("imported");
+  // The earlier timetable can be made the active one again.
+  const active = async () => (await ask("library")).timetables.find((item) => item.isActive).name;
+  assert.equal(await active(), "Zimný semester");
+  await more("Timetables…");
+  await until(`!!document.querySelector("dialog[open]")`, "the list of timetables opens");
+  await shoot("timetables");
+  assert(await dialog(`document.activeElement === d.querySelector("input:checked") && d.querySelector("label:has(:checked)").innerText.includes("Active, 6 lessons")`), "the active one is chosen and has the focus");
+  await dialog(`d.querySelector("input:not(:checked)").click()`);
+  await js(`document.querySelector("dialog button[type=submit]").click()`);
+  await until(`!document.querySelector("dialog[open]")`, "it closes");
+  await sleep(300);
+  assert.deepEqual([await active(), await js(`document.querySelector(".toast .text").textContent`)], [before[0], "Active timetable changed"]);
+  await shoot("timetables-changed");
+  await press("z", 2, "KeyZ");
+  await sleep(300);
+  assert.equal(await active(), "Zimný semester", "one Undo");
+  await visit("/exams");
+  assert(await js(`document.querySelector("main").innerText.includes("Algebra – zápočet") && !document.querySelector("main").innerText.includes("Skúška z fyziky")`), "the unticked exam is not there");
+  await press("z", 2, "KeyZ");
+  await sleep(500);
+  assert.deepEqual([await names(), (await ask("exams")).next?.id], [before, exams], "one Undo takes all of it back");
+  assert(!(await js(`document.querySelector("main").innerText.includes("Algebra – zápočet")`)));
+
+  await js(`localStorage.setItem("locale", "sk")`);
+  await visit("/timetable");
+  await js(`document.querySelector('main .views [aria-haspopup]').click()`);
+  await sleep(200);
+  await shoot("menu-sk");
+  await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((b) => b.textContent.includes("kalendára")).click()`);
+  await until(`!!document.querySelector("dialog[open]")`, "opens in Slovak");
+  await sleep(300);
+  await shoot("preview-sk");
+  await size(600, 800);
+  assert(await dialog(`d.querySelector(".body").scrollWidth <= d.querySelector(".body").clientWidth`), "600 px in Slovak");
+  await press("Escape");
+  await js(`localStorage.setItem("locale", "en")`);
+  console.log("ok calendar import");
+}, true);
+
+
 // "Linked from" in a note's Info tab: two notes link to a third, and one of them is deleted.
 withApp(at("in-lesson"), async ({ js, size, visit, send, press, sleep }) => {
   const pictures = join(root, ".work/backlinks-shots");

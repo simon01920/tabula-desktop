@@ -1179,3 +1179,23 @@ fn a_reader_does_not_create_a_database() {
     assert!(Reader::open(dir.path()).is_err());
     assert!(!file(dir.path()).exists());
 }
+
+/// Through the store and its backup file, and back out of both.
+#[test]
+fn credits_of_a_subject_are_stored_and_backed_up() {
+    let (bytes, database) = golden("university");
+    let credits = |database: &Database| {
+        let subjects = database.subjects.iter();
+        subjects
+            .filter(|item| item.credits().is_some())
+            .map(|item| (item.id, item.credits_hundredths, item.credits_earned))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(credits(&database).len(), 5);
+    let (_dir, store, _) = filled("university");
+    let loaded = store.load().unwrap();
+    assert_eq!(credits(&loaded), credits(&database));
+    let backup = tabula_core::backup::Backup::new(&loaded, tabula_core::Millis::new(NOW).unwrap());
+    let backup = tabula_core::backup::Backup::read(&backup.unwrap().to_bytes()).unwrap();
+    assert_eq!(backup.database().unwrap().encode().as_bytes(), bytes);
+}

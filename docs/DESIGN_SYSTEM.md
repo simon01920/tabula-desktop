@@ -763,6 +763,7 @@ APPROVED: build as drawn. **This section says how things look, not that their da
 | Grades, line above | "All grades count the same. 1 is the best, 5 the worst." in `pencil`, 13 px; it must state the real rule and scale | V, second half P |
 | Grades row | common row with one line; the single grades as 24 px tiles (radius 7, `sel`, 13 px) in 130; scale 120 × 4 with a 12 px `btn` dot and 2 px `card` ring; average 62 wide, two decimals | V |
 | Many grades | the newest that fit, then "+3" | P |
+| Credits | only when a subject of the timetable has some: under the name in the row "6 credits, Earned"; in the side panel, as the average, "Credit-weighted average" and "Credits earned" with "9 of 25". Built 2027-01-02 without a drawing; the owner has not seen it yet | P |
 | Below 1180 | the scale is left out | V |
 
 | One exam (page) | Specification | Mark |

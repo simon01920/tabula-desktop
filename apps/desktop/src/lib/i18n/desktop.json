@@ -33027,5 +33027,1224 @@
       "uk",
       "zh-Hans"
     ]
+  },
+  "calendar.import": {
+    "en": "Import a calendar file…",
+    "sk": "Importovať súbor kalendára…",
+    "cs": "Import a calendar file…",
+    "de": "Import a calendar file…",
+    "fr": "Import a calendar file…",
+    "hu": "Import a calendar file…",
+    "ja": "Import a calendar file…",
+    "pl": "Import a calendar file…",
+    "ro": "Import a calendar file…",
+    "sr": "Import a calendar file…",
+    "sr-Latn": "Import a calendar file…",
+    "uk": "Import a calendar file…",
+    "zh-Hans": "Import a calendar file…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.title": {
+    "en": "Import a calendar file",
+    "sk": "Import súboru kalendára",
+    "cs": "Import a calendar file",
+    "de": "Import a calendar file",
+    "fr": "Import a calendar file",
+    "hu": "Import a calendar file",
+    "ja": "Import a calendar file",
+    "pl": "Import a calendar file",
+    "ro": "Import a calendar file",
+    "sr": "Import a calendar file",
+    "sr-Latn": "Import a calendar file",
+    "uk": "Import a calendar file",
+    "zh-Hans": "Import a calendar file",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.defaultName": {
+    "en": "Imported timetable",
+    "sk": "Importovaný rozvrh",
+    "cs": "Imported timetable",
+    "de": "Imported timetable",
+    "fr": "Imported timetable",
+    "hu": "Imported timetable",
+    "ja": "Imported timetable",
+    "pl": "Imported timetable",
+    "ro": "Imported timetable",
+    "sr": "Imported timetable",
+    "sr-Latn": "Imported timetable",
+    "uk": "Imported timetable",
+    "zh-Hans": "Imported timetable",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.new": {
+    "en": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "sk": "Z týchto hodín vznikne nový rozvrh a ten bude aktívny. „%@“ zostane: znova ho nastavíš ako aktívny v ponuke rozvrhu, v časti „Rozvrhy…“.",
+    "cs": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "de": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "fr": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "hu": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "ja": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "pl": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "ro": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "sr": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "sr-Latn": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "uk": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "zh-Hans": "These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.into": {
+    "en": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "sk": "Sú tu skúšky, ale žiadne hodiny, preto sa skúšky pridajú do rozvrhu „%@“. Nič iné sa v ňom nezmení.",
+    "cs": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "de": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "fr": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "hu": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "ja": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "pl": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "ro": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "sr": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "sr-Latn": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "uk": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "zh-Hans": "There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.add": {
+    "en": "Add as a new timetable",
+    "sk": "Pridať ako nový rozvrh",
+    "cs": "Add as a new timetable",
+    "de": "Add as a new timetable",
+    "fr": "Add as a new timetable",
+    "hu": "Add as a new timetable",
+    "ja": "Add as a new timetable",
+    "pl": "Add as a new timetable",
+    "ro": "Add as a new timetable",
+    "sr": "Add as a new timetable",
+    "sr-Latn": "Add as a new timetable",
+    "uk": "Add as a new timetable",
+    "zh-Hans": "Add as a new timetable",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.addExams": {
+    "en": "Add the exams",
+    "sk": "Pridať skúšky",
+    "cs": "Add the exams",
+    "de": "Add the exams",
+    "fr": "Add the exams",
+    "hu": "Add the exams",
+    "ja": "Add the exams",
+    "pl": "Add the exams",
+    "ro": "Add the exams",
+    "sr": "Add the exams",
+    "sr-Latn": "Add the exams",
+    "uk": "Add the exams",
+    "zh-Hans": "Add the exams",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.leftOut": {
+    "en": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "sk": {
+      "one": "%lld vynechaná",
+      "few": "%lld vynechané",
+      "many": "%lld vynechanej",
+      "other": "%lld vynechaných"
+    },
+    "cs": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "de": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "fr": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "hu": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "ja": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "pl": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "ro": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "sr": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "sr-Latn": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "uk": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "zh-Hans": {
+      "one": "%lld left out",
+      "other": "%lld left out"
+    },
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.once": {
+    "en": "One-time events",
+    "sk": "Jednorazové udalosti",
+    "cs": "One-time events",
+    "de": "One-time events",
+    "fr": "One-time events",
+    "hu": "One-time events",
+    "ja": "One-time events",
+    "pl": "One-time events",
+    "ro": "One-time events",
+    "sr": "One-time events",
+    "sr-Latn": "One-time events",
+    "uk": "One-time events",
+    "zh-Hans": "One-time events",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.once.hint": {
+    "en": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "sk": "Neopakujú sa každý týždeň alebo ich názov znie ako skúška. Čo nechceš, to odškrtni.",
+    "cs": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "de": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "fr": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "hu": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "ja": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "pl": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "ro": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "sr": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "sr-Latn": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "uk": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "zh-Hans": "They do not repeat every week, or their name sounds like an exam. Untick what you do not want.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.as": {
+    "en": "Import as",
+    "sk": "Importovať ako",
+    "cs": "Import as",
+    "de": "Import as",
+    "fr": "Import as",
+    "hu": "Import as",
+    "ja": "Import as",
+    "pl": "Import as",
+    "ro": "Import as",
+    "sr": "Import as",
+    "sr-Latn": "Import as",
+    "uk": "Import as",
+    "zh-Hans": "Import as",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.as.exam": {
+    "en": "Exam",
+    "sk": "Skúška",
+    "cs": "Exam",
+    "de": "Exam",
+    "fr": "Exam",
+    "hu": "Exam",
+    "ja": "Exam",
+    "pl": "Exam",
+    "ro": "Exam",
+    "sr": "Exam",
+    "sr-Latn": "Exam",
+    "uk": "Exam",
+    "zh-Hans": "Exam",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.as.lesson": {
+    "en": "Single lesson",
+    "sk": "Jednorazová hodina",
+    "cs": "Single lesson",
+    "de": "Single lesson",
+    "fr": "Single lesson",
+    "hu": "Single lesson",
+    "ja": "Single lesson",
+    "pl": "Single lesson",
+    "ro": "Single lesson",
+    "sr": "Single lesson",
+    "sr-Latn": "Single lesson",
+    "uk": "Single lesson",
+    "zh-Hans": "Single lesson",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.allDay": {
+    "en": "all day",
+    "sk": "celý deň",
+    "cs": "all day",
+    "de": "all day",
+    "fr": "all day",
+    "hu": "all day",
+    "ja": "all day",
+    "pl": "all day",
+    "ro": "all day",
+    "sr": "all day",
+    "sr-Latn": "all day",
+    "uk": "all day",
+    "zh-Hans": "all day",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.showAll": {
+    "en": "Show all %lld",
+    "sk": "Zobraziť všetky (%lld)",
+    "cs": "Show all %lld",
+    "de": "Show all %lld",
+    "fr": "Show all %lld",
+    "hu": "Show all %lld",
+    "ja": "Show all %lld",
+    "pl": "Show all %lld",
+    "ro": "Show all %lld",
+    "sr": "Show all %lld",
+    "sr-Latn": "Show all %lld",
+    "uk": "Show all %lld",
+    "zh-Hans": "Show all %lld",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.know": {
+    "en": "Good to know",
+    "sk": "Dobré vedieť",
+    "cs": "Good to know",
+    "de": "Good to know",
+    "fr": "Good to know",
+    "hu": "Good to know",
+    "ja": "Good to know",
+    "pl": "Good to know",
+    "ro": "Good to know",
+    "sr": "Good to know",
+    "sr-Latn": "Good to know",
+    "uk": "Good to know",
+    "zh-Hans": "Good to know",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.lessons": {
+    "en": "Lessons",
+    "sk": "Hodiny",
+    "cs": "Lessons",
+    "de": "Lessons",
+    "fr": "Lessons",
+    "hu": "Lessons",
+    "ja": "Lessons",
+    "pl": "Lessons",
+    "ro": "Lessons",
+    "sr": "Lessons",
+    "sr-Latn": "Lessons",
+    "uk": "Lessons",
+    "zh-Hans": "Lessons",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.nothing": {
+    "en": "Nothing is ticked.",
+    "sk": "Nič nie je zaškrtnuté.",
+    "cs": "Nothing is ticked.",
+    "de": "Nothing is ticked.",
+    "fr": "Nothing is ticked.",
+    "hu": "Nothing is ticked.",
+    "ja": "Nothing is ticked.",
+    "pl": "Nothing is ticked.",
+    "ro": "Nothing is ticked.",
+    "sr": "Nothing is ticked.",
+    "sr-Latn": "Nothing is ticked.",
+    "uk": "Nothing is ticked.",
+    "zh-Hans": "Nothing is ticked.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.allThere": {
+    "en": "All these exams are already in the timetable.",
+    "sk": "Všetky tieto skúšky už v rozvrhu sú.",
+    "cs": "All these exams are already in the timetable.",
+    "de": "All these exams are already in the timetable.",
+    "fr": "All these exams are already in the timetable.",
+    "hu": "All these exams are already in the timetable.",
+    "ja": "All these exams are already in the timetable.",
+    "pl": "All these exams are already in the timetable.",
+    "ro": "All these exams are already in the timetable.",
+    "sr": "All these exams are already in the timetable.",
+    "sr-Latn": "All these exams are already in the timetable.",
+    "uk": "All these exams are already in the timetable.",
+    "zh-Hans": "All these exams are already in the timetable.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.failed": {
+    "en": "It was not imported. Nothing has changed.",
+    "sk": "Import sa nepodaril. Nič sa nezmenilo.",
+    "cs": "It was not imported. Nothing has changed.",
+    "de": "It was not imported. Nothing has changed.",
+    "fr": "It was not imported. Nothing has changed.",
+    "hu": "It was not imported. Nothing has changed.",
+    "ja": "It was not imported. Nothing has changed.",
+    "pl": "It was not imported. Nothing has changed.",
+    "ro": "It was not imported. Nothing has changed.",
+    "sr": "It was not imported. Nothing has changed.",
+    "sr-Latn": "It was not imported. Nothing has changed.",
+    "uk": "It was not imported. Nothing has changed.",
+    "zh-Hans": "It was not imported. Nothing has changed.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.done": {
+    "en": "Imported: %@",
+    "sk": "Importované: %@",
+    "cs": "Imported: %@",
+    "de": "Imported: %@",
+    "fr": "Imported: %@",
+    "hu": "Imported: %@",
+    "ja": "Imported: %@",
+    "pl": "Imported: %@",
+    "ro": "Imported: %@",
+    "sr": "Imported: %@",
+    "sr-Latn": "Imported: %@",
+    "uk": "Imported: %@",
+    "zh-Hans": "Imported: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.calendar.import": {
+    "en": "Calendar imported",
+    "sk": "Kalendár bol importovaný",
+    "cs": "Calendar imported",
+    "de": "Calendar imported",
+    "fr": "Calendar imported",
+    "hu": "Calendar imported",
+    "ja": "Calendar imported",
+    "pl": "Calendar imported",
+    "ro": "Calendar imported",
+    "sr": "Calendar imported",
+    "sr-Latn": "Calendar imported",
+    "uk": "Calendar imported",
+    "zh-Hans": "Calendar imported",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.tooLarge": {
+    "en": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "sk": "Tento kalendár je na jeden rozvrh priveľký. Exportuj kratšie obdobie alebo menej predmetov a skús to znova.",
+    "cs": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "de": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "fr": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "hu": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "ja": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "pl": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "ro": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "sr": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "sr-Latn": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "uk": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "zh-Hans": "This calendar is too large for one timetable. Export a shorter period or fewer courses and try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.notACalendar": {
+    "en": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "sk": "Toto nie je súbor kalendára. Pohľadaj v školskom systéme export iCal alebo ICS; uložená webová stránka nefunguje.",
+    "cs": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "de": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "fr": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "hu": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "ja": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "pl": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "ro": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "sr": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "sr-Latn": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "uk": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "zh-Hans": "This is not a calendar file. Look for an iCal or ICS export at your school; a saved web page does not work.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.damaged": {
+    "en": "The calendar file is incomplete or damaged. Download it again.",
+    "sk": "Súbor kalendára je neúplný alebo poškodený. Stiahni ho znova.",
+    "cs": "The calendar file is incomplete or damaged. Download it again.",
+    "de": "The calendar file is incomplete or damaged. Download it again.",
+    "fr": "The calendar file is incomplete or damaged. Download it again.",
+    "hu": "The calendar file is incomplete or damaged. Download it again.",
+    "ja": "The calendar file is incomplete or damaged. Download it again.",
+    "pl": "The calendar file is incomplete or damaged. Download it again.",
+    "ro": "The calendar file is incomplete or damaged. Download it again.",
+    "sr": "The calendar file is incomplete or damaged. Download it again.",
+    "sr-Latn": "The calendar file is incomplete or damaged. Download it again.",
+    "uk": "The calendar file is incomplete or damaged. Download it again.",
+    "zh-Hans": "The calendar file is incomplete or damaged. Download it again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.noLessons": {
+    "en": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "sk": "V tomto kalendári sa nenašli žiadne hodiny ani skúšky. Celodenné udalosti a minulé roky sa vynechávajú.",
+    "cs": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "de": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "fr": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "hu": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "ja": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "pl": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "ro": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "sr": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "sr-Latn": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "uk": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "zh-Hans": "No lessons or exams were found in this calendar. All-day events and past years are left out.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.unreadable": {
+    "en": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "sk": "Súbor sa nepodarilo otvoriť. Skontroluj, či tam ešte je a či ho nedrží iný program.",
+    "cs": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "de": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "fr": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "hu": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "ja": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "pl": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "ro": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "sr": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "sr-Latn": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "uk": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "zh-Hans": "The file could not be opened. Check that it is still there and that no other program holds it.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.busy": {
+    "en": "Another file window is open. Close it first.",
+    "sk": "Je otvorené iné okno na výber súboru. Najprv ho zatvor.",
+    "cs": "Another file window is open. Close it first.",
+    "de": "Another file window is open. Close it first.",
+    "fr": "Another file window is open. Close it first.",
+    "hu": "Another file window is open. Close it first.",
+    "ja": "Another file window is open. Close it first.",
+    "pl": "Another file window is open. Close it first.",
+    "ro": "Another file window is open. Close it first.",
+    "sr": "Another file window is open. Close it first.",
+    "sr-Latn": "Another file window is open. Close it first.",
+    "uk": "Another file window is open. Close it first.",
+    "zh-Hans": "Another file window is open. Close it first.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.refused.notAvailable": {
+    "en": "A file cannot be chosen now. Try again in a moment.",
+    "sk": "Teraz sa súbor nedá vybrať. Skús to o chvíľu znova.",
+    "cs": "A file cannot be chosen now. Try again in a moment.",
+    "de": "A file cannot be chosen now. Try again in a moment.",
+    "fr": "A file cannot be chosen now. Try again in a moment.",
+    "hu": "A file cannot be chosen now. Try again in a moment.",
+    "ja": "A file cannot be chosen now. Try again in a moment.",
+    "pl": "A file cannot be chosen now. Try again in a moment.",
+    "ro": "A file cannot be chosen now. Try again in a moment.",
+    "sr": "A file cannot be chosen now. Try again in a moment.",
+    "sr-Latn": "A file cannot be chosen now. Try again in a moment.",
+    "uk": "A file cannot be chosen now. Try again in a moment.",
+    "zh-Hans": "A file cannot be chosen now. Try again in a moment.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "import.calendar.notice.unknownTimeZone": {
+    "en": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "sk": "Kalendár používa neznáme časové pásmo, preto časy neboli prepočítané. Skontroluj ich.",
+    "cs": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "de": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "fr": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "hu": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "ja": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "pl": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "ro": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "sr": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "sr-Latn": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "uk": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "zh-Hans": "The calendar uses an unknown time zone, so its times were not converted. Check them.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "import.calendar.notice.convertedTimeZone": {
+    "en": "Times were converted from the time zone %@ to yours. Check them.",
+    "sk": "Časy boli prepočítané z časového pásma %@ na tvoje. Skontroluj ich.",
+    "cs": "Times were converted from the time zone %@ to yours. Check them.",
+    "de": "Times were converted from the time zone %@ to yours. Check them.",
+    "fr": "Times were converted from the time zone %@ to yours. Check them.",
+    "hu": "Times were converted from the time zone %@ to yours. Check them.",
+    "ja": "Times were converted from the time zone %@ to yours. Check them.",
+    "pl": "Times were converted from the time zone %@ to yours. Check them.",
+    "ro": "Times were converted from the time zone %@ to yours. Check them.",
+    "sr": "Times were converted from the time zone %@ to yours. Check them.",
+    "sr-Latn": "Times were converted from the time zone %@ to yours. Check them.",
+    "uk": "Times were converted from the time zone %@ to yours. Check them.",
+    "zh-Hans": "Times were converted from the time zone %@ to yours. Check them.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "calendar.new.first": {
+    "en": "These lessons become your timetable.",
+    "sk": "Z týchto hodín vznikne tvoj rozvrh.",
+    "cs": "These lessons become your timetable.",
+    "de": "These lessons become your timetable.",
+    "fr": "These lessons become your timetable.",
+    "hu": "These lessons become your timetable.",
+    "ja": "These lessons become your timetable.",
+    "pl": "These lessons become your timetable.",
+    "ro": "These lessons become your timetable.",
+    "sr": "These lessons become your timetable.",
+    "sr-Latn": "These lessons become your timetable.",
+    "uk": "These lessons become your timetable.",
+    "zh-Hans": "These lessons become your timetable.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "timetables.open": {
+    "en": "Timetables…",
+    "sk": "Rozvrhy…",
+    "cs": "Timetables…",
+    "de": "Timetables…",
+    "fr": "Timetables…",
+    "hu": "Timetables…",
+    "ja": "Timetables…",
+    "pl": "Timetables…",
+    "ro": "Timetables…",
+    "sr": "Timetables…",
+    "sr-Latn": "Timetables…",
+    "uk": "Timetables…",
+    "zh-Hans": "Timetables…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "timetables.title": {
+    "en": "Timetables",
+    "sk": "Rozvrhy",
+    "cs": "Timetables",
+    "de": "Timetables",
+    "fr": "Timetables",
+    "hu": "Timetables",
+    "ja": "Timetables",
+    "pl": "Timetables",
+    "ro": "Timetables",
+    "sr": "Timetables",
+    "sr-Latn": "Timetables",
+    "uk": "Timetables",
+    "zh-Hans": "Timetables",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "timetables.activate": {
+    "en": "Make active",
+    "sk": "Nastaviť ako aktívny",
+    "cs": "Make active",
+    "de": "Make active",
+    "fr": "Make active",
+    "hu": "Make active",
+    "ja": "Make active",
+    "pl": "Make active",
+    "ro": "Make active",
+    "sr": "Make active",
+    "sr-Latn": "Make active",
+    "uk": "Make active",
+    "zh-Hans": "Make active",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "timetables.active": {
+    "en": "Active",
+    "sk": "Aktívny",
+    "cs": "Active",
+    "de": "Active",
+    "fr": "Active",
+    "hu": "Active",
+    "ja": "Active",
+    "pl": "Active",
+    "ro": "Active",
+    "sr": "Active",
+    "sr-Latn": "Active",
+    "uk": "Active",
+    "zh-Hans": "Active",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "timetables.fromSchool": {
+    "en": "From your school",
+    "sk": "Zo školy",
+    "cs": "From your school",
+    "de": "From your school",
+    "fr": "From your school",
+    "hu": "From your school",
+    "ja": "From your school",
+    "pl": "From your school",
+    "ro": "From your school",
+    "sr": "From your school",
+    "sr-Latn": "From your school",
+    "uk": "From your school",
+    "zh-Hans": "From your school",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "edit.done.timetable.activate": {
+    "en": "Active timetable changed",
+    "sk": "Aktívny rozvrh je zmenený",
+    "cs": "Active timetable changed",
+    "de": "Active timetable changed",
+    "fr": "Active timetable changed",
+    "hu": "Active timetable changed",
+    "ja": "Active timetable changed",
+    "pl": "Active timetable changed",
+    "ro": "Active timetable changed",
+    "sr": "Active timetable changed",
+    "sr-Latn": "Active timetable changed",
+    "uk": "Active timetable changed",
+    "zh-Hans": "Active timetable changed",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
   }
 }

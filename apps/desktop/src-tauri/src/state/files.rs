@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use tabula_core::Uuid;
 use tabula_store::{Attachment, AttachmentError, Incoming, IncomingFile, NewAttachment, Reader};
 
+use super::calendar::PickError;
 use super::notes::{NoteRefusal, PageError, RecordType};
 use super::{AppState, ChangeError, Changed, Step, StoreError, lock, log, save_error, store_error};
 use crate::commands::{CommandError, FileRefusal, new_id};
@@ -310,6 +311,13 @@ impl AppState {
         page.is_note()
             .then_some(())
             .ok_or(FileRefusal::NotANote.into())
+    }
+
+    /// Lets the student choose a calendar file; `None` when it was cancelled.
+    pub(super) fn ask_for_calendar(&self) -> Result<Option<PathBuf>, PickError> {
+        let desktop = self.files.desktop.get().ok_or(PickError::NotAvailable)?;
+        let _open = self.files.dialog.try_lock().map_err(|_| PickError::Busy)?;
+        Ok(desktop.pick_calendar())
     }
 
     /// Lets the student choose files. Nothing is copied yet: that is [`AppState::finish_upload`], one after the other.
@@ -842,6 +850,9 @@ mod tests {
     struct Nobody;
 
     impl Desktop for Nobody {
+        fn pick_calendar(&self) -> Option<PathBuf> {
+            None
+        }
         fn pick(&self, _only_pictures: bool) -> Vec<PathBuf> {
             Vec::new()
         }

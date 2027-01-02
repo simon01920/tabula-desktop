@@ -432,18 +432,25 @@ impl Store {
     }
 
     /// Stores a finished edit in one transaction: the records, the clock and the way back. An edit that changed nothing is
-    /// not stored. `label` names the edit for "Undo …"; it is a code like `task.save`, never text of the user. If anything
-    /// was written since its session was read, or if that comes from another store, the answer is `Changed` and nothing is
-    /// stored.
-    pub fn save_edit(&mut self, edit: Edited, label: &str, now_ms: i64) -> Result<Session> {
-        let age_ms = self.lock.advance_age(now_ms)?;
-        self.finish_edit(edit, |tx, undo| {
-            journal::add_edit(tx, label, undo, now_ms, age_ms)
+    /// not stored. `label` names the edit for "Undo …"; it is a code like `task.save`, never text of the user. Without one
+    /// the edit cannot be undone and leaves the journal as it is: for what the student did not do, such as a refresh from
+    /// the school. If anything was written since its session was read, or if that comes from another store, the answer is
+    /// `Changed` and nothing is stored.
+    pub fn save_edit<'l>(
+        &mut self,
+        edit: Edited,
+        label: impl Into<Option<&'l str>>,
+        now_ms: i64,
+    ) -> Result<Session> {
+        let (label, age_ms) = (label.into(), self.lock.advance_age(now_ms)?);
+        self.finish_edit(edit, |tx, undo| match label {
+            Some(label) => journal::add_edit(tx, label, undo, now_ms, age_ms),
+            None => Ok(()),
         })
     }
 
-    /// The same for an edit of pages or words. Without a label it cannot be undone and leaves the journal as it is: for what
-    /// the student does not see as a change, such as `lastEditedAt`.
+    /// The same for an edit of pages or words. Without a label: what the student does not see as a change, such as
+    /// `lastEditedAt`.
     pub fn save_notebook(
         &mut self,
         edit: EditedNotebook,

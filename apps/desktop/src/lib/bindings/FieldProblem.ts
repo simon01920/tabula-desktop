@@ -3,4 +3,4 @@
 /**
  * What is missing or wrong at a field.
  */
-export type FieldProblem = "titleMissing" | "nameMissing" | "nextLessonNeedsSubject" | "nextLessonNotFound" | "repeatNeedsDue" | "untilBeforeDue" | "tooManyParts" | "endNotAfterStart" | "subjectMissing" | "gradeInvalid" | "weightInvalid" | "periodMissing" | "termsMissing" | "rangeEmpty" | "nothingChanged" | "daysMissing" | "schoolDaysMissing" | "rotationHasLessons" | "cycleTooShort" | "cycleTooLong" | "lessonPeriodMissing" | "continuesItself" | "notScheduled" | "lessonCancelled" | "notStarted" | "tooLong" | "invalid" | "notFound";
+export type FieldProblem = "titleMissing" | "nameMissing" | "nextLessonNeedsSubject" | "nextLessonNotFound" | "repeatNeedsDue" | "untilBeforeDue" | "tooManyParts" | "endNotAfterStart" | "subjectMissing" | "gradeInvalid" | "creditsInvalid" | "weightInvalid" | "periodMissing" | "termsMissing" | "rangeEmpty" | "nothingChanged" | "daysMissing" | "schoolDaysMissing" | "rotationHasLessons" | "cycleTooShort" | "cycleTooLong" | "lessonPeriodMissing" | "continuesItself" | "notScheduled" | "lessonCancelled" | "notStarted" | "tooLong" | "invalid" | "notFound";

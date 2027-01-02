@@ -13,7 +13,7 @@ import { forget, fresh, read, recall } from "../src/lib/kept.ts";
 import { ahead, essential, warmUp } from "../src/lib/shell/preload.ts";
 import { change, Entrance, mayCopy, MOST_COPIED } from "../src/lib/shell/entrance.ts";
 import { countdown, subjectsThatFit } from "../src/lib/shell/countdown.ts";
-import { daysBetween, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
+import { daysBetween, decimalSign, formatDays, formatRange, stepDate, upperFirst } from "../src/lib/views/format.ts";
 import { arrowTarget, bySeverity, bySubject, columns, dayCells, guessSubject, lanes, lessonIdOf, monthDays, textOn, weeksTo, workspaceMark } from "../src/lib/views/logic.ts";
 import type { SubjectView } from "../src/lib/bindings/SubjectView.ts";
 
@@ -347,7 +347,9 @@ test("every key the views use exists", () => {
     "edit.refused": "invalid notFound deleted inUse lastTimetable archived rejected",
     // Looked up with `has`: a code without a text falls back.
     "edit.problem": "titleMissing nameMissing subjectMissing nothingChanged endNotAfterStart notStarted invalid",
-    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear page.create page.rename page.move page.star page.unstar page.delete page.restore word.add word.remove page.languages",
+    "edit.done": "exam.graded lesson.cancelled lesson.restored lesson.extraRemoved exam.complete exam.reopen grade.create grade.update grade.delete studyPlan.update subject.allowance absenceSettings.update dayChange.update exam.create exam.update exam.delete task.create task.update task.delete task.complete task.reopen subject.update lesson.create dayChange.create dayChange.delete absence.mark absence.clear page.create page.rename page.move page.star page.unstar page.delete page.restore word.add word.remove page.languages calendar.import",
+    "calendar.refused": "tooLarge notACalendar damaged noLessons unreadable busy notAvailable",
+    "import.calendar.notice": "onlyPeriod unknownTimeZone convertedTimeZone unsupportedRepeat allDay overMidnight unreadable",
     "spell.pack": "offered downloading ready damaged",
     "spell.error": "offline server damaged diskSpace blocked internal",
     "spell.line": "noPack coming off notAvailable damaged paused noWorker",
@@ -387,6 +389,10 @@ test("every language keeps the placeholders", () => {
       }
     }
   }
+});
+
+test("the decimal sign of a region", () => {
+  assert.deepEqual(["sk-SK", "en-GB", "de-DE", "ja-JP"].map(decimalSign), [",", ".", ",", "."]);
 });
 
 test("an English stand-in is flagged and listed per language", () => {

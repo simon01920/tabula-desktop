@@ -1,0 +1,19 @@
+[package]
+name = "tabula-school"
+version = "0.1.0"
+description = "What a school system delivers, in Tabula's terms"
+license = "MIT OR Apache-2.0"
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+tabula-core = { path = "../tabula-core" }
+
+[dev-dependencies]
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+sha2 = { version = "0.11", default-features = false }
+
+[lints]
+workspace = true

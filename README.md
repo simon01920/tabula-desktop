@@ -41,6 +41,7 @@ Layout:
 
 ```
 crates/tabula-core    shared logic: data model, merge rules, schedule (MIT OR Apache-2.0)
+crates/tabula-school  school connections: what a school system delivers (MIT OR Apache-2.0)
 crates/tabula-notes   note storage and validation
 crates/tabula-store   the SQLite store, search and backups
 apps/desktop          the Tauri application and its Svelte interface

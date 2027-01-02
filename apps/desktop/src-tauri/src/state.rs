@@ -2,8 +2,14 @@
 //! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
 //! them, [`AppState::change`].
 
+pub mod calendar;
 pub mod files;
 pub mod notes;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "connections come with step 4 of SCHOOL_SYNC")
+)]
+pub mod school;
 
 use std::io::Write;
 use std::ops::Deref;
@@ -77,6 +83,8 @@ pub struct Dev {
     /// `TABULA_DICTIONARY_SITE`: `http://127.0.0.1:<port>`, from where the packs in `catalogue.json` of that folder can be
     /// fetched. Without both nothing is offered.
     pub dictionary_site: Option<String>,
+    /// `TABULA_CALENDAR_FILE`: what the student chooses in the dialog for a calendar file, which then does not open.
+    pub calendar_file: Option<PathBuf>,
 }
 
 /// Where a test window opens.
@@ -129,6 +137,7 @@ impl Dev {
             update_fake: var("TABULA_UPDATE_FAKE"),
             dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
             dictionary_site: var("TABULA_DICTIONARY_SITE"),
+            calendar_file: var("TABULA_CALENDAR_FILE").map(PathBuf::from),
         }
     }
 }
@@ -154,8 +163,9 @@ impl Deref for Records {
 /// What [`AppState::change`] does.
 pub enum Step<'a> {
     /// Functions of `tabula_core::mutations`, as one edit. The label is a code for "Undo …", never text of the user.
+    /// Without one the student did not do it and cannot undo it.
     Edit(
-        &'static str,
+        Option<&'static str>,
         &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
     ),
     /// The same, together with the block in a note that refers to the new task.
@@ -251,6 +261,7 @@ pub struct AppState {
     updates: Updates,
     editors: notes::Editors,
     files: files::Files,
+    calendars: calendar::Calendars,
     printer: OnceLock<Printer>,
     spelling: Spelling,
     dictionaries: Option<PathBuf>,
@@ -305,6 +316,10 @@ impl AppState {
             updates: Updates::off(),
             editors: notes::Editors::default(),
             files: files::Files::default(),
+            calendars: calendar::Calendars {
+                chosen: dev.calendar_file,
+                ..calendar::Calendars::default()
+            },
             printer: OnceLock::new(),
             store: Mutex::new(store),
             records: Mutex::new(records),
@@ -476,6 +491,15 @@ impl AppState {
             self.replace(session);
         }
         Ok(changed)
+    }
+
+    /// Before the data of a file goes in (SECURITY §7). Without it nothing is imported.
+    pub fn back_up_before_import(&self) -> Result<(), CommandError> {
+        let store = self.store();
+        let closed = || CommandError::new(ErrorCode::StorageUnavailable, "The data is closed.");
+        let store = store.as_ref().ok_or_else(closed)?;
+        let backup = store.backup(Reason::Import, self.now());
+        backup.map(drop).map_err(store_error)
     }
 
     /// The store, if anything may be written now.
@@ -833,7 +857,7 @@ fn write(
     let undone = match step {
         Step::Edit(label, change) => {
             let edit = before.edit(calendar, now, change)?;
-            let changed = done(Some(label), edit.changed(), edit.warnings.clone());
+            let changed = done(label, edit.changed(), edit.warnings.clone());
             return Ok((store.save_edit(edit, label, now)?, changed));
         }
         Step::EditInNote(label, change, block) => {
@@ -1081,11 +1105,13 @@ mod tests {
         assert!(saved.is_some_and(|saved| saved.is_ok()));
 
         let next = week_start(Weekday::Saturday);
-        let error = state.change(Step::Edit("test", &next));
+        let error = state.change(Step::Edit(Some("test"), &next));
         assert!(matches!(error, Err(ChangeError::Failed(_))));
         let start = || state.data().expect("records").settings.week_start_override;
         assert_eq!((start(), told()), (Some(Weekday::Sunday), 1));
-        state.change(Step::Edit("test", &next)).expect("saved");
+        state
+            .change(Step::Edit(Some("test"), &next))
+            .expect("saved");
         assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
         state.close();
     }

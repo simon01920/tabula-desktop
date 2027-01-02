@@ -152,6 +152,22 @@ Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; 
 
 **P8:** restoring notes from a backup depends on the checking helper (KI-23).
 
+**School connections** (owner, 2027-01-02; [SCHOOL_SYNC](specs/SCHOOL_SYNC.md)). They run beside the other items; the calendar file and link of P8 are steps 2 and 6 here. Opus for logic, storage and sign-in, Sonnet for screens; every screen is drawn for the owner first.
+
+| # | Step | Must finish first | Owned paths |
+|---|---|---|---|
+| SC1 | **Built 2027-01-02.** Golden files; credits in the model, the subject form and the grades; the types of a school's answer | – | `crates/tabula-school`, `crates/tabula-core/src/credits.rs`, `tests/fixtures/school` |
+| SC2 | **Built 2027-01-02**, the screen awaits the owner. Calendar file with exams picked in the preview. Open: "Replace" a timetable, as on the phones | SC1 | `crates/tabula-core/src/{ics,text_fold.rs,mutations/import.rs}`, `apps/desktop/src-tauri/src/{commands,state}/calendar.rs`, `apps/desktop/src/lib/views/CalendarDialog.svelte` |
+| SC3 | **Built 2027-01-02**, called by nothing yet. Base of syncing: matching, planner, apply, delete, connect again | SC1 | `crates/tabula-school/src/{matching,planner,sync}.rs`, `crates/tabula-store` (save without an undo step), `apps/desktop/src-tauri/src/state/school.rs` |
+| SC4 | Requests, credential store, connection file, refresh, sign-in window; its security table first | – | `apps/desktop/src-tauri/src/{school,secrets}` |
+| SC5 | MAIS with sign-in (Beta) | SC3, SC4 | `crates/tabula-school/src/mais` |
+| SC6 | Calendar link that refreshes | SC2, SC3, SC4 | `crates/tabula-school/src/calendar` |
+| SC7 | MAIS, public timetable | SC5 | `crates/tabula-school/src/mais` |
+| SC8 | EduPage without sign-in | SC3, SC4 | `crates/tabula-school/src/edupage` |
+| SC9 | EduPage with sign-in (Beta) | SC8 | the same |
+| SC10 | AiS2 and UIS (Beta) | SC5 | `crates/tabula-school/src/ais` |
+| SC11 | Finding one's university, privacy texts, help, accessibility | SC5 to SC10 | interface, `docs/specs/PRIVACY.md` |
+
 **Acceptance:** the acceptance walkthrough of the brief passes by keyboard at 1024 × 640 with the synthetic secondary week (steps in [DESIGN_PROPOSAL.md](DESIGN_PROPOSAL.md) §9); one task shows in Tasks, under its subject and on the lesson, with no duplicate after edit, completion, undo and deletion on either side; every parity row marked REQUIRED for M0–M2 passes its acceptance test; reminder tests pass for sleep/wake, date and week change, overlapping reminders, quiet-hour boundaries, denied permission and shortcut conflicts; restore on a clean installation brings back notes, attachments, links, archived years, tasks and review data; malformed backup, calendar and share inputs are rejected without a crash.
 
 **Also required for M2 (on-device study tools and read-aloud):** with the network disabled, a quiz is made from four cards, answered, and its attempts survive a restart; a mind map is made from a note's headings and edited as an outline; an outline summary is inserted. Read-aloud ships in Slovak, Czech and English, each with a male and a female voice: every expansion fixture passes and is approved by a native speaker (English: a fluent reader); a note with all listed number forms is read by every voice and no digit reaches an engine; each language pack downloads, continues after an interruption, verifies, then works offline, and is removed without breaking another; the current sentence is marked correctly; no text leaves the computer; a wrong hash or an oversized file is refused; a language that is not ready shows no button; a target without one engine offers the other engine's voices and the gap is named. Memory while reading and after release is reported.

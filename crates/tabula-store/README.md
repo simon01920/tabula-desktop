@@ -10,7 +10,7 @@ Licence: AGPL-3.0-only.
 |---|---|
 | Open or create | `Store::open(dir, device, now_ms)`: checks, backup and migration, repair of the search index; then `index_was_repaired()` |
 | Read everything | `store.load()` gives a `tabula_core::Database` |
-| Edit | `store.session()?` gives `database()` and `clock()`; `session.edit(&calendar, now_ms, \|edit\| save_task(edit, …))` runs the functions of the core; `store.save_edit(edited, label, now_ms)` stores the result and gives the next session. All or nothing, on disk when it returns `Ok` |
+| Edit | `store.session()?` gives `database()` and `clock()`; `session.edit(&calendar, now_ms, \|edit\| save_task(edit, …))` runs the functions of the core; `store.save_edit(edited, label, now_ms)` stores the result and gives the next session; with `None` for the label it is no step of undo. All or nothing, on disk when it returns `Ok` |
 | Undo, redo | `store.undo(&session, now_ms)`, `store.redo(…)`, `undo_labels()`, `clear_undo()`, `expire_journals(now_ms)` once a day |
 | Pages, own words | `session.notebook()` to read; `session.edit_notebook(now_ms, \|edit\| edit.create_page(…))`, then `store.save_notebook(edited, Some(label), now_ms)`; undone like planner edits |
 | Write into a note | `store.append_note(page, MAIN, NOTE_ENGINE, &operations, now_ms)`, on disk when it returns `Ok` |
