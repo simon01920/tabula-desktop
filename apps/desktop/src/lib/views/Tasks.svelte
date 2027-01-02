@@ -29,6 +29,8 @@
   import QuickAdd, { type Choice } from "./QuickAdd.svelte";
   import TaskDetails from "./TaskDetails.svelte";
   import TaskRow from "./TaskRow.svelte";
+  import { command } from "./menus";
+  import { area } from "../ui/offers";
 
   type View = "due" | "board" | "subject" | "done";
   type Order = "due" | "priority" | "title";
@@ -110,6 +112,8 @@
     event.preventDefault();
     quick?.open();
   }
+  const kinds = ["homework", "assignment", "todo"];
+  const makes = () => [command("tasks.new", "plus", () => quick?.open()), ...kinds.map((name) => ({ label: kindName("tasks.kind", name), run: () => quick?.open({ kind: name }) }))];
   function clear() {
     [subject, kind, words] = ["", "", ""];
   }
@@ -141,7 +145,7 @@
   <span class={["count num", group.tone]}>{group.tasks.filter((task) => view === "done" || !planner.isDone(task)).length}</span>
 {/snippet}
 
-<div class="pad" {@attach arrive}>
+<div class="pad" {@attach arrive} {@attach area(makes)}>
   <div class="page-top"><PlusTile label={t("tasks.new")} lang={langOf("tasks.new")} onclick={() => quick?.open()} /><h1>{t("tasks.title")}</h1></div>
   {#if list.error ?? shell.day.error}<Failure error={(list.error ?? shell.day.error)!} />{/if}
 

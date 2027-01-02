@@ -6,6 +6,8 @@
   import { formatDate, formatTime } from "./format";
   import { shortCode, symbolOf, textOn } from "./logic";
   import { periodText, roomText } from "./texts";
+  import { lessonCommands } from "./menus";
+  import { offer } from "../ui/offers";
 
   /**
    * A lesson in the grid, or with `event` in the week by the clock. `low`: two lessons share the cell.
@@ -46,6 +48,7 @@
   aria-current={current ? "time" : undefined}
   aria-pressed={selected}
   onclick={() => onpick(lesson)}
+  {@attach offer(() => lessonCommands(lesson))}
 >
   <span class="lines">
     {#if event}

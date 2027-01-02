@@ -14,6 +14,8 @@
   import { load } from "./load.svelte";
   import { newPage, pageTexts } from "./pageActions.svelte";
   import PageList from "./PageList.svelte";
+  import { newPageCommand } from "./menus";
+  import { area } from "../ui/offers";
   import { sortPages, type Sort } from "./pages.ts";
 
   const notes = load(() => pages({ kind: "library" }), 30_000);
@@ -38,7 +40,7 @@
 
 <svelte:head><title>{t("nav.allNotes")} – Tabula</title></svelte:head>
 
-<div class="pad">
+<div class="pad" {@attach area(() => [newPageCommand()])}>
   <div class="head">
     <PlusTile label={t("nav.newPage")} lang={langOf("nav.newPage")} onclick={() => newPage()} />
     <h1 lang={langOf("nav.allNotes")}>{t("nav.allNotes")}</h1>

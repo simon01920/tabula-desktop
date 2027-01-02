@@ -6,7 +6,7 @@
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 627 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| cs | proposed, awaiting the owner's review; 627 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check and page links show the English text |
 | de | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
 | fr | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
 | hu | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
