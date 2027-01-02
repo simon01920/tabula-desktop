@@ -11,7 +11,7 @@ export class MemoryStore implements NoteStore {
   #hearing = new Map<string, Set<(news: News) => void>>();
 
   add(page: Pick<Page, "id" | "title"> & Partial<Page>, update?: Uint8Array, read?: { reason: ReadOnlyReason; content: Stored[] }) {
-    const rest = { icon: null, subjectId: null, paper: null, isStarred: false, spellLanguage: null };
+    const rest = { icon: null, subjectId: null, paper: null, isStarred: false, spellLanguage: null, spellLanguage2: null };
     this.#notes.set(page.id, {
       page: { ...rest, ...page },
       operations: update ? [{ id: "", update: toBase64(update), at: 0 }] : [],
@@ -65,6 +65,7 @@ export class MemoryStore implements NoteStore {
   renamePage = (id: string, title: string) => this.#change(id, { title });
   starPage = (id: string, isStarred: boolean) => this.#change(id, { isStarred });
   decoratePage = (id: string, icon?: string, paper?: string) => this.#change(id, { icon: icon ?? null, paper: paper ?? null });
+  setPageLanguages = (id: string, first: string, second?: string) => this.#change(id, { spellLanguage: first, spellLanguage2: second ?? null });
   async noteHistory(id: string) {
     const all = this.#notes.get(id)?.operations.filter((item) => item.id) ?? [];
     return { points: all.map(({ at }, index) => ({ number: index + 1, from: at, until: at, edits: 1, isThisDevice: true })).reverse() };

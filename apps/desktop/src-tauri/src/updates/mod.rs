@@ -394,7 +394,7 @@ pub fn open<R: Runtime>(
             .expect("build.rs writes seconds"),
         transport: Transport {
             limits: Limits::NORMAL,
-            #[cfg(any(test, feature = "dev-switches"))]
+            #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
             is_local: site.is_local,
         },
         tick: site.tick,

@@ -19,6 +19,7 @@
   import { dayText } from "../views/texts";
   import { kindOf, turnInto, whyNot, type Kind } from "./actions.ts";
   import { panelGroups, whyNotHere, type Item } from "./insert.ts";
+  import LanguageRow from "./LanguageRow.svelte";
   import type { Note } from "./note.svelte.ts";
   import { because } from "../ui/because";
 
@@ -113,6 +114,8 @@
       <SectionLabel kind="panel">{t("lesson.badge.exam")}</SectionLabel>
       <ListRow href="{resolve('/exams')}?exam={exam.id}"><Icon name="exams" /><span class="grow">{exam.title}<small>{dayText(exam.date)}</small></span><strong class="num">{formatDays(region(), exam.daysUntil)}</strong></ListRow>
     {/if}
+    <SectionLabel kind="panel" lang={langOf("spell.language")}>{t("spell.language")}</SectionLabel>
+    <LanguageRow {note} {locked} />
     <SectionLabel kind="panel" lang={langOf("editor.info.outline")}>{t("editor.info.outline")}</SectionLabel>
     {#each outline.headings as heading (heading.pos)}<ListRow onclick={() => go(heading.pos)}><span class="cut" style:padding-left="{(heading.level - Math.min(...outline.headings.map((item) => item.level))) * 12}px">{heading.text}</span></ListRow>{:else}<p class="q" lang={langOf("editor.info.outline.none")}>{t("editor.info.outline.none")}</p>{/each}
     <SectionLabel kind="panel" lang={langOf("editor.info.linked")}>{t("editor.info.linked")}</SectionLabel>

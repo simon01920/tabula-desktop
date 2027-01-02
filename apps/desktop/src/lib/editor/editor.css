@@ -24,6 +24,8 @@
 .note-text h3 { font-size: 18px; margin-top: 6px; }
 .note-text .hint::before { content: attr(data-hint); color: var(--pencil); float: left; height: 0; pointer-events: none; }
 .note-text:not(.ProseMirror-focused) .hint:not(.only)::before { content: none; }
+/* A shape, not colour alone. It does not move with the letters that hang below the line. */
+.note-text .misspelt { text-decoration: underline wavy var(--red) 1px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .note-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: text; }
 .note-text code { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 0.88em; background: var(--nested); border-radius: 5px; padding: 2px 5px; }
 .note-text .ProseMirror-selectednode:not(img, .media) { outline: 2px solid var(--ink); outline-offset: 1px; }

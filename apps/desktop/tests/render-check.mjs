@@ -12,6 +12,7 @@ import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
+import { dictionaries, spell } from "./spell-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -2208,6 +2209,10 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
 }, true);
 
 withApp(at("in-lesson"), media, true);
+
+// Spell-check, with dictionaries from this computer.
+const packs = await dictionaries();
+withApp({ ...at("in-lesson"), ...packs.env }, spell(packs), true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

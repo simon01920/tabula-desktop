@@ -6,7 +6,7 @@
    * A menu or small form beside a place in the text: under it, or above when there is more room. It takes the focus and closes
    * on Escape or a click elsewhere, by the browser's own popover. `passive`: the focus stays in the text (the slash menu).
    */
-  let { box, label, role = "dialog", passive = false, bare = false, end = false, onclose, onkeydown, children }: {
+  let { box, label, role = "dialog", passive = false, bare = false, end = false, beside = false, onclose, onkeydown, children }: {
     box: Box;
     label: string;
     role?: "dialog" | "menu" | "group";
@@ -15,6 +15,8 @@
     bare?: boolean;
     /** Aligned with the end of the place. */
     end?: boolean;
+    /** Where it would cover the place, it stands beside it. */
+    beside?: boolean;
     onclose: () => void;
     onkeydown?: (event: KeyboardEvent) => void;
     children: Snippet;
@@ -25,8 +27,11 @@
     if (!node) return;
     const { offsetWidth: width, offsetHeight: height } = node;
     const [below, above] = [innerHeight - box.bottom - 14, box.top - 60];
-    node.style.left = `${Math.max(8, Math.min(end ? box.right - width : box.left, innerWidth - width - 8))}px`;
-    node.style.top = `${height > below && above > below ? Math.max(54, box.top - height - 6) : Math.max(54, Math.min(box.bottom + 6, innerHeight - height - 8))}px`;
+    const top = height > below && above > below ? Math.max(54, box.top - height - 6) : Math.max(54, Math.min(box.bottom + 6, innerHeight - height - 8));
+    const isOver = beside && top < box.bottom && top + height > box.top;
+    const left = isOver ? (box.right + 8 + width < innerWidth ? box.right + 8 : box.left - width - 8) : end ? box.right - width : box.left;
+    node.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
+    node.style.top = `${top}px`;
   }
   const show = (element: HTMLElement) => {
     element.showPopover();

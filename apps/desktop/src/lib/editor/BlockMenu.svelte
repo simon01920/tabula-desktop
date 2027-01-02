@@ -9,6 +9,7 @@
   import { copy, erase as take, HEIGHT, lineAt, set, unmake } from "./blocks/embed/change.ts";
   import { embedOf } from "./embed.ts";
   import type { Ask, Note } from "./note.svelte.ts";
+  import SpellRows from "./SpellRows.svelte";
   import { openAddress } from "./open.ts";
   import { CALLOUTS, LANGUAGES } from "./schema.ts";
   import { KEYS } from "./shortcuts.ts";
@@ -114,9 +115,10 @@
   <div data-opens={name} onpointerenter={() => (sub = name)}><MenuItem {icon} opens={sub === name} lang={langOf(key)} onpick={() => open(name)}>{t(key)}</MenuItem></div>
 {/snippet}
 
-<At box={ask.box} label={t("editor.menu")} role="group" bare end={!ask.isStart} onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
+<At box={ask.box} label={t("editor.menu")} role="group" bare end={!ask.isStart} beside={!!ask.word} onclose={() => note.ask === ask && (note.ask = undefined)} {onkeydown}>
   <div class="both" bind:this={panels}>
     <div class="panel" role="menu" aria-label={t("editor.menu")} data-panel>
+      {#if ask.word}<SpellRows {note} word={ask.word} {act} /><hr />{/if}
       {#if site}
         {#if embed}
           {@render row("out", "editor.embed.browser", () => openAddress(embed.href))}
