@@ -13,7 +13,11 @@ name: string,
 /**
  * Exams without lessons go into the active timetable; else a new one is made.
  */
-isNew: boolean, lessonCount: number, examCount: number, 
+isNew: boolean, 
+/**
+ * The active timetable, which a new one takes the place of. It is kept.
+ */
+earlier: string | null, lessonCount: number, examCount: number, 
 /**
  * Exams that the active timetable has already; they are skipped.
  */

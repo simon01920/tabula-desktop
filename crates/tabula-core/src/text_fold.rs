@@ -7,20 +7,20 @@ use unicode_segmentation::UnicodeSegmentation;
 use crate::schedule::is_space;
 
 /// The composed form, so that equal names are one name.
-pub(crate) fn nfc(text: &str) -> String {
+pub fn nfc(text: &str) -> String {
     ComposingNormalizerBorrowed::new_nfc()
         .normalize(text)
         .into_owned()
 }
 
 /// White space on one line: `is_space` without line breaks.
-pub(crate) fn is_blank(character: char) -> bool {
+pub fn is_blank(character: char) -> bool {
     let is_break = matches!(character, '\n'..='\r' | '\u{85}' | '\u{2028}' | '\u{2029}');
     is_space(character) && !is_break
 }
 
 /// Lower case, without accents, trimmed: "Štvrtok" is "stvrtok", "Środa" is "sroda".
-pub(crate) fn fold(text: &str) -> String {
+pub fn fold(text: &str) -> String {
     let letter = |character| match character {
         'ł' => 'l',
         'đ' => 'd',
@@ -55,7 +55,7 @@ fn without_marks(text: &str) -> String {
 }
 
 /// The parts between characters whose first code point is a separator. A mark belongs to the letter before it.
-pub(crate) fn parts(text: &str, is_separator: impl Fn(char) -> bool) -> Vec<&str> {
+pub fn parts(text: &str, is_separator: impl Fn(char) -> bool) -> Vec<&str> {
     let (mut parts, mut start) = (Vec::new(), None);
     for (index, character) in text.grapheme_indices(true) {
         let separates = character.chars().next().is_some_and(&is_separator);
@@ -73,18 +73,18 @@ pub(crate) fn parts(text: &str, is_separator: impl Fn(char) -> bool) -> Vec<&str
 }
 
 /// The characters that a user counts.
-pub(crate) fn characters(text: &str) -> Vec<&str> {
+pub fn characters(text: &str) -> Vec<&str> {
     text.graphemes(true).collect()
 }
 
 /// Longest name, title or room, in code points.
-pub(crate) const MAX_NAME: usize = 100;
+pub const MAX_NAME: usize = 100;
 /// Of a text that becomes a name, so much is looked at.
 const MAX_TEXT: usize = 4_000;
 
 /// One line of at most [`MAX_NAME`] code points, without control and direction characters, runs of white space as one
 /// space, composed.
-pub(crate) fn clean_line(text: &str) -> String {
+pub fn clean_line(text: &str) -> String {
     let long = limited(text, MAX_TEXT);
     let line = nfc(&parts(&long, char::is_whitespace).join(" "));
     limited(&line, MAX_NAME).trim_matches(is_blank).to_owned()

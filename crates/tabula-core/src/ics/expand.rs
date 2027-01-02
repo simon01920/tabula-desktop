@@ -11,7 +11,8 @@ use crate::calendar::Calendar;
 use crate::model::{ExamKind, LessonType, LocalDate, LocalDateRange, LocalTime, Weekday};
 use crate::text_fold::{characters, clean_line, is_blank};
 
-pub(super) struct Found {
+/// The lessons of a file on their dates.
+pub struct Found {
     pub occurrences: BTreeSet<Occurrence>,
     /// Lessons whose event names an exam: the kind that the first such event names, and on how many dates this event takes
     /// place. An exam at the time of a weekly lesson has 1, a weekly "Test Driven Development" 13.
@@ -21,7 +22,16 @@ pub(super) struct Found {
     pub notices: Vec<Notice>,
 }
 
-pub(super) fn expand(file: &File, options: &Options) -> Result<Found, ImportError> {
+/// The name and the kind of lesson of a title, where the caller knows better than the words of the title.
+pub type Titles<'a> = BTreeMap<&'a str, (String, Option<LessonType>)>;
+
+/// Works out every date in the period. `finds_exams`: look for the names of exams, for a student who then chooses.
+pub fn expand<'a>(
+    file: &'a File,
+    options: &'a Options,
+    titles: Titles<'a>,
+    finds_exams: bool,
+) -> Result<Found, ImportError> {
     let mut expansion = Expansion {
         file,
         options,
@@ -42,7 +52,8 @@ pub(super) fn expand(file: &File, options: &Options) -> Result<Found, ImportErro
         converted_zone: None,
         steps: 0,
         zones: BTreeMap::new(),
-        titles: BTreeMap::new(),
+        titles,
+        finds_exams,
     };
     expansion.run()?;
     Ok(expansion.finish())
@@ -63,7 +74,8 @@ struct Expansion<'a> {
     converted_zone: Option<String>,
     steps: usize,
     zones: BTreeMap<&'a str, Option<(Calendar, String)>>,
-    titles: BTreeMap<&'a str, (String, Option<LessonType>)>,
+    titles: Titles<'a>,
+    finds_exams: bool,
 }
 
 impl<'a> Expansion<'a> {
@@ -134,8 +146,11 @@ impl<'a> Expansion<'a> {
             self.unreadable += 1;
             return Ok(());
         };
-        let exam = vocabulary::exam_kind(&event.summary);
-        let exam = exam.or_else(|| vocabulary::exam_kind(&event.categories));
+        let exam = [&event.summary, &event.categories];
+        let exam = exam.into_iter().filter(|_| self.finds_exams);
+        let exam = exam
+            .map(|text| vocabulary::exam_kind(text))
+            .find_map(|kind| kind);
         let (date, time, zone) = match start {
             Value::Day(day) => {
                 let single = exam.and_then(|kind| self.exam_day(event, *day, kind));

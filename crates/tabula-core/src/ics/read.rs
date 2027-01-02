@@ -13,10 +13,11 @@ const MAX_PROPERTY_NAME: usize = 40;
 
 /// A date or a time, to the minute (RFC 5545 §3.3.4, §3.3.5).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Value {
+pub enum Value {
     Day(LocalDate),
     /// With the zone that the property names; `None` = none.
     Local(LocalDate, LocalTime, Option<String>),
+    /// In world time.
     Utc(LocalDate, LocalTime),
 }
 
@@ -54,8 +55,9 @@ impl Value {
     }
 }
 
+/// An event as it is written.
 #[derive(Default)]
-pub(super) struct Event {
+pub struct Event {
     pub uid: String,
     pub summary: String,
     pub location: String,
@@ -76,8 +78,9 @@ pub(super) struct Event {
     pub has_unsupported: bool,
 }
 
+/// What a calendar file says.
 #[derive(Default)]
-pub(super) struct File {
+pub struct File {
     pub name: Option<String>,
     pub events: Vec<Event>,
     /// Name of a zone in the file, and the place that the file gives for it.
@@ -94,7 +97,8 @@ struct Reader {
     place: String,
 }
 
-pub(super) fn read(bytes: &[u8]) -> Result<File, ImportError> {
+/// Reads untrusted bytes, without working out a repetition.
+pub fn read(bytes: &[u8]) -> Result<File, ImportError> {
     if bytes.len() > MAX_BYTES {
         return Err(ImportError::TooLarge);
     }

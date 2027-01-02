@@ -622,7 +622,7 @@ fn what_is_stored_already_does_not_block_a_form() {
         stored.kind = TaskKind::Unknown("newer".to_owned());
         edit.put(&stored)
     };
-    run.change(Step::Edit("test", &put)).expect("stored");
+    run.change(Step::Edit(Some("test"), &put)).expect("stored");
     let opened = task_form(&run, &made.id).expect("form");
     let mut form = opened.clone();
     form.title = "Poem".to_owned();
@@ -1693,7 +1693,8 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
             stored.kind = kind.clone();
             edit.put(&stored)
         };
-        run.change(Step::Edit("test", &change)).expect("stored");
+        run.change(Step::Edit(Some("test"), &change))
+            .expect("stored");
     };
     let long = "x".repeat(600);
     let newer = || TaskKind::Unknown("newer".to_owned());
@@ -1732,7 +1733,8 @@ fn a_form_that_became_outdated_comes_back_with_both_versions() {
                 }];
                 save_task(edit, id, Some(&opened), &form)
             };
-            run.change(Step::Edit("test", &change)).expect("stored");
+            run.change(Step::Edit(Some("test"), &change))
+                .expect("stored");
         };
         parts(&long);
         let opened = task_form(&run, &made.id).expect("form");
@@ -1826,7 +1828,8 @@ fn an_undo_passes_its_warnings_on() {
     let made = run.saved(|state| create_day_change(state, &timetable, "2026-10-20", &change));
     let lesson: Id<tabula_core::Lesson> = id("22").parse().expect("id");
     let only_lesson = |edit: &mut Editing| edit.delete(lesson);
-    run.change(Step::Edit("test", &only_lesson)).expect("saved");
+    run.change(Step::Edit(Some("test"), &only_lesson))
+        .expect("saved");
     run.saved(|state| delete_day_change_command(state, &made.id));
     let undone = take_back(&run, Step::Undo).expect("answer");
     assert_eq!(undone.outcome, UndoOutcome::Done);
@@ -1858,7 +1861,8 @@ fn a_new_subject_keeps_the_order_on_the_screen() {
         }
         Ok(())
     };
-    run.change(Step::Edit("test", &unordered)).expect("saved");
+    run.change(Step::Edit(Some("test"), &unordered))
+        .expect("saved");
     let shown = || -> Vec<String> {
         let library = library_view(&run.data().expect("data"));
         let own = library.subjects.into_iter();
@@ -1883,7 +1887,7 @@ fn an_edit_that_ends_with_an_error_leaves_no_trace() {
         save_task(edit, Id::new(Uuid::from_bytes([1; 16])), None, &form)?;
         Err(EditError::LastTimetable)
     };
-    let error = run.change(Step::Edit("test", &half)).unwrap_err();
+    let error = run.change(Step::Edit(Some("test"), &half)).unwrap_err();
     assert!(matches!(
         error,
         ChangeError::Refused(EditError::LastTimetable)

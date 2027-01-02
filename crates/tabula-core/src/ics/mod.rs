@@ -18,9 +18,12 @@ use std::fmt;
 use crate::calendar::Calendar;
 use crate::model::{
     Color, ExamKind, LessonField, LessonType, LocalDate, LocalDateRange, LocalTime, Rotation,
-    Weekday, closed_vocabulary,
+    TextValue, Weekday, closed_vocabulary,
 };
 
+// For feeds that are read again and again: they name their events themselves (`tabula-school`).
+pub use expand::{Found, Titles, expand};
+pub use read::{Event, File, Value, read as read_file};
 pub use singles::{Choice, Single, exam_subject};
 
 /// Largest file, in bytes.
@@ -79,7 +82,7 @@ pub enum Notice {
 
 /// One lesson of the file on one date, in the time of the timetable. Ordered as listed.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Occurrence {
+pub struct Occurrence {
     pub date: LocalDate,
     pub start: LocalTime,
     pub end: LocalTime,
@@ -108,8 +111,7 @@ pub struct ImportedTimetable {
 pub struct ImportedSubject {
     pub name: String,
     pub color: Color,
-    /// The key of the colour's name in the "classic" palette.
-    pub color_key: String,
+    pub color_name: TextValue,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -174,11 +176,11 @@ pub fn period(today: LocalDate) -> LocalDateRange {
 
 /// Reads untrusted bytes. Ends in bounded time and never panics.
 pub fn read(bytes: &[u8], options: &Options) -> Result<CalendarFile, ImportError> {
-    let file = read::read(bytes)?;
+    let file = read_file(bytes)?;
     let name = file.name.as_deref().map(crate::text_fold::clean_line);
     let name = name.filter(|name| !name.is_empty());
     let name = name.unwrap_or_else(|| crate::text_fold::clean_line(options.name));
-    let found = expand::expand(&file, options)?;
+    let found = expand(&file, options, Titles::new(), true)?;
     // A file with nothing but days of exams is a timetable without lessons.
     if found.occurrences.is_empty() && found.exam_days.is_empty() {
         return Err(ImportError::NoLessons);

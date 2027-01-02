@@ -2738,6 +2738,22 @@ withApp({ ...at("in-lesson"), TABULA_CALENDAR_FILE: join(root, "tests/fixtures/s
   assert.deepEqual(await names(), [...before, "Zimný semester"]);
   assert(await js(`document.querySelectorAll("main .lesson").length > 0`), "a week with lessons of the new timetable");
   await shoot("imported");
+  // The earlier timetable can be made the active one again.
+  const active = async () => (await ask("library")).timetables.find((item) => item.isActive).name;
+  assert.equal(await active(), "Zimný semester");
+  await more("Timetables…");
+  await until(`!!document.querySelector("dialog[open]")`, "the list of timetables opens");
+  await shoot("timetables");
+  assert(await dialog(`document.activeElement === d.querySelector("input:checked") && d.querySelector("label:has(:checked)").innerText.includes("Active, 6 lessons")`), "the active one is chosen and has the focus");
+  await dialog(`d.querySelector("input:not(:checked)").click()`);
+  await js(`document.querySelector("dialog button[type=submit]").click()`);
+  await until(`!document.querySelector("dialog[open]")`, "it closes");
+  await sleep(300);
+  assert.deepEqual([await active(), await js(`document.querySelector(".toast .text").textContent`)], [before[0], "Active timetable changed"]);
+  await shoot("timetables-changed");
+  await press("z", 2, "KeyZ");
+  await sleep(300);
+  assert.equal(await active(), "Zimný semester", "one Undo");
   await visit("/exams");
   assert(await js(`document.querySelector("main").innerText.includes("Algebra – zápočet") && !document.querySelector("main").innerText.includes("Skúška z fyziky")`), "the unticked exam is not there");
   await press("z", 2, "KeyZ");

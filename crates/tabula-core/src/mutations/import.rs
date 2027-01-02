@@ -8,8 +8,7 @@ use super::{EditError, Editing, no_meta};
 use crate::ics::{ImportedExam, ImportedTimetable, exam_subject};
 use crate::model::{
     BreakKind, CalendarBreak, DayKey, Density, Exam, Id, Lesson, LessonOccurrence, LessonSlot,
-    LessonValidity, LocalDate, LocalTime, Subject, TextValue, Timetable, TimetableView, Uuid,
-    Weekday,
+    LessonValidity, LocalDate, LocalTime, Subject, Timetable, TimetableView, Uuid, Weekday,
 };
 use crate::text_fold::fold;
 
@@ -50,9 +49,7 @@ pub fn add_imported_timetable(
                 name: subject.name.clone(),
                 short_name: None,
                 color: subject.color,
-                color_name: Some(TextValue::Key {
-                    value: subject.color_key.clone(),
-                }),
+                color_name: Some(subject.color_name.clone()),
                 symbol: None,
                 default_room: None,
                 default_building: None,

@@ -335,6 +335,13 @@ fn timetable_ref(data: &Database, timetable: &Timetable) -> TimetableRef {
             .active_timetable()
             .is_some_and(|active| active.id == timetable.id),
         is_archived: timetable.archived_at.is_some(),
+        school: timetable.school.clone(),
+        is_from_school: tabula_school::sync::is_derived(timetable.id.uuid()),
+        lesson_count: count(
+            live(&data.lessons)
+                .filter(|lesson| lesson.timetable_id == timetable.id)
+                .count(),
+        ),
     }
 }
 

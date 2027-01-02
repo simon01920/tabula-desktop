@@ -103,7 +103,7 @@ fn shared(timetable: &ImportedTimetable) -> String {
         object([
             ("n", Some(subject.name.to_json())),
             ("c", Some(subject.color.to_json())),
-            ("ck", Some(subject.color_key.to_json())),
+            ("ck", subject.color_name.to_json().get("value").cloned()),
             ("o", Some(Json::Int(index as i64))),
         ])
     };
@@ -236,7 +236,7 @@ fn added(exams: &[ImportedExam], lines: &mut Vec<String>) {
         let subject = |name: &&str| ImportedSubject {
             name: (*name).to_owned(),
             color: "#000000".parse().unwrap(),
-            color_key: "palette.classic.color.red".to_owned(),
+            color_name: tabula_core::palette::classic(0).1,
         };
         let own = ImportedTimetable {
             name: "Own".to_owned(),

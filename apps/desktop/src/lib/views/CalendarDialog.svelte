@@ -56,6 +56,7 @@
     return { text: t(key, ...(count !== null ? [count] : zone !== null ? [zone] : start && end ? [day(start), day(end)] : [])), lang: langOf(key) };
   };
   const counted = (lessons: number, exams: number) => list([(lessons > 0 || !exams) && t("share.preview.lessons", lessons), exams > 0 && t("import.calendar.single.examCount", exams)]);
+  const where = $derived(!preview.isNew ? "calendar.into" : preview.earlier !== null ? "calendar.new" : "calendar.new.first");
   const leftOut = $derived(rows.filter((row) => !row.isIn).length);
 
   const problem = $derived(
@@ -90,7 +91,7 @@
   <div class="sum">
     <h3>{preview.name}</h3>
     <p class="num" aria-live="polite">{list([counted(preview.lessonCount, preview.examCount), leftOut > 0 && t("calendar.leftOut", leftOut)])}</p>
-    <p class="q" lang={langOf(preview.isNew ? "calendar.new" : "calendar.into")}>{preview.isNew ? t("calendar.new") : t("calendar.into", preview.name)}</p>
+    <p class="q" lang={langOf(where)}>{t(where, preview.earlier ?? preview.name)}</p>
   </div>
 
   {#if opened.singles.length}
@@ -100,7 +101,8 @@
       <ul>
         {#each shown as single, index (index)}
           {const row = $derived(rows[index])}
-          {const key = $derived(row.subject ?? preview.examSubjects[index] ?? "")}
+          <!-- After a change of the lessons the keys can be others; then the preview says which one is meant. -->
+          {const key = $derived(row.subject === "" || preview.choices.some((choice) => choice.key === row.subject) ? row.subject : preview.examSubjects[index])}
           <li class={{ out: !row.isIn }}>
             <label>
               <Checkbox square label={`${single.title}, ${when(single)}`} bind:checked={row.isIn} data-first={index === 0 ? "" : undefined} />

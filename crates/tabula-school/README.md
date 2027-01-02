@@ -9,6 +9,9 @@ Licence: MIT OR Apache-2.0. Only permissive dependencies.
 | Module | Holds | Mobile source |
 |---|---|---|
 | `snapshot` | `SchoolSnapshot` and its parts, `keeping_unread`, derived IDs | `SchoolSync/SchoolSnapshot.swift`; the IDs of `SchoolSyncPlanner.swift` |
+| `matching` | where the subjects of a school go in the student's own timetable | `SchoolSync/SchoolSubjectMatch.swift` |
+| `planner` | an answer, the last one and the data become a plan; the connected timetable | `SchoolSync/SchoolSyncPlanner.swift` |
+| `sync` | a plan goes into an edit; another class; deleting what a school brought; connecting again | `SchoolSync/SchoolSyncMutation.swift` of `TimetableUI` |
 | `number` | numbers as schools write them | `SchoolSync/SchoolNumber.swift` |
 
-Tests: `tests/golden.rs` against `tests/fixtures/school/scenarios.json`, which the mobile core wrote.
+Tests: `tests/golden.rs` against `tests/fixtures/school/scenarios.json`, which the mobile core wrote: every plan and database, clocks included. `TABULA_SCHOOL=<path of school.json>` runs all scenarios of the mobile repository. `tests/sync.rs`: the rules one by one, and random answers.

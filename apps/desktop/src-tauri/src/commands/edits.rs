@@ -473,7 +473,7 @@ fn run(
     fields: Fields,
     change: &Change,
 ) -> Result<Saved, Stop> {
-    run_step(state, Step::Edit(label, change), id, fields)
+    run_step(state, Step::Edit(Some(label), change), id, fields)
 }
 
 /// An edit that comes from a file and not from a form.
@@ -1319,7 +1319,8 @@ pub(super) fn ids(seed: Uuid) -> impl FnMut() -> Uuid {
     let count = Cell::new(0);
     move || {
         count.set(count.get() + 1);
-        derived_uuid(&format!("{seed}/{}", count.get()))
+        // Version 4: a derived ID on a lesson or a day change says that a school made it (SCHOOL_SYNC §7).
+        Uuid::from_random(*derived_uuid(&format!("{seed}/{}", count.get())).as_bytes())
     }
 }
 

@@ -3,6 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
+use tabula_core::Record;
+
 use super::super::calendar::*;
 use super::super::edits::{EditAnswer, take_back};
 use super::edits::Run;
@@ -323,5 +325,76 @@ fn choices_that_do_not_fit_the_file_are_refused() {
     assert_eq!(
         code(preview_calendar(run, &calendar.id, &suggested(&calendar))),
         ErrorCode::NotFound
+    );
+}
+
+/// Every live record and the active timetable.
+#[test]
+fn an_undo_gives_back_exactly_what_was_there() {
+    let desk = desk(WEEK.as_bytes());
+    fn kept<E: Record>(records: &[E]) -> Vec<E> {
+        let live = records.iter().filter(|record| !record.is_deleted());
+        live.cloned().collect()
+    }
+    let live = || {
+        let data = desk.run.data().expect("data");
+        let all = (
+            data.settings.active_timetable_id,
+            kept(&data.timetables),
+            kept(&data.subjects),
+            kept(&data.lessons),
+            kept(&data.exams),
+            kept(&data.breaks),
+        );
+        format!("{all:?}")
+    };
+    let before = live();
+    let calendar = desk.read();
+    import_calendar(&desk.run, &calendar.id, &suggested(&calendar)).expect("imported");
+    assert_ne!(live(), before);
+    take_back(&desk.run, Step::Undo).expect("undone");
+    assert_eq!(live(), before);
+}
+
+/// Without lessons the exams go into the active timetable, whose subjects have other keys.
+#[test]
+fn a_chosen_subject_stays_when_the_last_lesson_is_unticked() {
+    let lesson = "BEGIN:VEVENT\r\nSUMMARY:matematika\r\nDTSTART:20261119T080000\r\nDURATION:PT1H\r\nEND:VEVENT\r\nEND:VCALENDAR";
+    let desk = desk(EXAMS.replace("END:VCALENDAR", lesson).as_bytes());
+    let calendar = desk.read();
+    let titles: Vec<_> = calendar
+        .singles
+        .iter()
+        .map(|single| &*single.title)
+        .collect();
+    assert_eq!(titles, ["matematika", "Matematika - skúška", "Zkouška"]);
+    let preview = |lesson, key: &str| {
+        let choices = [
+            choice(lesson, None),
+            choice("exam", None),
+            choice("exam", Some(key)),
+        ];
+        preview_calendar(&desk.run, &calendar.id, &choices).expect("preview")
+    };
+    let with_lesson = preview("lesson", "matematika");
+    assert!(with_lesson.is_new && with_lesson.earlier.is_some());
+    assert_eq!(with_lesson.exam_subjects[2], "matematika");
+    let without = preview("leaveOut", "matematika");
+    assert!(!without.is_new && without.earlier.is_none());
+    let own = without
+        .choices
+        .iter()
+        .find(|item| item.name == "Matematika");
+    let own = &own.expect("subject").key;
+    assert_eq!(&without.exam_subjects[2], own);
+    assert_eq!(
+        preview("lesson", own).exam_subjects[2],
+        "matematika",
+        "and back"
+    );
+    assert_eq!(
+        preview("leaveOut", "").exam_subjects[2],
+        "",
+        "none stays none"
     );
 }

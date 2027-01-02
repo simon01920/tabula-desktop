@@ -327,7 +327,7 @@ fn in_order(edit: &Editing) -> Vec<Timetable> {
 }
 
 /// The position after the last one. Numbers the list anew when there is none.
-fn next_sort_index(edit: &mut Editing) -> Result<i64, EditError> {
+pub fn next_sort_index(edit: &mut Editing) -> Result<i64, EditError> {
     let current = in_order(edit);
     let last = current.last().map_or(-1, |timetable| timetable.sort_index);
     if let Some(next) = last.checked_add(1) {

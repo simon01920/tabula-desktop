@@ -195,6 +195,14 @@ impl<T: JsonCodec> JsonCodec for SchoolPart<T> {
     }
 }
 
+impl<T> SchoolPart<T> {
+    /// Whether the items of this day were read.
+    pub fn covers(&self, day: LocalDate) -> bool {
+        self.range.as_ref().is_none_or(|range| range.contains(day))
+            && self.dates.as_ref().is_none_or(|dates| dates.contains(&day))
+    }
+}
+
 impl SchoolWeekCycle {
     /// The anchor of the data model.
     pub fn anchor(&self) -> WeekCycleAnchor {
@@ -212,7 +220,7 @@ impl SchoolWeekCycle {
 }
 
 /// An item that can be missing from an answer because its day was not read.
-trait Dated: Clone {
+pub(crate) trait Dated: Clone {
     fn external_id(&self) -> &str;
     fn day(&self) -> Option<LocalDate>;
     fn subject(&self) -> Option<&str>;
@@ -226,16 +234,20 @@ macro_rules! dated {
             }
             fn day(&self) -> Option<LocalDate> {
                 let $item = self;
+                let _ = $item; // not every item has a day
                 $day
             }
             fn subject(&self) -> Option<&str> {
                 let $item = self;
+                let _ = $item;
                 $subject
             }
         }
     )*};
 }
 dated! {
+    SchoolSubject: item => None, None;
+    SchoolLesson: item => None, Some(&item.subject_id);
     SchoolChange: item => Some(item.date), item.subject_id.as_deref();
     SchoolGrade: item => Some(item.date), Some(&item.subject_id);
     SchoolTask: item => item.due, item.subject_id.as_deref();
@@ -249,14 +261,7 @@ fn keeping<T: Dated>(
     let Some(mut new) = new else {
         return old.clone();
     };
-    let was_not_read = |day: LocalDate| {
-        let is_outside = new.range.as_ref().is_some_and(|range| !range.contains(day));
-        is_outside
-            || new
-                .dates
-                .as_ref()
-                .is_some_and(|dates| !dates.contains(&day))
-    };
+    let was_not_read = |day: LocalDate| !new.covers(day);
     let known: HashSet<_> = new.items.iter().map(T::external_id).collect();
     let is_kept =
         |item: &&T| !known.contains(item.external_id()) && item.day().is_some_and(was_not_read);

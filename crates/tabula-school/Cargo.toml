@@ -11,5 +11,9 @@ publish = false
 [dependencies]
 tabula-core = { path = "../tabula-core" }
 
+[dev-dependencies]
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+sha2 = { version = "0.11", default-features = false }
+
 [lints]
 workspace = true

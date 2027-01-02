@@ -3915,6 +3915,7 @@ dependencies = [
  "tabula-helper",
  "tabula-notes",
  "tabula-print",
+ "tabula-school",
  "tabula-store",
  "tabula-update-server",
  "tauri",
@@ -3969,6 +3970,8 @@ dependencies = [
 name = "tabula-school"
 version = "0.1.0"
 dependencies = [
+ "proptest",
+ "sha2",
  "tabula-core",
 ]
 

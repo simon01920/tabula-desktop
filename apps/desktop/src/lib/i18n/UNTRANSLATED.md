@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1048 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1055 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 638 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check and the calendar import show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1043 show the English text |
+| cs | proposed, awaiting the owner's review; 645 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check, the calendar import and the list of timetables show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1050 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -1043,7 +1043,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… | Importovať súbor kalendára… |
 | `calendar.title` | Import a calendar file | Import súboru kalendára |
 | `calendar.defaultName` | Imported timetable | Importovaný rozvrh |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. | Z týchto hodín vznikne nový rozvrh. Tvoje ostatné rozvrhy sa nezmenia. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. | Z týchto hodín vznikne nový rozvrh a ten bude aktívny. „%@“ zostane: znova ho nastavíš ako aktívny v ponuke rozvrhu, v časti „Rozvrhy…“. |
+| `calendar.new.first` | These lessons become your timetable. | Z týchto hodín vznikne tvoj rozvrh. |
+| `timetables.open` | Timetables… | Rozvrhy… |
+| `timetables.title` | Timetables | Rozvrhy |
+| `timetables.activate` | Make active | Nastaviť ako aktívny |
+| `timetables.active` | Active | Aktívny |
+| `timetables.fromSchool` | From your school | Zo školy |
+| `edit.done.timetable.activate` | Active timetable changed | Aktívny rozvrh je zmenený |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. | Sú tu skúšky, ale žiadne hodiny, preto sa skúšky pridajú do rozvrhu „%@“. Nič iné sa v ňom nezmení. |
 | `calendar.add` | Add as a new timetable | Pridať ako nový rozvrh |
 | `calendar.addExams` | Add the exams | Pridať skúšky |
@@ -2503,7 +2510,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -3551,7 +3565,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -4599,7 +4620,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -5647,7 +5675,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -6695,7 +6730,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -7743,7 +7785,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -8791,7 +8840,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -9839,7 +9895,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -10887,7 +10950,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -11935,7 +12005,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |
@@ -12589,7 +12666,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `calendar.import` | Import a calendar file… |
 | `calendar.title` | Import a calendar file |
 | `calendar.defaultName` | Imported timetable |
-| `calendar.new` | These lessons become a new timetable. Your other timetables stay as they are. |
+| `calendar.new` | These lessons become a new timetable, which becomes the active one. “%@” is kept: you can make it active again under “Timetables…” in the menu of the timetable. |
+| `calendar.new.first` | These lessons become your timetable. |
+| `timetables.open` | Timetables… |
+| `timetables.title` | Timetables |
+| `timetables.activate` | Make active |
+| `timetables.active` | Active |
+| `timetables.fromSchool` | From your school |
+| `edit.done.timetable.activate` | Active timetable changed |
 | `calendar.into` | There are exams but no lessons, so the exams go into “%@”. Nothing else in it changes. |
 | `calendar.add` | Add as a new timetable |
 | `calendar.addExams` | Add the exams |

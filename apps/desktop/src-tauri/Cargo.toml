@@ -32,6 +32,7 @@ tabula-core = { path = "../../../crates/tabula-core" }
 tabula-helper = { path = "../../../crates/tabula-helper" }
 tabula-notes = { path = "../../../crates/tabula-notes" }
 tabula-print = { path = "../../../crates/tabula-print" }
+tabula-school = { path = "../../../crates/tabula-school" }
 tabula-store = { path = "../../../crates/tabula-store" }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"

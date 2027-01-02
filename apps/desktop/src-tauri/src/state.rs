@@ -5,6 +5,11 @@
 pub mod calendar;
 pub mod files;
 pub mod notes;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "connections come with step 4 of SCHOOL_SYNC")
+)]
+pub mod school;
 
 use std::io::Write;
 use std::ops::Deref;
@@ -158,8 +163,9 @@ impl Deref for Records {
 /// What [`AppState::change`] does.
 pub enum Step<'a> {
     /// Functions of `tabula_core::mutations`, as one edit. The label is a code for "Undo …", never text of the user.
+    /// Without one the student did not do it and cannot undo it.
     Edit(
-        &'static str,
+        Option<&'static str>,
         &'a dyn Fn(&mut Editing) -> Result<(), EditError>,
     ),
     /// The same, together with the block in a note that refers to the new task.
@@ -843,7 +849,7 @@ fn write(
     let undone = match step {
         Step::Edit(label, change) => {
             let edit = before.edit(calendar, now, change)?;
-            let changed = done(Some(label), edit.changed(), edit.warnings.clone());
+            let changed = done(label, edit.changed(), edit.warnings.clone());
             return Ok((store.save_edit(edit, label, now)?, changed));
         }
         Step::EditInNote(label, change, block) => {
@@ -1091,11 +1097,13 @@ mod tests {
         assert!(saved.is_some_and(|saved| saved.is_ok()));
 
         let next = week_start(Weekday::Saturday);
-        let error = state.change(Step::Edit("test", &next));
+        let error = state.change(Step::Edit(Some("test"), &next));
         assert!(matches!(error, Err(ChangeError::Failed(_))));
         let start = || state.data().expect("records").settings.week_start_override;
         assert_eq!((start(), told()), (Some(Weekday::Sunday), 1));
-        state.change(Step::Edit("test", &next)).expect("saved");
+        state
+            .change(Step::Edit(Some("test"), &next))
+            .expect("saved");
         assert_eq!((start(), told()), (Some(Weekday::Saturday), 2));
         state.close();
     }

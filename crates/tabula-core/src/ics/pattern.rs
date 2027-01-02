@@ -8,26 +8,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{ImportedLesson, ImportedSubject, ImportedTimetable, MAX_BREAKS, Occurrence};
 use crate::model::{
-    Color, LessonField, LessonType, LocalDate, LocalDateRange, LocalTime, Rotation, WeekCycle,
+    LessonField, LessonType, LocalDate, LocalDateRange, LocalTime, Rotation, WeekCycle,
     WeekCycleAnchor, WeekParityPolicy, Weekday,
 };
+use crate::palette::classic;
 use crate::schedule::cycle_week;
-
-/// The "classic" palette of the mobile apps, in its order.
-const COLORS: [(&str, u32); 12] = [
-    ("red", 0xE53935),
-    ("orange", 0xFB8C00),
-    ("yellow", 0xFDD835),
-    ("green", 0x43A047),
-    ("teal", 0x00897B),
-    ("cyan", 0x00ACC1),
-    ("blue", 0x1E88E5),
-    ("indigo", 0x3949AB),
-    ("purple", 0x8E24AA),
-    ("pink", 0xD81B60),
-    ("brown", 0x6D4C41),
-    ("gray", 0x757575),
-];
 
 #[derive(Clone, PartialEq)]
 struct Slot {
@@ -76,17 +61,11 @@ pub(super) fn timetable(
     let mut lengths: BTreeMap<u16, usize> = BTreeMap::new();
     for item in occurrences {
         let subject = *subjects.entry(&item.subject).or_insert_with(|| {
-            let (key, rgb) = COLORS[timetable.subjects.len() % COLORS.len()];
-            let [_, red, green, blue] = rgb.to_be_bytes();
+            let (color, color_name) = classic(timetable.subjects.len() as i64);
             timetable.subjects.push(ImportedSubject {
                 name: item.subject.clone(),
-                color: Color {
-                    red,
-                    green,
-                    blue,
-                    alpha: 255,
-                },
-                color_key: format!("palette.classic.color.{key}"),
+                color,
+                color_name,
             });
             timetable.subjects.len() - 1
         });

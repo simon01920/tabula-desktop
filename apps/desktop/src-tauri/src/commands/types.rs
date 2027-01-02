@@ -175,6 +175,11 @@ answer! {
         emoji: Option<String>,
         is_active: bool,
         is_archived: bool,
+        /// The name of the school, if the student gave one.
+        school: Option<String>,
+        /// It was made by a connection to a school.
+        is_from_school: bool,
+        lesson_count: u32,
     }
 
     /// Rows of periods and columns of days, or the reverse; one day; or tiles: all from the same data.

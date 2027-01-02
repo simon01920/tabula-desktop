@@ -29,6 +29,7 @@
   import MoreLessons from "./MoreLessons.svelte";
   import { arrows } from "./nav";
   import { dayText, periodText, rotationName } from "./texts";
+  import TimetablesDialog from "./TimetablesDialog.svelte";
   import WeekByTime from "./WeekByTime.svelte";
 
   const views = ["grid", "timeBlocks", "day", "list"] as const;
@@ -41,10 +42,13 @@
   let picked = $state(page.url.searchParams.get("lesson") ?? undefined);
   let adding = $state.raw<NewLesson>();
   let importing = $state.raw<CalendarImport>();
+  let choosing = $state(false);
   let width = $state(1000);
 
   const answer = load(() => timetableWeek(date, timetableId));
   const all = load(library, 60_000);
+  /** Of this school year; the archived ones are of earlier years. */
+  const ofYear = $derived(all.data?.timetables.filter((item) => !item.isArchived) ?? []);
   const week = $derived(answer.data?.week);
   const now = $derived(shell.day.data?.now ?? 0);
   const today = $derived(shell.day.data?.date);
@@ -200,6 +204,7 @@
             {#if (all.data?.timetables.length ?? 0) > 1}
               <hr />
               {#each all.data!.timetables as item (item.id)}<MenuItem checked={item.id === week.timetable.id} onpick={() => { close(); timetableId = item.id; }}>{item.name}</MenuItem>{/each}
+              {#if ofYear.length > 1}<MenuItem icon="timetable" lang={langOf("timetables.open")} onpick={() => { close(); choosing = true; }}>{t("timetables.open")}</MenuItem>{/if}
             {/if}
           {/snippet}
         </Popover>
@@ -269,6 +274,7 @@
 </div>
 
 {#if importing}<CalendarDialog opened={importing} onclose={() => (importing = undefined)} ondone={imported} />{/if}
+{#if choosing}<TimetablesDialog timetables={ofYear} onclose={() => (choosing = false)} ondone={() => (timetableId = undefined)} />{/if}
 {#if week}
   <Details>
     {#if selected}<LessonDetails lesson={selected} brief line={dayText(selected.date)} />

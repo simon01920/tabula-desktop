@@ -13,6 +13,7 @@ use tabula_core::mutations::import::{ExamSubject, add_calendar_exams, add_import
 use tabula_core::mutations::{EditError, Editing};
 use tabula_core::schedule::Resolver;
 use tabula_core::sync::HybridLogicalClock;
+use tabula_core::text_fold::fold;
 use tabula_core::{AppSettings, Database, Hlc, Id, LessonType, Subject, Timetable, Weekday};
 use ts_rs::TS;
 
@@ -113,6 +114,8 @@ views! {
         name: String,
         /// Exams without lessons go into the active timetable; else a new one is made.
         is_new: bool,
+        /// The active timetable, which a new one takes the place of. It is kept.
+        earlier: Option<String>,
         lesson_count: u32,
         exam_count: u32,
         /// Exams that the active timetable has already; they are skipped.
@@ -278,15 +281,20 @@ impl<'a> Plan<'a> {
         let mut subjects = Vec::new();
         for (exam, single) in timetable.exams.iter_mut().zip(&singles) {
             let key = chosen[*single].1.as_deref();
+            // A ticked lesson can change where the exams go, and with it the keys: the subject of the same name is meant then.
+            let mut own = live(data, active);
+            let picked = key.and_then(|key| own.find(|subject| subject.id.to_string() == key));
             if let (None, Some(key)) = (target, key) {
+                let name = picked.map_or(key, |subject| &subject.name);
                 let mut names = timetable.subjects.iter();
-                exam.subject = names.position(|subject| subject.name == key);
+                exam.subject = names.position(|subject| fold(&subject.name) == fold(name));
             }
             subjects.push(match key {
                 None => ExamSubject::Named,
                 Some(key) => {
-                    let mut own = live(data, target);
-                    let found = own.find(|subject| subject.id.to_string() == key);
+                    let same =
+                        |subject: &&Subject| !key.is_empty() && fold(&subject.name) == fold(key);
+                    let found = picked.or_else(|| live(data, target).find(same));
                     ExamSubject::Chosen(found.map(|subject| subject.id))
                 }
             });
@@ -395,6 +403,11 @@ impl<'a> Plan<'a> {
         Ok(CalendarPreview {
             name: name.clone(),
             is_new: self.target.is_none(),
+            earlier: self
+                .data
+                .active_timetable()
+                .filter(|_| self.target.is_none())
+                .map(|active| active.name.clone()),
             lesson_count: number(self.timetable.lessons.len()),
             exam_count: number(self.timetable.exams.len()),
             already_there: number(skipped),
