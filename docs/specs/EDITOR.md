@@ -45,7 +45,7 @@ Status: approved specification. **The editor is not built**; the M0 spike tried 
 | AI audio | `audioBlock` | **CUSTOM** node view | attachment id | — | `/audio` (**Ultra**) | see below |
 | AI infographic | `image` | `image` | attachment id, alt text, width | — | `/infographic` (**Ultra**) | "made by AI" caption comes from the attachment record |
 | Cue and notes | `cueBlock`, `cuePrompt`, `cueNotes` | **CUSTOM** | — | — | `/cue` | one row: a question beside the notes that answer it; rows that follow each other are drawn as one two-column sheet, stacked in a narrow window. Hide and reveal is view state, never stored (N10) |
-| Page link | `pageChip` (inline atom) | **CUSTOM**, on `suggestion` | `pageId`, optionally the block to scroll to, or a page and place inside a document | `[[` then page name | `/link` | title read live from the page row; made by "Copy link" of a block too. Not the record `pageLink`, which joins a page to a lesson or exam |
+| Page link | `pageChip` (inline atom) | **CUSTOM**, on `suggestion` | `pageId`, optionally the block to scroll to, or a page and place inside a document | `[[` then page name | `/link`, Insert panel | **built** for whole pages: title and subject emblem read live; a click or Enter on the selected chip opens the page; a page in "Recently deleted" reads "Deleted page", an unknown one "Page not found". The `[[` menu offers at most 8 rows (never the note itself), the last one "New page: …" (under the note's subject, one undo step with the link: undo says that the page moved to "Recently deleted", and leaves a page that was changed since; redo restores it); with no match, Enter stays the line's until the arrows choose that row. Escape leaves the typed text. From a command, selected words give way to the title. Links to a block, "Copy link" and `targetPart`/`targetArea` are not built. Not the record `pageLink`, which joins a page to a lesson or exam |
 | Lesson recording | `recordingBlock` | **CUSTOM** node view | `transcriptId` (attachment id) | — | `/record` (**Ultra**) | recording, transcribing, waiting, "Make notes", "Transcript" ([VOICE.md](VOICE.md)) |
 | Document | `documentBlock` | **CUSTOM** node view | `pageId` of a page of kind `document`, optionally a page and place in it | — | `/document` | card that opens the document, there if named; its title, kind and file are the page's ([DATA_MODEL.md](DATA_MODEL.md) §3.1) |
 | Handwriting | `inkBlock` | **CUSTOM** node view | `inkId` | — | `/ink` | a drawing area in the note; the strokes are in the part `ink:<inkId>` of the same page, paper and size too (DATA_MODEL §3.6a) |
@@ -86,7 +86,7 @@ In both paths editable chips (title, subject, due = next lesson, type) show **be
 | Slash menu | `/` at line start or after a space; filters as typed; ↑/↓, Enter, Esc; `+` button opens the same list; table commands appear only in tables; `/` stays literal in code blocks. Includes `/summary`; `/page`, `/audio`, `/infographic` are marked "Ultra" |
 | Drag handle | `extension-drag-handle` (MIT); keyboard move commands and one context menu holding the block and table commands for the caret position (block: Turn into, Duplicate, Move to, Delete) |
 | Shortcuts | all assignments are in [SHORTCUTS.md](SHORTCUTS.md); where a Tiptap default differs (headings, sub/superscript and others), the default is overridden. Markdown shortcuts and slash commands are in §2 |
-| Pages | pages under subjects, with subpages; a page link is an inline reference by page id; backlinks list is derived from the index, never stored in the document. Pages of an archived timetable stay editable; only its planner data is read-only |
+| Pages | pages under subjects, with subpages; a page link is an inline reference by page id; backlinks list is derived from the index, never stored in the document ("Linked from" in the Info tab: pages with a `pageChip` or a `documentBlock` for this page, a link to one of its blocks too, once each with a count, the last edited first; pages in "Recently deleted" are left out; the rows are in the table `search_links`, which is rebuilt with the search index, and follow a stored note within a few seconds). Pages of an archived timetable stay editable; only its planner data is read-only |
 | Open notes (from a lesson) | **never creates content.** Opens the page linked to that lesson. With no linked page, opens the subject's most recently edited page with a one-line bar: "Link this page to today's lesson" · "New page". A subject with no page shows an empty state with "New page" (P) |
 | Daily notes | one per local date; lists that day's lessons as chips the student can use; created only when the student opens it. Creation writes the page row and lesson links (metadata, [DATA_MODEL.md](DATA_MODEL.md) §5.1) but **no note content** until the student types |
 | Templates | user-picked block snapshots; inserting is one undo step, new `blockId`s; applied only when the student chooses one |
@@ -391,14 +391,29 @@ No separate subtitle files in M1. What this rule cannot do: "card instead of pla
 
 ### 2.6 Formulas: the formula box
 
-Built (2027-01-01). The box holds, from the top: a row of structure buttons (fraction, power, index, square root, n-th root, brackets, sum, integral, limit, vector, 2 × 2 matrix, chemistry `\ce{}`), symbol groups (Basic, Greek, Sets, Arrows, Geometry) with one row of symbols, the LaTeX field, the preview, "In the line of text", Cancel and Insert (Save for an existing formula). The note still stores only `latex` in `inlineMath` or `blockMath`.
+Built (the LaTeX field 2027-01-01, the visual field 2027-01-02). The box holds, from the top: the tabs **Visual** and **LaTeX**; a row of structure buttons (fraction, power, index, square root, n-th root, brackets, sum, integral, limit, vector, 2 × 2 matrix, chemistry); symbol groups (Basic, Greek, Sets, Arrows, Geometry) with one row of symbols; the chosen tab's field; "In the line of text", Cancel and Insert (Save for an existing formula). Visual is the default; the last choice is remembered on this computer. The note stores only `latex` in `inlineMath` or `blockMath`, whichever tab wrote it.
 
-- A button writes its piece at the caret, with the caret in the first empty place. A selection becomes the first argument and the caret goes to the second. Three differ: for Power and Index the selection is the base; for the n-th root it is what stands under the root and the caret goes to the degree; for sum, integral and limit it is the body and the caret goes to the first limit. Ctrl+Z in the field takes a button’s piece back; when a selection was replaced, a second Ctrl+Z brings the selected text back (seen with simulated keys; to be confirmed on a real keyboard).
+**Visual.** The formula is edited as it will look. The field is the open-source MathLive (`mathlive`, MIT), loaded when the box first opens; its LaTeX mode, menus, on-screen keyboard and sounds are off. No inline style reaches the page's markup ([SECURITY §4](SECURITY.md#4-content-security-policy-proposed)).
+
+- A button acts on the field: its piece appears with the caret in the first empty place; a selection becomes the argument described below. Empty places are dashed boxes, the place being edited is tinted, and the button of the piece around the caret is marked.
+- **Chemistry** is different here: a switch for upright letters (`H`, `_`, `2`, →, `O` gives `\mathrm{H_{2}O}`). MathLive shows `\ce{}` but treats it as one piece that cannot be typed into; such a formula keeps its `\ce{}`, and its inside is edited in the LaTeX tab.
+- `/` makes a fraction of what stands before it, `^` a power, `_` an index. `*`, `+-`, `<=`, `>=`, `!=`, `->` and the names of functions (`sin`, `log`, `tg`, …) become what they mean. Keys are read by their character, so a Slovak or German keyboard works too.
+- The decimal sign is the one of the note's language (its first language, else the app's): in a Slovak note `3,5/2` is three and a half over two, stored as `\frac{3{,}5}{2}`. A comma with anything but a digit after it separates: `(3, 5)`, `f(3, x)`. A space leaves a power or an index and does nothing anywhere else.
+- Pasted text over 4,096 characters or nested too deeply is refused before it goes in, with a message.
+- Tab goes to the next place and after the last one to the next control; Shift+Tab goes back. The arrows move through the formula. Enter inserts, Escape leaves everything as it was. Backspace on the last character of a place leaves the empty box.
+- What comes out is written as the buttons of the LaTeX tab write it: `\frac{3}{4}`, `x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}`, `\int_{0}^{1}x^{2}\,dx`.
+- A screen reader gets the field's name and hears where the caret is ("end of numerator"); MathLive says this in English only.
+
+**Between the tabs** there is one formula, as LaTeX. Opening the visual field or looking at it changes nothing: the text is rewritten only when something is edited there. When the field would change or lose anything, the box stays on (or opens on) LaTeX and says so. The test for that: KaTeX must draw the same from what went in and from what the field gives back. Refused today, among others: `\boldsymbol`, `\pmb`, `\middle`, `\tag`, `array` with `\hline`, unfinished LaTeX, and every command that reaches out of the formula (`\href`, `\htmlStyle`, …), which cannot be pasted into the field either (it says so). A formula wider or much higher than the field scrolls inside it.
+
+**LaTeX.** The field with marked braces, its preview and one line of help.
+
+- A button writes its piece at the caret (chemistry: `\ce{}`), with the caret in the first empty place. A selection becomes the first argument and the caret goes to the second. Three differ: for Power and Index the selection is the base; for the n-th root it is what stands under the root and the caret goes to the degree; for sum, integral and limit it is the body and the caret goes to the first limit. Ctrl+Z in the field takes a button’s piece back; when a selection was replaced, a second Ctrl+Z brings the selected text back (seen with simulated keys; to be confirmed on a real keyboard).
 - Tab goes to the next pair of braces (and, in an integral, to the integrand before `\,`), Shift+Tab to the one before; where there is none further, Tab leaves the field as usual. Enter saves from the field, Escape leaves everything as it was.
 - The command and braces of the piece around the caret are marked behind the text.
 - A formula that cannot be shown yet says so in one line instead of an error.
-- Each row of buttons is one Tab stop (arrows, Home, End). A visual field as a second tab is a later step.
-- Code: `editor/FieldForm.svelte`, `editor/formula-input.ts`.
+- Each row of buttons is one Tab stop (arrows, Home, End).
+- Code: `editor/FieldForm.svelte`; LaTeX: `editor/formula-input.ts`; visual: `editor/VisualField.svelte`, `editor/formula-visual.ts`.
 
 ## 3. Toolbar
 
@@ -600,7 +615,7 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 | Quiz | questions, options and answers as lists | plain lists; **no quiz recreated** | rows, attempts |
 | Mind map | nested list | list | the drawing |
 | Cue and notes | the question in bold, the notes below | paragraphs | the two columns |
-| Page link | link to the exported page, else its title | text or link | id |
+| Page link | its title (named as lost: where it led) | text | id |
 | Lesson recording | link to the exported transcript as text | link or file | states |
 | Document | link to the original file | file | marks and handwriting |
 | Handwriting | PNG image | image | strokes |

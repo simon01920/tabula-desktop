@@ -523,6 +523,14 @@ impl AppState {
         texts.unwrap_or_else(|| Ok(Vec::new())).map_err(store_error)
     }
 
+    /// See [`Store::links_to`].
+    pub fn links_to(&self, page: Uuid) -> Result<Vec<(String, u32, String)>, CommandError> {
+        self.data()?;
+        let store = self.store();
+        let links = store.as_ref().map(|store| store.links_to(page));
+        links.unwrap_or_else(|| Ok(Vec::new())).map_err(store_error)
+    }
+
     /// As they are in the file.
     #[cfg(test)]
     pub fn stored(&self) -> Database {

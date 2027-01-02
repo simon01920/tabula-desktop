@@ -1,5 +1,6 @@
 // What can be done with a page from anywhere: every write is one of the note commands, and Undo takes it back.
 import { goto } from "$app/navigation";
+import type { Component } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 import { resolve } from "$app/paths";
 import { page as at } from "$app/state";
@@ -17,6 +18,13 @@ class Asked {
   value = $state.raw<{ kind: "rename" | "move"; page: PageView; all: PageView[] }>();
 }
 export const asked = new Asked();
+
+/** A dialog that a menu asked for, wherever it was opened from (PageDialogs.svelte). It gets `onclose` there. */
+class Opened {
+  value = $state.raw<{ is: Component<any>; props: Record<string, unknown> }>(); // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+export const opened = new Opened();
+export const open = <Props extends { onclose: () => void }>(is: Component<Props>, props: Omit<Props, "onclose">) => (opened.value = { is: is as unknown as Component<any>, props: props as Record<string, unknown> }); // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** What was in a note when it was left: the lists show it at once, before the search index has it. */
 export const justWritten = new SvelteMap<string, string>();

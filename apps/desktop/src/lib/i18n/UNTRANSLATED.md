@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1017 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1039 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 607 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| cs | proposed, awaiting the owner's review; 629 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports, spell-check, page links, backlinks and the palette show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1034 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -512,6 +512,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview | Náhľad |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. | Tento vzorec sa ešte nedá zobraziť. Skontroluj, či sú všetky zátvorky uzavreté. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. | Tab skočí do ďalších zložených zátvoriek, Shift+Tab do predošlých. |
+| `editor.formula.view` | How to write the formula | Ako písať vzorec |
+| `editor.formula.visual` | Visual | Vizuálne |
+| `editor.formula.field` | Formula, as it will look | Vzorec tak, ako bude vyzerať |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. | `/` urobí zlomok, `^` mocninu, `_` dolný index. `Tab` prejde do ďalšieho poľa, šípky sa pohybujú po vzorci. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. | Tento vzorec sa dá upraviť len ako LaTeX. Nič sa v ňom nezmenilo. |
+| `editor.formula.unfit` | The note cannot show this formula yet. | Poznámka zatiaľ nevie tento vzorec zobraziť. |
+| `editor.formula.long` | The formula is too long. Split it into two. | Vzorec je príliš dlhý. Rozdeľ ho na dva. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. | Nevložené: obsahuje príkazy, ktoré vo vzorci nie sú povolené. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. | Nevložené: vo vzorci je príliš veľa častí vnorených do seba. |
 | `editor.formula.group.basic` | Basic | Základné |
 | `editor.formula.group.greek` | Greek | Grécke |
 | `editor.formula.group.sets` | Sets | Množiny |
@@ -668,6 +677,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page | Na tejto stránke |
 | `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
 | `editor.info.linked` | Linked from | Odkazujú sem |
+| `editor.info.linked.none` | No page links here yet. | Zatiaľ sem neodkazuje žiadna stránka. |
 | `editor.focus` | Focus mode | Režim sústredenia |
 | `editor.table.menu` | Table menu | Ponuka tabuľky |
 | `editor.table.row` | Row %lld | Riadok %lld |
@@ -901,7 +911,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. | Uložené ako %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. | Uložené. Formát %@ nezachoval: %@. |
 | `formats.lost.look` | colours and layout | farby a rozloženie |
-| `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
+| `formats.lost.school` | links to homework, exams and lessons | odkazy na úlohy, skúšky a hodiny |
 | `formats.lost.blocks` | special blocks | špeciálne bloky |
 | `formats.lost.files` | files that are not on this computer | súbory, ktoré nie sú v tomto počítači |
 | `formats.export.failed` | The note could not be exported. | Poznámku sa nepodarilo exportovať. |
@@ -1040,6 +1050,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) | skladanie (všetko je rozbalené) |
 | `formats.lost.live` | live websites and videos (their address is printed) | živé webové stránky a videá (je tu ich adresa) |
 | `formats.lost.small` | full-size formulas (the longest are very small) | veľkosť vzorcov (najdlhšie sú veľmi malé) |
+| `editor.kind.pageLink` | Link to a page | Odkaz na stránku |
+| `editor.hint.pageLink` | Or type [[ and its name | Alebo napíš [[ a jej názov |
+| `editor.pagelink.field` | Find a page | Nájsť stránku |
+| `editor.pagelink.new` | New page: %@ | Nová stránka: %@ |
+| `editor.pagelink.none` | No page called “%@” | Žiadna stránka „%@“ |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title | Vybrané slová nahradí názov stránky |
+| `editor.pagelink.deleted` | Deleted page | Odstránená stránka |
+| `editor.pagelink.missing` | Page not found | Stránka sa nenašla |
+| `formats.lost.targets` | where links to pages lead | kam vedú odkazy na stránky |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted | Odkaz je preč a nová stránka je v Nedávno odstránených |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since | Odkaz je preč. Nová stránka ostáva: medzitým sa zmenila |
 
 ## cs (awaiting review)
 
@@ -1923,6 +1944,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -2082,6 +2112,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -2316,7 +2347,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -2470,6 +2501,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## fr (untranslated)
 
@@ -2941,6 +2983,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -3100,6 +3151,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -3334,7 +3386,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -3488,6 +3540,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## hu (untranslated)
 
@@ -3959,6 +4022,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -4118,6 +4190,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -4352,7 +4425,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -4506,6 +4579,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## ja (untranslated)
 
@@ -4977,6 +5061,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -5136,6 +5229,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -5370,7 +5464,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -5524,6 +5618,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## pl (untranslated)
 
@@ -5995,6 +6100,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -6154,6 +6268,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -6388,7 +6503,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -6542,6 +6657,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## ro (untranslated)
 
@@ -7013,6 +7139,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -7172,6 +7307,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -7406,7 +7542,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -7560,6 +7696,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sr (untranslated)
 
@@ -8031,6 +8178,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -8190,6 +8346,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -8424,7 +8581,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -8578,6 +8735,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sr-Latn (untranslated)
 
@@ -9049,6 +9217,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -9208,6 +9385,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -9442,7 +9620,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -9596,6 +9774,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## uk (untranslated)
 
@@ -10067,6 +10256,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -10226,6 +10424,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -10460,7 +10659,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -10614,6 +10813,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## zh-Hans (untranslated)
 
@@ -11085,6 +11295,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -11244,6 +11463,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -11478,7 +11698,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -11632,6 +11852,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sk (untranslated)
 
@@ -11708,6 +11939,15 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.preview` | Preview |
 | `editor.formula.unshown` | This formula cannot be shown yet. Check that every brace is closed. |
 | `editor.formula.hint` | Tab jumps to the next pair of braces, Shift+Tab to the one before. |
+| `editor.formula.view` | How to write the formula |
+| `editor.formula.visual` | Visual |
+| `editor.formula.field` | Formula, as it will look |
+| `editor.formula.keys` | `/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula. |
+| `editor.formula.latexOnly` | This formula can only be edited as LaTeX. Nothing in it was changed. |
+| `editor.formula.unfit` | The note cannot show this formula yet. |
+| `editor.formula.long` | The formula is too long. Split it into two. |
+| `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -11867,6 +12107,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -12101,7 +12342,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -12256,3 +12497,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
 | `error.mayBeDone` | The answer was lost. If you were adding or changing something, it may already be done: look before you try again. |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |

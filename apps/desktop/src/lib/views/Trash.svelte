@@ -15,6 +15,8 @@
   import Failure from "./Failure.svelte";
   import { load } from "./load.svelte";
   import { rescueFocus } from "./nav";
+  import { command } from "./menus";
+  import { named, offer } from "../ui/offers";
   import { planner } from "./planner.svelte";
 
   /** As the storage has it (DATA_MODEL §6). */
@@ -84,7 +86,7 @@
     <ul>
       {#each trash.data.pages as page (page.id)}
         {const subject = $derived(page.subjectId ? subjects.get(page.subjectId) : undefined)}
-        <li data-page={page.id}>
+        <li data-page={page.id} {@attach offer(() => named(title(page), [command("pages.restore", "undo", () => restore(page)), command("pages.purge", "trash", () => ask(page), { danger: true })]))}>
           {#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name="page" size={18} />{/if}
           <span class="grow">
             <strong class="cut">{title(page)}</strong>

@@ -84,6 +84,7 @@
     "allow-pages",
     "allow-page",
     "allow-page-excerpts",
+    "allow-page-backlinks",
     "allow-deleted-pages",
     "allow-create-page",
     "allow-rename-page",

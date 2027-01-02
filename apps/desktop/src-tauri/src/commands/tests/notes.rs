@@ -8,9 +8,11 @@ use std::time::{Duration, Instant};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use yrs::Xml;
 use yrs::updates::decoder::Decode;
 use yrs::{
-    Any, Doc, Options, Text, Transact, Update, XmlElementPrelim, XmlFragment, XmlOut, XmlTextPrelim,
+    Any, Doc, Options, ReadTxn, Text, Transact, Update, XmlElementPrelim, XmlFragment, XmlOut,
+    XmlTextPrelim,
 };
 
 use super::super::edits::{EditAnswer, UndoOutcome, history, take_back};
@@ -18,6 +20,7 @@ use super::super::forms::*;
 use super::super::notes::*;
 use super::edits::Run;
 use crate::commands::ErrorCode;
+use crate::state::notes::{NewPage, NotebookEdit};
 use crate::state::{AppState, Dev, Step};
 
 fn editor() -> Doc {
@@ -1506,5 +1509,346 @@ fn a_note_is_found_by_an_embed_and_by_a_caption() {
         let hits = run.search(query, 5).expect("search").hits;
         assert_eq!(hits.len(), 1, "{query}");
         assert_eq!(hits[0].id, id);
+    }
+}
+
+/// A paragraph at the end with a chip for each page: `before`, then the chips.
+fn linking(doc: &Doc, before: &str, pages: &[&str]) -> Vec<u8> {
+    let root = doc.get_or_insert_xml_fragment("default");
+    let mut txn = doc.transact_mut();
+    let block = root.push_back(&mut txn, XmlElementPrelim::empty("paragraph"));
+    block.push_back(&mut txn, XmlTextPrelim::new(before));
+    for page in pages {
+        let chip = block.push_back(&mut txn, XmlElementPrelim::empty("pageChip"));
+        chip.insert_attribute(&mut txn, "pageId", *page);
+        // To a block of the page: a link to the page all the same.
+        chip.insert_attribute(&mut txn, "targetBlockId", some_id());
+    }
+    txn.encode_update_v1()
+}
+
+/// Title, count and excerpt, by title.
+fn linked(state: &AppState, id: &str) -> Vec<(String, u32, String)> {
+    let found = page_backlinks(state, id).expect("links").pages;
+    let mut found: Vec<_> = found
+        .into_iter()
+        .map(|link| (link.page.title, link.count, link.excerpt))
+        .collect();
+    found.sort();
+    found
+}
+
+fn row(title: &str, count: u32, excerpt: &str) -> (String, u32, String) {
+    (title.to_owned(), count, excerpt.to_owned())
+}
+
+#[test]
+fn pages_that_link_here_stay_right() {
+    let run = Run::new();
+    let target = saved(create_page(&run, &page("Cieľ")));
+    let first = saved(create_page(&run, &page("A")));
+    let second = saved(create_page(&run, &page("B")));
+    let write_all = |id: &str, text: &str, links: &[&str]| {
+        let (session, doc) = open(&run, id);
+        let op = input(&linking(&doc, text, links));
+        assert_eq!(write(&run, &session, 0, &[op]), stored(1));
+        close_note(&run, &session).expect("closed");
+        tend(&run);
+    };
+    // A link to itself and one that is no ID are not listed.
+    write_all(&first, "pozri sem", &[&target, &target, &first, "x"]);
+    write_all(&second, "aj tu", &[&target]);
+    write_all(&target, "cieľ", &[]);
+    let both = vec![row("A", 2, "pozri sem"), row("B", 1, "aj tu")];
+    assert_eq!(linked(&run, &target), both);
+    assert!(linked(&run, &first).is_empty());
+
+    saved(rename_page(&run, &first, "A2"));
+    tend(&run);
+    assert_eq!(linked(&run, &target)[0].0, "A2");
+    saved(rename_page(&run, &first, "A"));
+    saved(move_page(&run, &first, None, Some(&second), None));
+    tend(&run);
+    assert_eq!(linked(&run, &target), both);
+
+    // In the trash, with the page below it: not named, also before the index has heard of it.
+    saved(delete_page(&run, &second));
+    assert!(linked(&run, &target).is_empty());
+    tend(&run);
+    saved(restore_page(&run, &second));
+    tend(&run);
+    assert_eq!(linked(&run, &target), both);
+    // The target goes and comes back.
+    saved(delete_page(&run, &target));
+    tend(&run);
+    saved(restore_page(&run, &target));
+    tend(&run);
+    assert_eq!(linked(&run, &target), both);
+
+    // After a restart, and after the index was built again, as at an update of the app.
+    run.state.pause();
+    run.state.reopen().expect("opened");
+    assert_eq!(linked(&run, &target), both);
+    sql(&run, "UPDATE search_state SET version = 0");
+    run.state.pause();
+    {
+        // What the app does in the background after it was opened.
+        let device = tabula_store::Device {
+            id: new_id().expect("id"),
+            hlc_node: 1,
+        };
+        let mut store = tabula_store::Store::open(run.folder(), device, 0).expect("store");
+        while !store.catch_up_search().expect("indexed") {}
+    }
+    run.state.reopen().expect("opened");
+    assert!(linked(&run, &target).is_empty());
+    tend(&run);
+    assert_eq!(linked(&run, &target), both);
+
+    // The link is edited away.
+    let (session, doc) = open(&run, &second);
+    let removed = {
+        let root = doc.get_or_insert_xml_fragment("default");
+        let mut txn = doc.transact_mut();
+        let blocks = root.len(&txn);
+        root.remove_range(&mut txn, 0, blocks);
+        txn.encode_update_v1()
+    };
+    assert_eq!(write(&run, &session, 0, &[input(&removed)]), stored(1));
+    close_note(&run, &session).expect("closed");
+    tend(&run);
+    assert_eq!(linked(&run, &target), [row("A", 2, "pozri sem")]);
+
+    // For good: no excerpt of the note is left.
+    saved(delete_page(&run, &first));
+    saved(purge_page(&run, &first));
+    tend(&run);
+    assert!(linked(&run, &target).is_empty());
+    let path = run.folder().join("tabula.db");
+    let conn = rusqlite::Connection::open(path).expect("open");
+    let left: i64 = conn
+        .query_row("SELECT count(*) FROM search_links", [], |row| row.get(0))
+        .expect("counted");
+    assert_eq!(left, 0);
+}
+
+/// `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true cargo test --release -p tabula-desktop backlinks_of_5000 -- --ignored --nocapture`
+/// (debug assertions: a fixture run exists only with them).
+#[test]
+#[ignore = "a measurement"]
+fn backlinks_of_5000_pages() {
+    let run = Run::new();
+    let target = saved(create_page(&run, &page("Cieľ")));
+    let new: Vec<NewPage> = (1..5000)
+        .map(|n| NewPage {
+            id: new_id().expect("id"),
+            title: format!("Strana {n}"),
+            icon: None,
+            paper: None,
+            subject_id: None,
+            parent_page_id: None,
+            spell_language: "sk".to_owned(),
+        })
+        .collect();
+    let all = |edit: &mut NotebookEdit| {
+        new.iter()
+            .try_for_each(|new| edit.create_page(new).map(|_| ()))
+    };
+    run.change(Step::Notebook(None, &all)).expect("created");
+    for links in [200, 4999] {
+        sql(
+            &run,
+            &format!(
+                "DELETE FROM search_links;
+                 INSERT INTO search_links SELECT id, '{target}', 1, 'pozri aj túto stránku o vektoroch'
+                 FROM entities WHERE type = 'page' AND id <> '{target}' LIMIT {links}"
+            ),
+        );
+        let mut times: Vec<Duration> = (0..21)
+            .map(|_| {
+                let start = Instant::now();
+                let found = page_backlinks(&run, &target).expect("links");
+                let bytes = serde_json::to_vec(&found).expect("json");
+                assert_eq!(found.pages.len(), links);
+                assert!(!bytes.is_empty());
+                start.elapsed()
+            })
+            .collect();
+        times.sort();
+        println!(
+            "{links} backlinks of 5,000 pages: median {:?}, worst {:?}",
+            times[10], times[20]
+        );
+    }
+}
+
+/// Added by the review of the backlinks: IDs as others may write them, and pages that are not of this profile.
+#[test]
+fn review_links_that_point_nowhere() {
+    let run = Run::new();
+    let target = saved(create_page(&run, &page("Target")));
+    let source = saved(create_page(&run, &page("Source")));
+    let other = some_id();
+    let (session, doc) = open(&run, &source);
+    let lower = target.to_lowercase();
+    let odd = [&*target, &lower, "", "x", &other, "' OR 1=1 --"];
+    let op = input(&linking(&doc, "<b>x</b>", &odd));
+    assert_eq!(write(&run, &session, 0, &[op]), stored(1));
+    close_note(&run, &session).expect("closed");
+    tend(&run);
+    println!("{target} in two spellings: {:?}", linked(&run, &target));
+    assert_eq!(linked(&run, &target).len(), 1);
+    // Of a page that is not here the command names who links to it: pages of this profile only.
+    println!("a page of nobody: {:?}", linked(&run, &other));
+    saved(delete_page(&run, &target));
+    saved(purge_page(&run, &target));
+    tend(&run);
+    println!("a purged target: {:?}", linked(&run, &target));
+    assert!(page_backlinks(&run, "x").is_err());
+}
+
+/// Added by the review: a profile of the build before this one, one that this build and then the older one opened, and an
+/// end in the middle of the rebuild.
+#[test]
+fn review_the_index_of_another_build() {
+    let run = Run::new();
+    let target = saved(create_page(&run, &page("Target")));
+    for n in 0..30 {
+        let source = saved(create_page(&run, &page(&format!("S{n}"))));
+        let (session, doc) = open(&run, &source);
+        let op = input(&linking(&doc, "see", &[&target]));
+        assert_eq!(write(&run, &session, 0, &[op]), stored(1));
+        close_note(&run, &session).expect("closed");
+    }
+    while !run.tend_notes(Duration::ZERO) {}
+    assert_eq!(linked(&run, &target).len(), 30);
+    let device = || tabula_store::Device {
+        id: new_id().expect("id"),
+        hlc_node: 1,
+    };
+    let before = run.stored().encode();
+    for older in [
+        "DROP TABLE search_links; UPDATE search_state SET version = 2",
+        "UPDATE search_links SET excerpt = 'old', count = 9; UPDATE search_state SET version = 2",
+    ] {
+        sql(&run, older);
+        run.state.pause();
+        {
+            let mut store = tabula_store::Store::open(run.folder(), device(), 0).expect("store");
+            assert!(!store.search_is_complete().expect("asked"));
+            // Ends here, with the rest undone.
+            let _ = store.catch_up_search().expect("indexed");
+        }
+        {
+            let mut store = tabula_store::Store::open(run.folder(), device(), 0).expect("store");
+            while !store.catch_up_search().expect("indexed") {}
+        }
+        run.state.reopen().expect("opened");
+        assert!(
+            !run.tend_notes(Duration::ZERO),
+            "one round of 16 is not all"
+        );
+        let partly = linked(&run, &target).len();
+        run.state.pause();
+        run.state.reopen().expect("opened");
+        assert_eq!(linked(&run, &target).len(), partly, "kept over a restart");
+        while !run.tend_notes(Duration::ZERO) {}
+        let found = linked(&run, &target);
+        assert_eq!((found.len(), found[0].1, &*found[0].2), (30, 1, "see"));
+        println!("{partly} of 30 after the first round");
+        assert_eq!(
+            run.stored().encode(),
+            before,
+            "the records are as they were"
+        );
+    }
+}
+
+/// Added by the review: what the links add to the rebuild, and how long a note of nothing but links holds the store.
+#[test]
+#[ignore = "a measurement"]
+fn review_the_rebuild_of_500_notes() {
+    let run = Run::new();
+    let target = saved(create_page(&run, &page("Target")));
+    let other = some_id();
+    for n in 0..500 {
+        let source = saved(create_page(&run, &page(&format!("S{n}"))));
+        let (session, doc) = open(&run, &source);
+        for _ in 0..30 {
+            paragraph(
+                &doc,
+                "Veta o vektoroch a ich skalárnom súčine, ktorá je dosť dlhá.",
+            );
+        }
+        linking(&doc, "see", &[&target, &other, &target]);
+        let all = doc
+            .transact()
+            .encode_state_as_update_v1(&yrs::StateVector::default());
+        assert_eq!(write(&run, &session, 0, &[input(&all)]), stored(1));
+        close_note(&run, &session).expect("closed");
+    }
+    while !run.tend_notes(Duration::ZERO) {}
+    sql(
+        &run,
+        "INSERT OR IGNORE INTO search_pending SELECT 'note', id FROM entities WHERE type = 'page'",
+    );
+    let start = Instant::now();
+    let mut rounds = 0;
+    while !run.tend_notes(Duration::ZERO) {
+        rounds += 1;
+    }
+    println!(
+        "500 notes: {:?} of work in {rounds} rounds",
+        start.elapsed()
+    );
+    let (session, doc) = open(&run, &target);
+    for _ in 0..30 {
+        paragraph(
+            &doc,
+            "Veta o vektoroch a ich skalárnom súčine, ktorá je dosť dlhá.",
+        );
+    }
+    linking(&doc, "see", &[&other]);
+    let all = doc
+        .transact()
+        .encode_state_as_update_v1(&yrs::StateVector::default());
+    close_note(&run, &session).expect("closed");
+    let note = tabula_notes::Note::load([all.as_slice()]).expect("note");
+    let time = |run: &dyn Fn()| {
+        let start = Instant::now();
+        (0..500).for_each(|_| run());
+        start.elapsed()
+    };
+    println!(
+        "the text of 500: {:?}",
+        time(&|| drop(note.plain_text().expect("text")))
+    );
+    println!(
+        "the links of 500: {:?}",
+        time(&|| drop(note.page_links().expect("links")))
+    );
+
+    for chips in [10_000, 50_000] {
+        let source = saved(create_page(&run, &page("Hostile")));
+        let (session, doc) = open(&run, &source);
+        let pages: Vec<String> = (0..chips).map(|_| some_id()).collect();
+        let pages: Vec<&str> = pages.iter().map(String::as_str).collect();
+        let op = input(&linking(&doc, &"x".repeat(300), &pages));
+        let answer = write(&run, &session, 0, &[op]);
+        println!("{chips} chips written: {answer:?}");
+        close_note(&run, &session).expect("closed");
+        let (start, mut longest) = (Instant::now(), Duration::ZERO);
+        std::thread::scope(|scope| {
+            let tending = scope.spawn(|| while !run.tend_notes(Duration::ZERO) {});
+            while !tending.is_finished() {
+                let asked = Instant::now();
+                linked(&run, &target);
+                longest = longest.max(asked.elapsed());
+            }
+        });
+        println!(
+            "{chips} chips: indexed in {:?}, a command waited at most {longest:?}",
+            start.elapsed()
+        );
     }
 }

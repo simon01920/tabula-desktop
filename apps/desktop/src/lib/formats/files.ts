@@ -37,7 +37,7 @@ async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Fact
   const pages = new Map<string, string>();
   for (const id of [...ids(doc, "pageChip", "pageId"), ...ids(doc, "documentBlock", "pageId")]) {
     const found = await quiet(store.page(id));
-    if (found?.page.title) pages.set(id, found.page.title);
+    if (found) pages.set(id, found.page.title.trim() || word("editor.untitled"));
   }
   const names = new Map<string, string>();
   const sizes = new Map<string, number>();

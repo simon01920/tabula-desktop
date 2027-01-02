@@ -14,7 +14,7 @@ export class Says {
   name = (block: string) => this.facts.word(`editor.block.${block}`);
   callout = (kind: string) => ((CALLOUTS as readonly string[]).includes(kind) ? this.facts.word(`editor.callout.${kind}`) : kind);
   chip(node: Node): string {
-    this.lost.add("school");
+    this.lost.add(node.type.name === "pageChip" ? "targets" : "school");
     const { lessonId, pageId } = node.attrs;
     return node.type.name === "lessonChip" ? `@${this.facts.lesson?.(lessonId) ?? this.name("lessonChip")}` : (this.facts.page?.(pageId) ?? this.name("pageChip"));
   }

@@ -652,7 +652,7 @@ impl AppState {
                 continue;
             }
             let kept = read_note(&reader, note.page, &device).and_then(|reading| {
-                let (text, snapshot) = text_and_snapshot(&reading);
+                let (text, links, snapshot) = text_and_snapshot(&reading);
                 let now = self.now();
                 let written = self.write_note(|store| {
                     if let Some(snapshot) = &snapshot {
@@ -665,7 +665,7 @@ impl AppState {
                             now,
                         )?;
                     }
-                    store.put_note_text(&note, &text)
+                    store.put_note_text(&note, &text, &links)
                 });
                 match written {
                     Err(Unwritten::Store(error)) => Err(error),
@@ -784,11 +784,14 @@ impl AppState {
 }
 
 /// What is made of a note in the background.
-fn text_and_snapshot(reading: &Reading) -> (String, Option<tabula_notes::Snapshot>) {
-    let text = |note: &Note| note.plain_text().unwrap_or_default();
-    match reading {
-        Reading::Foreign => (String::new(), None),
-        Reading::Partly { note, .. } => (note.as_ref().map(text).unwrap_or_default(), None),
+fn text_and_snapshot(reading: &Reading) -> (String, Links, Option<tabula_notes::Snapshot>) {
+    let read = |note: &Note| {
+        let text = note.plain_text().unwrap_or_default();
+        (text, note.page_links().unwrap_or_default())
+    };
+    let (text, snapshot) = match reading {
+        Reading::Foreign => Default::default(),
+        Reading::Partly { note, .. } => (note.as_ref().map(read).unwrap_or_default(), None),
         Reading::Whole {
             replica: Some(replica),
             is_long,
@@ -797,14 +800,18 @@ fn text_and_snapshot(reading: &Reading) -> (String, Option<tabula_notes::Snapsho
             let snapshot = is_long.then(|| replica.snapshot().ok()).flatten();
             // The store takes no larger one.
             let snapshot = snapshot.filter(|item| item.bytes.len() <= tabula_store::MAX_NOTE_BYTES);
-            (text(replica.note()), snapshot)
+            (read(replica.note()), snapshot)
         }
         Reading::Whole { updates, .. } => {
             let note = Note::load_to_read(updates.iter().map(Vec::as_slice));
-            (note.as_ref().map(text).unwrap_or_default(), None)
+            (note.as_ref().map(read).unwrap_or_default(), None)
         }
-    }
+    };
+    (text.0, text.1, snapshot)
 }
+
+/// [`Note::page_links`].
+type Links = Vec<(String, u32, String)>;
 
 impl Editor {
     fn has_edits_since(&self, quiet: Duration) -> bool {

@@ -14685,6 +14685,285 @@
       "zh-Hans"
     ]
   },
+  "editor.formula.view": {
+    "en": "How to write the formula",
+    "sk": "Ako písať vzorec",
+    "cs": "How to write the formula",
+    "de": "How to write the formula",
+    "fr": "How to write the formula",
+    "hu": "How to write the formula",
+    "ja": "How to write the formula",
+    "pl": "How to write the formula",
+    "ro": "How to write the formula",
+    "sr": "How to write the formula",
+    "sr-Latn": "How to write the formula",
+    "uk": "How to write the formula",
+    "zh-Hans": "How to write the formula",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.visual": {
+    "en": "Visual",
+    "sk": "Vizuálne",
+    "cs": "Visual",
+    "de": "Visual",
+    "fr": "Visual",
+    "hu": "Visual",
+    "ja": "Visual",
+    "pl": "Visual",
+    "ro": "Visual",
+    "sr": "Visual",
+    "sr-Latn": "Visual",
+    "uk": "Visual",
+    "zh-Hans": "Visual",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.field": {
+    "en": "Formula, as it will look",
+    "sk": "Vzorec tak, ako bude vyzerať",
+    "cs": "Formula, as it will look",
+    "de": "Formula, as it will look",
+    "fr": "Formula, as it will look",
+    "hu": "Formula, as it will look",
+    "ja": "Formula, as it will look",
+    "pl": "Formula, as it will look",
+    "ro": "Formula, as it will look",
+    "sr": "Formula, as it will look",
+    "sr-Latn": "Formula, as it will look",
+    "uk": "Formula, as it will look",
+    "zh-Hans": "Formula, as it will look",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.keys": {
+    "en": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sk": "`/` urobí zlomok, `^` mocninu, `_` dolný index. `Tab` prejde do ďalšieho poľa, šípky sa pohybujú po vzorci.",
+    "cs": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "de": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "fr": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "hu": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "ja": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "pl": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "ro": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sr": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sr-Latn": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "uk": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "zh-Hans": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.latexOnly": {
+    "en": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sk": "Tento vzorec sa dá upraviť len ako LaTeX. Nič sa v ňom nezmenilo.",
+    "cs": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "de": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "fr": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "hu": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "ja": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "pl": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "ro": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sr": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sr-Latn": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "uk": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "zh-Hans": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.unfit": {
+    "en": "The note cannot show this formula yet.",
+    "sk": "Poznámka zatiaľ nevie tento vzorec zobraziť.",
+    "cs": "The note cannot show this formula yet.",
+    "de": "The note cannot show this formula yet.",
+    "fr": "The note cannot show this formula yet.",
+    "hu": "The note cannot show this formula yet.",
+    "ja": "The note cannot show this formula yet.",
+    "pl": "The note cannot show this formula yet.",
+    "ro": "The note cannot show this formula yet.",
+    "sr": "The note cannot show this formula yet.",
+    "sr-Latn": "The note cannot show this formula yet.",
+    "uk": "The note cannot show this formula yet.",
+    "zh-Hans": "The note cannot show this formula yet.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.long": {
+    "en": "The formula is too long. Split it into two.",
+    "sk": "Vzorec je príliš dlhý. Rozdeľ ho na dva.",
+    "cs": "The formula is too long. Split it into two.",
+    "de": "The formula is too long. Split it into two.",
+    "fr": "The formula is too long. Split it into two.",
+    "hu": "The formula is too long. Split it into two.",
+    "ja": "The formula is too long. Split it into two.",
+    "pl": "The formula is too long. Split it into two.",
+    "ro": "The formula is too long. Split it into two.",
+    "sr": "The formula is too long. Split it into two.",
+    "sr-Latn": "The formula is too long. Split it into two.",
+    "uk": "The formula is too long. Split it into two.",
+    "zh-Hans": "The formula is too long. Split it into two.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.blocked": {
+    "en": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sk": "Nevložené: obsahuje príkazy, ktoré vo vzorci nie sú povolené.",
+    "cs": "Not pasted: it holds commands that are not allowed in a formula.",
+    "de": "Not pasted: it holds commands that are not allowed in a formula.",
+    "fr": "Not pasted: it holds commands that are not allowed in a formula.",
+    "hu": "Not pasted: it holds commands that are not allowed in a formula.",
+    "ja": "Not pasted: it holds commands that are not allowed in a formula.",
+    "pl": "Not pasted: it holds commands that are not allowed in a formula.",
+    "ro": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sr": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sr-Latn": "Not pasted: it holds commands that are not allowed in a formula.",
+    "uk": "Not pasted: it holds commands that are not allowed in a formula.",
+    "zh-Hans": "Not pasted: it holds commands that are not allowed in a formula.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.deep": {
+    "en": "Not pasted: the formula is nested too deeply.",
+    "sk": "Nevložené: vo vzorci je príliš veľa častí vnorených do seba.",
+    "cs": "Not pasted: the formula is nested too deeply.",
+    "de": "Not pasted: the formula is nested too deeply.",
+    "fr": "Not pasted: the formula is nested too deeply.",
+    "hu": "Not pasted: the formula is nested too deeply.",
+    "ja": "Not pasted: the formula is nested too deeply.",
+    "pl": "Not pasted: the formula is nested too deeply.",
+    "ro": "Not pasted: the formula is nested too deeply.",
+    "sr": "Not pasted: the formula is nested too deeply.",
+    "sr-Latn": "Not pasted: the formula is nested too deeply.",
+    "uk": "Not pasted: the formula is nested too deeply.",
+    "zh-Hans": "Not pasted: the formula is nested too deeply.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.formula.group.basic": {
     "en": "Basic",
     "sk": "Základné",
@@ -19617,6 +19896,37 @@
       "zh-Hans"
     ]
   },
+  "editor.info.linked.none": {
+    "en": "No page links here yet.",
+    "sk": "Zatiaľ sem neodkazuje žiadna stránka.",
+    "cs": "No page links here yet.",
+    "de": "No page links here yet.",
+    "fr": "No page links here yet.",
+    "hu": "No page links here yet.",
+    "ja": "No page links here yet.",
+    "pl": "No page links here yet.",
+    "ro": "No page links here yet.",
+    "sr": "No page links here yet.",
+    "sr-Latn": "No page links here yet.",
+    "uk": "No page links here yet.",
+    "zh-Hans": "No page links here yet.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.focus": {
     "en": "Focus mode",
     "sk": "Režim sústredenia",
@@ -22812,19 +23122,19 @@
     ]
   },
   "formats.lost.school": {
-    "en": "links to homework, exams and pages",
-    "sk": "odkazy na úlohy, skúšky a stránky",
-    "cs": "links to homework, exams and pages",
-    "de": "links to homework, exams and pages",
-    "fr": "links to homework, exams and pages",
-    "hu": "links to homework, exams and pages",
-    "ja": "links to homework, exams and pages",
-    "pl": "links to homework, exams and pages",
-    "ro": "links to homework, exams and pages",
-    "sr": "links to homework, exams and pages",
-    "sr-Latn": "links to homework, exams and pages",
-    "uk": "links to homework, exams and pages",
-    "zh-Hans": "links to homework, exams and pages",
+    "en": "links to homework, exams and lessons",
+    "sk": "odkazy na úlohy, skúšky a hodiny",
+    "cs": "links to homework, exams and lessons",
+    "de": "links to homework, exams and lessons",
+    "fr": "links to homework, exams and lessons",
+    "hu": "links to homework, exams and lessons",
+    "ja": "links to homework, exams and lessons",
+    "pl": "links to homework, exams and lessons",
+    "ro": "links to homework, exams and lessons",
+    "sr": "links to homework, exams and lessons",
+    "sr-Latn": "links to homework, exams and lessons",
+    "uk": "links to homework, exams and lessons",
+    "zh-Hans": "links to homework, exams and lessons",
     "review": [
       "sk"
     ],
@@ -32360,6 +32670,347 @@
     "sr-Latn": "full-size formulas (the longest are very small)",
     "uk": "full-size formulas (the longest are very small)",
     "zh-Hans": "full-size formulas (the longest are very small)",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.kind.pageLink": {
+    "en": "Link to a page",
+    "sk": "Odkaz na stránku",
+    "cs": "Link to a page",
+    "de": "Link to a page",
+    "fr": "Link to a page",
+    "hu": "Link to a page",
+    "ja": "Link to a page",
+    "pl": "Link to a page",
+    "ro": "Link to a page",
+    "sr": "Link to a page",
+    "sr-Latn": "Link to a page",
+    "uk": "Link to a page",
+    "zh-Hans": "Link to a page",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.hint.pageLink": {
+    "en": "Or type [[ and its name",
+    "sk": "Alebo napíš [[ a jej názov",
+    "cs": "Or type [[ and its name",
+    "de": "Or type [[ and its name",
+    "fr": "Or type [[ and its name",
+    "hu": "Or type [[ and its name",
+    "ja": "Or type [[ and its name",
+    "pl": "Or type [[ and its name",
+    "ro": "Or type [[ and its name",
+    "sr": "Or type [[ and its name",
+    "sr-Latn": "Or type [[ and its name",
+    "uk": "Or type [[ and its name",
+    "zh-Hans": "Or type [[ and its name",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.field": {
+    "en": "Find a page",
+    "sk": "Nájsť stránku",
+    "cs": "Find a page",
+    "de": "Find a page",
+    "fr": "Find a page",
+    "hu": "Find a page",
+    "ja": "Find a page",
+    "pl": "Find a page",
+    "ro": "Find a page",
+    "sr": "Find a page",
+    "sr-Latn": "Find a page",
+    "uk": "Find a page",
+    "zh-Hans": "Find a page",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.new": {
+    "en": "New page: %@",
+    "sk": "Nová stránka: %@",
+    "cs": "New page: %@",
+    "de": "New page: %@",
+    "fr": "New page: %@",
+    "hu": "New page: %@",
+    "ja": "New page: %@",
+    "pl": "New page: %@",
+    "ro": "New page: %@",
+    "sr": "New page: %@",
+    "sr-Latn": "New page: %@",
+    "uk": "New page: %@",
+    "zh-Hans": "New page: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.none": {
+    "en": "No page called “%@”",
+    "sk": "Žiadna stránka „%@“",
+    "cs": "No page called “%@”",
+    "de": "No page called “%@”",
+    "fr": "No page called “%@”",
+    "hu": "No page called “%@”",
+    "ja": "No page called “%@”",
+    "pl": "No page called “%@”",
+    "ro": "No page called “%@”",
+    "sr": "No page called “%@”",
+    "sr-Latn": "No page called “%@”",
+    "uk": "No page called “%@”",
+    "zh-Hans": "No page called “%@”",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.replaces": {
+    "en": "The selected words give way to the page’s title",
+    "sk": "Vybrané slová nahradí názov stránky",
+    "cs": "The selected words give way to the page’s title",
+    "de": "The selected words give way to the page’s title",
+    "fr": "The selected words give way to the page’s title",
+    "hu": "The selected words give way to the page’s title",
+    "ja": "The selected words give way to the page’s title",
+    "pl": "The selected words give way to the page’s title",
+    "ro": "The selected words give way to the page’s title",
+    "sr": "The selected words give way to the page’s title",
+    "sr-Latn": "The selected words give way to the page’s title",
+    "uk": "The selected words give way to the page’s title",
+    "zh-Hans": "The selected words give way to the page’s title",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.deleted": {
+    "en": "Deleted page",
+    "sk": "Odstránená stránka",
+    "cs": "Deleted page",
+    "de": "Deleted page",
+    "fr": "Deleted page",
+    "hu": "Deleted page",
+    "ja": "Deleted page",
+    "pl": "Deleted page",
+    "ro": "Deleted page",
+    "sr": "Deleted page",
+    "sr-Latn": "Deleted page",
+    "uk": "Deleted page",
+    "zh-Hans": "Deleted page",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.missing": {
+    "en": "Page not found",
+    "sk": "Stránka sa nenašla",
+    "cs": "Page not found",
+    "de": "Page not found",
+    "fr": "Page not found",
+    "hu": "Page not found",
+    "ja": "Page not found",
+    "pl": "Page not found",
+    "ro": "Page not found",
+    "sr": "Page not found",
+    "sr-Latn": "Page not found",
+    "uk": "Page not found",
+    "zh-Hans": "Page not found",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.targets": {
+    "en": "where links to pages lead",
+    "sk": "kam vedú odkazy na stránky",
+    "cs": "where links to pages lead",
+    "de": "where links to pages lead",
+    "fr": "where links to pages lead",
+    "hu": "where links to pages lead",
+    "ja": "where links to pages lead",
+    "pl": "where links to pages lead",
+    "ro": "where links to pages lead",
+    "sr": "where links to pages lead",
+    "sr-Latn": "where links to pages lead",
+    "uk": "where links to pages lead",
+    "zh-Hans": "where links to pages lead",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.undone": {
+    "en": "Link removed, and the new page moved to Recently deleted",
+    "sk": "Odkaz je preč a nová stránka je v Nedávno odstránených",
+    "cs": "Link removed, and the new page moved to Recently deleted",
+    "de": "Link removed, and the new page moved to Recently deleted",
+    "fr": "Link removed, and the new page moved to Recently deleted",
+    "hu": "Link removed, and the new page moved to Recently deleted",
+    "ja": "Link removed, and the new page moved to Recently deleted",
+    "pl": "Link removed, and the new page moved to Recently deleted",
+    "ro": "Link removed, and the new page moved to Recently deleted",
+    "sr": "Link removed, and the new page moved to Recently deleted",
+    "sr-Latn": "Link removed, and the new page moved to Recently deleted",
+    "uk": "Link removed, and the new page moved to Recently deleted",
+    "zh-Hans": "Link removed, and the new page moved to Recently deleted",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.pagelink.kept": {
+    "en": "Link removed. The new page stays: it was changed since",
+    "sk": "Odkaz je preč. Nová stránka ostáva: medzitým sa zmenila",
+    "cs": "Link removed. The new page stays: it was changed since",
+    "de": "Link removed. The new page stays: it was changed since",
+    "fr": "Link removed. The new page stays: it was changed since",
+    "hu": "Link removed. The new page stays: it was changed since",
+    "ja": "Link removed. The new page stays: it was changed since",
+    "pl": "Link removed. The new page stays: it was changed since",
+    "ro": "Link removed. The new page stays: it was changed since",
+    "sr": "Link removed. The new page stays: it was changed since",
+    "sr-Latn": "Link removed. The new page stays: it was changed since",
+    "uk": "Link removed. The new page stays: it was changed since",
+    "zh-Hans": "Link removed. The new page stays: it was changed since",
     "review": [
       "sk"
     ],

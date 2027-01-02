@@ -12,8 +12,9 @@
   import Details from "../shell/Details.svelte";
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import Checkbox from "../ui/Checkbox.svelte";
-  import Cover from "../ui/Cover.svelte";
   import Icon from "../ui/Icon.svelte";
   import type { IconName } from "../ui/icons";
   import ListRow from "../ui/ListRow.svelte";
@@ -32,6 +33,8 @@
   import { planner } from "./planner.svelte";
   import SubjectDialog from "./SubjectDialog.svelte";
   import TaskRow from "./TaskRow.svelte";
+  import { examCommands, lessonCommands, subjectCommands, taskCommands, command } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { dayText, periodText, roomText } from "./texts";
 
   let { found }: { found: LibrarySubject } = $props();
@@ -109,7 +112,7 @@
   <ul {@attach arrows}>
     {#each dated as lesson, index (lesson.id)}
       {const note = $derived(stateOf(lesson))}
-      <li><a class={["row", { cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" href={resolve(`/timetable?date=${lesson.date}&lesson=${encodeURIComponent(lesson.id)}`)}>
+      <li {@attach offer(() => lessonCommands(lesson))}><a class={["row", { cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" href={resolve(`/timetable?date=${lesson.date}&lesson=${encodeURIComponent(lesson.id)}`)}>
         <Icon name={lesson.badges.includes("absent") ? "absences" : lesson.status === "cancelled" ? "close" : "clock"} size={18} />
         <strong class="cut">{[dayText(lesson.date, today, { weekday: "long" }), periodText(lesson) || formatTime(region(), lesson.startTime)].join(", ")}</strong>
         {#if note}<span class="tag">{note}</span>{/if}
@@ -122,7 +125,7 @@
 
 {#snippet examRows(items: ExamView[])}
   {#each items as exam (exam.id)}
-    <a class="row" href="{resolve('/exams')}?exam={exam.id}">
+    <a class="row" href="{resolve('/exams')}?exam={exam.id}" {@attach offer(() => examCommands(exam))}>
       <Icon name="exams" size={18} /><strong class="cut">{exam.title}</strong>
       <span class="tag">{exam.daysUntil >= 0 && !exam.completed ? formatDays(region(), exam.daysUntil) : t("exams.status.done")}</span>
       <span class="grow"></span><time class="num" datetime={exam.date}>{longDate(exam.date)}</time>
@@ -130,8 +133,8 @@
   {/each}
 {/snippet}
 
-<div class="pad">
-  <div class="top">
+<div class="pad" {@attach area(() => subjectCommands(subject, false))}>
+  <div class="top" {@attach offer(() => subjectCommands(subject, false))}>
     <SubjectTile {subject} size={46} />
     <h1>{subject.name}</h1>
     <Button kind="icon" icon="edit" label={t("subject.edit")} lang={langOf("subject.edit")} onclick={edit} />
@@ -179,12 +182,14 @@
       <PageList pages={own} all={notes.data?.pages ?? []} {layout} texts={texts.current} subjects={new Map([[id, subject]])} bare />
     {:else if !notes.data}
       {#if !notes.error}<div class="loading" aria-busy="true"><span></span><span></span><span></span></div>{/if}
-    {:else if layout === "list"}
-      <p class="row blank"><Icon name="page" size={18} /><span class="cut" lang={langOf("today.page.none")}>{t("today.page.none")}</span></p>
     {:else}
-      <div class={layout}><Cover {subject} height={layout === "grid" ? 286 : 318} onclick={create} /></div>
+      <div class="empty">
+        <Character {...states.subjectNoPages} />
+        <p class="q" lang={langOf("today.page.none")}>{t("today.page.none")}</p>
+        <Button icon="plus" lang={langOf("nav.newPage")} onclick={create}>{t("nav.newPage")}</Button>
+      </div>
     {/if}
-    {#if layout === "list" || own.length}
+    {#if own.length}
       <button type="button" class="row add" lang={langOf("nav.newPage")} onclick={create}><Icon name="plus" size={18} />{t("nav.newPage")}</button>
     {/if}
     {#if dated.length && notes.data && !own.length}
@@ -209,7 +214,7 @@
   <h2 lang={langOf("subject.atSchool")}>{t("subject.atSchool")}</h2>
   <SectionLabel kind="panel" lang={langOf("subject.lessons")}>{t("subject.lessons")}</SectionLabel>
   {#each next as lesson, index (lesson.id)}
-    <div class="line">
+    <div class="line" {@attach offer(() => lessonCommands(lesson, [command("subject.prepare", "page", create)]))}>
       <Icon name={index ? "calendar" : "clock"} />
       <span class="grow">{[dayText(lesson.date, today, lesson.start - now < 6 * 86_400_000 ? { weekday: "long" } : undefined), periodText(lesson)].filter(Boolean).join(", ")}<small class="num">{index ? t("today.page.none") : [formatTime(region(), lesson.startTime), lesson.room && roomText(lesson.room)].filter(Boolean).join(", ")}</small></span>
       {#if !index && lesson.start - now < 86_400_000}<span class="tag num">{t("widget.countdown.inPhrase", formatDuration(region(), lesson.start - now))}</span>
@@ -219,12 +224,12 @@
     {#if weeks.data}<p class="q">{t("today.header.nothingAhead")}</p>{/if}
   {/each}
   {#each missed as lesson (lesson.id)}
-    <div class="line"><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><button type="button" class="link" lang={langOf("absences.catchUp")} onclick={create}>{t("absences.catchUp")}</button></div>
+    <div class="line" {@attach offer(() => lessonCommands(lesson, [command("absences.catchUp", "page", create)]))}><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><button type="button" class="link" lang={langOf("absences.catchUp")} onclick={create}>{t("absences.catchUp")}</button></div>
   {/each}
   {#if open.length}
     <SectionLabel kind="panel">{t("tasks.kind.homework")}</SectionLabel>
     {#each open.slice(0, 4) as task, index (task.id)}
-      <div class={["line", { done: planner.isDone(task) }]}>
+      <div class={["line", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
         <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
         <span class="grow"><a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>{#if task.dueDate}<small class={["num", { late: task.group === "overdue" }]}>{dayText(task.dueDate, today)}</small>{/if}</span>
       </div>
@@ -232,7 +237,7 @@
   {/if}
   {#if ahead[0]}
     <SectionLabel kind="panel">{t("lesson.badge.exam")}</SectionLabel>
-    <ListRow href="{resolve('/exams')}?exam={ahead[0].id}">
+    <ListRow href="{resolve('/exams')}?exam={ahead[0].id}" {@attach offer(() => examCommands(ahead[0]))}>
       <span class="exam">
         <span class="first"><span>{ahead[0].title}</span><span class="num">{formatDays(region(), ahead[0].daysUntil)}</span></span>
         <small class="num">{[dayText(ahead[0].date), ahead[0].startTime && formatTime(region(), ahead[0].startTime)].filter(Boolean).join(", ")}</small>
@@ -249,9 +254,6 @@
   .top > :global(.icon) { margin-left: -6px; }
   .top p { color: var(--pencil); margin-left: auto; display: flex; gap: 16px; align-self: flex-end; padding-bottom: 5px; white-space: nowrap; }
   .subject { padding: 2px 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 20px; }
-  .preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-
   .row { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 12px; margin: 0 -12px; border-radius: 12px; }
   .row:hover { background: var(--hover); }
   .row:focus-visible { outline-offset: -2px; }
@@ -259,11 +261,11 @@
   .row strong { font-weight: 600; }
   .row time { color: var(--pencil); min-width: 96px; text-align: right; flex: none; }
   .row.cancelled strong { text-decoration: line-through; color: var(--pencil); }
-  .add, .blank { color: var(--pencil); }
+  .add { color: var(--pencil); }
   .add { width: calc(100% + 24px); text-align: left; }
   .loading { display: grid; gap: 8px; }
   .loading span { height: 38px; border-radius: 12px; background: var(--nested); }
-  .blank:hover { background: none; }
+  .empty { display: grid; justify-items: center; gap: 10px; padding: 28px 16px; text-align: center; }
   .none { padding: 8px 0; }
   .more { margin: 6px -10px 0; }
 
@@ -277,9 +279,7 @@
   .exam { display: block; width: 100%; background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--line), var(--lift); padding: 14px 15px; }
   .first { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
   .topics { display: block; margin-top: 8px; font-size: 13px; }
-  .preview :global(.cover), .grid :global(.cover) { min-width: 0; }
 
   @media (max-width: 1179px) { .top p { display: none; } }
-  @media (max-width: 859px) { .preview { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 599px) { h1 { font-size: 24px; } .preview { grid-template-columns: 1fr; } }
+  @media (max-width: 599px) { h1 { font-size: 24px; } }
 </style>

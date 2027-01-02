@@ -25,6 +25,8 @@
   import { newPage, pageHref, pageTexts } from "./pageActions.svelte";
   import PageList from "./PageList.svelte";
   import { sortPages } from "./pages.ts";
+  import { examCommands, newPageCommand, pageItems, subjectCommands, lessonCommands, taskCommands } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { planner } from "./planner.svelte";
   import { homeworkQuery, roomText, rotationName } from "./texts";
 
@@ -46,6 +48,9 @@
     data ? ([data.current, data.next, ...data.restOfToday, ...earlier].find((lesson) => lesson?.id === picked) ?? data.next ?? data.current) : null,
   );
   const time = (value: string) => formatTime(region(), value);
+  // One character on a screen: none beside the header where the day itself shows one.
+  const greets = $derived(data && data.state !== "noTimetable" && !((data.state === "dayOff" || data.state === "holiday") && !data.restOfToday.length));
+  const greeting = $derived(data?.isEvening ? states.greetingEvening : states.greetingDay);
   const longDate = (date: string) => upperFirst(region(), formatDate(region(), date, { weekday: "long", day: "numeric", month: "long" }));
   const lasting = (ms: number) => formatDuration(region(), ms);
   const headers = {
@@ -92,11 +97,12 @@
 
 <svelte:head><title>{t("shell.tab.today")} – Tabula</title></svelte:head>
 
-<div class="pad">
+<div class="pad" {@attach area(() => [newPageCommand()])}>
   <div class="head">
     <PlusTile onclick={() => newPage()} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
     <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
     {#if meta}<p class="meta num" lang={langOf("today.lessons")}>{meta}</p>{/if}
+    {#if greets}<span class={["greeting", { alone: !meta }]}><Character {...greeting} size={64} still /></span>{/if}
   </div>
   {#if view.error}<Failure error={view.error} />{/if}
 
@@ -104,7 +110,7 @@
     <Card><div class="blank"><Character {...states.firstStart} /><h2>{t("today.empty.noTimetable.title")}</h2><p class="q">{t("today.empty.noTimetable.message")}</p></div></Card>
   {:else if data}
     <Card data-state={data.state} aria-label={t(headers[data.state])}>
-      <div class={["hero", { plain: !hero }]}>
+      <div class={["hero", { plain: !hero }]} {@attach offer(() => (hero ? lessonCommands(hero) : [newPageCommand()]))}>
         <div class="left">
           <p class="until num">
             {#if data.state === "inLesson" && data.current}
@@ -145,7 +151,7 @@
             <p class="q">{t("today.header.nothingAhead")}</p>
           {/if}
         </div>
-        {#if hero}<div class="cover">{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
+        {#if hero}<div class="cover" {@attach offer(() => (latest(hero.subject.id) ? pageItems(latest(hero.subject.id)!, notes.data?.pages ?? []) : subjectCommands(hero.subject)))}>{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
       </div>
     </Card>
 
@@ -163,7 +169,7 @@
         <SectionLabel>{t("today.section.dueToday")}{#snippet action()}<a class="link" lang={langOf("today.allTasks")} href={resolve("/tasks")}>{t("today.allTasks")}</a>{/snippet}</SectionLabel>
         <ul>
           {#each due.slice(0, allDue ? undefined : 5) as task, index (task.id)}
-            <li class={["task", { done: planner.isDone(task) }]}>
+            <li class={["task", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
               <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
               <span class="grow">
                 <a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>
@@ -190,7 +196,7 @@
         {#if data.nextExam && data.nextExam.daysUntil <= 14}
           {const exam = $derived(data.nextExam)}
           <div class="next"><SectionLabel>{t("today.section.nextExam")}</SectionLabel></div>
-          <Card href={resolve("/exams")}>
+          <Card href={resolve("/exams")} {@attach offer(() => examCommands(exam))}>
             <div class="exam">
               {#if exam.subject}<SubjectTile subject={exam.subject} size={32} />{:else}<Icon name="exams" size={20} />{/if}
               <span class="grow"><strong>{exam.title}</strong><small class="num">{[formatDate(region(), exam.date, { weekday: "short", day: "numeric", month: "long" }), exam.startTime && time(exam.startTime)].filter(Boolean).join(", ")}</small></span>
@@ -222,10 +228,15 @@
 
 <style>
   .free { display: grid; justify-items: center; gap: 10px; padding: 16px; text-align: center; }
-  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
+  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; container: today-head / inline-size; }
   h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
   .meta { color: var(--pencil); margin-left: auto; align-self: flex-end; padding-bottom: 4px; text-align: right; }
 
+  /* 64 px counted as 36, less than the row: it reaches into the row's margins, so that the lessons stay where they are. */
+  .greeting { display: grid; margin-block: -14px; }
+  .alone { margin-left: auto; }
+  /* Narrower, and a long date beside the fox would break the facts into more lines than without it. */
+  @container today-head (max-width: 799px) { .greeting { display: none; } }
   .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); overflow: hidden; height: 262px; border-radius: 22px; }
   .plain { grid-template-columns: 1fr; height: auto; }
   .pad > :global([data-state]) { border-radius: 22px; }
