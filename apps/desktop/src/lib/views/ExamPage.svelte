@@ -24,6 +24,8 @@
   import ExamDialog from "./ExamDialog.svelte";
   import { formatDate, formatDays, formatHundredths, formatTime, upperFirst } from "./format";
   import { load } from "./load.svelte";
+  import { examCommands, taskCommands } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { focusList } from "./nav";
   import { planner } from "./planner.svelte";
   import { roomText } from "./texts";
@@ -63,7 +65,7 @@
   }
 </script>
 
-<div class="pad">
+<div class="pad" {@attach area(() => examCommands(exam, false))}>
   <a class="crumb" href={resolve("/exams")}><Icon name="back" />{t("exams.title")}</a>
   <div class="top">{#if exam.subject}<SubjectTile subject={exam.subject} size={46} />{/if}<h1>{exam.title}</h1></div>
   <div class="facts">
@@ -81,7 +83,7 @@
 
   <div class="section"><h2 lang={langOf("exams.plan")}>{t("exams.plan")}</h2><span class="grow"></span>{#if !isOver}<Button kind="quiet" icon="plus" lang={langOf("exams.plan.make")} onclick={() => onplan(exam)}>{t("exams.plan.make")}</Button>{/if}</div>
   {#each plan.data?.sessions ?? [] as task, index (task.id)}
-    <div class={["entry-row", { done: planner.isDone(task) }]}>
+    <div class={["entry-row", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
       {#if task.dueDate}<DateTile date={task.dueDate} />{/if}
       <span class="grow"><strong>{task.title}</strong><small class="num">{#if task.dueDate && !monthOf(index)}<span class="hidden">{formatDate(region(), task.dueDate)}, </span>{/if}{[monthOf(index), task.studyStart && task.dueTime && t("today.timeRange", time(task.studyStart), time(task.dueTime))].filter(Boolean).join(", ")}</small></span>
       {#if planner.isDone(task)}<span class="tag">{t("exams.status.done")}</span>{/if}
@@ -104,7 +106,7 @@
   <p class="q">{isOver ? when : t("today.hero.until", exam.title)}</p>
   {#if earlier.length && exam.subject}
     <SectionLabel kind="panel" lang={langOf("exams.earlier")}>{t("exams.earlier")}</SectionLabel>
-    {#each earlier as item (item.id)}{const grade = $derived(gradeOf(item)?.grade)}<ListRow href="{resolve('/exams')}?exam={item.id}"><Icon name="exams" /><span class="grow">{item.title}<small class="num">{formatDate(region(), item.date, { weekday: "short", day: "numeric", month: "long" })}</small></span>{#if grade}<strong class="num">{mark(grade)}</strong>{/if}</ListRow>{/each}
+    {#each earlier as item (item.id)}{const grade = $derived(gradeOf(item)?.grade)}<ListRow href="{resolve('/exams')}?exam={item.id}" {@attach offer(() => examCommands(item))}><Icon name="exams" /><span class="grow">{item.title}<small class="num">{formatDate(region(), item.date, { weekday: "short", day: "numeric", month: "long" })}</small></span>{#if grade}<strong class="num">{mark(grade)}</strong>{/if}</ListRow>{/each}
   {/if}
   <SectionLabel kind="panel" lang={langOf("tasks.actions")}>{t("tasks.actions")}</SectionLabel>
   <Command icon="edit" lang={langOf("exams.edit")} onclick={() => edit()}>{t("exams.edit")}</Command>

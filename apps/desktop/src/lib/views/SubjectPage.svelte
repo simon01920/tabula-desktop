@@ -33,6 +33,8 @@
   import { planner } from "./planner.svelte";
   import SubjectDialog from "./SubjectDialog.svelte";
   import TaskRow from "./TaskRow.svelte";
+  import { examCommands, lessonCommands, subjectCommands, taskCommands, command } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { dayText, periodText, roomText } from "./texts";
 
   let { found }: { found: LibrarySubject } = $props();
@@ -110,7 +112,7 @@
   <ul {@attach arrows}>
     {#each dated as lesson, index (lesson.id)}
       {const note = $derived(stateOf(lesson))}
-      <li><a class={["row", { cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" href={resolve(`/timetable?date=${lesson.date}&lesson=${encodeURIComponent(lesson.id)}`)}>
+      <li {@attach offer(() => lessonCommands(lesson))}><a class={["row", { cancelled: lesson.status === "cancelled" }]} data-cell="{index},0,1,1" href={resolve(`/timetable?date=${lesson.date}&lesson=${encodeURIComponent(lesson.id)}`)}>
         <Icon name={lesson.badges.includes("absent") ? "absences" : lesson.status === "cancelled" ? "close" : "clock"} size={18} />
         <strong class="cut">{[dayText(lesson.date, today, { weekday: "long" }), periodText(lesson) || formatTime(region(), lesson.startTime)].join(", ")}</strong>
         {#if note}<span class="tag">{note}</span>{/if}
@@ -123,7 +125,7 @@
 
 {#snippet examRows(items: ExamView[])}
   {#each items as exam (exam.id)}
-    <a class="row" href="{resolve('/exams')}?exam={exam.id}">
+    <a class="row" href="{resolve('/exams')}?exam={exam.id}" {@attach offer(() => examCommands(exam))}>
       <Icon name="exams" size={18} /><strong class="cut">{exam.title}</strong>
       <span class="tag">{exam.daysUntil >= 0 && !exam.completed ? formatDays(region(), exam.daysUntil) : t("exams.status.done")}</span>
       <span class="grow"></span><time class="num" datetime={exam.date}>{longDate(exam.date)}</time>
@@ -131,8 +133,8 @@
   {/each}
 {/snippet}
 
-<div class="pad">
-  <div class="top">
+<div class="pad" {@attach area(() => subjectCommands(subject, false))}>
+  <div class="top" {@attach offer(() => subjectCommands(subject, false))}>
     <SubjectTile {subject} size={46} />
     <h1>{subject.name}</h1>
     <Button kind="icon" icon="edit" label={t("subject.edit")} lang={langOf("subject.edit")} onclick={edit} />
@@ -212,7 +214,7 @@
   <h2 lang={langOf("subject.atSchool")}>{t("subject.atSchool")}</h2>
   <SectionLabel kind="panel" lang={langOf("subject.lessons")}>{t("subject.lessons")}</SectionLabel>
   {#each next as lesson, index (lesson.id)}
-    <div class="line">
+    <div class="line" {@attach offer(() => lessonCommands(lesson, [command("subject.prepare", "page", create)]))}>
       <Icon name={index ? "calendar" : "clock"} />
       <span class="grow">{[dayText(lesson.date, today, lesson.start - now < 6 * 86_400_000 ? { weekday: "long" } : undefined), periodText(lesson)].filter(Boolean).join(", ")}<small class="num">{index ? t("today.page.none") : [formatTime(region(), lesson.startTime), lesson.room && roomText(lesson.room)].filter(Boolean).join(", ")}</small></span>
       {#if !index && lesson.start - now < 86_400_000}<span class="tag num">{t("widget.countdown.inPhrase", formatDuration(region(), lesson.start - now))}</span>
@@ -222,12 +224,12 @@
     {#if weeks.data}<p class="q">{t("today.header.nothingAhead")}</p>{/if}
   {/each}
   {#each missed as lesson (lesson.id)}
-    <div class="line"><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><button type="button" class="link" lang={langOf("absences.catchUp")} onclick={create}>{t("absences.catchUp")}</button></div>
+    <div class="line" {@attach offer(() => lessonCommands(lesson, [command("absences.catchUp", "page", create)]))}><Icon name="absences" /><span class="grow">{dayText(lesson.date, today)}<small lang={langOf("subject.absent")}>{t("subject.absent")}</small></span><button type="button" class="link" lang={langOf("absences.catchUp")} onclick={create}>{t("absences.catchUp")}</button></div>
   {/each}
   {#if open.length}
     <SectionLabel kind="panel">{t("tasks.kind.homework")}</SectionLabel>
     {#each open.slice(0, 4) as task, index (task.id)}
-      <div class={["line", { done: planner.isDone(task) }]}>
+      <div class={["line", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
         <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
         <span class="grow"><a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>{#if task.dueDate}<small class={["num", { late: task.group === "overdue" }]}>{dayText(task.dueDate, today)}</small>{/if}</span>
       </div>
@@ -235,7 +237,7 @@
   {/if}
   {#if ahead[0]}
     <SectionLabel kind="panel">{t("lesson.badge.exam")}</SectionLabel>
-    <ListRow href="{resolve('/exams')}?exam={ahead[0].id}">
+    <ListRow href="{resolve('/exams')}?exam={ahead[0].id}" {@attach offer(() => examCommands(ahead[0]))}>
       <span class="exam">
         <span class="first"><span>{ahead[0].title}</span><span class="num">{formatDays(region(), ahead[0].daysUntil)}</span></span>
         <small class="num">{[dayText(ahead[0].date), ahead[0].startTime && formatTime(region(), ahead[0].startTime)].filter(Boolean).join(", ")}</small>

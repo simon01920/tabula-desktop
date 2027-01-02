@@ -5,6 +5,8 @@
   import Icon from "../ui/Icon.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { planner } from "./planner.svelte";
+  import { taskCommands } from "./menus";
+  import { offer } from "../ui/offers";
   import { dueText } from "./texts";
 
   /** One task, as a row or (`card`) on the board. `at`: its place in its list. */
@@ -34,7 +36,7 @@
   {#if task.priority === "high" || task.priority === "urgent"}<span class="mark"><Icon name="priority" size={14} /><span class="hidden">{t("tasks.field.priority")}: {t(`tasks.priority.${task.priority}`)}</span></span>{/if}
 {/snippet}
 
-<li class={[card ? "card" : "row", { selected, done: isDone }]}>
+<li class={[card ? "card" : "row", { selected, done: isDone }]} {@attach offer(() => taskCommands(task, { at, ondelete }))}>
   <Checkbox label={task.title} checked={isDone} tabindex={-1} onchange={() => planner.toggle(task, at)} />
   <!-- Space completes, Delete deletes: docs/specs/SHORTCUTS.md §3. -->
   <button type="button" data-cell={cell} data-task={task.id} aria-current={selected ? "true" : undefined} aria-keyshortcuts="Space Delete" onclick={() => onpick(task)} {onkeydown}>

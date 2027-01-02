@@ -25,6 +25,8 @@
   import { newPage, pageHref, pageTexts } from "./pageActions.svelte";
   import PageList from "./PageList.svelte";
   import { sortPages } from "./pages.ts";
+  import { examCommands, newPageCommand, pageItems, subjectCommands, lessonCommands, taskCommands } from "./menus";
+  import { area, offer } from "../ui/offers";
   import { planner } from "./planner.svelte";
   import { homeworkQuery, roomText, rotationName } from "./texts";
 
@@ -95,7 +97,7 @@
 
 <svelte:head><title>{t("shell.tab.today")} – Tabula</title></svelte:head>
 
-<div class="pad">
+<div class="pad" {@attach area(() => [newPageCommand()])}>
   <div class="head">
     <PlusTile onclick={() => newPage()} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
     <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
@@ -108,7 +110,7 @@
     <Card><div class="blank"><Character {...states.firstStart} /><h2>{t("today.empty.noTimetable.title")}</h2><p class="q">{t("today.empty.noTimetable.message")}</p></div></Card>
   {:else if data}
     <Card data-state={data.state} aria-label={t(headers[data.state])}>
-      <div class={["hero", { plain: !hero }]}>
+      <div class={["hero", { plain: !hero }]} {@attach offer(() => (hero ? lessonCommands(hero) : [newPageCommand()]))}>
         <div class="left">
           <p class="until num">
             {#if data.state === "inLesson" && data.current}
@@ -149,7 +151,7 @@
             <p class="q">{t("today.header.nothingAhead")}</p>
           {/if}
         </div>
-        {#if hero}<div class="cover">{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
+        {#if hero}<div class="cover" {@attach offer(() => (latest(hero.subject.id) ? pageItems(latest(hero.subject.id)!, notes.data?.pages ?? []) : subjectCommands(hero.subject)))}>{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
       </div>
     </Card>
 
@@ -167,7 +169,7 @@
         <SectionLabel>{t("today.section.dueToday")}{#snippet action()}<a class="link" lang={langOf("today.allTasks")} href={resolve("/tasks")}>{t("today.allTasks")}</a>{/snippet}</SectionLabel>
         <ul>
           {#each due.slice(0, allDue ? undefined : 5) as task, index (task.id)}
-            <li class={["task", { done: planner.isDone(task) }]}>
+            <li class={["task", { done: planner.isDone(task) }]} {@attach offer(() => taskCommands(task, { at: index, onopen: true }))}>
               <Checkbox label={task.title} checked={planner.isDone(task)} onchange={() => planner.toggle(task, index)} />
               <span class="grow">
                 <a href="{resolve('/tasks')}?task={task.id}">{task.title}</a>
@@ -194,7 +196,7 @@
         {#if data.nextExam && data.nextExam.daysUntil <= 14}
           {const exam = $derived(data.nextExam)}
           <div class="next"><SectionLabel>{t("today.section.nextExam")}</SectionLabel></div>
-          <Card href={resolve("/exams")}>
+          <Card href={resolve("/exams")} {@attach offer(() => examCommands(exam))}>
             <div class="exam">
               {#if exam.subject}<SubjectTile subject={exam.subject} size={32} />{:else}<Icon name="exams" size={20} />{/if}
               <span class="grow"><strong>{exam.title}</strong><small class="num">{[formatDate(region(), exam.date, { weekday: "short", day: "numeric", month: "long" }), exam.startTime && time(exam.startTime)].filter(Boolean).join(", ")}</small></span>

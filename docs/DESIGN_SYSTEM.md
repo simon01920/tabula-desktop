@@ -499,6 +499,8 @@ Shortcut labels come from [SHORTCUTS](specs/SHORTCUTS.md), never from the drawin
 
 Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, Esc closes one level, letters jump to a row (except in the slash menu, where they filter). Focus returns to the origin.
 
+**Right click (built, owner 2027-01-02).** The web view's own menu is shown never in the app's own page; inside an embedded website the site's frame keeps the web view's menu until the filter is built (KI-56). Every thing with actions opens the house menu at the pointer, and from the menu key or Shift+F10 at the element that has the focus; it turns to the other side where it would leave the window. Its rows are the commands the thing has elsewhere (its "…" menu, buttons, panel), destructive ones last; nothing is reachable by the right click alone. The innermost thing answers; an empty place of a view or of the sidebar offers what can be made there; while a dialog is open nothing behind it answers. A field for words keeps the web view's own edit menu, the only one that pastes without asking for the clipboard; the note's text keeps the editor's menu. A view adds a thing with one line, `{@attach offer(() => …)}` (`ui/offers.ts`; the lists of commands are in `views/menus.ts`).
+
 ### 8.12 The page sheet and the note
 
 | Part | Specification | Mark |

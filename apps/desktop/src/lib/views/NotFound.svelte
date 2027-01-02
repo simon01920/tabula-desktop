@@ -5,6 +5,8 @@
   import Button from "../ui/Button.svelte";
   import Character from "../ui/Character.svelte";
   import { states } from "../ui/characters";
+  import { area } from "../ui/offers";
+  import { newPageCommand } from "./menus";
 
   const key = errorKey("notFound");
 </script>
@@ -12,7 +14,7 @@
 <svelte:head><title>Tabula</title></svelte:head>
 
 <!-- A page, subject or address that is not there (DESIGN_SYSTEM §7.1). -->
-<div class="pad">
+<div class="pad" {@attach area(() => [newPageCommand({})])}>
   <div class="missing">
     <Character {...states.pageMissing} />
     <h1 lang={langOf(key)}><span role="alert">{t(key)}</span></h1>

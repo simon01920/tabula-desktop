@@ -10,6 +10,8 @@
   import { lanes, minutes } from "./logic";
   import MoreLessons from "./MoreLessons.svelte";
   import { arrows } from "./nav";
+  import { taskCommands } from "./menus";
+  import { offer } from "../ui/offers";
 
   /** The week by the clock: an hour axis, what is due above it, and the line of the present moment. */
   let { week, now, picked, onlyWeek, onpick }: { week: WeekView; now: number; picked?: string; onlyWeek: (lesson: LessonView) => string | undefined; onpick: (lesson: LessonView) => void } = $props();
@@ -59,7 +61,7 @@
       {const due = $derived(open.filter((task) => task.dueDate === day.date))}
       <div>
         {#each due.slice(0, 1) as task (task.id)}
-          <a class="due" style:--s={task.subject?.color ?? "var(--edge)"} href="{resolve('/tasks')}?task={task.id}" aria-label={[task.title, task.subject?.name].filter(Boolean).join(", ")}><span class="cut">{task.title}</span></a>
+          <a class="due" {@attach offer(() => taskCommands(task, { onopen: true }))} style:--s={task.subject?.color ?? "var(--edge)"} href="{resolve('/tasks')}?task={task.id}" aria-label={[task.title, task.subject?.name].filter(Boolean).join(", ")}><span class="cut">{task.title}</span></a>
         {/each}
         {#if due.length > 1}<a class="rest num" href={resolve("/tasks")} aria-label={t("nav.more", due.length - 1)} lang={langOf("nav.more")}>+{due.length - 1}</a>{/if}
       </div>
