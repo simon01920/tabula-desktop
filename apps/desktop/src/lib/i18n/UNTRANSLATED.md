@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1025 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1026 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 615 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1020 show the English text |
+| cs | proposed, awaiting the owner's review; 616 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -519,6 +519,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. | Poznámka zatiaľ nevie tento vzorec zobraziť. |
 | `editor.formula.long` | The formula is too long. Split it into two. | Vzorec je príliš dlhý. Rozdeľ ho na dva. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. | Nevložené: obsahuje príkazy, ktoré vo vzorci nie sú povolené. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. | Nevložené: vo vzorci je príliš veľa častí vnorených do seba. |
 | `editor.formula.group.basic` | Basic | Základné |
 | `editor.formula.group.greek` | Greek | Grécke |
 | `editor.formula.group.sets` | Sets | Množiny |
@@ -1937,6 +1938,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -2962,6 +2964,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -3987,6 +3990,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -5012,6 +5016,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -6037,6 +6042,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -7062,6 +7068,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -8087,6 +8094,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -9112,6 +9120,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -10137,6 +10146,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -11162,6 +11172,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |
@@ -11793,6 +11804,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.formula.unfit` | The note cannot show this formula yet. |
 | `editor.formula.long` | The formula is too long. Split it into two. |
 | `editor.formula.blocked` | Not pasted: it holds commands that are not allowed in a formula. |
+| `editor.formula.deep` | Not pasted: the formula is nested too deeply. |
 | `editor.formula.group.basic` | Basic |
 | `editor.formula.group.greek` | Greek |
 | `editor.formula.group.sets` | Sets |

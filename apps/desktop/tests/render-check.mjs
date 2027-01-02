@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { constants, crc32, deflateSync, inflateSync } from "node:zlib";
+import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node:zlib";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
@@ -2478,6 +2478,31 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   assert.equal(await js(`document.activeElement === ${field} && ${field}.value`), "\\boldsymbol{y}");
   await press("Escape");
 
+  // A note in Slovak: the comma is the decimal sign, and a list stays a list. The note draws both, and \vec has its arrow.
+  const slovak = await makeNote(js, "", undefined, { spellLanguage: "sk" });
+  await visit(`/page/${slovak}`);
+  for (const [keys, latex] of [["3,5/2", "\\frac{3{,}5}{2}"], ["(3, 5)", "\\left(3,5\\right)"]]) {
+    await openVisual();
+    await type(keys);
+    await press("Enter");
+    assert.equal((await stored()).at(-1), latex);
+  }
+  assert.match(await js(`document.querySelector(".ProseMirror .katex-display .katex-html").innerText.replace(/\\s|\\u200b/g, "")`), /3,5/);
+  await change("\\vec{v}");
+  await press("Escape");
+  assert(await js(`[...document.querySelectorAll(".ProseMirror .katex-display")].at(-1).querySelector("svg").getBoundingClientRect().width > 5`), "\\vec has no arrow");
+  await openVisual();
+  await paste("\\sqrt{".repeat(200) + "x" + "}".repeat(200));
+  await sleep(200);
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /nested too deeply/);
+  await paste("x+".repeat(6000));
+  await sleep(200);
+  assert.match(await js(`document.querySelector("[popover] [role=alert]").textContent`), /too long/);
+  assert.equal(await js(`document.querySelectorAll("math-field").length`), 1);
+  await picture("1440-slovak-note");
+  await press("Escape");
+  await visit(page);
+
   // Chemistry, and the last character of a place.
   await openVisual();
   await press$("Chemistry");
@@ -2728,7 +2753,8 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     await ask("upload_piece", { upload, at: 0, piece: bytes });
     pictures.push((await ask("finish_upload", { upload })).file.id);
   }
-  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
+  const visual = "x=\\frac{3{,}5-b}{2a^{2}}"; // as the visual formula field writes it
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, { type: "blockMath", attrs: { latex: visual } }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
   const { session } = await ask("open_note", { id });
   await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(doc)), isEdit: true }] });
   await ask("close_note", { session });
@@ -2751,6 +2777,17 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     assert.equal(await js("sent.length"), count, await toast());
     return js("sent.at(-1)");
   };
+  /** One file of a Word document. */
+  const partOf = (zip, name) => {
+    for (let at = zip.indexOf("PK\x01\x02"); at >= 0; at = zip.indexOf("PK\x01\x02", at + 4)) {
+      if (zip.toString("utf8", at + 46, at + 46 + zip.readUInt16LE(at + 28)) !== name) continue;
+      const local = zip.readUInt32LE(at + 42);
+      const from = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const bytes = zip.subarray(from, from + zip.readUInt32LE(at + 20));
+      return (zip.readUInt16LE(at + 10) ? inflateRawSync(bytes) : bytes).toString("utf8");
+    }
+    return "";
+  };
   await visit(`/page/${id}`);
   await keep();
   const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/], ["PDF", "pdf", /^%PDF/]];
@@ -2767,6 +2804,8 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
     writeFileSync(join(shots, `export.${extension}`), data);
     assert.match(data.toString("utf8"), starts, extension);
+    const words = extension === "docx" ? partOf(data, "word/document.xml") : extension === "pdf" ? execFileSync("pdftotext", ["-enc", "UTF-8", join(shots, "export.pdf"), "-"], { encoding: "utf8" }) : data.toString("utf8");
+    assert(extension === "html" ? /<mfrac>/.test(words) : extension === "pdf" ? /3,\s*5/.test(words) && /[a\u{1d44e}]/u.test(words) : words.includes(visual), `${extension}: the formula`);
     assert.match(await toast(), new RegExp(`^Saved(\\.| as) ${name}`));
   }
   // The palette has the same list.

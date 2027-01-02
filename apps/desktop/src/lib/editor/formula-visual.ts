@@ -4,7 +4,7 @@ import katex from "katex";
 import "katex/contrib/mhchem";
 import type { MathfieldElement } from "mathlive";
 import type { Piece } from "./formula-input.ts";
-import { mathOptions } from "./schema.ts";
+import { LONGEST, mathOptions } from "./schema.ts";
 
 /** What a student types for a function gets its upright name; every other letter stays the letter that was typed. */
 const names = "sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh ln log lg exp min max";
@@ -38,12 +38,14 @@ const markupOf = (html: string) =>
  * Puts a field into the page. The content security policy refuses `style` attributes in markup, and MathLive places its
  * boxes with them; styles set by script are allowed. So its markup carries them under another name, and they are set here.
  */
-export async function createField(holder: HTMLElement, label: string): Promise<MathfieldElement> {
+export async function createField(holder: HTMLElement, label: string, language = "en"): Promise<MathfieldElement> {
   const { MathfieldElement } = await import("mathlive");
   // KaTeX's fonts are already in the page, under the names that MathLive asks for. No sounds.
   MathfieldElement.fontsDirectory = null;
   MathfieldElement.soundsDirectory = null;
   MathfieldElement.createHTML = markupOf;
+  // "3,5" is one number where the comma is the decimal sign, so `3,5/2` is a fraction of it.
+  MathfieldElement.decimalSeparator = (1.5).toLocaleString(language).includes(",") ? "," : ".";
   const field = new MathfieldElement();
   field.ariaLabel = label;
   field.mathVirtualKeyboardPolicy = "manual";
@@ -88,21 +90,38 @@ export function put(field: MathfieldElement, latex: string, options?: Parameters
   inside(field).stopCoalescingUndo();
   field.insert(latex, options);
 }
-/** LaTeX or plain text from the clipboard, in place of the selection. False, and nothing changed, when it reaches out of the formula. */
-export function paste(field: MathfieldElement, text: string): boolean {
+/** MathLive leaves any place at a space. That helps after a power or an index (`x^2 + 1`); in `(a + b)` or a fraction a space does nothing. */
+export const isIdleSpace = (field: MathfieldElement) => field.mode === "math" && !["power", "index"].includes(pieceAt(field) ?? "");
+/** A comma after a digit is a decimal one until something other than a digit follows: in `(3, 5)` and `f(3, x)` it stands between two. */
+export function endNumber(field: MathfieldElement) {
+  const at = field.position;
+  if (!field.selectionIsCollapsed || field.getElementInfo(at)?.latex !== "{,}") return;
+  let from = at - 1;
+  while ((field.getElementInfo(from)?.depth ?? 0) > (field.getElementInfo(at)?.depth ?? 0)) from--; // the comma lies inside its braces
+  field.selection = { ranges: [[from, at]], direction: "none" };
+  field.insert(",", { format: "latex" });
+}
+/** LaTeX or plain text from the clipboard, in place of the selection. What is returned says why nothing was changed. */
+export function paste(field: MathfieldElement, text: string): string | undefined {
+  // Before it is read at all: MathLive needs half a minute for three times as much.
+  if (text.length > LONGEST) return "editor.formula.long";
   // `#` and a sign after it would take in the field's own content.
   const latex = text.trim().replace(/^(\$\$?|\\\[|\\\()([^]*?)(\$\$?|\\\]|\\\))$/, "$2").replace(/(?<!\\)#/g, "\\#");
   // Read by a field of its own first, which is gone before anything is drawn: nothing to undo, nothing for redo to bring back.
   const trial = new (field.constructor as new () => MathfieldElement)();
   document.body.append(trial);
-  trial.insert(latex, { format: "auto" });
-  const isRefused = reachesOut(trial);
-  trial.remove();
-  if (isRefused) return false;
+  try {
+    trial.insert(latex, { format: "auto" });
+    if (reachesOut(trial)) return "editor.formula.blocked";
+  } catch {
+    return "editor.formula.deep"; // nested too deeply for MathLive
+  } finally {
+    trial.remove();
+  }
   put(field, latex, { format: "auto" });
-  if (!reachesOut(field)) return true;
+  if (!reachesOut(field)) return undefined;
   field.executeCommand("undo");
-  return false;
+  return "editor.formula.blocked";
 }
 /** What KaTeX draws, without how the LaTeX was written: `x^2` and `x^{2}` are the same. Undefined: it cannot be drawn. */
 function drawn(latex: string) {
@@ -155,10 +174,10 @@ type Place = { start: number; end: number; from: number; at: number; isBlank: bo
 /** The places of the formula. One with others inside it is entered at its start, any other at its end, a blank one as a whole. */
 function places(field: MathfieldElement) {
   const all = Array.from({ length: field.lastOffset + 1 }, (_, at) => ({ depth: 0, latex: "", ...field.getElementInfo(at) }));
-  // Chemistry is one piece: nothing stops inside it.
+  // Chemistry and a decimal comma are one piece each: nothing stops inside them.
   const locked = new Set<number>();
   all.forEach(({ depth, latex }, at) => {
-    if (latex.startsWith("\\ce")) for (let i = at - 1; i >= 0 && all[i].depth > depth; i--) locked.add(i);
+    if (latex.startsWith("\\ce") || latex === "{,}") for (let i = at - 1; i >= 0 && all[i].depth > depth; i--) locked.add(i);
   });
   const found: Place[] = [];
   all.forEach(({ depth, latex }, start) => {
@@ -169,7 +188,7 @@ function places(field: MathfieldElement) {
     let end = start;
     while (end < all.length - 1 && all[end + 1].depth >= depth && (all[end + 1].depth > depth || all[end + 1].latex)) end++;
     if (end === start + 1 && isBlank(end)) return; // the same place once more
-    const at = all.slice(start, end + 1).some((part, i) => part.depth > depth || isBlank(start + i)) ? start : end;
+    const at = all.slice(start, end + 1).some((part, i) => (part.depth > depth && !locked.has(start + i)) || isBlank(start + i)) ? start : end;
     found.push({ start, end, from: at, at, isBlank: false });
   });
   return found.sort((a, b) => a.at - b.at);

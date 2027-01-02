@@ -14902,6 +14902,37 @@
       "zh-Hans"
     ]
   },
+  "editor.formula.deep": {
+    "en": "Not pasted: the formula is nested too deeply.",
+    "sk": "Nevložené: vo vzorci je príliš veľa častí vnorených do seba.",
+    "cs": "Not pasted: the formula is nested too deeply.",
+    "de": "Not pasted: the formula is nested too deeply.",
+    "fr": "Not pasted: the formula is nested too deeply.",
+    "hu": "Not pasted: the formula is nested too deeply.",
+    "ja": "Not pasted: the formula is nested too deeply.",
+    "pl": "Not pasted: the formula is nested too deeply.",
+    "ro": "Not pasted: the formula is nested too deeply.",
+    "sr": "Not pasted: the formula is nested too deeply.",
+    "sr-Latn": "Not pasted: the formula is nested too deeply.",
+    "uk": "Not pasted: the formula is nested too deeply.",
+    "zh-Hans": "Not pasted: the formula is nested too deeply.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.formula.group.basic": {
     "en": "Basic",
     "sk": "Základné",

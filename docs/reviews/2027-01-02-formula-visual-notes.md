@@ -1,7 +1,7 @@
-State: 1. The review's F1 to F4 are repaired, all gates pass; waiting for the re-review.
+State: 1. Re-review passed; `feature/shell` merged (3622a0d); its three conditions and the three extras are done on top, uncommitted, all gates pass.
 2. Built: `formula-visual.ts`, `VisualField.svelte`, the two tabs in `FieldForm.svelte`, `panel` in `Segmented.svelte`, unit tests, the render-check part `formula`, texts, documents.
 3. Pictures: `.work/formula-visual-shots` (not committed).
-4. Starts of the app used: 8 of 25 for the build, 3 of 10 for the repairs.
+4. Starts of the app used: 8 of 25 for the build, 3 of 10 and 3 of 8 for the repairs.
 5. Open: see "Not checked" below.
 
 # The visual formula field: the trial and the choice

@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import katex from "katex";
   import "katex/contrib/mhchem";
-  import { langOf, t } from "../i18n/index.svelte";
+  import { getLocale, langOf, t } from "../i18n/index.svelte";
   import { remember, remembered } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
   import Segmented from "../ui/Segmented.svelte";
@@ -28,6 +28,7 @@
   let tab = $state<"visual" | "latex">(remembered("formula") === "latex" ? "latex" : "visual");
   let visual = $state<VisualField>();
   let isUpright = $state(false);
+  const language = $derived(note.page.spellLanguage);
   let isLatexOnly = $state(false);
   let current = $state<string>();
 
@@ -99,7 +100,7 @@
     if (!field) return;
     const before = { text: field.value, from: field.selectionStart, to: field.selectionEnd };
     const next = change(before);
-    if (next.text.length > LONGEST) return;
+    if (next.text.length > LONGEST) return void (problem = "editor.formula.long");
     field.focus();
     field.setSelectionRange(before.from, before.to);
     document.execCommand("insertText", false, next.text.slice(before.from, next.text.length - (before.text.length - before.to)));
@@ -187,7 +188,7 @@
       {/key}
       <div class="panel" role="tabpanel" id="{id}-panel" aria-labelledby="{id}-panel-{tab}">
         {#if tab === "visual"}
-          <VisualField bind:this={visual} latex={value} label={t("editor.formula.field")} lang={langOf("editor.formula.field")} {isUpright} onpiece={(name) => (current = name)} onchange={(latex) => latex !== value && ([value, problem] = [latex, ""])} onblock={() => (problem = "editor.formula.blocked")} onrefuse={refuse} />
+          <VisualField bind:this={visual} latex={value} label={t("editor.formula.field")} lang={langOf("editor.formula.field")} language={language && language !== "none" ? language : getLocale()} {isUpright} onpiece={(name) => (current = name)} onchange={(latex) => latex !== value && ([value, problem] = [latex, ""])} onblock={(why) => (problem = why)} onrefuse={refuse} />
           <p class="hint" lang={langOf("editor.formula.keys")}>{#each t("editor.formula.keys").split("`") as part, i (i)}{#if i % 2}<kbd>{part}</kbd>{:else}{part}{/if}{/each}</p>
           <p class="hint" aria-live="polite" lang={langOf("editor.formula.unfit")}>{isBroken && value ? t("editor.formula.unfit") : ""}</p>
         {:else}

@@ -2,21 +2,23 @@
   import type { MathfieldElement } from "mathlive";
   import { motionNow } from "../shell/motion.svelte";
   import type { Piece } from "./formula-input.ts";
-  import { createField, insert, paste, pieceAt, placeAt, put, reachesOut, read, show, toNextPlace } from "./formula-visual.ts";
+  import { createField, endNumber, insert, isIdleSpace, paste, pieceAt, placeAt, put, reachesOut, read, show, toNextPlace } from "./formula-visual.ts";
 
   /** The formula as it will look, edited in place (EDITOR §2.6). `onrefuse`: this formula cannot be edited here without losing something. */
-  let { latex, label, lang, isUpright, onchange, onpiece, onblock, onrefuse }: {
+  let { latex, label, lang, language, isUpright, onchange, onpiece, onblock, onrefuse }: {
     /** Read once, when the field opens. */
     latex: string;
     label: string;
     lang?: string;
+    /** Of the note: it decides what the decimal sign is. */
+    language: string;
     /** Letters are written upright, as in chemistry. */
     isUpright: boolean;
     onchange: (latex: string) => void;
     /** The name of the piece that the caret is in now. */
     onpiece: (name: string | undefined) => void;
-    /** Something was not pasted, because it reaches out of the formula. */
-    onblock: () => void;
+    /** Something was not pasted; the key of the text that says why. */
+    onblock: (why: string) => void;
     onrefuse: () => void;
   } = $props();
   let field = $state.raw<MathfieldElement>();
@@ -28,7 +30,7 @@
   const focus = () => field && HTMLElement.prototype.focus.call(field);
   const open = (holder: HTMLElement) => {
     let isOver = false;
-    createField(holder, label).then((made) => {
+    createField(holder, label, language).then((made) => {
       if (isOver) return;
       if (!show(made, latex)) return onrefuse();
       made.onInsertStyle = () => (isUpright ? { variantStyle: "up" } : {});
@@ -79,7 +81,9 @@
   function onkeydowncapture(event: KeyboardEvent) {
     if (!field || event.isComposing) return;
     const [isCommand, key] = [(event.ctrlKey || event.metaKey) && !event.altKey, event.key.toLowerCase()];
-    if (event.key === "Tab" && !isCommand && !event.altKey) {
+    if (event.key.length === 1 && !isCommand && !/\d/.test(event.key)) endNumber(field);
+    if (event.key === " " && !isCommand && isIdleSpace(field)) event.preventDefault();
+    else if (event.key === "Tab" && !isCommand && !event.altKey) {
       // Not handled: the browser goes on to the next control. MathLive has no binding for it.
       if (toNextPlace(field, event.shiftKey)) event.preventDefault();
     } else if (isCommand && (key === "z" || key === "y")) {
@@ -101,9 +105,9 @@
     event.stopPropagation();
     const text = event.clipboardData?.getData("application/x-latex") || event.clipboardData?.getData("text/plain");
     if (!field || !text) return;
-    const isPasted = paste(field, text);
+    const why = paste(field, text);
     onchange(read(field));
-    if (!isPasted) onblock();
+    if (why) onblock(why);
   }
   const look = $derived(motionNow() === "none" ? "none" : undefined);
 </script>

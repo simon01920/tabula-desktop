@@ -15,6 +15,7 @@ const Watcher = class { observe() {} unobserve() {} disconnect() {} };
 Object.assign(globalThis, { ResizeObserver: Watcher });
 Object.assign(window, { ResizeObserver: Watcher });
 Object.defineProperty(document, "fonts", { value: Object.assign([], { ready: Promise.resolve() }) });
+Object.assign(HTMLElement.prototype, { scrollIntoView() {}, scroll() {} });
 Reflect.deleteProperty(page.ElementInternals.prototype, "role");
 const fragment = Object.getPrototypeOf(page.ShadowRoot.prototype) as ShadowRoot;
 const find = fragment.querySelector;
@@ -23,7 +24,8 @@ fragment.querySelector = function (this: ShadowRoot, what: string) {
 } as typeof find;
 after(() => page.close());
 
-const { createField, insert, paste, pieceAt, placeAt, reachesOut, read, show, toNextPlace } = await import("../src/lib/editor/formula-visual.ts");
+const { mathOptions } = await import("../src/lib/editor/schema.ts");
+const { createField, endNumber, insert, isIdleSpace, paste, pieceAt, placeAt, reachesOut, read, show, toNextPlace } = await import("../src/lib/editor/formula-visual.ts");
 const fresh = () => createField(document.body, "Formula");
 const empty = { text: "", from: 0, to: 0 };
 const renders = (latex: string) => katex.renderToString(latex, { throwOnError: true, trust: false, strict: false });
@@ -97,7 +99,7 @@ test("no command that reaches out of the formula stays in the field or sets a st
       show(field, "a+");
       field.position = field.lastOffset;
       field.insert("b");
-      assert.equal(paste(field, latex), false, latex);
+      assert.equal(paste(field, latex), "editor.formula.blocked", latex);
       assert.equal(reachesOut(field), false, latex);
       assert.doesNotMatch(read(field), /htmlData|position|opacity/, latex);
       assert.match(read(field), /^a\+b$/, `what was there stays: ${latex}`);
@@ -128,7 +130,68 @@ test("undo takes back a paste or a piece alone, not what was typed before it", a
 test("a paste goes in as LaTeX or as text", async () => {
   for (const [text, latex] of [["$$\\frac{1}{2}$$", "\\frac{1}{2}"], ["\\sqrt{x}", "\\sqrt{x}"], ["x+1", "x+1"]]) {
     const field = await fresh();
-    assert.equal(paste(field, text), true);
+    assert.equal(paste(field, text), undefined);
     assert.equal(read(field), latex);
   }
+});
+
+test("a paste that is too long or too deep is refused at once and leaves nothing behind", async () => {
+  const field = await fresh();
+  field.insert("a");
+  const from = performance.now();
+  assert.equal(paste(field, "x+".repeat(6_000)), "editor.formula.long");
+  assert(performance.now() - from < 100, "it is not read at all");
+  assert.equal(paste(field, "\\sqrt{".repeat(200) + "x" + "}".repeat(200)), "editor.formula.deep");
+  assert.equal(document.querySelectorAll("math-field").length, 1, "the field that reads a paste is gone");
+  assert.equal(read(field), "a");
+  assert.equal(paste(field, "+b"), undefined, "the next paste works");
+  assert.equal(read(field), "a+b");
+});
+
+test("the decimal sign is the one of the note's language", async () => {
+  /** As VisualField does before MathLive sees a key. */
+  const type = (field: Awaited<ReturnType<typeof fresh>>, text: string) => {
+    for (const key of text) {
+      if (!/\d/.test(key)) endNumber(field);
+      if (key === " " && isIdleSpace(field)) continue;
+      field.executeCommand(["typedText", key, { simulateKeystroke: true }]);
+    }
+    return read(field);
+  };
+  for (const language of ["sk", "cs", "de", "fr", "pl", "hu", "uk"]) assert.equal(type(await createField(document.body, "Formula", language), "3,5/2"), "\\frac{3{,}5}{2}", language);
+  const slovak = () => createField(document.body, "Formula", "sk");
+  assert.equal(type(await slovak(), "(3, 5)"), "\\left(3,5\\right)");
+  const field = await slovak();
+  type(field, "3,5/2,5");
+  assert.equal(placeAt(field)?.end, field.position, "the caret is in the denominator, not in its comma");
+  assert.equal(toNextPlace(field), false);
+  assert.equal(toNextPlace(field, true), true);
+  assert.equal(toNextPlace(field, true), false, "a comma is no place of its own");
+  assert.equal(type(await slovak(), "f(x, y)"), "f\\left(x,y\\right)");
+  assert.equal(type(await slovak(), "(a + b) / 2"), "\\frac{\\left(a+b\\right)}{2}", "a space does not leave the brackets");
+  assert.equal(type(await slovak(), "x^2 + 1"), "x^{2}+1", "a space leaves the power");
+  assert.equal(type(await slovak(), "f(3,x)"), "f\\left(3,x\\right)");
+  assert.equal(type(await createField(document.body, "Formula", "en"), "3.5/2"), "\\frac{3.5}{2}");
+  assert.equal(type(await createField(document.body, "Formula", "en"), "(3,5)"), "\\left(3,5\\right)");
+});
+
+test("the note draws every button's piece and the common school commands without a style attribute", () => {
+  const school = ["\\vec{v}", "\\vec{AB}", "\\begin{cases} x+y=1 \\\\ x-y=3 \\\\ z=2 \\end{cases}", "\\oiint", "\\hat{x}", "\\bar{x}", "\\overline{AB}", "\\widehat{ABC}", "\\underbrace{a+b}_{c}", "\\binom{n}{k}", "\\sqrt[3]{\\frac{a}{b}}", "\\left( \\frac{\\frac{a}{b}}{\\frac{c}{d}} \\right)", "\\left| x \\right|", "\\cancel{x}", "\\boxed{x}", "\\xrightarrow{t}", "\\text{ak } x>0", "3{,}5", "30^\\circ", "\\begin{vmatrix} 1 & 2 \\\\ 3 & 4 \\\\ 5 & 6 \\end{vmatrix}", "\\lim_{x \\to 0}", "\\textcolor{red}{x}", "\\ce{2H2 + O2 -> 2H2O}"];
+  const offered = [...structures.flatMap((piece) => [piece.icon, insertPiece(empty, piece).text, insertPiece({ text: "x", from: 0, to: 1 }, piece).text]), ...Object.values(groups).flat().map(([, , tex]) => `a ${tex}`)];
+  const set = Element.prototype.setAttribute;
+  const styled: string[] = [];
+  let now = "";
+  Element.prototype.setAttribute = function (name, value) {
+    if (name === "style") styled.push(now);
+    set.call(this, name, value);
+  };
+  try {
+    for (now of [...offered, ...school]) for (const displayMode of [true, false]) katex.render(now, document.createElement("div"), { ...mathOptions, strict: false, displayMode });
+  } finally {
+    Element.prototype.setAttribute = set;
+  }
+  assert.deepEqual(styled, []);
+  const holder = document.createElement("div");
+  katex.render("\\vec{v}", holder, mathOptions);
+  assert.match(holder.querySelector("svg")!.style.width, /em$/, "the arrow has its width");
 });
