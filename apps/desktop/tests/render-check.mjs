@@ -13,6 +13,7 @@ import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node
 import * as Y from "yjs";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds, within } from "./embeds-in-app.mjs";
+import { hostileMenu } from "./hostile-menu.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
@@ -3372,6 +3373,13 @@ async function menus({ js, size, send, sleep, press, visit }) {
   await press("ArrowLeft");
   assert.deepEqual(await rows(), taskRows);
   await press("Escape");
+  // The web view's own spell-check is off in every field: its suggestions are never shown.
+  const checkedFields = `[...document.querySelectorAll("dialog[open] :is(input, textarea)")].map((field) => field.spellcheck)`;
+  await right("main [data-task]");
+  await pick("Edit task");
+  const fields = await js(checkedFields);
+  assert(!fields.includes(true) && (await js(`!!document.querySelector("dialog[open] textarea")`)), `the fields of a task, its notes among them: ${fields}`);
+  await press("Escape");
   assert.deepEqual(await right("main h1"), ["New task", "Homework", "Assignment", "To-do"], "the empty area of the tasks");
   await press("Escape");
   await go("/exams");
@@ -3456,18 +3464,23 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, visit, press, port, std
   const missed = await right(await middle("nav [role=treeitem]"));
   assert.deepEqual(decided(missed), [["Other", []]], "plain text of the app");
 
-  // A field for words: edit commands, and the web view's spelling, which the app's own does not do there.
-  await js(`(() => { const title = document.querySelector("main h1 textarea"); title.focus(); title.select(); })()`);
+  // A field for words: edit commands. The web view's spelling, switched on here to see its rows, is taken out.
+  await js(`(() => { const title = document.querySelector("main h1 textarea"); title.spellcheck = true; title.focus(); title.select(); })()`);
   for (const letter of "wrold helllo ") await send("Input.dispatchKeyEvent", { type: "char", text: letter });
   await sleep(1500);
   const field = await right(await middle("main h1 textarea"));
   assert.equal(field.length, 1, "the title asks once");
   const [[target, kept, all]] = field;
   assert.equal(target, "Field");
-  assert.deepEqual(kept.filter((row) => !["-", "spellCheck"].includes(row)), ["undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"], `the title: ${all}`);
+  assert(all.includes("spellcheck"), `the web view offers spelling, or this shows nothing: ${all}`);
+  // On a misspelt word the web view offers fewer edit rows (no undo, redo or select all): what stays is what it offered and the rule allows.
+  const allowed = ["undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"];
+  assert.deepEqual(kept.filter((row) => row !== "-"), all.filter((row) => allowed.includes(row)), `the title: ${all}`);
+  for (const row of ["cut", "copy", "paste"]) assert(kept.includes(row), `${row} stays: ${kept}`);
   assert(!/^-|-,-|-$/.test(kept.join()), "no separator without a row on both sides");
   console.log("ok webview-menu");
 }, true);
+withApp(at("in-lesson"), hostileMenu, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

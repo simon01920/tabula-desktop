@@ -14,28 +14,26 @@ pub enum Target {
 
 impl Target {
     /// `page` and `frame` are the addresses of the window's page and of the frame that was clicked, which is the page
-    /// itself outside of any frame. No website can have the app's origin (SECURITY §4.2).
+    /// itself outside of any frame. A website's frame can have the app's address, but never a field there: the app's
+    /// `frame-ancestors 'none'` leaves an error page in it (SECURITY §4.2).
     pub fn of(page: &str, frame: &str, is_editable: bool, has_selection: bool) -> Self {
-        match (origin(page) == origin(frame), is_editable, has_selection) {
+        let (Some(page), Some(frame)) = (origin(page), origin(frame)) else {
+            return Target::Other;
+        };
+        match (page == frame, is_editable, has_selection) {
             (true, true, _) => Target::Field,
             (false, _, true) => Target::WordsInFrame,
             _ => Target::Other,
         }
     }
 
-    /// By the names that WebView2 gives, which are not translated. What is not known here goes.
+    /// By the names that WebView2 gives, which are not translated. What is not known here goes, and so does `spellcheck`:
+    /// its rows cannot be told from "Add to dictionary", and the app has its own spell-check (EDITOR §2.2).
     fn keeps(self, row: &str) -> bool {
         match self {
             Target::Field => matches!(
                 row,
-                "undo"
-                    | "redo"
-                    | "cut"
-                    | "copy"
-                    | "paste"
-                    | "pasteAndMatchStyle"
-                    | "selectAll"
-                    | "spellCheck"
+                "undo" | "redo" | "cut" | "copy" | "paste" | "pasteAndMatchStyle" | "selectAll"
             ),
             Target::WordsInFrame => row == "copy",
             Target::Other => false,
@@ -114,14 +112,24 @@ mod tests {
                 "{frame}"
             );
         }
+        for (page, frame) in [
+            ("about:blank", "about:blank"),
+            ("", ""),
+            (PAGE, "about:srcdoc"),
+        ] {
+            for is_editable in [true, false] {
+                let target = Target::of(page, frame, is_editable, true);
+                assert!(matches!(target, Target::Other), "{page} {frame}");
+            }
+        }
     }
 
     #[test]
     fn a_field_keeps_its_edit_commands() {
-        let rows = "spellCheck spellCheck - emoji - undo redo - cut copy paste pasteAndMatchStyle selectAll - writingDirection - share someNewRow inspectElement";
+        let rows = "spellcheck spellCheck - emoji - undo redo - cut copy paste pasteAndMatchStyle selectAll - writingDirection - share someNewRow inspectElement";
         assert_eq!(
             left(Target::Field, rows),
-            "spellCheck spellCheck - undo redo - cut copy paste pasteAndMatchStyle selectAll"
+            "undo redo - cut copy paste pasteAndMatchStyle selectAll"
         );
         assert_eq!(left(Target::WordsInFrame, rows), "copy");
         assert_eq!(left(Target::Other, rows), "");

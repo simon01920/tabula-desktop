@@ -110,8 +110,12 @@ mod windows_ {
     }
 
     /// From now on the web view's own menu has only the rows of `menu.rs`, and does not open when there are none.
-    /// With `told`, for a test run, it never opens: what would be in it is told instead. False: there is no filter.
-    pub fn filter_menus(view: &PlatformWebview, told: Option<fn(&str)>) -> bool {
+    /// With `told`, for a test run, it never opens: what would be in it is told instead. Without a filter no menu opens
+    /// at all, and the error says so for the log.
+    pub fn filter_menus(
+        view: &PlatformWebview,
+        told: Option<fn(&str)>,
+    ) -> std::result::Result<(), String> {
         let asked = ContextMenuRequestedEventHandler::create(Box::new(move |_, menu| {
             let Some(menu) = menu else { return Ok(()) };
             // SAFETY: a counted reference, on the thread of the web view. First of all: an error below opens nothing.
@@ -124,7 +128,24 @@ mod windows_ {
         // SAFETY: as in `core`. WebView2 keeps the handler as long as the web view lives; `token` outlives the call.
         core(view)
             .and_then(|core| unsafe { core.add_ContextMenuRequested(&asked, &mut token) })
-            .is_ok()
+            .map_err(|error| match no_menus(view) {
+                Ok(()) => format!("no filter ({}), so all are off", error.code()),
+                Err(second) => format!(
+                    "no filter ({}), and NOT off ({})",
+                    error.code(),
+                    second.code()
+                ),
+            })
+    }
+
+    /// Not through `core`, which an old runtime may not have. The setting counts from the next page on, which is the
+    /// app's own: it has not begun yet (seen 2027-01-02; a `Reload` here leaves the window empty).
+    fn no_menus(view: &PlatformWebview) -> Result<()> {
+        // SAFETY: as in `core`; a plain value.
+        unsafe {
+            let settings = view.controller().CoreWebView2()?.Settings()?;
+            settings.SetAreDefaultContextMenusEnabled(false)
+        }
     }
 
     /// True: no row is left.
@@ -246,6 +267,6 @@ pub fn pdf(_view: &PlatformWebview, _paper: Paper, _done: impl FnOnce(Option<Vec
 
 /// Not on this system: its web view has no such event, and what it shows in a frame was never looked at (KI-56).
 #[cfg(not(windows))]
-pub fn filter_menus(_view: &PlatformWebview, _told: Option<fn(&str)>) -> bool {
-    true
+pub fn filter_menus(_view: &PlatformWebview, _told: Option<fn(&str)>) -> Result<(), String> {
+    Ok(())
 }
