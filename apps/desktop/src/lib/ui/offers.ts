@@ -17,7 +17,9 @@ export type Command = {
   /** Takes the menu's place, under this row. */
   sub?: Command[];
 };
-type Some = (Command | false | null | undefined | "")[];
+/** `of`: the name of the thing, for the name of its menu. */
+type Some = (Command | false | null | undefined | "")[] & { of?: string };
+export const named = (of: string, some: Some) => Object.assign(some, { of });
 /** Asked when the menu opens, never before. */
 export type Offer = () => Some | Promise<Some>;
 
@@ -48,5 +50,9 @@ export const listed = (some: Some) => some.filter((item): item is Command => !!i
 
 const typed = ["text", "search", "url", "email", "tel", "password", "number"];
 /** A field for words keeps the web view's own edit menu: only that one can paste without asking for the clipboard. */
-export const isTextField = (node: Element) =>
-  !!node.closest("textarea, [contenteditable='true'], [contenteditable='']") || (node.localName === "input" && typed.includes((node as HTMLInputElement).type));
+export function isTextField(node: Element) {
+  // A tick box inside the note's text is no place for words: an input is judged by its own type first.
+  if (node.localName === "input") return typed.includes((node as HTMLInputElement).type);
+  const editable = node.closest("textarea, [contenteditable]");
+  return !!editable && editable.getAttribute("contenteditable") !== "false";
+}

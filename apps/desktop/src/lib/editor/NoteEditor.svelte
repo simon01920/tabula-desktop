@@ -178,7 +178,7 @@
   }
   function contextMenu(event: MouseEvent) {
     const { editor } = note;
-    if (!editor || note.locked || (event.target as Element).closest("input, textarea")) return;
+    if (!editor || note.locked || (event.target as Element).closest("input:not([type=checkbox]), textarea")) return;
     event.preventDefault();
     // From the keyboard it is about the caret.
     const at = event.button === 2 ? editor.view.posAtCoords({ left: event.clientX, top: event.clientY }) : null;

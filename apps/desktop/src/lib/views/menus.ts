@@ -18,7 +18,7 @@ import { exportAs, formatName, formats, importMarkdown, printNote } from "../for
 import { kindName, langOf, t } from "../i18n/index.svelte";
 import { shell } from "../shell/shell.svelte";
 import type { IconName } from "../ui/icons";
-import type { Command } from "../ui/offers";
+import { named, type Command } from "../ui/offers";
 import { gradedExams } from "./asks";
 import ExamDialog from "./ExamDialog.svelte";
 import { addDays } from "./format";
@@ -46,7 +46,11 @@ async function choices() {
   return { subjects: subjects.filter((item) => item.timetableId === activeTimetableId).map((item) => item.subject), timetableId: activeTimetableId };
 }
 
-export const newPageCommand = (where?: { subjectId?: string }) => command("nav.newPage", "newPage", () => newPage(where), { keys: /Mac/.test(navigator.userAgent) ? "⌘ N" : "Ctrl N" });
+export function newPageCommand(where?: { subjectId?: string }) {
+  // Ctrl+N makes the page in the subject that is open: the hint only where that is what the row does.
+  const isSame = !where || (at.route.id === "/subject/[id]" && at.params.id === where.subjectId);
+  return command("nav.newPage", "newPage", () => newPage(where), { keys: isSame ? (/Mac/.test(navigator.userAgent) ? "⌘ N" : "Ctrl N") : undefined });
+}
 
 /** The rows of a page's "…" menu (PageMenu.svelte). The open note has its sheet's commands too. */
 export function pageCommands(page: PageView, all: PageView[], onstar: () => unknown = () => toggleStar(page)): Command[] {
@@ -67,21 +71,22 @@ export function pageCommands(page: PageView, all: PageView[], onstar: () => unkn
   ];
 }
 /** A page seen in a list: open it, then its menu. */
-export const pageItems = (page: PageView, all: PageView[]) => [
-  at.url.pathname !== pageHref(page.id) && command("media.open", "page", visit(pageHref(page.id))),
-  ...pageCommands(page, all),
-];
+export const pageItems = (page: PageView, all: PageView[]) =>
+  named(page.title.trim() || t("editor.untitled"), [
+    at.url.pathname !== pageHref(page.id) && command("media.open", "page", visit(pageHref(page.id))),
+    ...pageCommands(page, all),
+  ]);
 
 /** `open`: where the subject's page is not the one in view. */
-export function subjectCommands(id: string, isElsewhere = true) {
-  return [
+export function subjectCommands({ id, name }: { id: string; name: string }, isElsewhere = true) {
+  return named(name, [
     isElsewhere && command("media.open", "notes", visit(resolve("/subject/[id]", { id }))),
     newPageCommand({ subjectId: id }),
     command("formats.import", "page", () => importMarkdown(id)),
-    kind("tasks.kind", "homework", visit(resolve(`/tasks?new=homework&subject=${id}`)), { icon: "tasks" }),
-    command("lesson.badge.exam", "exams", visit(resolve(`/exams?new=exam&subject=${id}`))),
+    command("today.addHomework", "tasks", visit(resolve(`/tasks?new=homework&subject=${id}`))),
+    command("exams.add", "exams", visit(resolve(`/exams?new=exam&subject=${id}`))),
     command("subject.edit", "edit", () => after(ask.subjectForm(id), (form) => open(SubjectDialog, { id, opened: form }))),
-  ];
+  ]);
 }
 
 /** `ondelete` and `onopen`: where the view has its own way. Without `onopen` there is nothing to open: the row does that. */
@@ -92,7 +97,7 @@ export function taskCommands(task: TaskView, { at: place = 0, ondelete, onopen }
     if (ondelete) return ondelete(task);
     if (await planner.act(() => ask.deleteTask(task.id))) rescueFocus(() => null);
   };
-  return [
+  return named(task.title, [
     onopen && command("tasks.open", "tasks", visit(resolve(`/tasks?task=${task.id}`))),
     command(planner.isDone(task) ? "tasks.reopen" : "tasks.markDone", "check", () => planner.toggle(task, place)),
     command("tasks.edit", "edit", edit),
@@ -100,7 +105,7 @@ export function taskCommands(task: TaskView, { at: place = 0, ondelete, onopen }
     { label: t("tasks.setPriority"), lang: langOf("tasks.setPriority"), icon: "priority" as const, sub: ["low", "normal", "high", "urgent"].map((name) => kind("tasks.priority", name, () => change({ priority: name }), { checked: name === task.priority })) },
     task.subject && { label: task.subject.name, icon: "notes" as const, run: visit(resolve("/subject/[id]", { id: task.subject.id })) },
     command("edit.delete", "trash", remove, { danger: true }),
-  ];
+  ]);
 }
 
 /** The grade an exam has, or a new one for it: a second result would be dropped. */
@@ -122,7 +127,7 @@ export async function examCommands(exam: ExamView, isElsewhere = true) {
     if (at.url.searchParams.get("exam") === exam.id) await goto(resolve("/exams"));
     rescueFocus(() => null);
   };
-  return [
+  return named(exam.title, [
     isElsewhere && command("exams.open", "exams", visit(resolve(`/exams?exam=${exam.id}`))),
     command("exams.edit", "edit", edit),
     exam.completed ? command("tasks.reopen", "repeat", () => planner.act(() => ask.reopenExam(exam.id))) : command("tasks.markDone", "check", () => planner.act(() => ask.completeExam(exam.id))),
@@ -130,7 +135,7 @@ export async function examCommands(exam: ExamView, isElsewhere = true) {
     !(exam.completed || exam.daysUntil < 0) && command("exams.plan.make", "plus", plan),
     command("exams.reminder", "bell", () => {}, { reason: t("soon.reminder") }),
     command("exams.delete", "trash", remove, { danger: true }),
-  ];
+  ]);
 }
 const examsOf = (all: Awaited<ReturnType<typeof ask.exams>>) => [...(all.next ? [all.next] : []), ...[...all.periods, ...all.weeks].flatMap((group) => group.exams), ...all.history];
 
@@ -173,17 +178,20 @@ export async function lessonCommands(lesson: LessonView, first: Command[] = []) 
     open(LessonChange, { lesson: shown, lessonId: lessonId!, periods, usual: { room: form.room ?? subject?.room ?? null, teacher: form.teacher ?? subject?.teacher ?? null }, before: modifiedOf(changes) });
   });
   const now = shell.day.data?.now ?? 0;
-  return [
+  return named(lesson.subject.name, [
     ...first,
     command("today.openNotes", "notes", visit(last ? pageHref(last.id) : resolve("/subject/[id]", { id: lesson.subject.id }))),
     command("today.addHomework", "tasks", visit(`${resolve("/tasks")}${homeworkQuery(shown, now)}`)),
     ...thisLesson({ lesson: shown, lessonId, changes, isAbsent: detail.isAbsent, isTracked: tracked.summary?.trackingEnabled ?? false, begun: shown.start <= now, onchange: change }),
-  ];
+  ]);
 }
 
 /** A hit of the search is an id: the thing itself is asked for. */
 export async function hitCommands({ kind: what, id }: SearchHit) {
-  if (what === "subject") return subjectCommands(id);
+  if (what === "subject") {
+    const subject = (await ask.library()).subjects.find((item) => item.subject.id === id)?.subject;
+    return subject ? subjectCommands(subject) : [];
+  }
   if (what === "page") {
     const { pages } = await ask.pages({ kind: "library" });
     const page = pages.find((item) => item.id === id);

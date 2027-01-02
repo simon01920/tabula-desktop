@@ -8,6 +8,7 @@ document.body.innerHTML = `<div data-region="page"><div class="pad">
   <h1>Notes</h1>
   <ul><li><a>A page</a><input type="checkbox"><div popover><button>In a menu</button></div></li></ul>
   <input type="search"><textarea></textarea>
+  <div contenteditable="true"><p>text</p><ul><li><input type="checkbox" class="tick"></li></ul><figure contenteditable="false"><b>card</b></figure></div>
 </div></div><dialog><button>Save</button></dialog>`;
 const at = (selector: string) => document.querySelector(selector)!;
 const named = (label: string) => () => [{ label }];
@@ -43,4 +44,5 @@ test("what is not there is left out, a disabled one stays with its reason", () =
 
 test("only fields for words keep the web view's menu", () => {
   assert.deepEqual(["input[type=search]", "textarea", "input[type=checkbox]", "a"].map((selector) => isTextField(at(selector))), [true, true, false, false]);
+  assert.deepEqual(["p", ".tick", "figure b"].map((selector) => isTextField(at(selector))), [true, false, false], "in the note's text: a tick box and a card are not places for words");
 });

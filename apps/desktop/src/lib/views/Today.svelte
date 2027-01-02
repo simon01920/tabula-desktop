@@ -151,7 +151,7 @@
             <p class="q">{t("today.header.nothingAhead")}</p>
           {/if}
         </div>
-        {#if hero}<div class="cover" {@attach offer(() => (latest(hero.subject.id) ? pageItems(latest(hero.subject.id)!, notes.data?.pages ?? []) : subjectCommands(hero.subject.id)))}>{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
+        {#if hero}<div class="cover" {@attach offer(() => (latest(hero.subject.id) ? pageItems(latest(hero.subject.id)!, notes.data?.pages ?? []) : subjectCommands(hero.subject)))}>{#if latest(hero.subject.id)}{const last = $derived(latest(hero.subject.id)!)}<Cover subject={hero.subject} flush href={pageHref(last.id)} title={last.title.trim() || t("editor.untitled")} text={texts.current.get(last.id)} paper={last.paper} />{:else}<Cover subject={hero.subject} flush onclick={() => newPage({ subjectId: hero.subject.id })} />{/if}</div>{/if}
       </div>
     </Card>
 

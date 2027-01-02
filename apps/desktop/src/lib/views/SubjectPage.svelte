@@ -133,8 +133,8 @@
   {/each}
 {/snippet}
 
-<div class="pad" {@attach area(() => subjectCommands(id, false))}>
-  <div class="top" {@attach offer(() => subjectCommands(id, false))}>
+<div class="pad" {@attach area(() => subjectCommands(subject, false))}>
+  <div class="top" {@attach offer(() => subjectCommands(subject, false))}>
     <SubjectTile {subject} size={46} />
     <h1>{subject.name}</h1>
     <Button kind="icon" icon="edit" label={t("subject.edit")} lang={langOf("subject.edit")} onclick={edit} />

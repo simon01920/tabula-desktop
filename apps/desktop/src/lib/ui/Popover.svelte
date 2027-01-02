@@ -7,8 +7,10 @@
    * `above`: a selector for what it stands above, when that is not the opener. `calm`: the focus starts on the popover
    * itself, not on its first button, and comes back there when the content changes under it.
    */
-  let { label, role = "dialog", at = "below", width, above, calm = false, trigger, children }: {
+  let { label, lang, role = "dialog", at = "below", width, above, calm = false, trigger, children }: {
     label: string;
+    /** For a label that is an English stand-in. */
+    lang?: string;
     role?: "menu" | "dialog";
     at?: "below" | "below-end" | "above";
     width?: number;
@@ -93,7 +95,7 @@
 <svelte:window onresize={() => open && place()} />
 
 {@render trigger?.({ popovertarget: id, "aria-haspopup": role, "aria-expanded": open })}
-<div {id} popover="auto" {role} aria-label={label} tabindex="-1" class={[at, { calm }]} bind:this={node} style:width={width ? `${width}px` : undefined} {ontoggle} {onkeydown}>
+<div {id} popover="auto" {role} {lang} aria-label={label} tabindex="-1" class={[at, { calm }]} bind:this={node} style:width={width ? `${width}px` : undefined} {ontoggle} {onkeydown}>
   {#if open}{#if calm}<span {@attach settle}>{@render children(close)}</span>{:else}{@render children(close)}{/if}{/if}
 </div>
 

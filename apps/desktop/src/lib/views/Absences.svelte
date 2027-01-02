@@ -32,7 +32,7 @@
   import { bySeverity, bySubject } from "./logic";
   import { arrows, focusList } from "./nav";
   import { command } from "./menus";
-  import { area, offer } from "../ui/offers";
+  import { area, named, offer } from "../ui/offers";
   import { planner, trackAbsences } from "./planner.svelte";
   import { dayText, periodText } from "./texts";
 
@@ -99,18 +99,20 @@
     focusList();
   }
   /** What a missed lesson's row and page offer. */
-  const ofRecord = (record: Missed) => [
+  const ofRecord = (record: Missed) => named(nameOfRecord(record), [
     !record.isCancelled && record.id !== asked.get("record") && command("absences.catchUp", "page", () => goto(resolve(`/absences?view=lessons&record=${record.id}`))),
     record.id === asked.get("record") && command("nav.newPage", "plus", () => newPage({ subjectId: record.subject?.id })),
     record.isCancelled
       ? command("absences.remove", "trash", () => clear(record), { danger: true })
       : command("lesson.present", "trash", () => (record.id === asked.get("record") ? remove(record) : clear(record)), { danger: true }),
-  ];
-  const ofGroup = (group: AbsenceGroupView) => [
+  ]);
+  const ofGroup = (group: AbsenceGroupView) => named(nameOf(group), [
     !isOverall && command("absences.limit.change", "priority", () => openLimit(group)),
     command("absences.excuse", "check", () => {}, { reason: t("soon.excused") }),
     command("absences.export", "page", () => {}, { reason: t("soon.export") }),
-  ];
+  ]);
+  /** Counted overall, a subject's row has no command that works: its tooltip says why. */
+  const idle = $derived(isOverall ? `${t("soon.excused")} ${t("soon.export")}` : undefined);
   const short = (date: string) => formatDate(region(), date, { weekday: "short", day: "numeric", month: "long" });
 </script>
 
@@ -195,7 +197,7 @@
             {const [icon, words, lang] = $derived(stateOf(group))}
             {const on = $derived(selected === group)}
             <li {@attach offer(() => ofGroup(group))}>
-              <button type="button" class={["entry-row", group.level, { selected: on }]} data-cell="{index},0,1,1" aria-current={on ? "true" : undefined} onclick={() => pick(group)}>
+              <button type="button" class={["entry-row", group.level, { selected: on }]} data-cell="{index},0,1,1" aria-current={on ? "true" : undefined} data-tip={idle} {...{ "aria-description": idle }} onclick={() => pick(group)}>
                 {#if group.subject}<SubjectTile subject={group.subject} size={34} />{/if}
                 <span class="grow"><strong class="cut">{nameOf(group)}</strong><small class="num">{counted(group)}</small></span>
                 {#if group.allowance !== null}<span class="limit" aria-hidden="true"><i style:width="{fill(group)}%"></i><u></u></span>{/if}

@@ -1403,7 +1403,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name.startsWith("Export as") || name === "Focus mode")`);
   await press("k", 2, "KeyK");
   await sleep(300);
-  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Focus mode"]);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Export as PDF", "Focus mode"]);
   await press("Escape");
   await sleep(300);
   await js(`document.querySelector("header [data-menu]").click()`);
@@ -3150,9 +3150,12 @@ async function menus({ js, size, send, sleep, press, visit }) {
   assert.deepEqual(await right(card), pageRows, "a page card");
   await snap("page-card");
   // A right click elsewhere: that menu goes, the other comes.
-  const subjectRows = ["Open", "New page", "Import Markdown file", "Homework", "Exam", "Edit subject"];
+  const subjectRows = ["Open", "New page", "Import Markdown file", "Add homework", "Add exam", "Edit subject"];
+  const name = () => js(`document.querySelector("[role=menu]:popover-open").getAttribute("aria-label")`);
   assert.deepEqual(await right(`nav [role=treeitem][data-row="${subject.id}"]`), subjectRows, "a subject in the sidebar");
   assert.equal(await js(`document.querySelectorAll("[role=menu]:popover-open").length`), 1);
+  assert.equal(await name(), `Actions for ${subject.name}`);
+  assert(!(await js(`!!document.querySelector("[role=menu]:popover-open kbd")`)), "Ctrl+N would not make the page in this subject");
   await snap("subject");
   await pick("Edit subject");
   assert(await js(`!!document.querySelector("dialog[open]")`), "Edit subject opens the subject's form");
@@ -3211,6 +3214,22 @@ async function menus({ js, size, send, sleep, press, visit }) {
   assert.equal((await right("main [data-lesson]"))[0], "Open notes", "a cell of the timetable");
   await press("Escape");
   assert.deepEqual(await right("main .free"), ["Add lesson"], "a free cell");
+  await press("Escape");
+
+  // A menu that is still being asked for does not open over the next view.
+  await go("/");
+  await js(`document.querySelector("${lesson}").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 })); document.querySelector('nav a[href="/tasks"]').click()`);
+  await sleep(900);
+  assert.equal(await js(`document.querySelectorAll("[role=menu]:popover-open").length`), 0, "no lesson's menu over the tasks");
+
+  // The tick box of a to-do in a note has the editor's menu, not the web view's.
+  const node = (type, attrs, ...content) => ({ type, attrs, ...(content.length && { content }) });
+  const doc = node("doc", {}, node("taskList", {}, node("taskItem", {}, node("paragraph", {}, { type: "text", text: "learn" }))));
+  const todo = await makeNote(js, "To do", update("json", JSON.stringify(doc)));
+  await go(`/page/${todo}`);
+  // Its panel stands in a popover of its own, not in one that is a menu.
+  await right(".ProseMirror ul[data-type=taskList] input");
+  assert(await js(`!!document.querySelector("[data-panel][role=menu]")?.textContent.includes("Turn into")`), "the tick box has the editor's menu");
   await press("Escape");
 
   await go("/tasks");

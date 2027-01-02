@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { t } from "../i18n/index.svelte";
+  import { beforeNavigate } from "$app/navigation";
+  import { langOf, t } from "../i18n/index.svelte";
   import { planner } from "../views/planner.svelte";
   import Commands from "./Commands.svelte";
   import { answer, isTextField, listed, type Command } from "./offers";
@@ -9,6 +10,12 @@
   let popover = $state<Popover>();
   let commands = $state.raw<Command[]>([]);
   let asked = 0;
+  let thing = $state<string>();
+  // A menu that is still being asked for, or open, belongs to the view that is left.
+  beforeNavigate(() => {
+    asked++;
+    popover?.hide();
+  });
 
   async function oncontextmenu(event: MouseEvent) {
     const turn = ++asked;
@@ -23,10 +30,12 @@
     const box = target.getBoundingClientRect();
     const at = event.button === 2 ? { x: event.clientX, y: event.clientY } : { x: box.left + Math.min(24, box.width / 2), y: Math.min(box.bottom, innerHeight - 8) + 4 };
     try {
-      const found = listed(await get());
-      if (turn !== asked || !found.length) return;
+      const some = await get();
+      const found = listed(some);
+      // Nothing that works is no menu: the thing's own tooltip says why.
+      if (turn !== asked || found.every((item) => item.reason)) return;
       popover?.hide();
-      commands = found;
+      [commands, thing] = [found, some.of];
       popover?.openAt(at.x, at.y);
     } catch (error) {
       planner.fail(error as Parameters<typeof planner.fail>[0]);
@@ -36,6 +45,6 @@
 
 <svelte:window {oncontextmenu} />
 
-<Popover bind:this={popover} label={t("nav.moreActions")} role="menu" width={232}>
+<Popover bind:this={popover} label={thing ? t("pages.actions", thing) : t("tasks.actions")} lang={langOf(thing ? "pages.actions" : "tasks.actions")} role="menu" width={232}>
   {#snippet children(close)}<Commands {commands} {close} />{/snippet}
 </Popover>
