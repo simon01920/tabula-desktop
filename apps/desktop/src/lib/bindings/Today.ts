@@ -5,7 +5,11 @@ import type { RotationView } from "./RotationView";
 import type { TaskView } from "./TaskView";
 import type { TodayState } from "./TodayState";
 
-export type Today = { now: number, date: string, state: TodayState, holidayName: string | null, rotation: RotationView | null, current: LessonView | null, remainingMs: number | null, 
+export type Today = { now: number, date: string, 
+/**
+ * From 20:00 on the same clock as `date`: the app's zone, not the window's.
+ */
+isEvening: boolean, state: TodayState, holidayName: string | null, rotation: RotationView | null, current: LessonView | null, remainingMs: number | null, 
 /**
  * Of the current lesson, 0 to 1.
  */

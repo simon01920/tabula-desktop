@@ -11,7 +11,7 @@ import { TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
 import type { Node as Block, NodeSpec, ResolvedPos, Schema } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
-import type { KatexOptions } from "katex";
+import katex, { type KatexOptions } from "katex";
 import { embedOf } from "./embed.ts";
 import { safeLink } from "./paste.ts";
 import type { Stored } from "./store.ts";
@@ -25,6 +25,20 @@ export const CALLOUTS = ["note", "definition", "formula", "exam-tip", "warning"]
 export const LANGUAGES = [["bash", "Bash"], ["c", "C"], ["cpp", "C++"], ["csharp", "C#"], ["css", "CSS"], ["java", "Java"], ["javascript", "JavaScript"], ["json", "JSON"], ["python", "Python"], ["sql", "SQL"], ["typescript", "TypeScript"], ["xml", "HTML, XML"]] as const;
 /** An error is caught wherever this is used, and the source shown: KaTeX's own error text has an inline style, which the CSP refuses. */
 export const mathOptions: KatexOptions = { throwOnError: true, trust: false, maxExpand: 1_000, maxSize: 50 };
+
+/**
+ * KaTeX gives the drawing of `\vec`, `\oiint` and a tall brace its width by a `style` attribute, which the CSP refuses too. Here
+ * it is set by script, as KaTeX does everywhere else (KI-49). Not public, so held to the pinned version by a test.
+ */
+type Svg = { attributes: Record<string, string>; children: unknown[]; toNode(): SVGElement };
+const drawing = (katex as unknown as { __domTree: { SvgNode: { prototype: Svg } } }).__domTree.SvgNode.prototype;
+const { toNode } = drawing;
+drawing.toNode = function () {
+  const { style = "", ...attributes } = this.attributes;
+  const node = toNode.call({ attributes, children: this.children } as Svg);
+  node.style.cssText = style;
+  return node;
+};
 
 /** In the schema from the first build, so that a later one can use them without making notes read-only here (EDITOR_SCHEMA §5). */
 export const RESERVED = ["examLink", "flashcardBlock", "quizBlock", "mindMapBlock", "aiPageBlock", "audioBlock", "recordingBlock", "documentBlock", "inkBlock"] as const;

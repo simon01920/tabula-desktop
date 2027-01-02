@@ -323,19 +323,26 @@ Colour is never the only sign: selected has weight or outline, error and overdue
 
 A **fox** folded from squared notebook paper is the main character and the face for marketing. It belongs to notes and greets at the first start. A blue **tile** come alive (a tile of the logo) is the planner's helper. Pictures: `static/characters/`, made by `tools/characters/cut.mjs`; component `ui/Character.svelte`; which state shows which pose: `ui/characters.ts`.
 
+The fox wherever a drawing of it fits (owner, 2027-01-02); the tile keeps the states that only it has a drawing for. To switch a state back, change its line in `characters.ts`.
+
 | State | Character, pose |
 |---|---|
 | First start (Today without a timetable) | fox, hello |
-| Tasks: nothing to do · a search or filter with no match | tile, joy · tile, search |
-| Today with no lessons (day off, holiday) | tile, asleep |
+| Tasks: nothing to do · a search or filter with no match | tile, joy · fox, search |
+| Today with no lessons (day off, holiday) | fox, yawn |
 | Exams: none ahead | tile, reading |
-| Absences: none | tile, hello |
+| Absences: none | fox, hello |
 | Launch screen: takes long · failed or network silent | tile, waiting · tile, offline |
 | Notes: All notes empty · trash empty · a search that finds nothing | fox: hello · bin · search |
-| Notes (not wired yet): empty note · subject without pages · page found or restored | fox: writing · hello · found |
+| Empty note (one empty line) · subject without pages | fox: writing · hello |
+| A page, subject or address that is not there | fox, search |
+| **Greeting on Today**, by day · from 20:00 | fox: hello · yawn, both still |
+| Page found or restored (not wired) | fox, found |
 
-- **Only** in empty and waiting states. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast.
-- It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side, never more than 160.
+- **Only** in empty and waiting states, and the greeting on Today. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast. One character on a screen.
+- **The greeting** stands at the end of Today's header row every day: 64 px, the first drawing alone, never a loop or any movement. It reaches into the row's margins, so the lessons do not move down. It is decoration: not focusable, not clickable. It is not shown when Today shows an empty state with a character, and not when the header's column is narrower than 800 px (side panels open on a smaller window): beside a long date the facts would break into more lines.
+- **The empty note's fox** lies under the first line, outside the document: not selected, copied, exported or printed, and clicks go through it. It goes with the first character or block and comes back when the note is emptied.
+- It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side (the greeting 64), never more than 160.
 - It carries no information: its text alternative is empty, and the sentence says what is so.
 - Movement: **drawn frames**, as in classic 2D animation (approved by the owner on 2027-01-01): further drawings in which one small part changes, stacked and shown in turn with hard changes (opacity only; rhythm in `static/launch.css`). Only that part's box comes from the edited sheet; the rest is the first drawing.
   - **Fox hello:** tail middle, up, middle, down, 0.4 s each, then 1.6 s rest in the middle.
@@ -477,7 +484,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Destructive row | last, `red` text and icon; when active the text becomes `text` and the icon stays `red` | last sentence P |
 | Toggle in a menu | switch 28 × 17, knob 13, `btn` when on, `edge` when off; `menuitemcheckbox` | on V, off P |
 | Unavailable row | shown, disabled, with the reason in its tooltip | P |
-| **Formula box** (`FieldForm`) | popover 540 wide, never past the window; structure buttons 36 high (radius 8, `nested`), group names as a radio row, symbols 30 × 30, both rows wrap; monospace field with the current piece marked (`ink-soft`, outline `btn`); preview on `nested`, radius 12; no motion of its own ([EDITOR §2.6](specs/EDITOR.md#26-formulas-the-formula-box)) | V |
+| **Formula box** (`FieldForm`, `VisualField`) | popover 540 wide, never past the window; title and the boxed tabs Visual and LaTeX (`Segmented` with `panel`) in one row; structure buttons 36 high (radius 8, `nested`; the one the caret is in: `ink-soft`, outline `btn`), group names as a radio row, symbols 30 × 30, both rows wrap. Visual: field on `card`, at least 84 high, radius 10, border 1.5 `edge` (`btn` with the caret in it), formula 26 px and centred, empty places dashed in `edge` (`btn` when chosen), the place being edited on `ink-soft`, keys in the hint as `kbd`; the caret does not blink under Animations None. LaTeX: monospace field with the current piece marked (`ink-soft`, outline `btn`); preview on `nested`, radius 12; no motion of its own ([EDITOR §2.6](specs/EDITOR.md#26-formulas-the-formula-box)) | V |
 | **Slash menu** | 344 wide; groups School, Blocks (and Study, [DESIGN_PROPOSAL §4.12](DESIGN_PROPOSAL.md#412-study-tools)); row: icon tile 36 (radius 10, outline `line2`), name, one-line hint, command; padding 4 9 4 5, radius 13; footer with key hints. A preview card 204 wide beside it when there is room, never the only explanation | V |
 | Slash menu, group **Media** (**new**) | after School: **Picture** ("Shown right in the note", `/image`), **File** ("Any kind. It lies in the note as a card", `/file`), **Website or video** ("Paste an address, see it here", `/embed`). The "+" beside a line opens the same list | A |
 | Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |

@@ -46,7 +46,7 @@ async function choices() {
   return { subjects: subjects.filter((item) => item.timetableId === activeTimetableId).map((item) => item.subject), timetableId: activeTimetableId };
 }
 
-export const newPageCommand = (where?: { subjectId: string }) => command("nav.newPage", "newPage", () => newPage(where), { keys: /Mac/.test(navigator.userAgent) ? "⌘ N" : "Ctrl N" });
+export const newPageCommand = (where?: { subjectId?: string }) => command("nav.newPage", "newPage", () => newPage(where), { keys: /Mac/.test(navigator.userAgent) ? "⌘ N" : "Ctrl N" });
 
 /** The rows of a page's "…" menu (PageMenu.svelte). The open note has its sheet's commands too. */
 export function pageCommands(page: PageView, all: PageView[], onstar: () => unknown = () => toggleStar(page)): Command[] {

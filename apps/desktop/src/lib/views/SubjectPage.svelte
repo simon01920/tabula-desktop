@@ -12,8 +12,9 @@
   import Details from "../shell/Details.svelte";
   import { shell } from "../shell/shell.svelte";
   import Button from "../ui/Button.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import Checkbox from "../ui/Checkbox.svelte";
-  import Cover from "../ui/Cover.svelte";
   import Icon from "../ui/Icon.svelte";
   import type { IconName } from "../ui/icons";
   import ListRow from "../ui/ListRow.svelte";
@@ -181,12 +182,14 @@
       <PageList pages={own} all={notes.data?.pages ?? []} {layout} texts={texts.current} subjects={new Map([[id, subject]])} bare />
     {:else if !notes.data}
       {#if !notes.error}<div class="loading" aria-busy="true"><span></span><span></span><span></span></div>{/if}
-    {:else if layout === "list"}
-      <p class="row blank"><Icon name="page" size={18} /><span class="cut" lang={langOf("today.page.none")}>{t("today.page.none")}</span></p>
     {:else}
-      <div class={layout}><Cover {subject} height={layout === "grid" ? 286 : 318} onclick={create} /></div>
+      <div class="empty">
+        <Character {...states.subjectNoPages} />
+        <p class="q" lang={langOf("today.page.none")}>{t("today.page.none")}</p>
+        <Button icon="plus" lang={langOf("nav.newPage")} onclick={create}>{t("nav.newPage")}</Button>
+      </div>
     {/if}
-    {#if layout === "list" || own.length}
+    {#if own.length}
       <button type="button" class="row add" lang={langOf("nav.newPage")} onclick={create}><Icon name="plus" size={18} />{t("nav.newPage")}</button>
     {/if}
     {#if dated.length && notes.data && !own.length}
@@ -251,9 +254,6 @@
   .top > :global(.icon) { margin-left: -6px; }
   .top p { color: var(--pencil); margin-left: auto; display: flex; gap: 16px; align-self: flex-end; padding-bottom: 5px; white-space: nowrap; }
   .subject { padding: 2px 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 20px; }
-  .preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-
   .row { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 12px; margin: 0 -12px; border-radius: 12px; }
   .row:hover { background: var(--hover); }
   .row:focus-visible { outline-offset: -2px; }
@@ -261,11 +261,11 @@
   .row strong { font-weight: 600; }
   .row time { color: var(--pencil); min-width: 96px; text-align: right; flex: none; }
   .row.cancelled strong { text-decoration: line-through; color: var(--pencil); }
-  .add, .blank { color: var(--pencil); }
+  .add { color: var(--pencil); }
   .add { width: calc(100% + 24px); text-align: left; }
   .loading { display: grid; gap: 8px; }
   .loading span { height: 38px; border-radius: 12px; background: var(--nested); }
-  .blank:hover { background: none; }
+  .empty { display: grid; justify-items: center; gap: 10px; padding: 28px 16px; text-align: center; }
   .none { padding: 8px 0; }
   .more { margin: 6px -10px 0; }
 
@@ -279,9 +279,7 @@
   .exam { display: block; width: 100%; background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--line), var(--lift); padding: 14px 15px; }
   .first { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
   .topics { display: block; margin-top: 8px; font-size: 13px; }
-  .preview :global(.cover), .grid :global(.cover) { min-width: 0; }
 
   @media (max-width: 1179px) { .top p { display: none; } }
-  @media (max-width: 859px) { .preview { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 599px) { h1 { font-size: 24px; } .preview { grid-template-columns: 1fr; } }
+  @media (max-width: 599px) { h1 { font-size: 24px; } }
 </style>

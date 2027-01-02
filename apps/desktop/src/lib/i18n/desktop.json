@@ -14654,6 +14654,285 @@
       "zh-Hans"
     ]
   },
+  "editor.formula.view": {
+    "en": "How to write the formula",
+    "sk": "Ako písať vzorec",
+    "cs": "How to write the formula",
+    "de": "How to write the formula",
+    "fr": "How to write the formula",
+    "hu": "How to write the formula",
+    "ja": "How to write the formula",
+    "pl": "How to write the formula",
+    "ro": "How to write the formula",
+    "sr": "How to write the formula",
+    "sr-Latn": "How to write the formula",
+    "uk": "How to write the formula",
+    "zh-Hans": "How to write the formula",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.visual": {
+    "en": "Visual",
+    "sk": "Vizuálne",
+    "cs": "Visual",
+    "de": "Visual",
+    "fr": "Visual",
+    "hu": "Visual",
+    "ja": "Visual",
+    "pl": "Visual",
+    "ro": "Visual",
+    "sr": "Visual",
+    "sr-Latn": "Visual",
+    "uk": "Visual",
+    "zh-Hans": "Visual",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.field": {
+    "en": "Formula, as it will look",
+    "sk": "Vzorec tak, ako bude vyzerať",
+    "cs": "Formula, as it will look",
+    "de": "Formula, as it will look",
+    "fr": "Formula, as it will look",
+    "hu": "Formula, as it will look",
+    "ja": "Formula, as it will look",
+    "pl": "Formula, as it will look",
+    "ro": "Formula, as it will look",
+    "sr": "Formula, as it will look",
+    "sr-Latn": "Formula, as it will look",
+    "uk": "Formula, as it will look",
+    "zh-Hans": "Formula, as it will look",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.keys": {
+    "en": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sk": "`/` urobí zlomok, `^` mocninu, `_` dolný index. `Tab` prejde do ďalšieho poľa, šípky sa pohybujú po vzorci.",
+    "cs": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "de": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "fr": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "hu": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "ja": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "pl": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "ro": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sr": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "sr-Latn": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "uk": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "zh-Hans": "`/` makes a fraction, `^` a power, `_` an index. `Tab` goes to the next box, arrows move through the formula.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.latexOnly": {
+    "en": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sk": "Tento vzorec sa dá upraviť len ako LaTeX. Nič sa v ňom nezmenilo.",
+    "cs": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "de": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "fr": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "hu": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "ja": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "pl": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "ro": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sr": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "sr-Latn": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "uk": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "zh-Hans": "This formula can only be edited as LaTeX. Nothing in it was changed.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.unfit": {
+    "en": "The note cannot show this formula yet.",
+    "sk": "Poznámka zatiaľ nevie tento vzorec zobraziť.",
+    "cs": "The note cannot show this formula yet.",
+    "de": "The note cannot show this formula yet.",
+    "fr": "The note cannot show this formula yet.",
+    "hu": "The note cannot show this formula yet.",
+    "ja": "The note cannot show this formula yet.",
+    "pl": "The note cannot show this formula yet.",
+    "ro": "The note cannot show this formula yet.",
+    "sr": "The note cannot show this formula yet.",
+    "sr-Latn": "The note cannot show this formula yet.",
+    "uk": "The note cannot show this formula yet.",
+    "zh-Hans": "The note cannot show this formula yet.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.long": {
+    "en": "The formula is too long. Split it into two.",
+    "sk": "Vzorec je príliš dlhý. Rozdeľ ho na dva.",
+    "cs": "The formula is too long. Split it into two.",
+    "de": "The formula is too long. Split it into two.",
+    "fr": "The formula is too long. Split it into two.",
+    "hu": "The formula is too long. Split it into two.",
+    "ja": "The formula is too long. Split it into two.",
+    "pl": "The formula is too long. Split it into two.",
+    "ro": "The formula is too long. Split it into two.",
+    "sr": "The formula is too long. Split it into two.",
+    "sr-Latn": "The formula is too long. Split it into two.",
+    "uk": "The formula is too long. Split it into two.",
+    "zh-Hans": "The formula is too long. Split it into two.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.blocked": {
+    "en": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sk": "Nevložené: obsahuje príkazy, ktoré vo vzorci nie sú povolené.",
+    "cs": "Not pasted: it holds commands that are not allowed in a formula.",
+    "de": "Not pasted: it holds commands that are not allowed in a formula.",
+    "fr": "Not pasted: it holds commands that are not allowed in a formula.",
+    "hu": "Not pasted: it holds commands that are not allowed in a formula.",
+    "ja": "Not pasted: it holds commands that are not allowed in a formula.",
+    "pl": "Not pasted: it holds commands that are not allowed in a formula.",
+    "ro": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sr": "Not pasted: it holds commands that are not allowed in a formula.",
+    "sr-Latn": "Not pasted: it holds commands that are not allowed in a formula.",
+    "uk": "Not pasted: it holds commands that are not allowed in a formula.",
+    "zh-Hans": "Not pasted: it holds commands that are not allowed in a formula.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.formula.deep": {
+    "en": "Not pasted: the formula is nested too deeply.",
+    "sk": "Nevložené: vo vzorci je príliš veľa častí vnorených do seba.",
+    "cs": "Not pasted: the formula is nested too deeply.",
+    "de": "Not pasted: the formula is nested too deeply.",
+    "fr": "Not pasted: the formula is nested too deeply.",
+    "hu": "Not pasted: the formula is nested too deeply.",
+    "ja": "Not pasted: the formula is nested too deeply.",
+    "pl": "Not pasted: the formula is nested too deeply.",
+    "ro": "Not pasted: the formula is nested too deeply.",
+    "sr": "Not pasted: the formula is nested too deeply.",
+    "sr-Latn": "Not pasted: the formula is nested too deeply.",
+    "uk": "Not pasted: the formula is nested too deeply.",
+    "zh-Hans": "Not pasted: the formula is nested too deeply.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.formula.group.basic": {
     "en": "Basic",
     "sk": "Základné",
