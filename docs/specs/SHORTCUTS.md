@@ -41,7 +41,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Move focus to a toast while one is shown: it joins the regions of F6. **Proposed** | F6, Shift+F6 | F6, Shift+F6 |
 | Confirm a dialog or an editing form. Not the question before a program is opened: it is a dialog of the system and has no such key | Ctrl+Enter | Cmd+Enter |
 | Close an overlay, cancel chips or a form, leave focus mode | Esc | Esc |
-| **Context menu** for whatever has focus: pages, subjects, lessons, tasks, exams, absences, rows of the trash and of search, and in an empty view what can be made there (built; a right click does the same). A field for words has the web view's edit menu; so does, with more in it, the frame of an embedded website (KI-56). In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
+| **Context menu** for whatever has focus: pages, subjects, lessons, tasks, exams, absences, rows of the trash and of search, and in an empty view what can be made there (built; a right click does the same). A field for words has the web view's edit menu (without redo, which WebView2 never shows); in an embedded website only selected words have one, with Copy (Windows; macOS is open, KI-56). In the editor it is one menu holding the block commands and, inside a table, the table commands | Shift+F10 or the menu key | Shift+F10 |
 
 ## 3. Lists and grids (only while the list or grid has focus)
 

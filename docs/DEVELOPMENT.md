@@ -86,7 +86,7 @@ The question about the update used to be sent once. A page that was still loadin
 
 The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
 
-**Checking the interface in the running app (Windows):** `node apps/desktop/tests/render-check.mjs` after a debug build; with `embeds` behind it only the websites in a note. It is not part of `scripts/gates.sh`. It needs the `openssl` that Git for Windows brings, and asks no real website: the web view finds only `tests/hostile-site.mjs`, under every name that ends in `.example`.
+**Checking the interface in the running app (Windows):** `node apps/desktop/tests/render-check.mjs` after a debug build; with `embeds` behind it only the websites in a note, and with `ONLY=webview-menu` before it only what Rust leaves of the web view's own menu (a test copy tells it on stderr and opens no menu). It is not part of `scripts/gates.sh`. It needs the `openssl` that Git for Windows brings, and asks no real website: the web view finds only `tests/hostile-site.mjs`, under every name that ends in `.example`.
 
 **Updating an installed app:** only in CI, never on a developer's PC. `.github/workflows/update-install.yml` (started by hand; has not run yet) makes throw-away keys, builds three versions with the `dev-switches` feature and runs `apps/desktop/tests/installed-update.mjs`, which refuses to run anywhere else. Such a build reads `update-site.json` in its data folder: keys, addresses on `127.0.0.1`, shorter waiting times, and where a version is to break. No other build contains that code. Rust tests cover the rest without an app: `cargo test -p tabula-desktop updates`.
 

@@ -10,7 +10,8 @@
     <link rel="stylesheet" href="%sveltekit.assets%/launch.css" />
     %sveltekit.head%
   </head>
-  <body>
+  <!-- For every field in it: the web view's own check underlines words, and its suggestions are never shown (SECURITY §4.2). -->
+  <body spellcheck="false">
     <!-- Seen from the first paint, before any script of the app; lib/shell/launch.ts takes it away. -->
     <div id="launch" data-tauri-drag-region="deep">
       <div class="mark" role="progressbar" aria-label="Loading…"><i class="bar"><i class="swipe"></i></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>

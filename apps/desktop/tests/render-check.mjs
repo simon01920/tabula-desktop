@@ -13,7 +13,8 @@ import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node
 import * as Y from "yjs";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { backlinksReview } from "./backlinks-in-app.mjs";
-import { embeds } from "./embeds-in-app.mjs";
+import { embeds, within } from "./embeds-in-app.mjs";
+import { hostileMenu } from "./hostile-menu.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
@@ -44,8 +45,13 @@ function withApp(env, run, isAlone = false) {
 async function startApp(env, runs, early) {
   await alone();
   const app = startCopy(join(root, "target/debug/tabula-desktop.exe"), { ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${site.rules}` }, {
-    stdio: ["ignore", "ignore", "inherit"], // stderr says why it did not start
+    stdio: ["ignore", "ignore", "pipe"], // stderr says why it did not start, and what was decided about the web view's menu
     windowsHide: true, // a debug build is a console program
+  });
+  let errors = "";
+  app.stderr.setEncoding("utf8").on("data", (text) => {
+    process.stderr.write(text);
+    errors += text;
   });
   let socket;
   try {
@@ -147,7 +153,7 @@ async function startApp(env, runs, early) {
       await start("en");
       await size(1024, 640);
       try {
-        await run({ js, size, click, button, more, shot, start, visit, send, sleep, press, problems, site, port, shots });
+        await run({ js, size, click, button, more, shot, start, visit, send, sleep, press, problems, site, port, shots, stderr: () => errors });
       } catch (error) {
         console.log(`reported before it failed: ${unknown().join("\n")}`);
         throw error;
@@ -3554,6 +3560,13 @@ async function menus({ js, size, send, sleep, press, visit }) {
   await press("ArrowLeft");
   assert.deepEqual(await rows(), taskRows);
   await press("Escape");
+  // The web view's own spell-check is off in every field: its suggestions are never shown.
+  const checkedFields = `[...document.querySelectorAll("dialog[open] :is(input, textarea)")].map((field) => field.spellcheck)`;
+  await right("main [data-task]");
+  await pick("Edit task");
+  const fields = await js(checkedFields);
+  assert(!fields.includes(true) && (await js(`!!document.querySelector("dialog[open] textarea")`)), `the fields of a task, its notes among them: ${fields}`);
+  await press("Escape");
   assert.deepEqual(await right("main h1"), ["New task", "Homework", "Assignment", "To-do"], "the empty area of the tasks");
   await press("Escape");
   await go("/exams");
@@ -3574,6 +3587,87 @@ async function menus({ js, size, send, sleep, press, visit }) {
   console.log("ok menus");
 }
 withApp(at("in-lesson"), menus, true);
+
+// What Rust lets through of the web view's own menu (SECURITY §4.2). The menu is a window of the system that no page sees,
+// so its rows are read from Rust's word in stderr; in a test copy it does not open.
+withApp(at("in-lesson"), async ({ js, size, send, sleep, visit, press, port, stderr }) => {
+  await size(1280, 800);
+  /** The real right button, in this page or, with `frame`, in that of a frame: for each menu asked for its target, the rows that stay, and all there were. */
+  const right = async ([x, y], frame) => {
+    const from = stderr().length;
+    const calls = [["mouseMoved", {}], ["mousePressed", { button: "right", buttons: 2, clickCount: 1 }], ["mouseReleased", { button: "right", clickCount: 1 }]].map(([type, more]) => ["Input.dispatchMouseEvent", { type, x, y, ...more }]);
+    if (frame) {
+      // The pointer comes onto the frame first, as a real one: a site that gets the focus without that is closed (EDITOR §2.4).
+      const [left, top] = await js(`(() => { const { left, top } = document.querySelector("iframe").getBoundingClientRect(); return [left, top]; })()`);
+      for (const [dx, dy] of [[x, -8], [x, y], [x + 2, y]]) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: left + dx, y: top + dy });
+      await sleep(300);
+      await within(await frame(), calls);
+    }
+    if (!frame) for (const call of calls) await send(...call);
+    await sleep(1000);
+    return [...stderr().slice(from).matchAll(/^menu: (\w+) (\[.*\]) of (\[.*\])\r?$/gm)].map(([, target, ...lists]) => [target, ...lists.map((list) => JSON.parse(list.replace(/Some\(("[^"]*")\)/g, "$1").replaceAll("None", '"-"')))]);
+  };
+  const decided = (menus) => menus.map(([target, kept]) => [target, kept]);
+  const middle = (selector) => js(`(() => { const { left, top, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [left + 40, top + height / 2]; })()`);
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Svetlo" }] }, { type: "embedBlock", attrs: { url: "https://lab.example/lab", view: "frame", title: "Lab" } }] };
+  const page = await makeNote(js, "Lab", update("json", JSON.stringify(doc)));
+  /** Asked for each time: its address changes, and for a moment there is none. */
+  const frame = async () => {
+    let list;
+    for (let i = 0; i < 50; i++) {
+      list = await fetch(`http://127.0.0.1:${port}/json`).then((answer) => answer.json());
+      const found = list.find(({ type, url }) => type === "iframe" && url.includes("lab.example"));
+      if (found) return found.webSocketDebuggerUrl;
+      await sleep(100);
+    }
+    assert.fail(`no website: ${JSON.stringify(list.map(({ type, url }) => [type, url]))}, ${await js(`location.pathname + " " + document.querySelectorAll("iframe").length`)}, ${JSON.stringify(site.asked.map(({ address }) => address))}`);
+  };
+  const open = async () => {
+    await visit(`/page/${page}`);
+    await frame();
+    await sleep(2000);
+  };
+
+  // The website: nothing of the browser, and Copy alone for words that are selected.
+  const inFrame = async (expression) => (await within(await frame(), [["Runtime.evaluate", { expression, returnByValue: true }]]))[0].result.value;
+  const place = (selector) => inFrame(`(() => { const { left, top, height } = document.querySelector("${selector}").getBoundingClientRect(); return [left + 20, top + height / 2]; })()`);
+  await open();
+  const plain = await right(await place("h1"), frame);
+  assert.deepEqual(decided(plain), [["Other", []]], "a website");
+  assert(plain[0][2].length, "where the web view had rows");
+  await open();
+  await inFrame(`getSelection().selectAllChildren(document.querySelector("h1"))`);
+  const words = await right(await place("h1"), frame);
+  assert.deepEqual(decided(words), [["WordsInFrame", ["copy"]]], "selected words of a website");
+  await open();
+  const fieldThere = await right(await place("#first"), frame);
+  assert.deepEqual(decided(fieldThere), [["Other", []]], "a field of a website");
+
+  // The app's own page: where the house menu opens, the web view does not even ask.
+  assert.deepEqual(await right(await middle("nav [role=treeitem]")), [], "a subject in the sidebar");
+  await press("Escape");
+  // Should the page's handler ever miss one, Rust still shows nothing.
+  await js(`addEventListener("contextmenu", (event) => event.stopImmediatePropagation(), { capture: true, once: true })`);
+  const missed = await right(await middle("nav [role=treeitem]"));
+  assert.deepEqual(decided(missed), [["Other", []]], "plain text of the app");
+
+  // A field for words: edit commands. The web view's spelling, switched on here to see its rows, is taken out.
+  await js(`(() => { const title = document.querySelector("main h1 textarea"); title.spellcheck = true; title.focus(); title.select(); })()`);
+  for (const letter of "wrold helllo ") await send("Input.dispatchKeyEvent", { type: "char", text: letter });
+  await sleep(1500);
+  const field = await right(await middle("main h1 textarea"));
+  assert.equal(field.length, 1, "the title asks once");
+  const [[target, kept, all]] = field;
+  assert.equal(target, "Field");
+  assert(all.includes("spellcheck"), `the web view offers spelling, or this shows nothing: ${all}`);
+  // On a misspelt word the web view offers fewer edit rows (no undo, redo or select all): what stays is what it offered and the rule allows.
+  const allowed = ["undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"];
+  assert.deepEqual(kept.filter((row) => row !== "-"), all.filter((row) => allowed.includes(row)), `the title: ${all}`);
+  for (const row of ["cut", "copy", "paste"]) assert(kept.includes(row), `${row} stays: ${kept}`);
+  assert(!/^-|-,-|-$/.test(kept.join()), "no separator without a row on both sides");
+  console.log("ok webview-menu");
+}, true);
+withApp(at("in-lesson"), hostileMenu, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];
