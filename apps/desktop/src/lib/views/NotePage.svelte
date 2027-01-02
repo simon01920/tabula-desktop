@@ -17,7 +17,9 @@
   import "../formats/focus.css";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
   import { chromeKey } from "../formats/keys.ts";
-  import { exportMarkdown } from "../formats/ui.ts";
+  import PaperDialog from "../formats/PaperDialog.svelte";
+  import { paper as sheet } from "../formats/paper.svelte.ts";
+  import { printNote } from "../formats/ui.ts";
   import { langOf, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import PageBar from "../shell/PageBar.svelte";
@@ -60,7 +62,7 @@
     if (action !== "leave") event.preventDefault();
     if (action === "leave") setFocusMode(false);
     else if (action === "toggle") setFocusMode(!focusMode.isOn);
-    else if (action === "export") void exportMarkdown(note);
+    else if (action === "print") void printNote(note);
   }
   // It belongs to the open note: leaving the page ends it.
   $effect(() => {
@@ -238,6 +240,7 @@
 </div>
 
 <Details><NotePanel {note} {subject} {exam} {wide} onwide={widen} {locked} /></Details>
+{#if sheet.isAsked}<PaperDialog />{/if}
 
 <style>
   .crumbs { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; width: 100%; }

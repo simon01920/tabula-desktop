@@ -29,7 +29,7 @@ pub const MAX_PIECE: usize = 4 * 1024 * 1024;
 // shortcut: one call with base64 in JSON; take `tauri::ipc::Request` with raw bytes if notes full of photos are slow.
 const MAX_EXPORT: usize = 200 * 1024 * 1024;
 /// What an export may offer to save.
-const EXPORTED: [&str; 4] = ["md", "txt", "html", "docx"];
+const EXPORTED: [&str; 5] = ["md", "txt", "html", "docx", "pdf"];
 /// A folder for the files of an export that was not there before: "Tides assets", else "Tides assets 2".
 fn new_folder(text: &Path) -> std::io::Result<(String, PathBuf)> {
     let stem = text.file_stem().unwrap_or_default().to_string_lossy();

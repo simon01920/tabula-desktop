@@ -1893,6 +1893,8 @@ fn bytes_are_written_whole_under_a_name_made_safe() {
         offered.ends_with(".docx") && !offered.contains(['/', '\\', ':', '?', '*']),
         "{offered}"
     );
+    desk.student.screen().save_as = Some(desk.own.path().join("Note.pdf"));
+    assert_eq!(run("Note", "pdf", "AP8="), FileAnswer::Done {});
 }
 
 #[test]

@@ -2,7 +2,8 @@
   import { tick } from "svelte";
   import type { PageView } from "../bindings/PageView";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
-  import { exportAs, formatName, formats } from "../formats/ui.ts";
+  import { paper } from "../formats/paper.svelte.ts";
+  import { exportAs, formatName, formats, printNote } from "../formats/ui.ts";
   import { langOf, t } from "../i18n/index.svelte";
   import Button from "../ui/Button.svelte";
   import MenuItem from "../ui/MenuItem.svelte";
@@ -34,7 +35,7 @@
     <Button kind="icon" icon="more" label={name} lang={langOf("pages.actions")} data-menu tabindex={quiet ? -1 : undefined} {...attributes} />
   {/snippet}
   {#snippet children(close)}
-    {#snippet item(key: string, icon: "edit" | "star" | "plus" | "moveOn" | "trash" | "page" | "sidebar", run: () => unknown, danger = false)}
+    {#snippet item(key: string, icon: "edit" | "star" | "plus" | "moveOn" | "trash" | "page" | "print" | "settings" | "sidebar", run: () => unknown, danger = false)}
       <MenuItem {icon} {danger} lang={langOf(key)} onpick={() => { close(); run(); }}>{t(key)}</MenuItem>
     {/snippet}
     <!-- svelte-ignore a11y_no_static_element_interactions (the keys of the items inside) -->
@@ -53,6 +54,8 @@
             <div data-format><MenuItem lang={format.name.startsWith("formats.") ? langOf(format.name) : undefined} onpick={() => { close(); void exportAs(note, format); }}>{formatName(format)}</MenuItem></div>
           {/each}
         {:else}
+          {@render item("formats.print", "print", () => printNote(note))}
+          {@render item("formats.paper.open", "settings", () => (paper.isAsked = true))}
           {@render item("editor.focus", "sidebar", () => { setFocusMode(!focusMode.isOn); note.editor?.commands.focus(); })}
         {/if}
       {/if}

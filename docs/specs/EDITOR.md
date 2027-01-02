@@ -529,16 +529,24 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 | Headers and footers, page numbers | `@page` margin boxes: Chrome 131+, **Safari none** (O: formats) | macOS needs native print work | PROPOSED defer — **owner selects** | cannot be identical on both OSes with CSS | — | — |
 | Repeating table header rows | `<thead>` | export markup | PROPOSED include | A: test on each OS; multi-row headers not supported | print a 3-page table | n/a |
 
+**Built: print and PDF** (2027-01-02, `formats/print.ts`, `crates/tabula-print`). Ctrl+P, "Print…" in the page's menu, the note's panel and the palette open the system's print dialog; "PDF" in "Export as…" writes a file without it. Both print the same pages. "Paper and margins…" chooses A4 or Letter (first by the system's region) and the margins (normal 20 mm, narrow 12.7 mm, wide 30 mm); the choice is kept on this computer. No sheet comes up before each export.
+
+- **How the page is made.** The HTML export (§7.4) of the note is put into the window's own page, in a shadow root, so neither the app's styles nor those of the export reach each other. It is never on the screen; with `print` media it is all there is. It is a copy: the student can go on writing while a PDF is made (a note of 10,000 blocks, 458 pages: 6 s, of which the window stands still for 2.5 s). It goes when it was printed. On macOS it stays, hidden, until the next one: nobody has seen yet when `afterprint` comes there.
+- **Layout.** White paper and black text in every theme; the title first; toggles open, hidden cue answers shown; addresses after the words of a link; a website as title and address; a file as its name. Cell colours and highlights are printed.
+- **Breaks.** A header row (or header rows that merged cells join) is repeated on every page; rows that a merged cell joins stay together; headings stay with what follows; pictures, formulas, code and callouts are not cut. What is taller than a page is cut all the same, except pictures: they are made smaller.
+- **Not built:** headers, footers and page numbers; a preview of our own.
+- **macOS:** the code is written and type-checked, **never run**. WebKit makes no paged PDF without its print operation, so "PDF" opens the print dialog there and says to choose "Save as PDF".
+
 ## 7. Document formats
 
-**Committed scope: Markdown import and export, and export as Word (DOCX), plain text and HTML (owner, 2027-01-02; §7.4). PDF export and printing are a step of their own. DOCX import stays a recommendation.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
+**Committed scope: Markdown import and export, and export as Word (DOCX), plain text and HTML (owner, 2027-01-02; §7.4). PDF and printing: §6. DOCX import stays a recommendation.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
 
 ### 7.1 Recommendations
 
 | Format | Recommend | Effort | Libraries (licence) | Fidelity limit |
 |---|---|---|---|---|
 | Markdown import/export | **Committed (v1)** | M | `@tiptap/markdown` (MIT, tagged Beta) with custom serialisers; fallback `prosemirror-markdown` (MIT) (O: formats) | table below |
-| PDF export | **IN v1** — owner selects | S via print dialog ("Save as PDF"); M later for one-click native | platform WebView print; alternative Typst (Apache-2.0), L | pagination differs per OS |
+| PDF export | **Committed** (owner, 2027-01-02), built on Windows; macOS through the print dialog | S | the system's web view (§6); alternative Typst (Apache-2.0), L | pagination differs per OS |
 | DOCX export | **Committed** (owner, 2027-01-02) | M; L with native equations | own writer (`formats/docx.ts`, `zip.ts`); no package | equations are LaTeX text; Word equations come later |
 | HTML export | **Committed** | S | own writer; KaTeX writes MathML | folding kept; attached files by name |
 | Plain text export | **Committed** | S | own writer | words and structure only |
@@ -591,7 +599,7 @@ Export warns once, listing what this page will lose.
 | To-do | ☐/☒ characters, plain list | survives | kept visually |
 | Homework block | static text; task link lost | static text; task link lost | static text |
 
-### 7.4 Word, plain text and HTML out
+### 7.4 Word, plain text, HTML and PDF out
 
 One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss.
 
@@ -608,6 +616,8 @@ One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palet
 | Website, video | a link | a link and the address | title and address |
 | Attached files, recordings | name (named) | name (named) | name (named) |
 | Homework, exam, chips, other blocks | readable text (named) | readable text (named) | readable text (named) |
+
+PDF is the HTML column on paper (§6), with the address of each link in the text. Lost and named: folding, live websites and videos, the content of files. It is made first, then the save dialog asks where, as for every format.
 
 ## 8. Hazards and rules
 

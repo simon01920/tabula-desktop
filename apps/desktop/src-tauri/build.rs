@@ -131,6 +131,8 @@ fn main() {
             "save_file",
             "page_picture",
             "export_file",
+            "print_page",
+            "page_pdf",
             "keep_new_version",
             "discard_new_version",
         ]),

@@ -6,6 +6,7 @@ import type { Note } from "../editor/note.svelte.ts";
 import { getLocale, langOf, region, t } from "../i18n/index.svelte";
 import { planner } from "../views/planner.svelte";
 import type { Format } from "./files.ts";
+import { paper } from "./paper.svelte.ts";
 
 // The subject's page starts an import: the editor and the parser are loaded only when one is wanted.
 
@@ -32,31 +33,43 @@ export const formats: Format[] = [
   { id: "docx", name: "Word", extension: "docx", pictures: "word", make: async (doc, facts) => (await import("./docx.ts")).toDocx(doc, facts) },
   { id: "txt", name: "formats.name.text", extension: "txt", make: async (doc, facts) => (await import("./text.ts")).toText(doc, facts) },
   { id: "html", name: "formats.name.web", extension: "html", pictures: "any", make: async (doc, facts) => (await import("./html.ts")).toHtml(doc, facts) },
+  { id: "pdf", name: "PDF", extension: "pdf", pictures: "any", make: async (doc, facts) => (await import("./print.ts")).toPdf(doc, facts, { ...paper }, commands.pagePdf) },
 ];
+/** Not in the list: it writes no file. */
+const printing: Format = { id: "print", name: "", extension: "", pictures: "any", make: async (doc, facts) => (await import("./print.ts")).print(doc, facts, { ...paper }, commands.printPage) };
 export const formatName = (format: Format) => (format.name.startsWith("formats.") ? t(format.name) : format.name);
 
 let isBusy = false;
-export async function exportAs(note: Note, format: Format) {
+export async function exportAs(note: Note, wanted: Format) {
+  // macOS makes a PDF only in its print dialog.
+  const format = wanted.id === "pdf" && /Mac/.test(navigator.userAgent) ? printing : wanted;
+  const isPrint = format === printing;
   const { editor } = note;
   // A note that is only shown has no editor; one that is pasting is not whole yet. Both say why.
   if (!editor || note.paste !== undefined) return void (note.locked && say(note.locked, true));
   if (isBusy) return;
   isBusy = true;
+  const failed = isPrint ? "formats.print.failed" : "formats.export.failed";
   try {
+    const preparing = isPrint || format.id === "pdf" ? say("formats.preparing") : undefined;
     const { exportNote } = await import("./files.ts");
     const page = { id: note.page.id, title: note.page.title.trim() || t("editor.untitled"), language: note.page.spellLanguage ?? getLocale() };
-    const answer = await exportNote(format, editor.state.doc, page, commands, t);
-    if (answer.status === "failed") say("formats.export.failed", true);
-    if (answer.status !== "done") return;
+    const answer = await exportNote(format, editor.state.doc, page, isPrint ? { ...commands, exportFile: async () => ({ status: "done" }) } : commands, t);
+    if (answer.status === "failed") return say(failed, true);
+    if (wanted !== format) return say("formats.pdf.dialog");
+    if (preparing && planner.toast === preparing) planner.toast = undefined;
+    if (isPrint || answer.status !== "done") return;
     if (!answer.lost.length) return say("formats.saved", false, formatName(format));
     say("formats.saved.lost", false, formatName(format), new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
   } catch {
-    say("formats.export.failed", true);
+    say(failed, true);
   } finally {
     isBusy = false;
   }
 }
-/** The button of the note's panel and Ctrl+P. */
+/** Ctrl+P, the page's menu, the palette and the note's panel. */
+export const printNote = (note: Note) => exportAs(note, printing);
+/** The button of the note's panel. */
 export const exportMarkdown = (note: Note) => exportAs(note, formats[0]);
 
 /** The system's own dialog, through a file field: the page never learns a path. */

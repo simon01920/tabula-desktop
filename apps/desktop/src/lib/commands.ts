@@ -362,5 +362,9 @@ export const spellRemove = (language: string) =>
 // the named files into a new folder beside it, whose name replaces `folder` in the text.
 export const exportFile = (pageId: string, fileName: string, extension: string, data: string, isBinary: boolean, folder: string, ids: Array<string>, names: Array<string>) =>
   invoke<FileAnswer>("export_file", { pageId, fileName, extension, data, isBinary, folder, ids, names });
+// Paper: what lib/formats/print.ts has put into the window's page, in millimetres. False, null: it could not be done.
+export const printPage = (width: number, height: number, margin: number) => invoke<boolean>("print_page", { width, height, margin });
+/** The bytes as base64. */
+export const pagePdf = (width: number, height: number, margin: number) => invoke<string | null>("page_pdf", { width, height, margin });
 /** A picture of a page as a data address, to be put inside an export. */
 export const pagePicture = (pageId: string, id: string) => invoke<string | null>("page_picture", { pageId, id });

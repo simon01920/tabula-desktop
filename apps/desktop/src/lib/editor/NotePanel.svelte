@@ -4,7 +4,7 @@
   import type { SubjectView } from "../bindings/SubjectView";
   import { tasks } from "../commands";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
-  import { exportMarkdown } from "../formats/ui.ts";
+  import { exportMarkdown, printNote } from "../formats/ui.ts";
   import { langOf, region, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
   import Checkbox from "../ui/Checkbox.svelte";
@@ -119,7 +119,8 @@
     <p class="q" lang={langOf("editor.soon")}>{t("editor.soon")}</p>
     <SectionLabel kind="panel" lang={langOf("tasks.actions")}>{t("tasks.actions")}</SectionLabel>
     <Command icon="sidebar" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+Shift+F" : "Control+Shift+F"} aria-pressed={focusMode.isOn} lang={langOf("editor.focus")} onclick={() => setFocusMode(!focusMode.isOn)}>{t("editor.focus")}</Command>
-    <Command icon="page" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+P" : "Control+P"} reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.export")} onclick={() => exportMarkdown(note)}>{t("formats.export")}</Command>
+    <Command icon="print" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+P" : "Control+P"} reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.print")} onclick={() => printNote(note)}>{t("formats.print")}</Command>
+    <Command icon="page" reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.export")} onclick={() => exportMarkdown(note)}>{t("formats.export")}</Command>
   {/if}
 </div>
 

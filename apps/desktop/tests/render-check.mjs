@@ -3,10 +3,12 @@
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs [embeds|media]
 // No website is ever asked: every name leads to the one on this computer (hostile-site.mjs), or nowhere.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { constants, inflateSync } from "node:zlib";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
@@ -1352,7 +1354,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await sleep(300);
   await size(1024, 640);
   await chord("p", 2);
-  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /could not be exported/);
+  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /print window could not be opened/);
   await visit(`/subject/${subjectId}`);
   await js(`HTMLInputElement.prototype.click = function () { const files = new DataTransfer(); files.items.add(new File(["# Imported\\n\\n- [x] done <script>x()</script>"], "Imported tides.md")); this.files = files.files; this.onchange(); }`);
   await click("main .split .more");
@@ -2340,7 +2342,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   };
   await visit(`/page/${id}`);
   await keep();
-  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/]];
+  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/], ["PDF", "pdf", /^%PDF/]];
   for (const [at, [name, extension, starts]] of kinds.entries()) {
     await js(`document.querySelector("header [data-menu]").click()`);
     await sleep(300);
@@ -2350,7 +2352,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     if (!at) await shot("export-menu");
     await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
     const sent = await until(at + 1);
-    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, extension === "docx", "Export me"]);
+    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, ["docx", "pdf"].includes(extension), "Export me"]);
     const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
     writeFileSync(join(shots, `export.${extension}`), data);
     assert.match(data.toString("utf8"), starts, extension);
@@ -2360,7 +2362,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   await press("k", 2, "KeyK");
   await sleep(300);
   await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
-  assert.equal((await until(5)).extension, "html");
+  assert.equal((await until(kinds.length + 1)).extension, "html");
   // A very long note: how long the window stands still.
   const long = await makeNote(js, "Long", update("long", 10_000));
   await visit(`/page/${long}`);
@@ -2375,6 +2377,161 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     console.log(`${name} of 10,000 blocks: long tasks ${await js("long.join()")} ms`);
   }
   console.log("ok export");
+}, true);
+
+// Paper. The print dialog cannot be driven, and a test run opens none: what it would print is asked of the debug protocol, by the same
+// rules of the page. The PDF is the real one of the app; only the save dialog is answered here.
+withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
+  const pictures = join(root, ".work/print-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const text = (words, ...marks) => ({ type: "text", text: words, marks: marks.map((mark) => (typeof mark === "string" ? { type: mark } : mark)) });
+  const node = (type, attrs, ...content) => ({ type, attrs, ...(content.length && { content }) });
+  const p = (...content) => node("paragraph", {}, ...content.map((item) => (typeof item === "string" ? text(item) : item)));
+  const cell = (type, words, attrs = {}) => node(type, attrs, p(words));
+  const filler = "The Moon pulls the water on the near side more than the middle of the Earth. ".repeat(4).trim();
+  const id = await makeNote(js, "Príliv a odliv", "");
+  const { upload } = await ask("begin_upload", { pageId: id, fileName: "pier.svg" });
+  await ask("upload_piece", { upload, at: 0, piece: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1400"><rect width="600" height="1400" fill="#cfe3f7"/><circle cx="300" cy="700" r="290" fill="#3b6ef0"/></svg>').toString("base64") });
+  const attachmentId = (await ask("finish_upload", { upload })).file.id;
+  const doc = node("doc", {},
+    p("Water ", text("rises", "bold"), " and ", text("falls", { type: "highlight", attrs: { color: "yellow" } }), ", see ", text("the tables", { type: "link", attrs: { href: "https://example.org/tides?year=2026" } }), ": ", node("inlineMath", { latex: "F = G\\frac{m_1 m_2}{r^2}" })),
+    node("blockMath", { latex: "\\int_0^1 x\\,dx = \\frac{1}{2}" }),
+    node("details", {}, node("detailsSummary", {}, text("What is a tide?")), node("detailsContent", {}, p("Togglebody is printed."))),
+    node("cueBlock", {}, node("cuePrompt", {}, text("Why two tides?")), node("cueNotes", {}, p("Hiddenanswer is printed."))),
+    node("callout", { kind: "exam-tip" }, p("Springs come with the new and the full Moon.")),
+    node("taskList", {}, node("taskItem", { checked: true }, p("read")), node("taskItem", {}, p("learn"))),
+    node("embedBlock", { url: "https://www.youtube.com/watch?v=abcdefghijk", title: "Tides in one minute" }),
+    node("codeBlock", { language: "python" }, text("def tide(h):\n    return h * 2")),
+    node("table", {},
+      node("tableRow", {}, cell("tableHeader", "Harbour", { rowspan: 2 }), cell("tableHeader", "Readings", { colspan: 2, background: "blue" })),
+      node("tableRow", {}, cell("tableHeader", "high"), cell("tableHeader", "low")),
+      ...Array.from({ length: 70 }, (_, row) => node("tableRow", {}, ...(row % 7 === 1 ? [] : [cell("tableCell", row % 7 ? `Port ${row}` : `Joined ${row}`, row % 7 ? {} : { rowspan: 2, background: "green" })]), cell("tableCell", `${row}.1 m`), cell("tableCell", `${row}.2 m`)))),
+    node("image", { attachmentId, caption: "The pier" }),
+    ...Array.from({ length: 14 }, (_, at) => [node("heading", { level: 2 }, text(`Heading${at} of a part`)), p(filler), p(`${filler} End${at}.`)]).flat(),
+    node("codeBlock", {}, text(Array.from({ length: 30 }, (_, line) => `line ${line}`).join("\n"))),
+    p("Lastword."),
+  );
+  const file = join(pictures, "note.json"); // too long for a command line
+  writeFileSync(file, JSON.stringify(doc));
+  const { session } = await ask("open_note", { id });
+  await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("file", file), isEdit: true }] });
+  await ask("close_note", { session });
+  const every = await makeNote(js, "Every block", update("every"));
+  const toast = () => js(`document.querySelector('[data-region="toast"]')?.innerText ?? ""`);
+  const until = async (what) => {
+    for (let i = 0; !(await js(what)) && i < 200; i++) await sleep(100);
+    assert(await js(what), `${what}: ${await toast()}`);
+  };
+  const keep = () =>
+    js(`(() => {
+      window.sent = [];
+      const real = window.fetch;
+      window.fetch = (address, init) => {
+        const command = String(address).split("/").at(-1);
+        if (!["export_file", "print_page"].includes(command)) return real(address, init);
+        sent.push({ command, ...JSON.parse(init.body) });
+        return Promise.resolve(new Response(command === "print_page" ? "true" : '{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+      };
+    })()`);
+  const choose = async (name) => {
+    await press("k", 2, "KeyK");
+    await sleep(400);
+    await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+  };
+  const inPdf = (file) => execFileSync("pdftotext", ["-layout", "-enc", "UTF-8", file, "-"], { encoding: "utf8" }).split("\f").slice(0, -1);
+  /** What every page is filled with first: the whole sheet, margins too. */
+  const ground = (file) => {
+    const bytes = readFileSync(file);
+    return [...bytes.toString("latin1").matchAll(/[^d]stream\r?\n/g)].flatMap(({ 0: start, index }) => {
+      try {
+        return inflateSync(bytes.subarray(index + start.length), { finishFlush: constants.Z_SYNC_FLUSH }).toString("latin1").match(/^[\s\S]{0,90}?(\S+ \S+ \S+) rg\n/)?.[1] ?? [];
+      } catch {
+        return []; // not packed, or a picture
+      }
+    });
+  };
+  const pdf = async (name) => {
+    await js("sent.length = 0");
+    await choose("Export as PDF");
+    await until("sent.length");
+    const sent = await js("sent[0]");
+    assert.deepEqual([sent.extension, sent.isBinary], ["pdf", true]);
+    const file = join(pictures, `${name}.pdf`);
+    writeFileSync(file, Buffer.from(sent.data, "base64"));
+    assert.equal(readFileSync(file).subarray(0, 4).toString(), "%PDF");
+    assert.deepEqual([...new Set(ground(file))], ["1 1 1"], "white paper, also in a dark theme");
+    await sleep(200);
+    assert.equal(await js(`!!document.getElementById("on-paper") || document.adoptedStyleSheets.length > 0`), false, "the page is as it was");
+    return inPdf(file);
+  };
+  await size(1440, 900);
+  await visit(`/page/${id}`);
+  // Rust opens no dialog in a test run: the student is told, and nothing stays behind.
+  await press("p", 2, "KeyP");
+  await until(`document.querySelector('[data-region="toast"]')?.innerText.includes("print window could not be opened")`);
+  assert.equal(await js(`!!document.getElementById("on-paper") || document.adoptedStyleSheets.length > 0`), false);
+  await keep();
+  await js(`[...document.querySelectorAll(".cue-bar button")].find((item) => /Hide/.test(item.ariaLabel + item.innerText)).click()`);
+  await sleep(300);
+  assert.equal(await js(`document.querySelector(".ProseMirror .cue-notes").checkVisibility()`), false, "the answer is hidden on the screen");
+  const pages = await pdf("long");
+  assert.match(await toast(), /^Saved\. PDF could not keep: folding .*live websites and videos/);
+  const all = pages.join("\n");
+  assert(pages.length > 4, `${pages.length} pages`);
+  for (const words of ["Príliv a odliv", "Togglebody", "Hiddenanswer", "Why two tides?", "(https://example.org/tides?year=2026)", "https://www.youtube.com/watch?v=abcdefghijk", "The pier", "Lastword"]) assert(all.includes(words), words);
+  for (const words of ["Saved", "Show all", "Export", "Today", "tauri.localhost"]) assert(!all.includes(words), `${words} is not the note's`);
+  const withRows = pages.filter((page) => /\d+\.1 m/.test(page));
+  assert(withRows.length > 1 && withRows.every((page) => /Harbour/.test(page) && /Readings/.test(page) && /high/.test(page)), "the header rows are on every page of the table");
+  for (const page of withRows) for (const [, row] of page.matchAll(/Joined (\d+)/g)) assert(page.includes(`${row}.1 m`) && page.includes(`${Number(row) + 1}.1 m`), `the merged cell of row ${row} is whole`);
+  for (const page of pages) assert.doesNotMatch(page.trim(), /Heading\d+ of a part$/, "no heading is alone at the end of a page");
+  // Print: the same page is there until it has been printed.
+  await press("p", 2, "KeyP");
+  await until("sent.at(-1).command === 'print_page'");
+  assert.deepEqual(await js("[sent.at(-1).width, sent.at(-1).height, sent.at(-1).margin]"), await js("/US|CA/.test(navigator.language)") ? [215.9, 279.4, 20] : [210, 297, 20]);
+  assert.equal(await js(`document.getElementById("on-paper").checkVisibility()`), false, "not on the screen");
+  await size(Math.round((170 / 25.4) * 96), 1123);
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await sleep(300);
+    assert.deepEqual(await js(`[...document.body.children].filter((part) => part.checkVisibility()).map((part) => part.id)`), ["on-paper"]);
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(pictures, `layout-${scheme}.png`), Buffer.from(data, "base64"));
+  }
+  await send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  const asked = await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true });
+  writeFileSync(join(pictures, "as-printed.pdf"), Buffer.from(asked.data, "base64"));
+  assert.equal(inPdf(join(pictures, "as-printed.pdf")).join("\f"), pages.join("\f"), "print and PDF are the same pages");
+  await sleep(300);
+  assert.equal(await js(`!!document.getElementById("on-paper")`), false, "it goes when it was printed");
+  // Another sheet, by its form.
+  await size(1440, 900);
+  await choose("Paper and margins…");
+  await sleep(300);
+  const form = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "form.png"), Buffer.from(form.data, "base64"));
+  for (const name of ["Letter", "Wide"]) await js(`[...document.querySelectorAll("dialog[open] [role=radio]")].find((item) => item.innerText.startsWith("${name}")).click()`);
+  await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+  await sleep(300);
+  const wide = await pdf("letter-wide");
+  assert(wide.length > pages.length, `${wide.length} pages`);
+  assert.match(readFileSync(join(pictures, "letter-wide.pdf"), "latin1"), /MediaBox ?\[0 0 612(\.\d+)? 79[12](\.\d+)?\]/);
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(400);
+  const menu = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "menu.png"), Buffer.from(menu.data, "base64"));
+  await visit(`/page/${every}`);
+  await keep();
+  assert((await pdf("every")).join("\n").includes("The Moon pulls."));
+  // A very long note: how long it takes, and how long the window stands still.
+  await visit(`/page/${await makeNote(js, "Long", update("long", 10_000))}`);
+  await sleep(3000);
+  await keep();
+  await js(`(window.gap = 0, (function beat(last) { const now = performance.now(); gap = Math.max(gap, now - last); setTimeout(beat, 16, now); })(performance.now()))`);
+  const begun = Date.now();
+  const sheets = await pdf("10000");
+  console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
+  console.log("ok print");
 }, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
