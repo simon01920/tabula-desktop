@@ -29650,5 +29650,439 @@
       "uk",
       "zh-Hans"
     ]
+  },
+  "editor.cue.group": {
+    "en": "Hide notes to test yourself",
+    "sk": "Skry poznámky a vyskúšaj sa",
+    "cs": "Hide notes to test yourself",
+    "de": "Hide notes to test yourself",
+    "fr": "Hide notes to test yourself",
+    "hu": "Hide notes to test yourself",
+    "ja": "Hide notes to test yourself",
+    "pl": "Hide notes to test yourself",
+    "ro": "Hide notes to test yourself",
+    "sr": "Hide notes to test yourself",
+    "sr-Latn": "Hide notes to test yourself",
+    "uk": "Hide notes to test yourself",
+    "zh-Hans": "Hide notes to test yourself",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.all": {
+    "en": "Show all",
+    "sk": "Zobraziť všetko",
+    "cs": "Show all",
+    "de": "Show all",
+    "fr": "Show all",
+    "hu": "Show all",
+    "ja": "Show all",
+    "pl": "Show all",
+    "ro": "Show all",
+    "sr": "Show all",
+    "sr-Latn": "Show all",
+    "uk": "Show all",
+    "zh-Hans": "Show all",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.hide": {
+    "en": "Hide notes",
+    "sk": "Skryť poznámky",
+    "cs": "Hide notes",
+    "de": "Hide notes",
+    "fr": "Hide notes",
+    "hu": "Hide notes",
+    "ja": "Hide notes",
+    "pl": "Hide notes",
+    "ro": "Hide notes",
+    "sr": "Hide notes",
+    "sr-Latn": "Hide notes",
+    "uk": "Hide notes",
+    "zh-Hans": "Hide notes",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.show": {
+    "en": "Show the answer",
+    "sk": "Zobraziť odpoveď",
+    "cs": "Show the answer",
+    "de": "Show the answer",
+    "fr": "Show the answer",
+    "hu": "Show the answer",
+    "ja": "Show the answer",
+    "pl": "Show the answer",
+    "ro": "Show the answer",
+    "sr": "Show the answer",
+    "sr-Latn": "Show the answer",
+    "uk": "Show the answer",
+    "zh-Hans": "Show the answer",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.show.to": {
+    "en": "Show the answer to: %@",
+    "sk": "Zobraziť odpoveď na: %@",
+    "cs": "Show the answer to: %@",
+    "de": "Show the answer to: %@",
+    "fr": "Show the answer to: %@",
+    "hu": "Show the answer to: %@",
+    "ja": "Show the answer to: %@",
+    "pl": "Show the answer to: %@",
+    "ro": "Show the answer to: %@",
+    "sr": "Show the answer to: %@",
+    "sr-Latn": "Show the answer to: %@",
+    "uk": "Show the answer to: %@",
+    "zh-Hans": "Show the answer to: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.close": {
+    "en": "Hide the answer",
+    "sk": "Skryť odpoveď",
+    "cs": "Hide the answer",
+    "de": "Hide the answer",
+    "fr": "Hide the answer",
+    "hu": "Hide the answer",
+    "ja": "Hide the answer",
+    "pl": "Hide the answer",
+    "ro": "Hide the answer",
+    "sr": "Hide the answer",
+    "sr-Latn": "Hide the answer",
+    "uk": "Hide the answer",
+    "zh-Hans": "Hide the answer",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.close.to": {
+    "en": "Hide the answer to: %@",
+    "sk": "Skryť odpoveď na: %@",
+    "cs": "Hide the answer to: %@",
+    "de": "Hide the answer to: %@",
+    "fr": "Hide the answer to: %@",
+    "hu": "Hide the answer to: %@",
+    "ja": "Hide the answer to: %@",
+    "pl": "Hide the answer to: %@",
+    "ro": "Hide the answer to: %@",
+    "sr": "Hide the answer to: %@",
+    "sr-Latn": "Hide the answer to: %@",
+    "uk": "Hide the answer to: %@",
+    "zh-Hans": "Hide the answer to: %@",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.question": {
+    "en": "Question",
+    "sk": "Otázka",
+    "cs": "Question",
+    "de": "Question",
+    "fr": "Question",
+    "hu": "Question",
+    "ja": "Question",
+    "pl": "Question",
+    "ro": "Question",
+    "sr": "Question",
+    "sr-Latn": "Question",
+    "uk": "Question",
+    "zh-Hans": "Question",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.answer": {
+    "en": "Notes",
+    "sk": "Poznámky",
+    "cs": "Notes",
+    "de": "Notes",
+    "fr": "Notes",
+    "hu": "Notes",
+    "ja": "Notes",
+    "pl": "Notes",
+    "ro": "Notes",
+    "sr": "Notes",
+    "sr-Latn": "Notes",
+    "uk": "Notes",
+    "zh-Hans": "Notes",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.copy": {
+    "en": "Hidden answers were left out.",
+    "sk": "Skryté odpovede sa neskopírovali.",
+    "cs": "Hidden answers were left out.",
+    "de": "Hidden answers were left out.",
+    "fr": "Hidden answers were left out.",
+    "hu": "Hidden answers were left out.",
+    "ja": "Hidden answers were left out.",
+    "pl": "Hidden answers were left out.",
+    "ro": "Hidden answers were left out.",
+    "sr": "Hidden answers were left out.",
+    "sr-Latn": "Hidden answers were left out.",
+    "uk": "Hidden answers were left out.",
+    "zh-Hans": "Hidden answers were left out.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.why.cue": {
+    "en": "Not in a question",
+    "sk": "Nie v otázke",
+    "cs": "Not in a question",
+    "de": "Not in a question",
+    "fr": "Not in a question",
+    "hu": "Not in a question",
+    "ja": "Not in a question",
+    "pl": "Not in a question",
+    "ro": "Not in a question",
+    "sr": "Not in a question",
+    "sr-Latn": "Not in a question",
+    "uk": "Not in a question",
+    "zh-Hans": "Not in a question",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.kind.cue": {
+    "en": "Question and notes",
+    "sk": "Otázka a poznámky",
+    "cs": "Question and notes",
+    "de": "Question and notes",
+    "fr": "Question and notes",
+    "hu": "Question and notes",
+    "ja": "Question and notes",
+    "pl": "Question and notes",
+    "ro": "Question and notes",
+    "sr": "Question and notes",
+    "sr-Latn": "Question and notes",
+    "uk": "Question and notes",
+    "zh-Hans": "Question and notes",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.hint.cue": {
+    "en": "Hide the notes and test yourself",
+    "sk": "Skry poznámky a vyskúšaj sa",
+    "cs": "Hide the notes and test yourself",
+    "de": "Hide the notes and test yourself",
+    "fr": "Hide the notes and test yourself",
+    "hu": "Hide the notes and test yourself",
+    "ja": "Hide the notes and test yourself",
+    "pl": "Hide the notes and test yourself",
+    "ro": "Hide the notes and test yourself",
+    "sr": "Hide the notes and test yourself",
+    "sr-Latn": "Hide the notes and test yourself",
+    "uk": "Hide the notes and test yourself",
+    "zh-Hans": "Hide the notes and test yourself",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "editor.cue.cut": {
+    "en": "Show the hidden answers before you cut or drag them.",
+    "sk": "Najprv si zobraz skryté odpovede, potom ich vystrihni alebo presuň.",
+    "cs": "Show the hidden answers before you cut or drag them.",
+    "de": "Show the hidden answers before you cut or drag them.",
+    "fr": "Show the hidden answers before you cut or drag them.",
+    "hu": "Show the hidden answers before you cut or drag them.",
+    "ja": "Show the hidden answers before you cut or drag them.",
+    "pl": "Show the hidden answers before you cut or drag them.",
+    "ro": "Show the hidden answers before you cut or drag them.",
+    "sr": "Show the hidden answers before you cut or drag them.",
+    "sr-Latn": "Show the hidden answers before you cut or drag them.",
+    "uk": "Show the hidden answers before you cut or drag them.",
+    "zh-Hans": "Show the hidden answers before you cut or drag them.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
   }
 }

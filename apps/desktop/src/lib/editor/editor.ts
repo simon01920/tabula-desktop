@@ -3,6 +3,7 @@ import { Editor, type EditorOptions } from "@tiptap/core";
 import Collaboration from "@tiptap/extension-collaboration";
 import { ySyncPluginKey, yUndoPluginKey } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
+import { Cue } from "./blocks/cue/cue.ts";
 import { Order, Keys, TextTab, type Hooks } from "./keys.ts";
 import { isShut, Locks } from "./locks.ts";
 import { blocks, type Options } from "./schema.ts";
@@ -89,7 +90,7 @@ export function createEditor(doc: Y.Doc, options: Options & Partial<Hooks>, more
     injectCSS: false, // the CSP refuses it; editor.css has what is needed
     enableContentCheck: true, // content that does not fit is kept and nothing is written (spike, defect 7)
     ...more,
-    extensions: [Locks, ...blocks(options), Order.configure(hooks), Keys.configure(hooks), TextTab, shared(options).configure({ document: doc, field: FIELD }), ...(more.extensions ?? [])],
+    extensions: [Locks, ...blocks(options), Order.configure(hooks), Keys.configure(hooks), Cue.configure({ words: options.words, ...(say ? { say } : {}) }), TextTab, shared(options).configure({ document: doc, field: FIELD }), ...(more.extensions ?? [])],
   });
   // The binding takes an empty document for a new note only until something was in it. Undoing the first words, or a deletion by another
   // device, would then count as content that does not fit, and lock the note.
