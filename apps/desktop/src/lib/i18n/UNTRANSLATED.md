@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1017 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1018 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 607 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| cs | proposed, awaiting the owner's review; 608 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1013 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -667,6 +667,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page | Na tejto stránke |
 | `editor.info.outline.none` | No headings yet. | Zatiaľ žiadne nadpisy. |
 | `editor.info.linked` | Linked from | Odkazujú sem |
+| `editor.info.linked.none` | No page links here yet. | Zatiaľ sem neodkazuje žiadna stránka. |
 | `editor.focus` | Focus mode | Režim sústredenia |
 | `editor.table.menu` | Table menu | Ponuka tabuľky |
 | `editor.table.row` | Row %lld | Riadok %lld |
@@ -2080,6 +2081,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -3097,6 +3099,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -4114,6 +4117,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -5131,6 +5135,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -6148,6 +6153,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -7165,6 +7171,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -8182,6 +8189,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -9199,6 +9207,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -10216,6 +10225,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -11233,6 +11243,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |
@@ -11856,6 +11867,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.info.outline` | On this page |
 | `editor.info.outline.none` | No headings yet. |
 | `editor.info.linked` | Linked from |
+| `editor.info.linked.none` | No page links here yet. |
 | `editor.focus` | Focus mode |
 | `editor.table.menu` | Table menu |
 | `editor.table.row` | Row %lld |

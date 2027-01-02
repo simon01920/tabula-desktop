@@ -14,6 +14,7 @@ pub use replica::{MAX_DEVICES, Operation, Replica, Seen, Snapshot, news};
 
 use check::Names;
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -226,6 +227,21 @@ impl Note {
             nodes.iter().for_each(|node| collect_blocks(node, &mut out));
         }
         Ok(out)
+    }
+
+    /// The pages this note links to, by a page chip or a document card: the `pageId` as written, how often, and the text
+    /// around the first of these links (empty when the line has none).
+    pub fn page_links(&self) -> Result<Vec<(String, u32, String)>, NoteError> {
+        let mut links = BTreeMap::new();
+        if let Value::Array(nodes) = self.content()? {
+            nodes
+                .iter()
+                .for_each(|node| collect_links(node, "", &mut links));
+        }
+        let links = links.into_iter();
+        Ok(links
+            .map(|(page, (count, text))| (page, count, text))
+            .collect())
     }
 
     /// Text only, one line per element that has text. An embed gives its title and its address, a picture its caption.
@@ -484,6 +500,40 @@ fn collect_blocks(node: &Value, out: &mut Vec<Block>) {
         attrs: node["attrs"].as_object().cloned().unwrap_or_default(),
     });
     children.iter().for_each(|child| collect_blocks(child, out));
+}
+
+/// `around`: the text of the line that `node` is in, up to and from its place.
+fn collect_links(node: &Value, around: &str, links: &mut BTreeMap<String, (u32, String)>) {
+    if matches!(node["type"].as_str(), Some("pageChip" | "documentBlock"))
+        && let Some(page) = node["attrs"]["pageId"].as_str()
+    {
+        let link = links.entry(page.to_owned()).or_default();
+        if link.0 == 0 {
+            link.1 = around.to_owned();
+        }
+        link.0 += 1;
+    }
+    let Some(children) = node["content"].as_array() else {
+        return;
+    };
+    let run = |child: &Value| match child["text"].as_str() {
+        Some(text) => text.to_owned(),
+        None if child["type"] == "hardBreak" => " ".to_owned(),
+        None => String::new(),
+    };
+    let line: String = children.iter().map(run).collect();
+    let mut at = 0;
+    for child in children {
+        // From a little before the link; the chip itself has no text.
+        let from = line[..at]
+            .char_indices()
+            .rev()
+            .nth(59)
+            .map_or(0, |(i, _)| i);
+        let around: String = line[from..].chars().take(200).collect();
+        collect_links(child, around.trim(), links);
+        at += run(child).len();
+    }
 }
 
 fn out_json(value: Out) -> Value {

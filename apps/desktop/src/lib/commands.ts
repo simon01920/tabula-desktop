@@ -5,6 +5,7 @@ import { asOneCall, steady } from "./channel";
 import { read } from "./kept";
 import type { AbsenceAnswer } from "./bindings/AbsenceAnswer";
 import type { AppInfo } from "./bindings/AppInfo";
+import type { Backlinks } from "./bindings/Backlinks";
 import type { Exams } from "./bindings/Exams";
 import type { LessonDetail } from "./bindings/LessonDetail";
 import type { Library } from "./bindings/Library";
@@ -221,6 +222,7 @@ export const pages = (scope: PageScope) =>
   ask<PageList>("pages", { scope });
 // How each page's text begins; it follows the search index, so it can be a moment old.
 export const pageExcerpts = () => ask<PageExcerpts>("page_excerpts");
+export const pageBacklinks = (id: string) => ask<Backlinks>("page_backlinks", { id });
 // Also one in "Recently deleted". Read it before `openNote`, which has the content.
 export const page = (id: string) =>
   invoke<SinglePage>("page", { id });
