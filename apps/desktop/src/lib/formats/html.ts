@@ -33,7 +33,9 @@ function inline(parent: Node, says: Says): string {
     inner = "";
   };
   parent.forEach((node) => {
-    const address = safeLink(node.marks.find((mark) => nameOf(mark.type.name) === "link")?.attrs.href);
+    const wanted = node.marks.find((mark) => nameOf(mark.type.name) === "link")?.attrs.href;
+    const address = safeLink(wanted);
+    if (wanted && !address) says.lost.add("links");
     if (address !== href) {
       flush();
       href = address;

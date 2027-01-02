@@ -31,6 +31,11 @@ const run = (text: string, properties = "") =>
 /** Where a block stands: what every paragraph in it gets. */
 type Place = { indent: number; width: number; bar?: string; level: number };
 type Para = { style?: string; number?: [id: number, level: number]; hanging?: number; align?: unknown; keep?: boolean };
+/** Room for a deeper block: it moves in less where little is left, so that nothing gets narrower than half an inch. */
+function narrowed(place: Place, by: number): Place {
+  const step = Math.max(360, Math.min(by, place.width - 1440));
+  return { ...place, indent: place.indent + step, width: Math.max(Math.min(place.width, 720), place.width - step) };
+}
 function paragraph(runs: string, place: Place, own: Para = {}): string {
   const align = own.align === "center" || own.align === "right" ? `<w:jc w:val="${own.align}"/>` : "";
   const properties = [
@@ -61,7 +66,10 @@ class Writer {
   }
   link(href: string, runs: string): string {
     const address = safeLink(href);
-    if (!address) return runs;
+    if (!address) {
+      this.says.lost.add("links");
+      return runs;
+    }
     this.links.push(new URL(address).href);
     return `<w:hyperlink r:id="link${this.links.length}">${runs}</w:hyperlink>`;
   }
@@ -115,13 +123,14 @@ class Writer {
     if (!found || !picture!.width || !picture!.height) return this.line([this.says.file(attrs.attachmentId, "image"), attrs.alt].filter(Boolean).join(": "), place) + caption;
     const id = ++this.pictures;
     this.media.push([`image${id}.${found[1]}`, Uint8Array.fromBase64?.(found[2]) ?? fromBase64(found[2])]);
-    const most = place.width * EMU.twip;
+    // A size of zero or less, and Word refuses the whole file.
+    const most = Math.max(place.width, 300) * EMU.twip;
     let width = Math.min(attrs.width ? (most * attrs.width) / 100 : picture!.width * EMU.pixel, most);
     let height = (width * picture!.height) / picture!.width;
     // A tall picture stays on one page.
     const highest = (PAGE.height - 2 * PAGE.margin - 600) * EMU.twip;
     if (height > highest) [width, height] = [(width * highest) / height, highest];
-    const size = `cx="${Math.round(width)}" cy="${Math.round(height)}"`;
+    const size = `cx="${Math.round(Math.max(width, EMU.pixel))}" cy="${Math.round(Math.max(height, EMU.pixel))}"`;
     const drawing = `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent ${size}/><wp:docPr id="${id}" name="Picture ${id}" descr="${xml(attrs.alt ?? "")}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="image${id}.${found[1]}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="image${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${size}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
     return paragraph(drawing, place, { align: attrs.textAlign, keep: !!caption }) + caption;
   }
@@ -187,13 +196,13 @@ class Writer {
   list(node: Node, place: Place): string {
     const name = node.type.name;
     const level = Math.min(place.level, 8);
-    const indent = place.indent + 720;
+    const deeper = narrowed(place, 720);
     let number = 1; // bullets
     if (name === "orderedList") {
       this.numbers.push({ type: Math.max(0, ORDERED.indexOf(node.attrs.type)), level, start: node.attrs.start ?? 1 });
       number = this.numbers.length + 1;
     }
-    const inside: Place = { ...place, indent, width: place.width - 720, level: place.level + 1 };
+    const inside: Place = { ...deeper, level: place.level + 1 };
     return node.content.content
       .map((item) => {
         const own: Para = name === "taskList" ? { hanging: 360 } : { number: [number, level], hanging: 360 };
@@ -226,7 +235,7 @@ class Writer {
         return paragraph(this.inline(node.child(0)), place, { style: "Heading4" }) + node.child(1).content.content.map((child) => this.block(child, place)).join("");
       case "callout":
       case "blockquote": {
-        const inside = { ...place, indent: place.indent + 360, width: place.width - 360, bar: name === "callout" ? "3B6EF0" : "C9CBD2" };
+        const inside = { ...narrowed(place, 360), bar: name === "callout" ? "3B6EF0" : "C9CBD2" };
         return (name === "callout" ? this.line(this.says.callout(attrs.kind), inside, { keep: true }, "<w:b/>") : "") + children(inside);
       }
       case "codeBlock":
@@ -254,13 +263,13 @@ class Writer {
       }
       case "homeworkBlock": {
         const { done, title } = this.says.homework(node);
-        const inside = { ...place, indent: place.indent + 720, width: place.width - 720 };
+        const inside = narrowed(place, 720);
         return this.line(`${done ? "☒" : "☐"} ${title}`, inside, { hanging: 360 }) + children(inside);
       }
       case "cueBlock": {
         const left = Math.floor(place.width / 3);
         const right = place.width - left;
-        const inside = (width: number): Place => ({ indent: 0, width: width - 200, level: 0 });
+        const inside = (width: number): Place => ({ indent: 0, width: Math.max(300, width - 200), level: 0 });
         const prompt = paragraph(this.inline(node.child(0), true), inside(left));
         const notes = node.child(1).content.content.map((child) => this.block(child, inside(right))).join("");
         return `${this.frame([left, right], `<w:tr>${this.cell(left, "", prompt)}${this.cell(right, "", notes)}</w:tr>`, place, false)}<w:p/>`;
@@ -293,6 +302,12 @@ const TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml";
 const relation = (id: string, type: string, target: string, isOutside = false) => `<Relationship Id="${id}" Type="${REL}/${type}" Target="${xml(target)}"${isOutside ? ' TargetMode="External"' : ""}/>`;
 const relations = (all: string) => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${all}</Relationships>`;
 
+/** The last look: a file that Word would refuse is not written. */
+export function assertOpens(body: string, relations: string) {
+  for (const [, size] of body.matchAll(/(?: c[xy]=|<w:(?:gridCol|tcW) w:w=)"([^"]*)"/g)) if (!(Number(size) > 0)) throw new Error(`A size of ${size} in the Word file`);
+  for (const [, id] of body.matchAll(/ r:(?:id|embed)="([^"]*)"/g)) if (!relations.includes(` Id="${id}" `)) throw new Error(`No relation ${id} in the Word file`);
+}
+
 export async function toDocx(doc: Node, facts: Facts): Promise<Made> {
   const writer = new Writer(new Says(doc, facts));
   const place: Place = { indent: 0, width: TEXT_WIDTH, level: 0 };
@@ -302,21 +317,21 @@ export async function toDocx(doc: Node, facts: Facts): Promise<Made> {
   const types = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${["png", "jpeg", "gif", "bmp"].map((kind) => `<Default Extension="${kind}" ContentType="image/${kind}"/>`).join("")}${["document.main", "styles", "numbering"]
     .map((part) => `<Override PartName="/word/${part.split(".")[0]}.xml" ContentType="${TYPE}.${part}+xml"/>`)
     .join("")}</Types>`;
+  const document = `${HEAD}<w:document ${W}><w:body>${title}${body}${section}</w:body></w:document>`;
+  const used = relations(
+    relation("styles", "styles", "styles.xml") +
+      relation("numbering", "numbering", "numbering.xml") +
+      writer.links.map((href, at) => relation(`link${at + 1}`, "hyperlink", href, true)).join("") +
+      writer.media.map(([name], at) => relation(`image${at + 1}`, "image", `media/${name}`)).join(""),
+  );
+  assertOpens(document, used);
   const data = await zip([
     ["[Content_Types].xml", types],
     ["_rels/.rels", relations(relation("document", "officeDocument", "word/document.xml"))],
-    ["word/document.xml", `${HEAD}<w:document ${W}><w:body>${title}${body}${section}</w:body></w:document>`],
+    ["word/document.xml", document],
     ["word/styles.xml", STYLES],
     ["word/numbering.xml", writer.numbering()],
-    [
-      "word/_rels/document.xml.rels",
-      relations(
-        relation("styles", "styles", "styles.xml") +
-          relation("numbering", "numbering", "numbering.xml") +
-          writer.links.map((href, at) => relation(`link${at + 1}`, "hyperlink", href, true)).join("") +
-          writer.media.map(([name], at) => relation(`image${at + 1}`, "image", `media/${name}`)).join(""),
-      ),
-    ],
+    ["word/_rels/document.xml.rels", used],
     ...writer.media.map(([name, bytes]): [string, Uint8Array<ArrayBuffer>] => [`word/media/${name}`, bytes]),
   ]);
   return { data, lost: [...writer.says.lost] };

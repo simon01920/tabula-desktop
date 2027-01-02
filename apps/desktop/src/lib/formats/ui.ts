@@ -35,24 +35,32 @@ export const formats: Format[] = [
 ];
 export const formatName = (format: Format) => (format.name.startsWith("formats.") ? t(format.name) : format.name);
 
+const FAILED: Record<string, string> = { inUse: "formats.export.inUse", tooLarge: "formats.export.tooLarge", diskFull: "formats.export.disk" };
+/** A quick export says nothing until it is done; a long one says that it runs, until then. */
+const SLOW_MS = 400;
+
 let isBusy = false;
 export async function exportAs(note: Note, format: Format) {
   const { editor } = note;
   // A note that is only shown has no editor; one that is pasting is not whole yet. Both say why.
   if (!editor || note.paste !== undefined) return void (note.locked && say(note.locked, true));
-  if (isBusy) return;
+  const tell = () => (planner.toast = { text: t("formats.exporting"), lang: langOf("formats.exporting"), stays: true });
+  if (isBusy) return void tell();
   isBusy = true;
+  const slow = setTimeout(tell, SLOW_MS);
   try {
     const { exportNote } = await import("./files.ts");
     const page = { id: note.page.id, title: note.page.title.trim() || t("editor.untitled"), language: note.page.spellLanguage ?? getLocale() };
     const answer = await exportNote(format, editor.state.doc, page, commands, t);
-    if (answer.status === "failed") say("formats.export.failed", true);
+    if (answer.status === "failed") say(FAILED[answer.reason ?? ""] ?? "formats.export.failed", true);
     if (answer.status !== "done") return;
     if (!answer.lost.length) return say("formats.saved", false, formatName(format));
     say("formats.saved.lost", false, formatName(format), new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
   } catch {
     say("formats.export.failed", true);
   } finally {
+    clearTimeout(slow);
+    if (planner.toast?.stays) planner.toast = undefined;
     isBusy = false;
   }
 }

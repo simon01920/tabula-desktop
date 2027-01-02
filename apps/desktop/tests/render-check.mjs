@@ -2361,6 +2361,51 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   await sleep(300);
   await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
   assert.equal((await until(5)).extension, "html");
+  // Phone photos: stored lying, turned by their EXIF note. Word gets them upright, all eight ways.
+  const lying = await js(`(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }), draw = canvas.getContext("2d");
+    ["#f00", "#0f0", "#00f", "#ff0"].forEach((colour, at) => ((draw.fillStyle = colour), draw.fillRect((at % 2) * 32, Math.floor(at / 2) * 16, 32, 16)));
+    return canvas.toDataURL("image/jpeg", 1).split(",")[1];
+  })()`);
+  const turned = (turn) => {
+    const note = Buffer.from([0xff, 0xe1, 0, 34, ...Buffer.from("Exif\0\0MM\0*"), 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0]);
+    const bytes = Buffer.from(lying, "base64");
+    return Buffer.concat([bytes.subarray(0, 2), note, bytes.subarray(2)]).toString("base64");
+  };
+  const photos = await makeNote(js, "Photos", "");
+  const images = [];
+  for (let turn = 1; turn <= 8; turn++) {
+    const { upload } = await ask("begin_upload", { pageId: photos, fileName: `turned-${turn}.jpg` });
+    await ask("upload_piece", { upload, at: 0, piece: turned(turn) });
+    images.push({ type: "image", attrs: { attachmentId: (await ask("finish_upload", { upload })).file.id } });
+  }
+  const opened = await ask("open_note", { id: photos });
+  await ask("write_note", { session: opened.session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify({ type: "doc", content: images })), isEdit: true }] });
+  await ask("close_note", { session: opened.session });
+  await visit(`/page/${photos}`);
+  await keep();
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Word").click()`);
+  const word = Buffer.from((await until(1)).data, "base64");
+  assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
+  const media = [];
+  for (let at = word.indexOf("PK\x01\x02"); at >= 0; at = word.indexOf("PK\x01\x02", at + 4)) {
+    const [size, name, local] = [word.readUInt32LE(at + 20), word.readUInt16LE(at + 28), word.readUInt32LE(at + 42)];
+    const found = /^word\/media\/image(\d+)/.exec(word.toString("utf8", at + 46, at + 46 + name));
+    const from = local + 30 + word.readUInt16LE(local + 26) + word.readUInt16LE(local + 28);
+    if (found) media[found[1] - 1] = word.subarray(from, from + size).toString("base64");
+  }
+  // Without the EXIF note, as Word reads it: size, then the top corners.
+  const seen = await js(`Promise.all(${JSON.stringify(media)}.map(async (data) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: "image/jpeg" }), { imageOrientation: "none" });
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), draw = canvas.getContext("2d");
+    draw.drawImage(image, 0, 0);
+    const colour = (x) => { const [r, g, b] = draw.getImageData(x, 4, 1, 1).data; return r > 128 ? (g > 128 ? "yellow" : "red") : g > 128 ? "green" : "blue"; };
+    return [image.width, image.height, colour(4), colour(image.width - 5)].join(" ");
+  }))`);
+  assert.deepEqual(seen, ["64 32 red green", "64 32 green red", "64 32 yellow blue", "64 32 blue yellow", "32 64 red blue", "32 64 blue red", "32 64 yellow green", "32 64 green yellow"]);
+  writeFileSync(join(shots, "photos.docx"), word);
   // A very long note: how long the window stands still.
   const long = await makeNote(js, "Long", update("long", 10_000));
   await visit(`/page/${long}`);

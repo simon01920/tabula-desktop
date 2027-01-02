@@ -92,7 +92,11 @@ impl<R: Runtime> Desktop for System<R> {
     }
 
     fn save_as(&self, name: &str) -> Option<PathBuf> {
-        let dialog = FileDialog::new().set_parent(&self.0);
+        let mut dialog = FileDialog::new().set_parent(&self.0);
+        if let Some((kind, ending)) = kind_of(name) {
+            // Without a filter Windows adds no ending to a name that the student types.
+            dialog = dialog.add_filter(kind, &[ending]);
+        }
         dialog.set_file_name(name).save_file()
     }
 
@@ -119,6 +123,20 @@ impl<R: Runtime> Desktop for System<R> {
     fn mark(&self, path: &Path) -> io::Result<()> {
         mark_as_from_the_web(path)
     }
+}
+
+/// The file type that the save dialog names, for the endings of an export.
+fn kind_of(name: &str) -> Option<(&'static str, &'static str)> {
+    let ending = Path::new(name).extension()?.to_str()?;
+    [
+        ("Markdown", "md"),
+        ("Word", "docx"),
+        ("Text", "txt"),
+        ("HTML", "html"),
+        ("PDF", "pdf"),
+    ]
+    .into_iter()
+    .find(|(_, known)| ending.eq_ignore_ascii_case(known))
 }
 
 /// The file manager opens a file as a double click does, with the system's own checks.
@@ -258,5 +276,16 @@ mod tests {
         mark_as_from_the_web(&file).expect("marked");
         assert!(is_from_the_web(&file));
         assert_eq!(std::fs::read(&file).expect("file"), b"content");
+    }
+}
+
+#[cfg(test)]
+mod dialog_tests {
+    #[test]
+    fn the_save_dialog_names_the_type_of_an_export() {
+        assert_eq!(super::kind_of("Tides.v2.docx"), Some(("Word", "docx")));
+        assert_eq!(super::kind_of("Tides.md"), Some(("Markdown", "md")));
+        assert_eq!(super::kind_of("essay.odt"), None);
+        assert_eq!(super::kind_of("docx"), None);
     }
 }

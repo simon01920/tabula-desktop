@@ -14,7 +14,7 @@ import { errorKey, has } from "../i18n/core";
 import { langOf, t } from "../i18n/index.svelte";
 
 /** `undo`: how many edits its button takes back. */
-type Toast = { text: string; lang?: string; isProblem?: boolean; isLong?: boolean; undo?: number; redo?: boolean };
+type Toast = { text: string; lang?: string; isProblem?: boolean; isLong?: boolean; stays?: boolean; undo?: number; redo?: boolean };
 /** `at`: its place in the list where it was ticked. */
 type Tick = { task: TaskView; isDone: boolean; at: number; isUndone?: boolean };
 

@@ -593,7 +593,7 @@ Export warns once, listing what this page will lose.
 
 ### 7.4 Word, plain text and HTML out
 
-One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss.
+One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss. A long export says that it runs; a failure says its cause (file open elsewhere, over 200 MB, disk). In Word a turned phone photo is drawn upright, no picture is narrower than its room allows, and the finished document is checked (sizes above zero, every relation there) before it is written. Word and HTML keep only `https:` and `mailto:` addresses and name the others.
 
 | Block | Word | HTML (one file, no script, nothing loaded) | Plain text |
 |---|---|---|---|

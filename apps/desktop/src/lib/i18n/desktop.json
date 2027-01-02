@@ -22935,6 +22935,161 @@
       "zh-Hans"
     ]
   },
+  "formats.exporting": {
+    "en": "Exporting…",
+    "sk": "Exportuje sa…",
+    "cs": "Exporting…",
+    "de": "Exporting…",
+    "fr": "Exporting…",
+    "hu": "Exporting…",
+    "ja": "Exporting…",
+    "pl": "Exporting…",
+    "ro": "Exporting…",
+    "sr": "Exporting…",
+    "sr-Latn": "Exporting…",
+    "uk": "Exporting…",
+    "zh-Hans": "Exporting…",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.export.inUse": {
+    "en": "The file could not be replaced. Close it in the other program and try again.",
+    "sk": "Súbor sa nepodarilo nahradiť. Zatvorte ho v druhom programe a skúste to znova.",
+    "cs": "The file could not be replaced. Close it in the other program and try again.",
+    "de": "The file could not be replaced. Close it in the other program and try again.",
+    "fr": "The file could not be replaced. Close it in the other program and try again.",
+    "hu": "The file could not be replaced. Close it in the other program and try again.",
+    "ja": "The file could not be replaced. Close it in the other program and try again.",
+    "pl": "The file could not be replaced. Close it in the other program and try again.",
+    "ro": "The file could not be replaced. Close it in the other program and try again.",
+    "sr": "The file could not be replaced. Close it in the other program and try again.",
+    "sr-Latn": "The file could not be replaced. Close it in the other program and try again.",
+    "uk": "The file could not be replaced. Close it in the other program and try again.",
+    "zh-Hans": "The file could not be replaced. Close it in the other program and try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.export.tooLarge": {
+    "en": "The note is too large to export with its pictures (over 200 MB).",
+    "sk": "Poznámka je s obrázkami na export príliš veľká (viac ako 200 MB).",
+    "cs": "The note is too large to export with its pictures (over 200 MB).",
+    "de": "The note is too large to export with its pictures (over 200 MB).",
+    "fr": "The note is too large to export with its pictures (over 200 MB).",
+    "hu": "The note is too large to export with its pictures (over 200 MB).",
+    "ja": "The note is too large to export with its pictures (over 200 MB).",
+    "pl": "The note is too large to export with its pictures (over 200 MB).",
+    "ro": "The note is too large to export with its pictures (over 200 MB).",
+    "sr": "The note is too large to export with its pictures (over 200 MB).",
+    "sr-Latn": "The note is too large to export with its pictures (over 200 MB).",
+    "uk": "The note is too large to export with its pictures (over 200 MB).",
+    "zh-Hans": "The note is too large to export with its pictures (over 200 MB).",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.export.disk": {
+    "en": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "sk": "Disk súbor neprijal. Skontrolujte voľné miesto a priečinok a skúste to znova.",
+    "cs": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "de": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "fr": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "hu": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "ja": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "pl": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "ro": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "sr": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "sr-Latn": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "uk": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "zh-Hans": "The disk did not accept the file. Check the free space and the folder, then try again.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
+  "formats.lost.links": {
+    "en": "addresses that do not start with https (their words stay)",
+    "sk": "adresy, ktoré nezačínajú https (text zostal)",
+    "cs": "addresses that do not start with https (their words stay)",
+    "de": "addresses that do not start with https (their words stay)",
+    "fr": "addresses that do not start with https (their words stay)",
+    "hu": "addresses that do not start with https (their words stay)",
+    "ja": "addresses that do not start with https (their words stay)",
+    "pl": "addresses that do not start with https (their words stay)",
+    "ro": "addresses that do not start with https (their words stay)",
+    "sr": "addresses that do not start with https (their words stay)",
+    "sr-Latn": "addresses that do not start with https (their words stay)",
+    "uk": "addresses that do not start with https (their words stay)",
+    "zh-Hans": "addresses that do not start with https (their words stay)",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "formats.lost.look": {
     "en": "colours and layout",
     "sk": "farby a rozloženie",

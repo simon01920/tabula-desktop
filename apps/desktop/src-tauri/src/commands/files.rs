@@ -15,7 +15,7 @@ use super::notes::parse;
 use super::{CommandError, ErrorCode};
 use crate::files::Show;
 use crate::state::AppState;
-use crate::state::files::{FileError, Found, MAX_PIECE, Opening};
+use crate::state::files::{FileError, Found, MAX_EXPORT, MAX_PIECE, Opening};
 
 /// Blocks of one note with a file.
 const MAX_IDS: usize = 2_000;
@@ -322,7 +322,7 @@ pub fn save_file(state: &AppState, page: &str, id: &str) -> Result<FileAnswer, C
     })
 }
 
-/// A picture of a page as a data address. The page may show it by `tabula-file:`, but may not read it there.
+/// A picture as a data address, by the rule of `tabula-file:` and of `attachment_in` (also of another page). The page may show it by `tabula-file:`, but may not read it there.
 pub fn page_picture(
     state: &AppState,
     page: &str,
@@ -358,6 +358,15 @@ pub fn export_file(
         .into_iter()
         .zip(names.iter().map(String::as_str))
         .collect();
+    // Before the memory for the bytes is taken: base64 has four letters for three.
+    let most = if export.is_binary {
+        MAX_EXPORT.div_ceil(3) * 4
+    } else {
+        MAX_EXPORT
+    };
+    if export.data.len() > most {
+        return Ok(FileRefusal::TooLarge.into());
+    }
     let data = if export.is_binary {
         match STANDARD.decode(&export.data) {
             Ok(bytes) => bytes,

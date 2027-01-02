@@ -1896,6 +1896,33 @@ fn bytes_are_written_whole_under_a_name_made_safe() {
 }
 
 #[test]
+fn a_failed_export_says_why() {
+    let desk = Desk::new();
+    let folder = new_id().expect("id").to_string();
+    let run =
+        |data: String| export(&desk, "Note", "txt", &data, &folder, &[], &[]).expect("answer");
+    let refused = |reason| FileAnswer::Refused { reason };
+    let to = desk.own.path().join("Note.txt");
+    desk.student.screen().save_as = Some(to.clone());
+    let large = "x".repeat(crate::state::files::MAX_EXPORT + 1);
+    assert_eq!(run(large), refused(FileRefusal::TooLarge));
+    assert!(!to.exists(), "refused before anything is written");
+    desk.student.screen().save_as = Some(desk.own.path().join("gone").join("Note.txt"));
+    assert_eq!(run("x".into()), refused(FileRefusal::DiskFull));
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        fs::write(&to, "open elsewhere").expect("file");
+        // As a program that holds the file open and shares it with nobody.
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(&to);
+        desk.student.screen().save_as = Some(to.clone());
+        assert_eq!(run("x".into()), refused(FileRefusal::InUse));
+        drop(held);
+        assert_eq!(fs::read(&to).expect("kept"), b"open elsewhere");
+    }
+}
+
+#[test]
 fn a_picture_is_given_as_data_and_nothing_else_is() {
     let desk = Desk::new();
     let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";

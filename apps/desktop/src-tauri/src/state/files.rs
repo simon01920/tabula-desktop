@@ -27,9 +27,21 @@ use crate::files::{self, Show, clean_name};
 pub const MAX_PIECE: usize = 4 * 1024 * 1024;
 /// One exported note, its pictures inside.
 // shortcut: one call with base64 in JSON; take `tauri::ipc::Request` with raw bytes if notes full of photos are slow.
-const MAX_EXPORT: usize = 200 * 1024 * 1024;
+pub(crate) const MAX_EXPORT: usize = 200 * 1024 * 1024;
 /// What an export may offer to save.
 const EXPORTED: [&str; 4] = ["md", "txt", "html", "docx"];
+/// Why an export is not on the disk: another program holds the file that it would replace, or the disk refuses.
+fn not_written(error: &std::io::Error, to: &Path) -> FileRefusal {
+    // Windows: "access denied" for an open file, 32 for one that is shared with nobody.
+    let is_held = error.kind() == std::io::ErrorKind::PermissionDenied && to.exists()
+        || cfg!(windows) && error.raw_os_error() == Some(32);
+    if is_held {
+        FileRefusal::InUse
+    } else {
+        FileRefusal::DiskFull
+    }
+}
+
 /// A folder for the files of an export that was not there before: "Tides assets", else "Tides assets 2".
 fn new_folder(text: &Path) -> std::io::Result<(String, PathBuf)> {
     let stem = text.file_stem().unwrap_or_default().to_string_lossy();
@@ -605,10 +617,10 @@ impl AppState {
         files: &[(Uuid, &str)],
     ) -> Outcome<bool> {
         let is_plain = |name: &str| clean_name(name, files::MAX_NAME + 16) == name;
-        if data.len() > MAX_EXPORT
-            || !EXPORTED.contains(&extension)
-            || !files.iter().all(|(_, name)| is_plain(name))
-        {
+        if data.len() > MAX_EXPORT {
+            return Err(FileRefusal::TooLarge.into());
+        }
+        if !EXPORTED.contains(&extension) || !files.iter().all(|(_, name)| is_plain(name)) {
             return Err(FileRefusal::Malformed.into());
         }
         let desktop = self.desktop()?;
@@ -635,17 +647,21 @@ impl AppState {
             text = text.replace(&folder.to_string().to_lowercase(), &in_a_link(&folder_name));
             text = text.replace(&folder.to_string().to_uppercase(), &in_a_link(&folder_name));
             for (name, (record, mut original)) in originals {
-                working::save(&mut original, &made.join(name), &|path| {
+                let saved = working::save(&mut original, &made.join(name), &|path| {
                     if record.web_mark {
                         let _ = desktop.mark(path);
                     }
                     Ok(())
+                });
+                saved.map_err(|error| match error {
+                    CopyError::Io(error) => not_written(&error, &made.join(name)),
+                    CopyError::Damaged => FileRefusal::FileDamaged,
                 })?;
             }
             data = text.into_bytes();
         }
         // Last: a text whose files are missing is not left behind.
-        working::save_bytes(&data, &to)?;
+        working::save_bytes(&data, &to).map_err(|error| not_written(&error, &to))?;
         Ok(true)
     }
 
