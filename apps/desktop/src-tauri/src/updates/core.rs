@@ -38,6 +38,8 @@ const LARGEST: u64 = 200 * 1024 * 1024;
 const FAILURES: u32 = 2;
 /// For the interface to close what is open.
 pub const PREPARE: i64 = 10_000;
+/// Between two times the same question is told.
+pub const REPEAT: i64 = 500;
 /// For the student to answer, once the interface says that it is asking.
 pub const ASKING: i64 = 10 * MINUTE;
 
@@ -403,7 +405,8 @@ impl Core {
             if self.is_answered {
                 return None; // It ends in a moment.
             }
-            if self.reason != PrepareReason::Tray {
+            // The page that asks the student may have been loaded again since, and its dialog is gone: it is asked anew.
+            if self.reason != PrepareReason::Tray && !self.is_asking {
                 self.reason = PrepareReason::Quit;
                 return None; // The question that is open decides.
             }
@@ -762,6 +765,12 @@ impl Core {
         // A page that says nothing at all must not keep the app from being closed.
         self.back(Some(UpdateError::Busy));
         self.wish()
+    }
+
+    /// Whether nobody has answered this question yet, and the student is not being asked either.
+    pub fn is_open(&self, token: i64) -> bool {
+        let is_over = self.status.state != UpdateState::Preparing || self.is_answered;
+        !is_over && !self.is_asking && token == self.token
     }
 
     /// Whether this question is open because the student wants to quit.

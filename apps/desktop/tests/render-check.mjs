@@ -44,7 +44,7 @@ async function startApp(env, runs, early) {
   let socket;
   try {
     let target;
-    for (let i = 0; !target && i < 60; i++) {
+    for (let i = 0; !target && i < 240; i++) { // a busy computer needs more than 15 s
       await sleep(250);
       target = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((list) => list.find((t) => t.type === "page" && t.url !== "about:blank"), () => undefined);
     }
@@ -480,9 +480,17 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const refused = () => Promise.resolve(new Response('{"code":"storageDamaged","message":"-"}', { headers: { "Tauri-Response": "error", "Content-Type": "application/json" } }));
     window.fetch = (input, init) => (String(input.url ?? input).endsWith("/today") && !window.goOn ? sessionStorage.getItem("fails") ? refused() : new Promise((done) => (window.answer = () => done(real(input, init)))) : real(input, init));
   ` });
+  const until = async (what) => {
+    for (let i = 0; !(await js(what).catch(() => false)); i++) {
+      assert(i < 300, what);
+      await sleep(50);
+    }
+  };
+  /** The new page has asked for the day and the mark has come in, or it says what failed. */
+  const loaded = () => until(`!window.old && document.readyState === "complete" && !!document.querySelector(".app")?.inert && (document.querySelectorAll("#launch button").length > 0 || (!!window.answer && (document.documentElement.classList.contains("launch-swiped") || document.documentElement.dataset.motion === "none")))`);
   const again = async () => {
-    await js("location.reload()");
-    await sleep(700);
+    await js("window.old = true; location.reload()");
+    await loaded();
   };
   await size(1440, 900);
   for (const scheme of ["light", "dark"]) {
@@ -510,16 +518,15 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     await shot(`launch-help-${scheme}`);
     // The student need not wait.
     await js(`[...document.querySelectorAll("#launch button")][1].click()`);
-    await sleep(700);
-    assert(await js(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`), `${scheme}: opened anyway`);
+    await until(`!document.getElementById("launch") && !document.querySelector(".app[inert]")`);
     // Failed: at once, without more words.
     await js(`sessionStorage.setItem("fails", "1")`);
     await again();
     assert.deepEqual(await help(), ["", "Your data could not be opened.The data file is damaged. Tabula has not changed it: keep it, restart the computer and try again.", "Try again,Quit Tabula"], `${scheme}: failed`);
     // Not `shot`: the view beneath shows the error too.
     writeFileSync(join(shots, `launch-failed-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
-    await js(`sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
-    await sleep(900);
+    await js(`window.old = true; sessionStorage.removeItem("fails"); [...document.querySelectorAll("#launch button")][0].click()`);
+    await loaded();
     assert.deepEqual(await help(), ["", "", ""], `${scheme}: tried again`);
   }
   // The choice in the settings wins over the system, before the app has started.
@@ -541,8 +548,7 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
   for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
   await sleep(60);
   assert.deepEqual(await js(`[location.pathname, !!document.querySelector(".app.entering"), document.querySelector(".outgoing").childElementCount]`), ["/tasks", true, 0], "input during the entrance, and no second movement");
-  await sleep(700);
-  assert(await js(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`), "it is over");
+  await until(`!document.getElementById("launch") && !document.querySelector(".entering, .app[inert]") && !document.querySelector("nav").getAnimations().length`);
   // Coming back from the tray (what src-tauri/src/lib.rs sends): asks for the day at once, and nothing of the start again.
   const back = await js(`(async () => {
     let asked = 0;
@@ -566,9 +572,10 @@ withApp(at("in-lesson"), async ({ js, size, shot, send, sleep, press }) => {
     const call = window.__TAURI_INTERNALS__.invoke;
     const opened = await call("absence_settings_form");
     await call("update_absence_settings", { opened, form: { ...opened, isEnabled: true } });
+    window.old = true;
     location.replace("/");
   })()`);
-  await sleep(700);
+  await loaded();
   await js(`window.shifts = []; new PerformanceObserver((list) => shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift" }); window.goOn = true; answer()`);
   await sleep(1500);
   assert.deepEqual(await js("shifts"), [], "nothing moves after the take-over");
@@ -1092,7 +1099,8 @@ withApp({ ...at("in-lesson"), TABULA_UPDATE_FAKE: "ready" }, async ({ js, size, 
   await send("Input.insertText", { text: "Znova píšem" });
   await sleep(200);
   assert.match((await read()).value, /Znova píšem/);
-  // Unsaved, it would be asked about when this copy is closed, and rightly so.
+  // Unsaved, it would be asked about when this copy is closed, and rightly so. On a busy computer the page is still loading
+  // when that happens, which must work too: the update waits, so the page is asked first.
   await js("location.reload()");
   await sleep(1000);
   assert.equal(await js(`!!document.querySelector("form[data-draft]")`), false);

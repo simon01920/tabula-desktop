@@ -46,6 +46,13 @@ const HANDS: updates::Hands<tauri::Wry> = updates::Hands {
             eprintln!("tray: {error}");
         }
     },
+    end: |app| {
+        // The window goes first and the app with it, as when it is closed: its web view then lets go of its files.
+        let window = app.get_webview_window(MAIN);
+        if window.is_none_or(|window| window.destroy().is_err()) {
+            app.exit(0);
+        }
+    },
 };
 
 fn context<R: tauri::Runtime>() -> tauri::Context<R> {
@@ -297,11 +304,7 @@ fn ask_the_notes(app: &AppHandle) {
                 .quit()
                 .wait(quit::DEAF, || focus_main(&app))
             {
-                // The window goes first and the app with it, as when it is closed: its web view then lets go of its files.
-                let window = app.get_webview_window(MAIN);
-                if window.is_none_or(|window| window.destroy().is_err()) {
-                    app.exit(0);
-                }
+                (HANDS.end)(&app);
             }
         });
     }

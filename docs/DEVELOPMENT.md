@@ -67,9 +67,19 @@ Every automated run on a developer's PC must set `TABULA_WINDOW_AT` (`render-che
 
 - `alone()` allows one test copy at a time on the whole PC. It waits up to 10 minutes for another one, then fails and names it. Every other `tabula-desktop.exe` counts, an installed one too; only the owner's try-out copy under `.work/tryout` does not, and it is never touched or started.
 - `start()` refuses to run without `TABULA_FIXTURE`, a program without this rule, and one that is older than a file it was built from (Cargo's list beside it, `tabula-desktop.d`): build again.
-- `end()` closes the window, which quits the app with code 0 as it does for a user; no switch is needed for that. It kills only after 10 s and says so, makes sure the process is gone, and removes its folders in the temporary directory. Call it in `finally`; Ctrl+C is covered. When the script itself is killed, its copy is killed with it, and the folders stay until a debug start finds them older than a day.
+- `end()` closes the window, which quits the app with code 0 as it does for a user; no switch is needed for that. It kills only after 20 s and says so, makes sure the process is gone, and removes its folders in the temporary directory. Call it in `finally`; Ctrl+C is covered. When the script itself is killed, its copy is killed with it, and the folders stay until a debug start finds them older than a day.
 - With `TABULA_FIXTURE`, `TABULA_NOW` or `TABULA_TZ` the reminders are simulated and nothing is registered with Windows. Windows knows a test copy by the path of its program, so run it from the same target folder each time.
 - `tauri dev` kills the app at every rebuild and so leaves an icon each time: set `TABULA_WINDOW_AT` and `TABULA_FIXTURE` for it too.
+
+**How a copy is closed, and why.** `end()` sends the window the same request as its close button (`CloseMainWindow`) and repeats it every two seconds, because at first there may be no window. A copy with `TABULA_WINDOW_AT` never goes to the tray, so the request always means "quit". What the app then does depends on its state (`leave` in `src-tauri/src/lib.rs`):
+
+| State | What comes before the end | At most |
+|---|---|---|
+| nothing open | nothing | – |
+| open notes | the page stores them; a page that does not say within 3 s that it has heard is not waited for | until the student answers, when something cannot be stored |
+| an update waits | the page is asked whether anything is unsaved (`update-prepare`), then the installation; the fake one takes a second and never succeeds | 10 s without an answer; until the student answers, when something is unsaved |
+
+The question about the update used to be sent once. A page that was still loading never heard it, so the app stayed open for 10 s, and with `TABULA_UPDATE_FAKE`, which had no time limit, for ever: that was the copy of "updates hold the page" that had to be killed on a busy computer. The question is now repeated until it is answered, and the fake keeps the time limits of the real thing. `end()` waits 20 s: the app's own 10 s and as much again for a busy computer. **A copy that had to be killed still fails the run**, so leave nothing unsaved in a check; the app would rightly go on asking. `TABULA_UPDATE_FAKE=preparing` only shows that state; nobody works on it, so such a copy does not close by itself.
 
 The five scripted instants of the school day are in `tests/fixtures/scenarios.json`. Always use `TABULA_FIXTURE` for tests and screenshots, `empty` for empty states.
 

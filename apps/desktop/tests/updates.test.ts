@@ -139,6 +139,22 @@ test("before an installation: input stops, then it is known what is unsaved, the
   }
 });
 
+test("a question that is repeated is heard once, whatever became of it", async () => {
+  const { seen, preparation, take } = prepared();
+  seen.forms = [{}];
+  await preparation.asked({ token: 1, reason: "quit" });
+  take();
+  await preparation.asked({ token: 1, reason: "quit" });
+  assert.deepEqual([take(), seen.question?.token], ["", 1], "the student is still being asked");
+  preparation.now("ready");
+  take();
+  // Sent a moment before it was over: nobody would unlock the page again.
+  await preparation.asked({ token: 1, reason: "quit" });
+  assert.deepEqual([take(), seen.question], ["", undefined]);
+  await preparation.asked({ token: 2, reason: "quit" });
+  assert.equal(seen.question?.token, 2, "a new one is heard");
+});
+
 test("something unsaved: the student is asked without a hurry, nobody is asked from the tray", async () => {
   const { seen, preparation, take } = prepared();
   seen.forms = [{}];
