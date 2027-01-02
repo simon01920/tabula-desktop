@@ -76,6 +76,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Leave the text by keyboard | Escape, then Tab | same | **Tab alone never leaves the text while the caret is in it** (owner, 2027-01-01). Keyboard-only users need this way out (WCAG 2.1.2) |
 | Select cells | Shift+arrows; Escape ends it | same | at the edge of the table nothing further happens |
 | Next, previous table cell; Tab in the last cell adds a row | Tab, Shift+Tab | Tab, Shift+Tab | |
+| Formula box, in the visual field: next, previous place of the formula; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | `/` makes a fraction, `^` a power, `_` an index; the arrows move through the formula and stop at its ends; Ctrl+Z undoes inside it. Enter inserts, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
 | Formula box, in the LaTeX field: next, previous pair of braces; with none further, the next control | Tab, Shift+Tab | Tab, Shift+Tab | Enter saves, Esc cancels ([EDITOR §2.6](EDITOR.md#26-formulas-the-formula-box)) |
 | Formula box, a row of buttons (one Tab stop) | ← →, Home, End; Enter or Space presses | same | |
 | Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V | |
