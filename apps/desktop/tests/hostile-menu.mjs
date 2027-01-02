@@ -64,7 +64,8 @@ export async function hostileMenu({ js, size, send, sleep, visit, port, stderr }
     console.log(`   ${name}: ${decided.map(({ kept, isField }) => `${kept}${isField ? " in a field" : ""}`).join(", ")}${own.length ? ` (${own.map(({ url }) => url.slice(0, 60)).join(" ")})` : ""}`);
     assert(decided.length, `${name}: no menu was asked for`);
     if (code.includes("FIELD")) assert(decided.some(({ isField }) => isField), `${name}: no field under the pointer`);
-    for (const { kept } of decided) assert.equal(kept, "Other []", name);
+    // Never the app’s page: nothing opens, or Copy alone when the right click has selected a word (the web view selects a misspelt one in the site’s own field).
+    for (const { kept } of decided) assert(["Other []", `WordsInFrame [Some("copy")]`].includes(kept), `${name}: ${kept}`);
   }
   console.log("ok hostile-menu");
 }
