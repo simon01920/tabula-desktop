@@ -169,6 +169,13 @@ pub fn run() {
             match window.build() {
                 Ok(window) => {
                     watch::window_is_there();
+                    // A test run reads what was decided, and no menu opens over somebody's work.
+                    let told = position.map(|_| (|menu| eprintln!("{menu}")) as fn(&str));
+                    let _ = window.with_webview(move |view| {
+                        if !tabula_print::filter_menus(&view, told) {
+                            eprintln!("menu: the web view's own is not filtered");
+                        }
+                    });
                     app.state::<AppState>().set_printer(print::Printer {
                         window: window.clone(),
                         may_ask: position.is_none(),

@@ -1,7 +1,7 @@
 [package]
 name = "tabula-print"
 version = "0.1.0"
-description = "Prints the page of a web view, and makes a PDF of it without a dialog"
+description = "Prints the page of a web view, makes a PDF of it without a dialog, and filters its right-click menu"
 edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
@@ -22,7 +22,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSGeometry", "NSObject"] }
 objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "objc2-app-kit", "WKWebView"] }
 
-# Not `workspace = true`: neither system's web view has a safe interface for printing. All of it is in `system.rs`.
+# Not `workspace = true`: neither system's web view has a safe interface for this. All of it is in `system.rs`.
 [lints.rust]
 unsafe_code = "deny"
 

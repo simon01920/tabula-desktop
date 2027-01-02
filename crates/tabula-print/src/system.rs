@@ -12,12 +12,17 @@ use crate::Paper;
 #[cfg(windows)]
 mod windows_ {
     use super::{Paper, PlatformWebview};
+    use crate::menu::Target;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM, ICoreWebView2_16, ICoreWebView2Environment6,
+        COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR, COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM,
+        ICoreWebView2_16, ICoreWebView2ContextMenuItem, ICoreWebView2ContextMenuItemCollection,
+        ICoreWebView2ContextMenuRequestedEventArgs, ICoreWebView2Environment6,
     };
-    use webview2_com::PrintToPdfStreamCompletedHandler;
+    use webview2_com::{
+        ContextMenuRequestedEventHandler, PrintToPdfStreamCompletedHandler, take_pwstr,
+    };
     use windows::Win32::System::Com::{IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET};
-    use windows::core::{Interface, Result};
+    use windows::core::{BOOL, Interface, PWSTR, Result};
 
     /// As every export of the app.
     const LARGEST: u64 = 200 * 1024 * 1024;
@@ -103,9 +108,87 @@ mod windows_ {
             all.extend_from_slice(&piece[..count as usize]);
         }
     }
+
+    /// From now on the web view's own menu has only the rows of `menu.rs`, and does not open when there are none.
+    /// With `told`, for a test run, it never opens: what would be in it is told instead. False: there is no filter.
+    pub fn filter_menus(view: &PlatformWebview, told: Option<fn(&str)>) -> bool {
+        let asked = ContextMenuRequestedEventHandler::create(Box::new(move |_, menu| {
+            let Some(menu) = menu else { return Ok(()) };
+            // SAFETY: a counted reference, on the thread of the web view. First of all: an error below opens nothing.
+            unsafe { menu.SetHandled(true) }?;
+            let is_empty = filter(&menu, told)?;
+            // SAFETY: as above.
+            unsafe { menu.SetHandled(is_empty || told.is_some()) }
+        }));
+        let mut token = 0;
+        // SAFETY: as in `core`. WebView2 keeps the handler as long as the web view lives; `token` outlives the call.
+        core(view)
+            .and_then(|core| unsafe { core.add_ContextMenuRequested(&asked, &mut token) })
+            .is_ok()
+    }
+
+    /// True: no row is left.
+    fn filter(
+        menu: &ICoreWebView2ContextMenuRequestedEventArgs,
+        told: Option<fn(&str)>,
+    ) -> Result<bool> {
+        let [mut is_editable, mut has_selection] = [BOOL(0); 2];
+        let [mut page, mut frame] = [PWSTR::null(); 2];
+        // Not `IsRequestedForMainFrame`: it says false for the app's own page too (seen 2027-01-02).
+        // SAFETY: counted references on the thread of the web view; the pointers are to variables of this function.
+        let items = unsafe {
+            let target = menu.ContextMenuTarget()?;
+            target.IsEditable(&mut is_editable)?;
+            target.HasSelection(&mut has_selection)?;
+            target.PageUri(&mut page)?;
+            target.FrameUri(&mut frame)?;
+            menu.MenuItems()?
+        };
+        // The texts are ours, and `take_pwstr` frees them.
+        let target = Target::of(
+            &take_pwstr(page),
+            &take_pwstr(frame),
+            is_editable.as_bool(),
+            has_selection.as_bool(),
+        );
+        let all = rows(&items)?;
+        let kept = target.kept(&all);
+        // From the end, so that the places before stay true.
+        for index in (0..all.len()).rev().filter(|index| !kept.contains(index)) {
+            // SAFETY: as above; the place is below the count.
+            unsafe { items.RemoveValueAtIndex(index as u32) }?;
+        }
+        if let Some(told) = told {
+            told(&format!("menu: {target:?} {:?} of {all:?}", rows(&items)?));
+        }
+        Ok(kept.is_empty())
+    }
+
+    /// The names of the rows; `None` is a separator.
+    fn rows(items: &ICoreWebView2ContextMenuItemCollection) -> Result<Vec<Option<String>>> {
+        let mut count = 0;
+        // SAFETY: a counted reference on the thread of the web view; the pointer is to a variable of this function.
+        unsafe { items.Count(&mut count) }?;
+        // SAFETY: as above; the place is below the count.
+        (0..count)
+            .map(|index| name(&unsafe { items.GetValueAtIndex(index) }?))
+            .collect()
+    }
+
+    fn name(item: &ICoreWebView2ContextMenuItem) -> Result<Option<String>> {
+        let mut kind = COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR;
+        let mut name = PWSTR::null();
+        // SAFETY: as in `rows`. The text becomes ours, and `take_pwstr` frees it.
+        unsafe {
+            item.Kind(&mut kind)?;
+            item.Name(&mut name)?;
+        }
+        let name = take_pwstr(name);
+        Ok((kind != COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR).then_some(name))
+    }
 }
 #[cfg(windows)]
-pub use windows_::{dialog, pdf};
+pub use windows_::{dialog, filter_menus, pdf};
 
 /// Opens the print panel as a sheet of the window. Written from the pinned sources (wry's `print` and the bindings of
 /// objc2), **never run**: unlike wry's it sets the margins, which would be 0, and the paper.
@@ -160,3 +243,9 @@ pub fn dialog(_view: &PlatformWebview, _paper: Paper) -> bool {
 /// Not on this system: `done` is dropped unused.
 #[cfg(not(windows))]
 pub fn pdf(_view: &PlatformWebview, _paper: Paper, _done: impl FnOnce(Option<Vec<u8>>) + 'static) {}
+
+/// Not on this system: its web view has no such event, and what it shows in a frame was never looked at (KI-56).
+#[cfg(not(windows))]
+pub fn filter_menus(_view: &PlatformWebview, _told: Option<fn(&str)>) -> bool {
+    true
+}

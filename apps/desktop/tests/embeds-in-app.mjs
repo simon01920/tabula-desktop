@@ -12,7 +12,7 @@ const embed = (blockId, url, more = {}) => ({ type: "embedBlock", attrs: { block
 const note = (...content) => update("json", JSON.stringify({ type: "doc", content }));
 
 /** Speaks with the page of a frame: a press sent to the window would end at the edge of the frame, unlike a real one. */
-async function within(target, calls) {
+export async function within(target, calls) {
   const socket = new WebSocket(target);
   await new Promise((done, fail) => ((socket.onopen = done), (socket.onerror = fail)));
   const waiting = [];

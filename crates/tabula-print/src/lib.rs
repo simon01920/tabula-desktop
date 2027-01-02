@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #![doc = include_str!("../README.md")]
 
+mod menu;
 mod system;
 
-pub use system::{dialog, pdf};
+pub use system::{dialog, filter_menus, pdf};
 
 /// In millimetres, upright, with the same margin on every side.
 #[derive(Clone, Copy, Debug, PartialEq)]
