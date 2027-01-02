@@ -2,6 +2,7 @@
   import { NodeSelection } from "@tiptap/pm/state";
   import { langOf, t } from "../i18n/index.svelte";
   import Icon from "../ui/Icon.svelte";
+  import { shownText } from "./blocks/cue/cue.ts";
   import { addLine, apply, lifted, span, unitAt } from "./actions.ts";
   import { enter } from "./keys.ts";
   import type { Note } from "./note.svelte.ts";
@@ -102,7 +103,7 @@
     const isOne = range.to - range.from === unit.node.nodeSize && NodeSelection.isSelectable(unit.node);
     if (isOne) view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, range.from)));
     event.dataTransfer.effectAllowed = "copyMove";
-    event.dataTransfer.setData("text/plain", unit.node.textContent);
+    event.dataTransfer.setData("text/plain", shownText(view.state, unit.pos));
     const dom = view.nodeDOM(range.from);
     if (dom instanceof HTMLElement) event.dataTransfer.setDragImage(dom, 0, 0);
     view.dragging = lifted(view.state, range);

@@ -287,7 +287,7 @@ export class Note {
     if (item.asks === "embed") return void (this.ask = { kind: "embed", box: this.box() });
     if (item.asks) return this.pickFile(item.asks === "image");
     if (item.node?.type === "table") return void apply(editor, place(table(editor)));
-    if (item.node) return void apply(editor, place(editor.schema.nodes[item.node.type].create(item.node.attrs)));
+    if (item.node) return void apply(editor, place(editor.schema.nodes[item.node.type].createAndFill(item.node.attrs)!));
     if (!item.kind) return;
     // From the panel it is a new block: the text that is there keeps its look.
     if (!isLine && editor.state.selection.$from.parent.content.size) apply(editor, place(editor.schema.nodes.paragraph.create()));
