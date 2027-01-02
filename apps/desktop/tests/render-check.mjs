@@ -2207,6 +2207,98 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
   console.log("ok formula");
 }, true);
 
+// The cue column: three rows by keyboard, hidden, one shown by keyboard, all shown; two columns wide, stacked when narrow.
+withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems }) => {
+  const pictures = join(root, ".work/cue-shots");
+  mkdirSync(pictures, { recursive: true });
+  const id = await makeNote(js, "Príliv a odliv", update("json", JSON.stringify({ type: "doc", content: [{ type: "paragraph", attrs: { blockId: "A0000000-0000-4000-8000-000000000001" } }] })), { spellLanguage: "sk" });
+  await size(1440, 900);
+  await visit(`/page/${id}`);
+  const type = async (text) => {
+    for (const key of text) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    }
+    await sleep(200);
+  };
+  const stored = () => js(`window.__TAURI_INTERNALS__.invoke("note_history", { id: ${JSON.stringify(id)} }).then(({ points }) => JSON.stringify(points))`);
+  const rows = () => js(`[...document.querySelectorAll(".ProseMirror .cue")].map((row) => [...row.querySelectorAll(".cue-prompt, .cue-notes")].map((part) => part.innerText.trim()).join(" | "))`);
+  const focused = () => js(`document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent`);
+  await js(`document.querySelector(".ProseMirror p").focus(); document.querySelector(".ProseMirror").focus()`);
+  await type("/cue");
+  const menu = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-slash.png"), Buffer.from(menu.data, "base64"));
+  await press("Enter");
+  const empty = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-new-row.png"), Buffer.from(empty.data, "base64"));
+  const texts = [["Prečo sú dva prílivy denne?", "Mesiac priťahuje vodu na bližšej strane viac ako stred Zeme."], ["Čo je skočný príliv?", "Slnko a Mesiac sú v jednej priamke."], ["Ako často prichádza?", "Dvakrát za mesiac, pri nove a splne."]];
+  for (const [index, [question, answer]] of texts.entries()) {
+    if (index) await press("Tab");
+    await type(question);
+    await press("Tab");
+    await type(answer);
+  }
+  assert.deepEqual(await rows(), texts.map((pair) => pair.join(" | ")));
+  // Arrows go from notes to the next question and back, with no stop that cannot be seen.
+  const inPart = () => js(`(() => { const node = getSelection().anchorNode; const part = (node.nodeType === 1 ? node : node.parentElement).closest(".cue-prompt, .cue-notes"); return part ? part.className.split(" ")[0] + " " + part.innerText.trim() : "outside"; })()`);
+  const end = await js(`(() => { const range = document.createRange(); range.selectNodeContents(document.querySelector(".ProseMirror .cue-notes p")); const rect = [...range.getClientRects()].at(-1); return { x: rect.right - 2, y: rect.top + rect.height / 2 }; })()`);
+  for (const kind of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type: kind, ...end, button: "left", clickCount: 1 });
+  await press("End");
+  await press("ArrowRight");
+  assert.equal(await inPart(), `cue-prompt ${texts[1][0]}`);
+  await press("ArrowLeft");
+  assert.equal(await inPart(), `cue-notes ${texts[0][1]}`);
+  await press("ArrowDown");
+  assert.notEqual(await inPart(), "outside");
+  await type("x");
+  assert.equal((await rows()).length, 3, "typing after an arrow makes no stray row");
+  await press("ArrowLeft");
+  await press("Delete");
+  assert.deepEqual(await rows(), texts.map((pair) => pair.join(" | ")));
+  await sleep(1500);
+  const before = await stored();
+  await press("Escape");
+  await press("Tab");
+  assert.equal(await focused(), "Show all", "Escape, Tab reaches the control of the block");
+  await press("Tab");
+  assert.equal(await focused(), "Hide notes");
+  await press("Enter");
+  const seen = () => js(`[...document.querySelectorAll(".ProseMirror .cue-notes")].map((part) => part.checkVisibility())`);
+  assert.deepEqual([await seen(), await focused()], [[false, false, false], "Hide notes"]);
+  assert.equal(await js(`window.find("priťahuje")`), false, "find does not see a hidden answer");
+  assert.equal(await js(`document.querySelector(".ProseMirror").innerText.includes("priťahuje")`), false);
+  await send("Accessibility.enable");
+  const read = async () => JSON.stringify((await send("Accessibility.getFullAXTree")).nodes.filter((node) => !node.ignored).map((node) => node.name?.value));
+  assert(!(await read()).includes("priťahuje"), "a screen reader does not get a hidden answer");
+  await press("Tab");
+  assert.equal(await focused(), `Show the answer to: ${texts[0][0]}`);
+  await press("Enter");
+  assert.deepEqual([await seen(), await focused()], [[true, false, false], `Hide the answer to: ${texts[0][0]}`]);
+  assert((await read()).includes("priťahuje"));
+  const columns = () => js(`(() => { const row = document.querySelector(".ProseMirror .cue"); const q = row.querySelector(".cue-prompt").getBoundingClientRect(); const a = row.querySelector(".cue-notes").getBoundingClientRect(); return a.left >= q.right - 1 ? "beside" : a.top >= q.bottom - 1 ? "below" : "overlapping"; })()`);
+  for (const width of [1440, 600, 360]) {
+    await size(width, 900);
+    assert.equal(await columns(), width === 1440 ? "beside" : "below", `at ${width}`);
+    const over = await js(sideways);
+    if (over > 0) problems.push(`cue at ${width}: sideways by ${over}px`);
+    for (const scheme of ["light", "dark"]) {
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await sleep(300);
+      const { data } = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(pictures, `${width}-${scheme}.png`), Buffer.from(data, "base64"));
+    }
+  }
+  await size(1440, 900);
+  await js(`document.querySelector(".cue-bar button").focus()`);
+  await press("Enter");
+  assert.deepEqual([await seen(), await focused()], [[true, true, true], "Show all"]);
+  const { data } = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "1440-shown.png"), Buffer.from(data, "base64"));
+  await sleep(1500);
+  assert.equal(await stored(), before, "looking changed nothing that is stored");
+  console.log("ok cue");
+}, true);
+
 withApp(at("in-lesson"), media, true);
 
 // Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is

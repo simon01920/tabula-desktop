@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-936 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+950 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 526 texts of the note editor, the pages, media, Markdown, tables, formulas and embeds show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| cs | proposed, awaiting the owner's review; 540 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column and the exports show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 945 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -2321,6 +2321,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## fr (untranslated)
 
@@ -3257,6 +3271,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## hu (untranslated)
 
@@ -4193,6 +4221,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## ja (untranslated)
 
@@ -5129,6 +5171,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## pl (untranslated)
 
@@ -6065,6 +6121,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## ro (untranslated)
 
@@ -7001,6 +7071,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sr (untranslated)
 
@@ -7937,6 +8021,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sr-Latn (untranslated)
 
@@ -8873,6 +8971,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## uk (untranslated)
 
@@ -9809,6 +9921,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## zh-Hans (untranslated)
 
@@ -10745,6 +10871,20 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
 
 ## sk (untranslated)
 
@@ -11286,3 +11426,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.drop.text` | The website never gets your file. |
 | `settings.embeds` | Load embedded pages only when I click them |
 | `settings.embeds.text` | A page in a note contacts its website when the note shows it, as in a browser. The website doesn't see your note. |
+| `editor.cue.group` | Hide notes to test yourself |
+| `editor.cue.all` | Show all |
+| `editor.cue.hide` | Hide notes |
+| `editor.cue.show` | Show the answer |
+| `editor.cue.show.to` | Show the answer to: %@ |
+| `editor.cue.close` | Hide the answer |
+| `editor.cue.close.to` | Hide the answer to: %@ |
+| `editor.cue.question` | Question |
+| `editor.cue.answer` | Notes |
+| `editor.cue.copy` | Hidden answers were left out. |
+| `editor.why.cue` | Not in a question |
+| `editor.kind.cue` | Question and notes |
+| `editor.hint.cue` | Hide the notes and test yourself |
+| `editor.cue.cut` | Show the hidden answers before you cut or drag them. |

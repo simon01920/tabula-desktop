@@ -4,6 +4,7 @@ import { DOMSerializer, type Node } from "@tiptap/pm/model";
 import { mount, unmount } from "svelte";
 import { langOf, t } from "../i18n/index.svelte";
 import { icons, type IconName } from "../ui/icons";
+import { cueView } from "./blocks/cue/view.ts";
 import HomeworkCard from "./HomeworkCard.svelte";
 import { CHIPS, RESERVED } from "./schema.ts";
 
@@ -42,7 +43,7 @@ function inside(node: Node) {
   return [holder];
 }
 
-const signs: Partial<Record<string, IconName>> = { examLink: "exams", flashcardBlock: "flashcards", quizBlock: "checklist", mindMapBlock: "board", aiPageBlock: "page", audioBlock: "file", recordingBlock: "clock", documentBlock: "page", inkBlock: "edit", cueBlock: "preview" };
+const signs: Partial<Record<string, IconName>> = { examLink: "exams", flashcardBlock: "flashcards", quizBlock: "checklist", mindMapBlock: "board", aiPageBlock: "page", audioBlock: "file", recordingBlock: "clock", documentBlock: "page", inkBlock: "edit" };
 const reserved = (name: string): NodeViewRenderer => ({ node }) => {
   const card = make("div", "card", icon(signs[name] ?? "page"), make("div", "words", words(`editor.block.${name}`, "name"), words("editor.block.newer", "line"), ...inside(node)));
   card.setAttribute("role", "group");
@@ -92,6 +93,7 @@ export function views(): Record<string, NodeViewRenderer> {
   };
   return {
     callout,
+    cueBlock: cueView,
     homeworkBlock: homework,
     pageBreak: ({ node }) => still(make("div", "page-break", words("editor.block.pageBreak")), node),
     ...Object.fromEntries(RESERVED.map((name) => [name, reserved(name)])),

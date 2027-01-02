@@ -41,18 +41,19 @@ export const items = {
   image: item({ id: "image", icon: "image", commands: ["image"], asks: "image" }),
   file: item({ id: "file", icon: "file", commands: ["file"], asks: "file" }),
   embed: item({ id: "embed", icon: "globe", commands: ["embed", "website", "video"], asks: "embed" }),
+  cue: item({ id: "cue", icon: "preview", commands: ["cue"], node: { type: "cueBlock" } }),
   divider: item({ id: "divider", icon: "minimise", commands: ["divider"], node: { type: "horizontalRule" } }),
 };
 
 /** The order of the approved picture; the rest behind it. */
 export const slashGroups: { key: string; items: Item[] }[] = [
   { key: "editor.group.school", items: [items.homework, items.exam] },
-  { key: "editor.group.blocks", items: [items.table, items.heading1, items.heading2, items.heading3, items.bullets, items.numbers, items.checklist, items.toggle, items.callout, items.quote, items.text] },
+  { key: "editor.group.blocks", items: [items.table, items.heading1, items.heading2, items.heading3, items.bullets, items.numbers, items.checklist, items.toggle, items.callout, items.cue, items.quote, items.text] },
   { key: "editor.group.media", items: [items.formula, items.code, items.image, items.file, items.embed, items.divider] },
 ];
 export const panelGroups: { key?: string; items: Item[] }[] = [
   { items: [items.homework, items.exam, items.flashcards] },
-  { key: "editor.group.text", items: [items.text, items.heading1, items.checklist, items.toggle, items.callout] },
+  { key: "editor.group.text", items: [items.text, items.heading1, items.checklist, items.toggle, items.callout, items.cue] },
   { key: "editor.group.media", items: [items.table, items.image, items.file, items.embed, items.formula, items.code, items.divider] },
 ];
 

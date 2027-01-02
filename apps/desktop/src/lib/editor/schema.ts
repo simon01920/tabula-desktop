@@ -27,7 +27,7 @@ export const LANGUAGES = [["bash", "Bash"], ["c", "C"], ["cpp", "C++"], ["csharp
 export const mathOptions: KatexOptions = { throwOnError: true, trust: false, maxExpand: 1_000, maxSize: 50 };
 
 /** In the schema from the first build, so that a later one can use them without making notes read-only here (EDITOR_SCHEMA §5). */
-export const RESERVED = ["cueBlock", "examLink", "flashcardBlock", "quizBlock", "mindMapBlock", "aiPageBlock", "audioBlock", "recordingBlock", "documentBlock", "inkBlock"] as const;
+export const RESERVED = ["examLink", "flashcardBlock", "quizBlock", "mindMapBlock", "aiPageBlock", "audioBlock", "recordingBlock", "documentBlock", "inkBlock"] as const;
 /** Stand in a line of text. */
 export const CHIPS = ["lessonChip", "pageChip"] as const;
 
@@ -53,8 +53,8 @@ const card = (name: string, attributes: string[], { words, views }: Options, mor
     renderHTML: () => [more.inline ? "span" : "p", words(`editor.block.${name}`)],
     addNodeView: () => views?.[name] ?? null,
   });
-/** A part of the cue block, which is drawn as one card. */
-const part = (name: string, content: string) => Node.create({ name, content, isolating: true, renderHTML: () => ["div", 0] });
+/** A part of a cue row (blocks/cue). */
+const part = (name: "cuePrompt" | "cueNotes", content: string) => Node.create({ name, content, isolating: true, renderHTML: () => ["div", { class: name === "cuePrompt" ? "cue-prompt" : "cue-notes" }, 0] });
 
 /** The parts of the starter kit, changed where ours differ. */
 function kitWith(kit: AnyExtension, changes: Record<string, object>): AnyExtension[] {
@@ -170,7 +170,7 @@ export function blocks(options: Options): AnyExtension[] {
     }),
     card("homeworkBlock", ["taskId"], options, { content: "cell*" }),
     card("pageBreak", [], options, { group: "topBlock" }),
-    card("cueBlock", [], options, { group: "topBlock", content: "cuePrompt cueNotes" }),
+    Node.create({ name: "cueBlock", group: "topBlock", content: "cuePrompt cueNotes", allowGapCursor: false, renderHTML: () => ["div", 0], addNodeView: () => views?.cueBlock ?? null }),
     part("cuePrompt", "inline*"),
     part("cueNotes", "block*"),
     card("lessonChip", ["lessonId"], options, { group: "inline", inline: true }),
