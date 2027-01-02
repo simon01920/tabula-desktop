@@ -91,3 +91,6 @@ test("paper: by the region, kept, and nothing unknown is taken", () => {
   const texts = JSON.parse(readFileSync(new URL("../src/lib/i18n/desktop.json", import.meta.url), "utf8"));
   for (const key of [...Object.keys(SIZES).map((name) => `size.${name}`), ...Object.keys(MARGINS).map((name) => `margin.${name}`)]) assert.ok(texts[`formats.paper.${key}`], key);
 });
+
+// A number in a formula must not lose digits in a narrow cell: the page's `overflow-wrap: anywhere` is not for mathematics.
+test("a formula is never broken inside a number", () => assert.match(LAYOUT, /\nmath\{overflow-wrap:normal;word-break:normal;white-space:nowrap\}/));

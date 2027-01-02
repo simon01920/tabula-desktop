@@ -27,6 +27,7 @@ thead{display:table-header-group}
 p,h1,h2,h3,h4,summary,figcaption{unicode-bidi:plaintext}
 th,td{text-align:start}
 pre,math{direction:ltr}
+math{overflow-wrap:normal;word-break:normal;white-space:nowrap}
 .formula{display:block;margin:1em 0;text-align:center}
 img{max-height:calc(var(--tall) - 15mm);object-fit:contain}
 :is(h1,h2,h3,h4)+figure img{max-height:calc(var(--tall) - 45mm)}
