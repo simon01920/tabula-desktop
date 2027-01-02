@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1001 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1017 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 591 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 996 show the English text |
+| cs | proposed, awaiting the owner's review; 607 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -1024,6 +1024,21 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `spell.language.noSecond` | No second language | Bez druhého jazyka |
 | `spell.language.lacks` | %@ (no dictionary) | %@ (bez slovníka) |
 | `edit.done.page.languages` | Language of the note changed | Jazyk poznámky sa zmenil |
+| `formats.print` | Print… | Tlačiť… |
+| `formats.print.failed` | The print window could not be opened. | Okno tlače sa nepodarilo otvoriť. |
+| `formats.preparing` | Preparing the pages… | Pripravujú sa strany… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. | V okne tlače vyber „Uložiť ako PDF“. |
+| `formats.paper` | Paper and margins | Papier a okraje |
+| `formats.paper.open` | Paper and margins… | Papier a okraje… |
+| `formats.paper.size` | Paper size | Veľkosť papiera |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) | Letter (8,5 × 11 palcov) |
+| `formats.paper.margin` | Margins | Okraje |
+| `formats.paper.margin.normal` | Normal | Normálne |
+| `formats.paper.margin.narrow` | Narrow | Úzke |
+| `formats.paper.margin.wide` | Wide | Široké |
+| `formats.lost.folding` | folding (everything is shown open) | skladanie (všetko je rozbalené) |
+| `formats.lost.live` | live websites and videos (their address is printed) | živé webové stránky a videá (je tu ich adresa) |
+| `formats.lost.small` | full-size formulas (the longest are very small) | veľkosť vzorcov (najdlhšie sú veľmi malé) |
 
 ## cs (awaiting review)
 
@@ -2437,6 +2452,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## fr (untranslated)
 
@@ -3438,6 +3469,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## hu (untranslated)
 
@@ -4439,6 +4486,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## ja (untranslated)
 
@@ -5440,6 +5503,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## pl (untranslated)
 
@@ -6441,6 +6520,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## ro (untranslated)
 
@@ -7442,6 +7537,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sr (untranslated)
 
@@ -8443,6 +8554,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sr-Latn (untranslated)
 
@@ -9444,6 +9571,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## uk (untranslated)
 
@@ -10445,6 +10588,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## zh-Hans (untranslated)
 
@@ -11446,6 +11605,22 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sk (untranslated)
 
@@ -11456,6 +11631,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.embed.video` | Video |
 | `editor.tab.info` | Info |
 | `media.group.video` | Video: %@ |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
 
 ## cs (untranslated)
 
@@ -12052,3 +12228,19 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `editor.kind.cue` | Question and notes |
 | `editor.hint.cue` | Hide the notes and test yourself |
 | `editor.cue.cut` | Show the hidden answers before you cut or drag them. |
+| `formats.print` | Print… |
+| `formats.print.failed` | The print window could not be opened. |
+| `formats.preparing` | Preparing the pages… |
+| `formats.pdf.dialog` | Choose “Save as PDF” in the print window. |
+| `formats.paper` | Paper and margins |
+| `formats.paper.open` | Paper and margins… |
+| `formats.paper.size` | Paper size |
+| `formats.paper.size.a4` | A4 (210 × 297 mm) |
+| `formats.paper.size.letter` | Letter (8.5 × 11 in) |
+| `formats.paper.margin` | Margins |
+| `formats.paper.margin.normal` | Normal |
+| `formats.paper.margin.narrow` | Narrow |
+| `formats.paper.margin.wide` | Wide |
+| `formats.lost.folding` | folding (everything is shown open) |
+| `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |

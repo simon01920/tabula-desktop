@@ -9,7 +9,7 @@ use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -26,6 +26,7 @@ use tabula_store::{
 use crate::commands::{CommandError, ErrorCode};
 use crate::once::Once;
 use crate::packs::Site;
+use crate::print::Printer;
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
 use crate::spell::{Accepted, SpellStatus, Spelling};
@@ -250,6 +251,7 @@ pub struct AppState {
     updates: Updates,
     editors: notes::Editors,
     files: files::Files,
+    printer: OnceLock<Printer>,
     spelling: Spelling,
     dictionaries: Option<PathBuf>,
     once: Once,
@@ -303,6 +305,7 @@ impl AppState {
             updates: Updates::off(),
             editors: notes::Editors::default(),
             files: files::Files::default(),
+            printer: OnceLock::new(),
             store: Mutex::new(store),
             records: Mutex::new(records),
             fixed_now: dev.now,
@@ -319,6 +322,14 @@ impl AppState {
             temporary: temporary.into_iter().chain(own_webview).collect(),
             notes,
         }
+    }
+
+    pub fn set_printer(&self, printer: Printer) {
+        let _ = self.printer.set(printer);
+    }
+
+    pub fn printer(&self) -> Option<&Printer> {
+        self.printer.get()
     }
 
     /// Without this, updates are off.

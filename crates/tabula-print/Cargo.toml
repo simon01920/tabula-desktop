@@ -1,0 +1,30 @@
+[package]
+name = "tabula-print"
+version = "0.1.0"
+description = "Prints the page of a web view, and makes a PDF of it without a dialog"
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+# Only for its `PlatformWebview`: what it gives out is a living web view, so the functions here can be safe.
+tauri = { version = "2", default-features = false, features = ["wry"] }
+
+# The versions that Tauri brings anyway.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_System_Com"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSGeometry", "NSObject"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "objc2-app-kit", "WKWebView"] }
+
+# Not `workspace = true`: neither system's web view has a safe interface for printing. All of it is in `system.rs`.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

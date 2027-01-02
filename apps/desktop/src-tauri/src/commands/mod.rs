@@ -12,12 +12,14 @@ mod types;
 mod views;
 
 use serde::{Deserialize, Serialize};
+use tabula_print::Paper;
 use tauri::State;
 use tauri::ipc::{Request, Response};
 use ts_rs::TS;
 
 use crate::embed::EmbedAnswer;
 use crate::packs::PackError;
+use crate::print::PdfAnswer;
 use crate::quit::QuitAnswer;
 use crate::reminders::ReminderStatus;
 use crate::spell::{MAX_WORDS, SpellCheck, SpellStatus, Suggestions};
@@ -504,6 +506,19 @@ commands! {
     export_file(state, page_id: String, file_name: String, extension: String, data: String, is_binary: bool, folder: String, ids: Vec<String>, names: Vec<String>) -> FileAnswer {
         let export = files::Export { file_name: &file_name, extension: &extension, data, is_binary };
         files::export_file(state, &page_id, export, &folder, &ids, &names)
+    }
+    // What the page has put on paper, in millimetres. False: it did not open.
+    print_page(state, width: f64, height: f64, margin: f64) -> bool {
+        Ok(match (state.printer(), Paper::new(width, height, margin)) {
+            (Some(printer), Some(paper)) => printer.dialog(paper).await,
+            _ => false,
+        })
+    }
+    page_pdf(state, width: f64, height: f64, margin: f64) -> PdfAnswer {
+        let (Some(printer), Some(paper)) = (state.printer(), Paper::new(width, height, margin)) else {
+            return Ok(PdfAnswer::Failed);
+        };
+        Ok(printer.pdf(paper).await)
     }
     keep_new_version(state, page_id: String, id: String) -> AddFileAnswer {
         files::keep_new_version(state, &page_id, &id)
