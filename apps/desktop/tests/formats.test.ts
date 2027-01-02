@@ -77,7 +77,7 @@ test("every block of the schema leaves a line or a named loss, and comes back as
   for (const name of ["flashcardBlock", "quizBlock", "mindMapBlock", "documentBlock", "inkBlock"]) assert.ok(markdown.includes(`editor.block.${name}`), name);
   for (const name of ["homeworkBlock", "examLink"]) assert.ok(markdown.includes(`editor.block.${name}`), name);
   for (const name of ["lessonChip", "pageChip"]) assert.ok(markdown.includes(`editor.block.${name}`), name);
-  assert.deepEqual(lost.sort(), ["ai", "blocks", "empty", "look", "school", "tables"]);
+  assert.deepEqual(lost.sort(), ["ai", "blocks", "empty", "look", "school", "tables", "targets"]);
   assert.ok(files.length >= 3 && files.every((file) => markdown.includes(encodeURI(`assets/${file.name}`).replace(/%20/g, " "))), markdown);
   // No word of the note is dropped.
   const again = JSON.stringify(await read(markdown));

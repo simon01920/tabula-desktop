@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1026 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1037 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 616 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1021 show the English text |
+| cs | proposed, awaiting the owner's review; 627 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1032 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -909,7 +909,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. | Uložené ako %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. | Uložené. Formát %@ nezachoval: %@. |
 | `formats.lost.look` | colours and layout | farby a rozloženie |
-| `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
+| `formats.lost.school` | links to homework, exams and lessons | odkazy na úlohy, skúšky a hodiny |
 | `formats.lost.blocks` | special blocks | špeciálne bloky |
 | `formats.lost.files` | files that are not on this computer | súbory, ktoré nie sú v tomto počítači |
 | `formats.export.failed` | The note could not be exported. | Poznámku sa nepodarilo exportovať. |
@@ -1048,6 +1048,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) | skladanie (všetko je rozbalené) |
 | `formats.lost.live` | live websites and videos (their address is printed) | živé webové stránky a videá (je tu ich adresa) |
 | `formats.lost.small` | full-size formulas (the longest are very small) | veľkosť vzorcov (najdlhšie sú veľmi malé) |
+| `editor.kind.pageLink` | Link to a page | Odkaz na stránku |
+| `editor.hint.pageLink` | Or type [[ and its name | Alebo napíš [[ a jej názov |
+| `editor.pagelink.field` | Find a page | Nájsť stránku |
+| `editor.pagelink.new` | New page: %@ | Nová stránka: %@ |
+| `editor.pagelink.none` | No page called “%@” | Žiadna stránka „%@“ |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title | Vybrané slová nahradí názov stránky |
+| `editor.pagelink.deleted` | Deleted page | Odstránená stránka |
+| `editor.pagelink.missing` | Page not found | Stránka sa nenašla |
+| `formats.lost.targets` | where links to pages lead | kam vedú odkazy na stránky |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted | Odkaz je preč a nová stránka je v Nedávno odstránených |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since | Odkaz je preč. Nová stránka ostáva: medzitým sa zmenila |
 
 ## cs (awaiting review)
 
@@ -2332,7 +2343,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -2486,6 +2497,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## fr (untranslated)
 
@@ -3358,7 +3380,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -3512,6 +3534,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## hu (untranslated)
 
@@ -4384,7 +4417,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -4538,6 +4571,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## ja (untranslated)
 
@@ -5410,7 +5454,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -5564,6 +5608,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## pl (untranslated)
 
@@ -6436,7 +6491,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -6590,6 +6645,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## ro (untranslated)
 
@@ -7462,7 +7528,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -7616,6 +7682,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sr (untranslated)
 
@@ -8488,7 +8565,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -8642,6 +8719,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sr-Latn (untranslated)
 
@@ -9514,7 +9602,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -9668,6 +9756,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## uk (untranslated)
 
@@ -10540,7 +10639,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -10694,6 +10793,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## zh-Hans (untranslated)
 
@@ -11566,7 +11676,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -11720,6 +11830,17 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |
 
 ## sk (untranslated)
 
@@ -12198,7 +12319,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.saved` | Saved as %@. |
 | `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
-| `formats.lost.school` | links to homework, exams and pages |
+| `formats.lost.school` | links to homework, exams and lessons |
 | `formats.lost.blocks` | special blocks |
 | `formats.lost.files` | files that are not on this computer |
 | `formats.export.failed` | The note could not be exported. |
@@ -12352,3 +12473,14 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
 | `formats.lost.small` | full-size formulas (the longest are very small) |
+| `editor.kind.pageLink` | Link to a page |
+| `editor.hint.pageLink` | Or type [[ and its name |
+| `editor.pagelink.field` | Find a page |
+| `editor.pagelink.new` | New page: %@ |
+| `editor.pagelink.none` | No page called “%@” |
+| `editor.pagelink.replaces` | The selected words give way to the page’s title |
+| `editor.pagelink.deleted` | Deleted page |
+| `editor.pagelink.missing` | Page not found |
+| `formats.lost.targets` | where links to pages lead |
+| `editor.pagelink.undone` | Link removed, and the new page moved to Recently deleted |
+| `editor.pagelink.kept` | Link removed. The new page stays: it was changed since |

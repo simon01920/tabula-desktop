@@ -52,6 +52,8 @@ export type Options = {
   views?: Partial<Record<string, NodeViewRenderer>>;
   /** A formula was clicked, or made empty by `$$` and a space. */
   onformula?: (node: Block, pos: number) => void;
+  /** The title of a linked page, for what leaves the note as words. */
+  pageTitle?: (id: string) => string | undefined;
 };
 
 /** A block that holds an ID; its text is read from the record. Only its name goes to other apps, and nothing pasted can make one. */
@@ -188,7 +190,11 @@ export function blocks(options: Options): AnyExtension[] {
     part("cuePrompt", "inline*"),
     part("cueNotes", "block*"),
     card("lessonChip", ["lessonId"], options, { group: "inline", inline: true }),
-    card("pageChip", ["pageId", "targetBlockId", "targetPart", "targetArea"], options, { group: "inline", inline: true }),
+    card("pageChip", ["pageId", "targetBlockId", "targetPart", "targetArea"], options, { group: "inline", inline: true }).extend({
+      // Other programs get the title; inside the app the chip itself is kept (keys.ts).
+      renderHTML: ({ node }) => ["span", options.pageTitle?.(node.attrs.pageId) ?? words("editor.block.pageChip")],
+      renderText: ({ node }) => options.pageTitle?.(node.attrs.pageId) ?? words("editor.block.pageChip"),
+    }),
     card("examLink", ["examId"], options),
     card("flashcardBlock", ["cardId"], options),
     card("quizBlock", ["quizId"], options),

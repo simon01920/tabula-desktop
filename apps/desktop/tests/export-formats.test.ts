@@ -45,7 +45,7 @@ test("plain text: every block leaves words or a named loss", async () => {
   assert.match(text, /\(https:\/\/example\.org\/tides\)/);
   assert.match(text, /def tide\(h\):\n {4}return h \* 2/);
   assert.match(text, /a \(1\)\.png: A pier at low tide/);
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "tables"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "tables", "targets"]);
 });
 
 test("HTML: one file, every block, no script and nothing from elsewhere", async () => {
@@ -62,7 +62,7 @@ test("HTML: one file, every block, no script and nothing from elsewhere", async 
   assert.ok(page.querySelector('th[colspan="2"]') && page.querySelector('td[rowspan="2"]') && page.querySelector('td[data-color="plum-new"]') === null);
   assert.ok(page.querySelectorAll("math").length >= 4 && page.querySelector("details summary"));
   assert.ok(page.querySelector('a[href^="https://www.youtube.com/"]'));
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "targets"]);
   // Hostile text stays text, and a link that is not safe is none.
   const hostile = schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: '<script>x()</script>"', marks: [{ type: "link", attrs: { href: "javascript:x()" } }] }] }] });
   assert.doesNotMatch((await toHtml(hostile, facts)).data as string, /<script|javascript:/);
@@ -115,7 +115,7 @@ test("Word: well-formed parts, heading styles, merged cells, pictures, formulas 
   assert.match(relations, /Id="image1"[^>]+Target="media\/image1\.png"/);
   assert.match(relations, /Target="https:\/\/example\.org\/tides" TargetMode="External"/);
   assert.ok(files.has("word/media/image1.png") && files.has("[Content_Types].xml"));
-  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "formulas", "look", "school"]);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "formulas", "look", "school", "targets"]);
 });
 
 test("Word: characters that XML refuses are left out; a picture that cannot be put in is named", async () => {

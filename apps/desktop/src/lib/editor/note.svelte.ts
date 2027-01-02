@@ -2,6 +2,8 @@
 import type { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
 import type { EditAnswer } from "../bindings/EditAnswer";
+import type { PageView } from "../bindings/PageView";
+import type { SubjectView } from "../bindings/SubjectView";
 import type { TaskInput } from "../bindings/TaskInput";
 import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
 import type { Line } from "./blocks/embed/change.ts";
@@ -12,6 +14,7 @@ import type { Uploads } from "./blocks/media/uploads.svelte.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
+import { pageOf } from "./page-links.ts";
 import { misspeltAt, type Speller, type Word } from "./spell.ts";
 import type { NoteSession, SaveState, Stop } from "./session.ts";
 import type { NoteStore, Page, RecoveredText } from "./store.ts";
@@ -25,6 +28,8 @@ export type Ask =
   /** `isStart`: the menu begins there, as after a right click; else it ends with the place. */
   | { kind: "block"; pos: number; box: Box; isStart?: boolean; word?: Word }
   | { kind: "embed"; box: Box }
+  /** A link to a page, from a command (`[[` has its own menu). */
+  | { kind: "page"; box: Box }
   /** An address that was just pasted. */
   | { kind: "address"; line: Line; box: Box }
   /** `lines`: the rows or columns that the grip was for. `cells`: those that are selected. */
@@ -67,6 +72,13 @@ export class Note {
   #release = () => {};
   #isDiscarded = false;
   ask = $state.raw<Ask>();
+  /** The pages and subjects there are, for links; NotePage.svelte keeps them fresh. */
+  pages = $state.raw<PageView[]>();
+  subjects = $state.raw<SubjectView[]>([]);
+  pageTitle = (id: string) => {
+    const page = pageOf(this.pages, id);
+    return page && (page.title.trim() || undefined);
+  };
   /** Files on their way into the editor that is there. */
   uploads?: Uploads;
   /** Shared content does not fit the schema: nothing written here would be stored (EDITOR §8 H15). */
@@ -302,6 +314,7 @@ export class Note {
     if (item.asks === "homework") return this.homework(isLine);
     if (item.asks === "formula") return void (this.ask = { kind: "formula", latex: "", inline: false, box: this.box() });
     if (item.asks === "embed") return void (this.ask = { kind: "embed", box: this.box() });
+    if (item.asks === "page") return void (this.ask = { kind: "page", box: this.box() });
     if (item.asks) return this.pickFile(item.asks === "image");
     if (item.node?.type === "table") return void apply(editor, place(table(editor)));
     if (item.node) return void apply(editor, place(editor.schema.nodes[item.node.type].createAndFill(item.node.attrs)!));

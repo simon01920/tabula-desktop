@@ -14,7 +14,7 @@ export type Item = {
   /** Puts in this node. */
   node?: { type: string; attrs?: Attrs };
   /** Opens a form or a file dialog first. */
-  asks?: "homework" | "formula" | "image" | "file" | "embed";
+  asks?: "homework" | "formula" | "image" | "file" | "embed" | "page";
   /** Text key: why it does nothing yet, everywhere. */
   reason?: string;
 };
@@ -41,6 +41,7 @@ export const items = {
   image: item({ id: "image", icon: "image", commands: ["image"], asks: "image" }),
   file: item({ id: "file", icon: "file", commands: ["file"], asks: "file" }),
   embed: item({ id: "embed", icon: "globe", commands: ["embed", "website", "video"], asks: "embed" }),
+  pageLink: item({ id: "pageLink", icon: "page", commands: ["link"], asks: "page" }),
   cue: item({ id: "cue", icon: "preview", commands: ["cue"], node: { type: "cueBlock" } }),
   divider: item({ id: "divider", icon: "minimise", commands: ["divider"], node: { type: "horizontalRule" } }),
 };
@@ -48,16 +49,16 @@ export const items = {
 /** The order of the approved picture; the rest behind it. */
 export const slashGroups: { key: string; items: Item[] }[] = [
   { key: "editor.group.school", items: [items.homework, items.exam] },
-  { key: "editor.group.blocks", items: [items.table, items.heading1, items.heading2, items.heading3, items.bullets, items.numbers, items.checklist, items.toggle, items.callout, items.cue, items.quote, items.text] },
+  { key: "editor.group.blocks", items: [items.table, items.heading1, items.heading2, items.heading3, items.bullets, items.numbers, items.checklist, items.toggle, items.callout, items.cue, items.quote, items.pageLink, items.text] },
   { key: "editor.group.media", items: [items.formula, items.code, items.image, items.file, items.embed, items.divider] },
 ];
 export const panelGroups: { key?: string; items: Item[] }[] = [
   { items: [items.homework, items.exam, items.flashcards] },
-  { key: "editor.group.text", items: [items.text, items.heading1, items.checklist, items.toggle, items.callout, items.cue] },
+  { key: "editor.group.text", items: [items.text, items.heading1, items.checklist, items.toggle, items.callout, items.cue, items.pageLink] },
   { key: "editor.group.media", items: [items.table, items.image, items.file, items.embed, items.formula, items.code, items.divider] },
 ];
 
-const bare = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+export const bare = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 /** Best first: the command itself, then one that begins with it, then a name that does, then one that has it. */
 export function matching(query: string, nameOf: (item: Item) => string): Item[] {
   const wanted = bare(query);
@@ -71,7 +72,8 @@ export function matching(query: string, nameOf: (item: Item) => string): Item[] 
   return slashGroups.flatMap(({ items }) => items).map((item) => ({ item, at: rank(item) })).filter(({ at }) => at < 4).sort((a, b) => a.at - b.at).map(({ item }) => item);
 }
 
-const groupOf = ({ id, kind }: Item): Group => (id === "table" || id === "divider" ? id : ["bullets", "numbers", "checklist"].includes(id) ? "lists" : kind ? "style" : "insert");
+/** A link stands in a line, so it goes where marks go. */
+const groupOf = ({ id, kind }: Item): Group => (id === "pageLink" ? "marks" : id === "table" || id === "divider" ? id : ["bullets", "numbers", "checklist"].includes(id) ? "lists" : kind ? "style" : "insert");
 /** Text key: why it cannot be put here now. */
 export const whyNotHere = (item: Item, state: EditorState, canKeepFiles: boolean): string | undefined =>
-  item.reason ?? ((item.asks === "image" || item.asks === "file") && !canKeepFiles ? "editor.why.files" : whyNot(state, groupOf(item)));
+  item.reason ?? (item.asks === "page" && "$anchorCell" in state.selection ? "editor.why.cells" : undefined) ?? ((item.asks === "image" || item.asks === "file") && !canKeepFiles ? "editor.why.files" : whyNot(state, groupOf(item)));

@@ -73,6 +73,11 @@ function draw(node: Stored, options: Options, depth: number): Node {
   }
   if (type === "embedBlock") return options.embed(attrs);
   const isKnown = options.known(type);
-  if (type === "lessonChip" || type === "pageChip") return make("span", "note-chip", options.words(`editor.block.${type}`));
+  if (type === "lessonChip" || type === "pageChip") {
+    // The link to a page is an `a` without an address: NotePage.svelte gives it its title and address once they are known.
+    const chip = make(type === "pageChip" ? "a" : "span", "note-chip", options.words(`editor.block.${type}`));
+    if (type === "pageChip" && attrs.pageId) chip.dataset.page = String(attrs.pageId);
+    return chip;
+  }
   return make("div", "card", make("div", "words", make("span", "name", options.words(isKnown ? `editor.block.${type}` : "editor.block.unknown")), ...(isKnown ? inside : [plain(node)]), ...(type === "image" && captionOf(attrs.caption) ? [make("span", "line", captionOf(attrs.caption))] : [])));
 }
