@@ -66,11 +66,16 @@ export async function exportAs(note: Note, wanted: Format) {
     const answer = await exportNote(format, editor.state.doc, page, isPrint ? { ...commands, exportFile: async () => ({ status: "done" }) } : commands, t);
     if (answer.status === "failed") return say(FAILED[answer.reason ?? ""] ?? failed, true);
     if (wanted !== format) return say("formats.pdf.dialog");
-    if (isPrint || answer.status !== "done") return;
+    if (isPrint) {
+      clearTimeout(slow);
+      if (planner.toast?.stays) planner.toast = undefined;
+      return await (await import("./print.ts")).printed;
+    }
+    if (answer.status !== "done") return;
     if (!answer.lost.length) return say("formats.saved", false, formatName(format));
     say("formats.saved.lost", false, formatName(format), new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
-  } catch {
-    say(failed, true);
+  } catch (error) {
+    say(FAILED[(error as Error).message] ?? failed, true);
   } finally {
     clearTimeout(slow);
     if (planner.toast?.stays) planner.toast = undefined;

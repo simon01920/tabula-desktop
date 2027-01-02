@@ -4,11 +4,12 @@
 // No website is ever asked: every name leads to the one on this computer (hostile-site.mjs), or nowhere.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { constants, inflateSync } from "node:zlib";
+import { constants, crc32, deflateSync, inflateSync } from "node:zlib";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
@@ -2436,6 +2437,24 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   console.log("ok export");
 }, true);
 
+/** A picture that no packing makes smaller, as PNG: three bytes for each of its dots. */
+function noise(side) {
+  const chunk = (name, data) => {
+    const whole = Buffer.concat([Buffer.from(name), data]);
+    const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    length.writeUInt32BE(data.length);
+    sum.writeUInt32BE(crc32(whole));
+    return Buffer.concat([length, whole, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(side, 0);
+  head.writeUInt32BE(side, 4);
+  head.set([8, 2], 8);
+  const dots = randomBytes((side * 3 + 1) * side);
+  for (let row = 0; row < side; row++) dots[row * (side * 3 + 1)] = 0;
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", deflateSync(dots, { level: 0 })), chunk("IEND", Buffer.alloc(0))]);
+}
+
 // Paper. The print dialog cannot be driven, and a test run opens none: what it would print is asked of the debug protocol, by the same
 // rules of the page. The PDF is the real one of the app; only the save dialog is answered here.
 withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
@@ -2467,6 +2486,11 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
     node("image", { attachmentId, caption: "The pier" }),
     ...Array.from({ length: 14 }, (_, at) => [node("heading", { level: 2 }, text(`Heading${at} of a part`)), p(filler), p(`${filler} End${at}.`)]).flat(),
     node("codeBlock", {}, text(Array.from({ length: 30 }, (_, line) => `line ${line}`).join("\n"))),
+    node("blockMath", { latex: Array.from({ length: 60 }, (_, at) => `a_{${at}}`).join("+") + "=Z" }),
+    p("In line ", node("inlineMath", { latex: Array.from({ length: 60 }, (_, at) => `b_{${at}}`).join("+") + "=Y" })),
+    node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `c_{${at}}`).join("+")}}{2}=X` }),
+    node("table", {}, node("tableRow", {}, cell("tableHeader", "one"), cell("tableHeader", "two")), node("tableRow", {}, cell("tableCell", "words"), node("tableCell", {}, node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `d_{${at}}`).join("+")}}{2}=W` })))),
+    p("שלום עולם."),
     p("Lastword."),
   );
   const file = join(pictures, "note.json"); // too long for a command line
@@ -2512,6 +2536,7 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
     await js("sent.length = 0");
     await choose("Export as PDF");
     await until("sent.length");
+    assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
     const sent = await js("sent[0]");
     assert.deepEqual([sent.extension, sent.isBinary], ["pdf", true]);
     const file = join(pictures, `${name}.pdf`);
@@ -2533,11 +2558,14 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   await sleep(300);
   assert.equal(await js(`document.querySelector(".ProseMirror .cue-notes").checkVisibility()`), false, "the answer is hidden on the screen");
   const pages = await pdf("long");
-  assert.match(await toast(), /^Saved\. PDF could not keep: folding .*live websites and videos/);
+  assert.match(await toast(), /^Saved\. PDF could not keep: folding .*live websites and videos.*full-size formulas/);
+  const title = /\/Title ?(\([^)]*\)|<[^>]*>)/.exec(readFileSync(join(pictures, "long.pdf"), "latin1"))?.[1] ?? "";
+  assert(title && !/Tabula|0054006100620075006c0061/i.test(title.replaceAll("\0", "")), `the title is the note's: ${title}`);
   const all = pages.join("\n");
   assert(pages.length > 4, `${pages.length} pages`);
   for (const words of ["Príliv a odliv", "Togglebody", "Hiddenanswer", "Why two tides?", "(https://example.org/tides?year=2026)", "https://www.youtube.com/watch?v=abcdefghijk", "The pier", "Lastword"]) assert(all.includes(words), words);
   for (const words of ["Saved", "Show all", "Export", "Today", "tauri.localhost"]) assert(!all.includes(words), `${words} is not the note's`);
+  for (const last of ["𝑍", "𝑌", "𝑋", "𝑊"]) assert(all.includes(last), `the end of the formula ${last}`);
   const withRows = pages.filter((page) => /\d+\.1 m/.test(page));
   assert(withRows.length > 1 && withRows.every((page) => /Harbour/.test(page) && /Readings/.test(page) && /high/.test(page)), "the header rows are on every page of the table");
   for (const page of withRows) for (const [, row] of page.matchAll(/Joined (\d+)/g)) assert(page.includes(`${row}.1 m`) && page.includes(`${Number(row) + 1}.1 m`), `the merged cell of row ${row} is whole`);
@@ -2547,11 +2575,27 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   await until("sent.at(-1).command === 'print_page'");
   assert.deepEqual(await js("[sent.at(-1).width, sent.at(-1).height, sent.at(-1).margin]"), await js("/US|CA/.test(navigator.language)") ? [215.9, 279.4, 20] : [210, 297, 20]);
   assert.equal(await js(`document.getElementById("on-paper").checkVisibility()`), false, "not on the screen");
-  await size(Math.round((170 / 25.4) * 96), 1123);
+  // While the dialog may be open, its page is not replaced.
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await press("p", 2, "KeyP");
+  await sleep(300);
+  assert.match(await toast(), /^Preparing the pages…/);
+  assert.equal(await js("sent.filter((item) => item.command === 'print_page').length"), 1);
+  await size(Math.round((170 / 25.4) * 96) + 15, 1123); // and the scroll bar
+  // The same on the way to the printer.
   for (const scheme of ["light", "dark"]) {
     await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: scheme }] });
     await sleep(300);
     assert.deepEqual(await js(`[...document.body.children].filter((part) => part.checkVisibility()).map((part) => part.id)`), ["on-paper"]);
+    const edges = await js(`(() => {
+      const main = document.getElementById("on-paper").shadowRoot.querySelector("main"), { left, right } = main.getBoundingClientRect();
+      const hebrew = document.createRange();
+      hebrew.selectNodeContents([...main.querySelectorAll("p")].find((line) => /[א-ת]/.test(line.textContent)));
+      const maths = [...main.querySelectorAll("math *:not(annotation)")].map((sign) => sign.getBoundingClientRect());
+      return { formulas: main.querySelectorAll("math").length, cut: maths.filter((box) => box.left < left - 1 || box.right > right + 1).length, sideways: main.scrollWidth - main.clientWidth, over: [...main.querySelectorAll("*")].filter((part) => part.getBoundingClientRect().right > right + 1).map((part) => part.tagName + " " + Math.round(part.getBoundingClientRect().right - right) + " " + part.textContent.slice(0, 20)).slice(0, 9), hebrew: right - hebrew.getBoundingClientRect().right };
+    })()`);
+    assert(edges.formulas > 120, "the long ones are broken");
+    assert(edges.cut === 0 && edges.sideways <= 0 && edges.hebrew < 2, JSON.stringify(edges));
     const { data } = await send("Page.captureScreenshot", { format: "png" });
     writeFileSync(join(pictures, `layout-${scheme}.png`), Buffer.from(data, "base64"));
   }
@@ -2580,11 +2624,37 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   await visit(`/page/${every}`);
   await keep();
   assert((await pdf("every")).join("\n").includes("The Moon pulls."));
+  const beat = () => js(`(window.gap = 0, window.beating ??= (function beat(last) { const now = performance.now(); gap = Math.max(gap, now - last); setTimeout(beat, 16, now); return true; })(performance.now()))`);
+  // Notes full of photos: 150 MB used to end the window, and 200 MB is the most. The whole way to Rust and back; it stops at the save dialog,
+  // which a test run has not. More is refused before any work.
+  for (const [count, wanted] of [[8, /could not be exported/], [10, /could not be exported/], [12, /200 MB|too large/]]) {
+    const photos = await makeNote(js, "Photos", "");
+    const images = [];
+    for (let at = 0; at < count; at++) {
+      const { upload } = await ask("begin_upload", { pageId: photos, fileName: `${at}.png` });
+      const bytes = noise(2500);
+      for (let from = 0; from < bytes.length; from += 3_000_000) await ask("upload_piece", { upload, at: from, piece: bytes.subarray(from, from + 3_000_000).toString("base64") });
+      images.push(node("image", { attachmentId: (await ask("finish_upload", { upload })).file.id }));
+    }
+    const { session } = await ask("open_note", { id: photos });
+    await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(node("doc", {}, ...images))), isEdit: true }] });
+    await ask("close_note", { session });
+    await visit(`/page/${photos}`);
+    await js(`(() => { window.lengths = []; const real = window.fetch; window.fetch = (address, init) => (String(address).endsWith("/export_file") && lengths.push(init.body.length), real(address, init)); })()`);
+    await beat();
+    const begun = Date.now();
+    await choose("Export as PDF");
+    for (let i = 0; !wanted.test(await toast()) && i < 900; i++) await sleep(100);
+    assert.match(await toast(), wanted);
+    const [size] = await js("lengths");
+    assert.equal(size > 0, count < 12);
+    console.log(`PDF of ${count} pictures: ${size ? `${Math.round((size * 0.75) / 1e6)} MB` : "refused"} in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
+  }
   // A very long note: how long it takes, and how long the window stands still.
   await visit(`/page/${await makeNote(js, "Long", update("long", 10_000))}`);
   await sleep(3000);
   await keep();
-  await js(`(window.gap = 0, (function beat(last) { const now = performance.now(); gap = Math.max(gap, now - last); setTimeout(beat, 16, now); })(performance.now()))`);
+  await beat();
   const begun = Date.now();
   const sheets = await pdf("10000");
   console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);

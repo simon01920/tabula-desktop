@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-1016 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+1017 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 606 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1011 show the English text |
+| cs | proposed, awaiting the owner's review; 607 texts of the note editor, the pages, media, Markdown, tables, formulas, embeds, the cue column, the exports and spell-check show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 1012 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -1038,6 +1038,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide | Široké |
 | `formats.lost.folding` | folding (everything is shown open) | skladanie (všetko je rozbalené) |
 | `formats.lost.live` | live websites and videos (their address is printed) | živé webové stránky a videá (je tu ich adresa) |
+| `formats.lost.small` | full-size formulas (the longest are very small) | veľkosť vzorcov (najdlhšie sú veľmi malé) |
 
 ## cs (awaiting review)
 
@@ -2466,6 +2467,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## fr (untranslated)
 
@@ -3482,6 +3484,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## hu (untranslated)
 
@@ -4498,6 +4501,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## ja (untranslated)
 
@@ -5514,6 +5518,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## pl (untranslated)
 
@@ -6530,6 +6535,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## ro (untranslated)
 
@@ -7546,6 +7552,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sr (untranslated)
 
@@ -8562,6 +8569,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sr-Latn (untranslated)
 
@@ -9578,6 +9586,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## uk (untranslated)
 
@@ -10594,6 +10603,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## zh-Hans (untranslated)
 
@@ -11610,6 +11620,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |
 
 ## sk (untranslated)
 
@@ -12232,3 +12243,4 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.paper.margin.wide` | Wide |
 | `formats.lost.folding` | folding (everything is shown open) |
 | `formats.lost.live` | live websites and videos (their address is printed) |
+| `formats.lost.small` | full-size formulas (the longest are very small) |

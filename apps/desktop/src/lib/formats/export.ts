@@ -24,10 +24,10 @@ export type Facts = {
   picture?: (id: string) => Picture | undefined;
 };
 export type Picture = { url: string; width?: number; height?: number };
-/** What a format makes of a note. `files` go into a folder beside it. */
-export type Made = { data: string | Uint8Array<ArrayBuffer>; files?: Exported["files"]; lost: Lost[] };
+/** What a format makes of a note. `files` go into a folder beside it. `isBase64`: the text is bytes, packed already. */
+export type Made = { data: string | Uint8Array<ArrayBuffer>; isBase64?: boolean; files?: Exported["files"]; lost: Lost[] };
 /** `formats.lost.*` in the catalogue. */
-export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai" | "formulas" | "attached" | "folding" | "live" | "links";
+export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai" | "formulas" | "attached" | "folding" | "live" | "small" | "links";
 export type Exported = { text: string; files: { id: string; name: string }[]; lost: Lost[] };
 
 /** Signs that would be read as Markdown, wherever they stand. */

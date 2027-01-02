@@ -19,7 +19,7 @@ mod windows_ {
     use windows::Win32::System::Com::{IStream, STATFLAG_NONAME, STATSTG, STREAM_SEEK_SET};
     use windows::core::{Interface, Result};
 
-    /// More is no PDF of a note, and would not fit beside it.
+    /// As every export of the app.
     const LARGEST: u64 = 200 * 1024 * 1024;
 
     fn core(view: &PlatformWebview) -> Result<ICoreWebView2_16> {
@@ -36,15 +36,16 @@ mod windows_ {
             .is_ok()
     }
 
-    /// Hands the PDF to `done`, later and on the same thread. `done` is dropped unused when there is none.
-    pub fn pdf(view: &PlatformWebview, paper: Paper, done: impl FnOnce(Vec<u8>) + 'static) {
+    /// Hands the PDF to `done`, later and on the same thread. `None`: it is over 200 MB.
+    /// `done` is dropped unused when there is none.
+    pub fn pdf(view: &PlatformWebview, paper: Paper, done: impl FnOnce(Option<Vec<u8>>) + 'static) {
         let _ = begin(view, paper, done);
     }
 
     fn begin(
         view: &PlatformWebview,
         paper: Paper,
-        done: impl FnOnce(Vec<u8>) + 'static,
+        done: impl FnOnce(Option<Vec<u8>>) + 'static,
     ) -> Result<()> {
         let core = core(view)?;
         let environment: ICoreWebView2Environment6 = view.environment().cast()?;
@@ -72,7 +73,7 @@ mod windows_ {
         }
     }
 
-    fn read(stream: &IStream) -> Result<Vec<u8>> {
+    fn read(stream: &IStream) -> Result<Option<Vec<u8>>> {
         let mut facts = STATSTG::default();
         // SAFETY: the stream is ours to read while we hold it; every pointer is to memory of this function that is as
         // long as the call is told.
@@ -81,7 +82,7 @@ mod windows_ {
             stream.Seek(0, STREAM_SEEK_SET, None)?;
         }
         if facts.cbSize > LARGEST {
-            return Err(windows::core::Error::empty());
+            return Ok(None);
         }
         let mut all = Vec::with_capacity(facts.cbSize as usize);
         let mut piece = vec![0_u8; 1 << 16];
@@ -97,7 +98,7 @@ mod windows_ {
             }
             .ok()?;
             if count == 0 {
-                return Ok(all);
+                return Ok(Some(all));
             }
             all.extend_from_slice(&piece[..count as usize]);
         }
@@ -158,4 +159,4 @@ pub fn dialog(_view: &PlatformWebview, _paper: Paper) -> bool {
 
 /// Not on this system: `done` is dropped unused.
 #[cfg(not(windows))]
-pub fn pdf(_view: &PlatformWebview, _paper: Paper, _done: impl FnOnce(Vec<u8>) + 'static) {}
+pub fn pdf(_view: &PlatformWebview, _paper: Paper, _done: impl FnOnce(Option<Vec<u8>>) + 'static) {}

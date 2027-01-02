@@ -554,7 +554,11 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 
 - **How the page is made.** The HTML export (§7.4) of the note is put into the window's own page, in a shadow root, so neither the app's styles nor those of the export reach each other. It is never on the screen; with `print` media it is all there is. It is a copy: the student can go on writing while a PDF is made (a note of 10,000 blocks, 458 pages: 6 s, of which the window stands still for 2.5 s). It goes when it was printed. On macOS it stays, hidden, until the next one: nobody has seen yet when `afterprint` comes there.
 - **Layout.** White paper and black text in every theme; the title first; toggles open, hidden cue answers shown; addresses after the words of a link; a website as title and address; a file as its name. Cell colours and highlights are printed.
-- **Breaks.** A header row (or header rows that merged cells join) is repeated on every page; rows that a merged cell joins stay together; headings stay with what follows; pictures, formulas, code and callouts are not cut. What is taller than a page is cut all the same, except pictures: they are made smaller.
+- **Breaks.** A header row (or header rows that merged cells join) is repeated on every page; rows that a merged cell joins stay together; headings stay with what follows; pictures, formulas, code and callouts are not cut. What is taller than a page is cut all the same, except pictures: they are made smaller, and leave room for a heading before them.
+- **Long formulas** (`formats/fit.ts`) cannot be scrolled on paper. One that is wider than its place is broken before its signs and after commas; what has no such place (a fraction, a matrix) is made smaller. Below half its size the closing message names it.
+- **Direction** of a paragraph, heading or toggle follows its text, as in the editor.
+- **Size.** The PDF goes from the web view through the page to `export_file` as base64 and is not unpacked on the way (tried to 188 MB). Pictures of over 200 MB together, or a PDF over it, are refused with the message of every export; printing has no such limit.
+- **While the print dialog may be open** no other export or print starts, for at most two minutes.
 - **Not built:** headers, footers and page numbers; a preview of our own.
 - **macOS:** the code is written and type-checked, **never run**. WebKit makes no paged PDF without its print operation, so "PDF" opens the print dialog there and says to choose "Save as PDF".
 

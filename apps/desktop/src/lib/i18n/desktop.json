@@ -32314,5 +32314,36 @@
       "uk",
       "zh-Hans"
     ]
+  },
+  "formats.lost.small": {
+    "en": "full-size formulas (the longest are very small)",
+    "sk": "veľkosť vzorcov (najdlhšie sú veľmi malé)",
+    "cs": "full-size formulas (the longest are very small)",
+    "de": "full-size formulas (the longest are very small)",
+    "fr": "full-size formulas (the longest are very small)",
+    "hu": "full-size formulas (the longest are very small)",
+    "ja": "full-size formulas (the longest are very small)",
+    "pl": "full-size formulas (the longest are very small)",
+    "ro": "full-size formulas (the longest are very small)",
+    "sr": "full-size formulas (the longest are very small)",
+    "sr-Latn": "full-size formulas (the longest are very small)",
+    "uk": "full-size formulas (the longest are very small)",
+    "zh-Hans": "full-size formulas (the longest are very small)",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
   }
 }

@@ -8,6 +8,7 @@ const kept = new Map<string, string>([["paper.size", "a5"]]);
 Object.assign(globalThis, { localStorage: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) } });
 const { around, forPaper, LAYOUT } = await import("../src/lib/formats/print.ts");
 const { keepPaper, MARGINS, paper, SIZES, usualSize } = await import("../src/lib/formats/paper.svelte.ts");
+const { pieces } = await import("../src/lib/formats/fit.ts");
 const { toHtml } = await import("../src/lib/formats/html.ts");
 const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
 const { everyBlock } = await import("./fixtures.ts");
@@ -59,6 +60,28 @@ test("the header row can be repeated, and merged cells stay in one part", async 
   assert.equal(await parts([cell(head, "a", { rowspan: 2 }), cell(body, "1")], [cell(body, "2")], [cell(head, "b"), cell(body, "3")]), "TBODY 2,TBODY 1");
   assert.equal(await parts([cell(head, "a"), cell(head, "b")]), "TBODY 1");
 });
+
+test("a formula is broken before its signs and after commas; what belongs together stays", async () => {
+  const broken = async (latex: string) => {
+    const math = (await onPaper({ type: "doc", content: [{ type: "blockMath", attrs: { latex } }] })).querySelector("math")!;
+    const whole = math.querySelector("semantics > mrow")!.textContent;
+    const parts = pieces(math);
+    if (parts.length) assert.equal(parts.map((part) => part.textContent).join(""), whole, "nothing is lost");
+    assert.ok(parts.every((part) => part.querySelectorAll("annotation").length === 0));
+    return parts.map((part) => part.textContent);
+  };
+  assert.deepEqual(await broken("a+b=\\frac{c+d}{2}"), ["a", "+b", "=c+d2"]);
+  assert.deepEqual(await broken("x=-b-(c)+d"), ["x", "=−b", "−(c)", "+d"], "the sign of a number stays with it");
+  assert.deepEqual(await broken("1,2,3"), ["1,", "2,", "3"]);
+  assert.deepEqual(await broken("\\color{red}{a+b}"), ["a", "+b"]);
+  assert.deepEqual(await broken("\\left(a+b\\right)+c"), ["(a", "+b)", "+c"]);
+  assert.deepEqual(await broken("\\frac{a+b}{c}"), []);
+  const [, second] = pieces((await onPaper({ type: "doc", content: [{ type: "blockMath", attrs: { latex: "\\color{red}{a+b}" } }] })).querySelector("math")!);
+  assert.equal(second.querySelector("mstyle")!.getAttribute("mathcolor"), "red");
+  assert.equal(second.querySelector("mo")!.getAttribute("form"), "infix");
+});
+
+test("text takes its direction from what it says, as in the editor", () => assert.match(LAYOUT, /\np,h1,h2,h3,h4,summary,figcaption\{unicode-bidi:plaintext\}/));
 
 test("paper: by the region, kept, and nothing unknown is taken", () => {
   assert.deepEqual(["en-US", "es-MX", "sk-SK", "en-GB", "de"].map(usualSize), ["letter", "letter", "a4", "a4", "a4"]);
