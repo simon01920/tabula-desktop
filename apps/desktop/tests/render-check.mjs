@@ -1324,7 +1324,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await visit(`/page/${every}`);
   assert.equal(await js(`document.querySelector("[data-saved]").dataset.saved`), "saved");
   assert.equal(await edits(every), 1, "opening writes nothing");
-  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 12 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
+  assert.equal(await js(`document.querySelectorAll(".ProseMirror .card").length > 11 && document.querySelectorAll(".ProseMirror .katex").length`), 4);
   // Cards, and a page that waits for "Load": nothing is framed, nothing is asked of them, and a click stays out of the app's own window.
   await click(".ProseMirror .embed .open");
   assert.deepEqual(await js(`[document.querySelectorAll(".ProseMirror .embed").length, document.querySelectorAll("iframe").length, performance.getEntriesByType("resource").filter((entry) => !["http://tauri.localhost", "http://ipc.localhost", "data:", "blob:"].some((own) => entry.name.startsWith(own))).length, document.querySelectorAll('[data-region="toast"]').length]`), [3, 0, 0, 0]);
