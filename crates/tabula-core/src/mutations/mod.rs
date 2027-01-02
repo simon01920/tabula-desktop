@@ -19,6 +19,7 @@ pub mod absences;
 pub mod bells;
 pub mod day_changes;
 pub mod exams;
+pub mod import;
 pub mod lessons;
 pub mod study;
 pub mod subjects;
@@ -187,9 +188,9 @@ closed_vocabulary! {
         SubjectMissing = "subjectMissing",
         /// Not a grade from 0 to 1000 with at most two decimals.
         GradeInvalid = "gradeInvalid",
-        /// Not a weight from 0.01 to 100 with at most two decimals.
         /// Not a number from 0 to 60 with at most two decimals.
         CreditsInvalid = "creditsInvalid",
+        /// Not a weight from 0.01 to 100 with at most two decimals.
         WeightInvalid = "weightInvalid",
         /// No period of the bell schedule is chosen.
         PeriodMissing = "periodMissing",

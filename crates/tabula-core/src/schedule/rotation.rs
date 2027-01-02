@@ -132,6 +132,16 @@ impl<'a> RotationCalendar<'a> {
     }
 }
 
+/// The week of an A/B rotation with weeks from Monday; `None` for another rotation.
+pub(crate) fn cycle_week(rotation: &Rotation, date: LocalDate) -> Option<i64> {
+    let calendar = RotationCalendar {
+        rotation,
+        week_start: Weekday::Monday,
+        pauses: Vec::new(),
+    };
+    calendar.cycle_week(date)
+}
+
 /// The number, from 1 to `length`, that comes `steps` after `number`. Stored numbers can be anything, so the sum is
 /// made with more bits.
 fn number_after(number: i64, steps: i64, length: i64) -> i64 {

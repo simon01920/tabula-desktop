@@ -11,6 +11,7 @@ use super::views::*;
 use super::*;
 use crate::state::{AppState, Dev, calendar, fixture, zone};
 
+mod calendar_import;
 mod edits;
 mod files;
 mod notes;

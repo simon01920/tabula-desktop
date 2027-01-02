@@ -1,6 +1,6 @@
 # School connections
 
-Status: specification of the order and the boundaries; step 1 is built (2027-01-02). Decision of the owner, 2027-01-02: [DECISIONS](../DECISIONS.md). Related: [DATA_MODEL.md](DATA_MODEL.md) §2 (credits), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md).
+Status: specification of the order and the boundaries; steps 1 and 2 are built (2027-01-02). Decision of the owner, 2027-01-02: [DECISIONS](../DECISIONS.md). Related: [DATA_MODEL.md](DATA_MODEL.md) §2 (credits), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md).
 
 The Tabula mobile apps (same owner) read timetables, grades, homework, exam dates and credits from calendar links, EduPage, MAIS, AiS2 and UIS. The desktop ports that logic.
 
@@ -45,7 +45,7 @@ The security table (each requirement, its state, its test) is written with step 
 | # | Delivers | State |
 |---|---|---|
 | 1 | golden files of the phones; credits in the model, the subject form and the grades; the types of a school's answer | **built 2027-01-02** |
-| 2 | calendar file, with exams picked in the preview | |
+| 2 | calendar file, with exams picked in the preview (§6) | **built 2027-01-02**; the screen awaits the owner |
 | 3 | base of syncing: matching of subjects, planner, apply, delete, connect again | |
 | 4 | requests, credential store, connection file, refresh, sign-in window, first against a local test server | |
 | 5 | MAIS with sign-in (Beta) | |
@@ -59,3 +59,32 @@ The security table (each requirement, its state, its test) is written with step 
 ## 5. Tests
 
 `crates/tabula-school/tests/golden.rs` reads `tests/fixtures/school/scenarios.json`: every snapshot must come back byte for byte, `keeping_unread` must give what the mobile core gave, and derived IDs must be equal. The plans and databases in the same file are for step 3. `crates/tabula-core/tests/credits.rs` checks totals and averages against `credits.json`. What was left out of these files, and why: [fixtures README](../../tests/fixtures/school/README.md).
+
+## 6. Calendar file (step 2)
+
+Ported from the phones as it is: `crates/tabula-core/src/ics` (reader, repetitions, weekly pattern, single events) and `mutations/import.rs`. The rules are those of the mobile `STUDENT_TOOLS.md` §4 and §4.1. In short:
+
+| | |
+|---|---|
+| Read | events with a time, daily and weekly repetitions, exceptions, further dates, changed and cancelled dates, time zones by IANA name, Windows name or the place that the file gives |
+| Not read | the description (teacher), other repetitions than the first date, events over midnight, all-day events unless they are one day of an exam |
+| Lessons | the weekly pattern, A/B weeks, and days without school; the timetable has exactly the lessons of the file, from one year before today to two years after |
+| One-time events | what does not repeat in its slot, and whatever names an exam in the languages of the apps. An exam is suggested when its event has at most two dates |
+| Where it goes | lessons make a **new timetable**, which becomes the active one. Exams without lessons go into the active timetable; one that is there already is skipped |
+
+**On the desktop.** "Import a calendar file…" is in the "More" menu of the timetable, in the menu of the "New" button of the exams, and on the page that says that there is no timetable. Rust opens the system's dialog and reads the file; the page learns no path. What was read stays in memory until it is imported or another file is chosen. The preview lists the one-time events, each with a tick and, for a ticked one, "Exam" or "Single lesson"; then what to know; then the subjects with their lessons. Importing takes a backup first and is then one edit and one Undo.
+
+**Different from the phones:**
+
+| | Phones | Desktop |
+|---|---|---|
+| One event | a menu: exam, single lesson, leave out | a tick for "leave out" and a choice for the other two |
+| Subject of an exam | the one that its title names | the same, and the student can choose another or none |
+| "Choose for all" | yes | not built |
+| "Replace" the active timetable, with a backup first | yes | **not built**: add as new, then delete the old one. Waits for the owner |
+| Accents in names | as the file writes them | composed (NFC), as on Android |
+| The zones "BST" and "SystemV/EST5" | known to the system | unknown, with the notice |
+
+**Bounds**, all of the phones: [SECURITY.md](SECURITY.md) §7.
+
+**Tests:** `crates/tabula-core/tests/ics.rs` against `ics.json`, `ics-fuzz.json` and `ics-exams-fuzz.json`; `commands/tests/calendar_import.rs`; the part "calendar import" of `render-check.mjs`.

@@ -157,7 +157,7 @@ Precondition: visual approval (S5) and DESIGN_SYSTEM (S6), both met 2026-12-30; 
 | # | Step | Must finish first | Owned paths |
 |---|---|---|---|
 | SC1 | **Built 2027-01-02.** Golden files; credits in the model, the subject form and the grades; the types of a school's answer | – | `crates/tabula-school`, `crates/tabula-core/src/credits.rs`, `tests/fixtures/school` |
-| SC2 | Calendar file with exams picked in the preview | SC1 | `crates/tabula-core/src/{ics,mutations/import}`, import dialog |
+| SC2 | **Built 2027-01-02**, the screen awaits the owner. Calendar file with exams picked in the preview. Open: "Replace" a timetable, as on the phones | SC1 | `crates/tabula-core/src/{ics,text_fold.rs,mutations/import.rs}`, `apps/desktop/src-tauri/src/{commands,state}/calendar.rs`, `apps/desktop/src/lib/views/CalendarDialog.svelte` |
 | SC3 | Base of syncing: matching, planner, apply, delete, connect again | SC1 | `crates/tabula-school`, `crates/tabula-store` (save without an undo step) |
 | SC4 | Requests, credential store, connection file, refresh, sign-in window; its security table first | – | `apps/desktop/src-tauri/src/{school,secrets}` |
 | SC5 | MAIS with sign-in (Beta) | SC3, SC4 | `crates/tabula-school/src/mais` |

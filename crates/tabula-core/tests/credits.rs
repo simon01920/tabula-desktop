@@ -190,3 +190,32 @@ fn the_weighted_average_uses_unrounded_means() {
         (Some(100_000), 0)
     );
 }
+
+/// A course that was deleted is in neither number, and one of another timetable neither.
+#[test]
+fn deleted_subjects_do_not_count() {
+    let mut database = Database::new(tabula_core::AppSettings::untouched());
+    let credited = |number, earned: &str| {
+        subject(
+            number,
+            &format!(r#","creditsEarned":{earned},"creditsHundredths":600"#),
+        )
+    };
+    database.subjects = vec![credited(1, "true"), credited(2, "false")];
+    let timetable = database.subjects[0].timetable_id;
+    let sums = |database: &Database, id| {
+        credit_totals(database, id).map(|sum| (sum.earned_hundredths, sum.total_hundredths))
+    };
+    assert_eq!(sums(&database, timetable), Some((600, 1200)));
+    assert_eq!(
+        sums(
+            &database,
+            tabula_core::Id::new(tabula_core::derived_uuid("other"))
+        ),
+        None
+    );
+    database.subjects[0].meta.is_deleted = true;
+    assert_eq!(sums(&database, timetable), Some((0, 600)));
+    database.subjects[1].meta.is_deleted = true;
+    assert_eq!(sums(&database, timetable), None);
+}

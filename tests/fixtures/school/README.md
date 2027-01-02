@@ -6,6 +6,7 @@ From the file `school.json` that the Swift core of the Tabula mobile apps writes
 |---|---|
 | `scenarios.json` | 25 of its 161 scenarios, each line unchanged: "Random EduPage" (12), "Random calendar" (12), "Calendar that ends with exams". Steps with their input and, under `out`, the snapshot, what is kept of it (`kept`, only where it differs), the plan, and the database or its SHA-256 |
 | `credits.json` | the 14 databases of "Own credits" and "AiS", each with `credits`: for every timetable with credits `[earned, all, weighted average or -1, subjects left out]`, in hundredths. Without the steps that led there |
+| `week-and-exams.ics` | not from the phones: an invented week of lessons, one excursion and two exams, for the import in the app |
 
 Everything in them is invented or random. Checked before copying: every distinct text in the files.
 

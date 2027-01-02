@@ -278,6 +278,21 @@
   "uk": "%1$@ – %2$@",
   "zh-Hans": "%1$@ – %2$@"
  },
+ "editor.breaks.kind.noSchool": {
+  "en": "No school",
+  "sk": "Bez vyučovania",
+  "cs": "Bez vyučování",
+  "de": "Unterrichtsfrei",
+  "fr": "Pas de classe",
+  "hu": "Tanítási szünet",
+  "ja": "休校",
+  "pl": "Dzień wolny od zajęć",
+  "ro": "Fără școală",
+  "sr": "Нема наставе",
+  "sr-Latn": "Nema nastave",
+  "uk": "Без занять",
+  "zh-Hans": "停课"
+ },
  "editor.subject.credits": {
   "en": "Credits",
   "sk": "Kredity",
@@ -974,6 +989,399 @@
   "uk": "Вага %@",
   "zh-Hans": "权重 %@"
  },
+ "import.calendar.notice.allDay": {
+  "en": {
+   "one": "%lld all-day event was left out.",
+   "other": "%lld all-day events were left out."
+  },
+  "sk": {
+   "few": "%lld celodenné udalosti boli vynechané.",
+   "many": "%lld celodennej udalosti bolo vynechaných.",
+   "one": "%lld celodenná udalosť bola vynechaná.",
+   "other": "%lld celodenných udalostí bolo vynechaných."
+  },
+  "cs": {
+   "few": "%lld celodenní události byly vynechány.",
+   "many": "%lld celodenní události bylo vynecháno.",
+   "one": "%lld celodenní událost byla vynechána.",
+   "other": "%lld celodenních událostí bylo vynecháno."
+  },
+  "de": {
+   "one": "%lld ganztägiger Termin wurde ausgelassen.",
+   "other": "%lld ganztägige Termine wurden ausgelassen."
+  },
+  "fr": {
+   "one": "%lld événement d’une journée entière a été ignoré.",
+   "other": "%lld événements d’une journée entière ont été ignorés."
+  },
+  "hu": {
+   "one": "%lld egész napos esemény kimaradt.",
+   "other": "%lld egész napos esemény kimaradt."
+  },
+  "ja": {
+   "other": "終日の予定%lld件を除外しました。"
+  },
+  "pl": {
+   "few": "Pominięto %lld wydarzenia całodniowe.",
+   "many": "Pominięto %lld wydarzeń całodniowych.",
+   "one": "Pominięto %lld wydarzenie całodniowe.",
+   "other": "Pominięto %lld wydarzenia całodniowego."
+  },
+  "ro": {
+   "few": "%lld evenimente de o zi întreagă au fost omise.",
+   "one": "%lld eveniment de o zi întreagă a fost omis.",
+   "other": "%lld de evenimente de o zi întreagă au fost omise."
+  },
+  "sr": {
+   "few": "%lld целодневна догађаја су изостављена.",
+   "one": "%lld целодневни догађај је изостављен.",
+   "other": "%lld целодневних догађаја је изостављено."
+  },
+  "sr-Latn": {
+   "few": "%lld celodnevna događaja su izostavljena.",
+   "one": "%lld celodnevni događaj je izostavljen.",
+   "other": "%lld celodnevnih događaja je izostavljeno."
+  },
+  "uk": {
+   "few": "Пропущено %lld події на весь день.",
+   "many": "Пропущено %lld подій на весь день.",
+   "one": "Пропущено %lld подію на весь день.",
+   "other": "Пропущено %lld події на весь день."
+  },
+  "zh-Hans": {
+   "other": "已略过 %lld 个全天日程。"
+  }
+ },
+ "import.calendar.notice.onlyPeriod": {
+  "en": "Only lessons from %1$@ to %2$@ were imported.",
+  "sk": "Importovali sa iba hodiny od %1$@ do %2$@.",
+  "cs": "Importovaly se jen hodiny od %1$@ do %2$@.",
+  "de": "Nur Stunden vom %1$@ bis %2$@ wurden importiert.",
+  "fr": "Seuls les cours du %1$@ au %2$@ ont été importés.",
+  "hu": "Csak a következő időszak órái lettek importálva: %1$@ – %2$@.",
+  "ja": "%1$@から%2$@までの授業だけを読み込みました。",
+  "pl": "Zaimportowano tylko lekcje od %1$@ do %2$@.",
+  "ro": "S-au importat doar orele din intervalul %1$@ – %2$@.",
+  "sr": "Увезени су само часови од %1$@ до %2$@.",
+  "sr-Latn": "Uvezeni su samo časovi od %1$@ do %2$@.",
+  "uk": "Імпортовано лише уроки з %1$@ по %2$@.",
+  "zh-Hans": "仅导入了 %1$@ 至 %2$@ 的课程。"
+ },
+ "import.calendar.notice.overMidnight": {
+  "en": {
+   "one": "%lld event that goes past midnight was left out.",
+   "other": "%lld events that go past midnight were left out."
+  },
+  "sk": {
+   "few": "%lld udalosti presahujúce polnoc boli vynechané.",
+   "many": "%lld udalosti presahujúcej polnoc bolo vynechaných.",
+   "one": "%lld udalosť presahujúca polnoc bola vynechaná.",
+   "other": "%lld udalostí presahujúcich polnoc bolo vynechaných."
+  },
+  "cs": {
+   "few": "%lld události přes půlnoc byly vynechány.",
+   "many": "%lld události přes půlnoc bylo vynecháno.",
+   "one": "%lld událost přes půlnoc byla vynechána.",
+   "other": "%lld událostí přes půlnoc bylo vynecháno."
+  },
+  "de": {
+   "one": "%lld Termin über Mitternacht wurde ausgelassen.",
+   "other": "%lld Termine über Mitternacht wurden ausgelassen."
+  },
+  "fr": {
+   "one": "%lld événement dépassant minuit a été ignoré.",
+   "other": "%lld événements dépassant minuit ont été ignorés."
+  },
+  "hu": {
+   "one": "%lld éjfélen átnyúló esemény kimaradt.",
+   "other": "%lld éjfélen átnyúló esemény kimaradt."
+  },
+  "ja": {
+   "other": "深夜0時をまたぐ予定%lld件を除外しました。"
+  },
+  "pl": {
+   "few": "Pominięto %lld wydarzenia trwające po północy.",
+   "many": "Pominięto %lld wydarzeń trwających po północy.",
+   "one": "Pominięto %lld wydarzenie trwające po północy.",
+   "other": "Pominięto %lld wydarzenia trwającego po północy."
+  },
+  "ro": {
+   "few": "%lld evenimente care trec de miezul nopții au fost omise.",
+   "one": "%lld eveniment care trece de miezul nopții a fost omis.",
+   "other": "%lld de evenimente care trec de miezul nopții au fost omise."
+  },
+  "sr": {
+   "few": "%lld догађаја који прелазе поноћ су изостављена.",
+   "one": "%lld догађај који прелази поноћ је изостављен.",
+   "other": "%lld догађаја који прелазе поноћ је изостављено."
+  },
+  "sr-Latn": {
+   "few": "%lld događaja koji prelaze ponoć su izostavljena.",
+   "one": "%lld događaj koji prelazi ponoć je izostavljen.",
+   "other": "%lld događaja koji prelaze ponoć je izostavljeno."
+  },
+  "uk": {
+   "few": "Пропущено %lld події, що тривають після півночі.",
+   "many": "Пропущено %lld подій, що тривають після півночі.",
+   "one": "Пропущено %lld подію, що триває після півночі.",
+   "other": "Пропущено %lld події, що триває після півночі."
+  },
+  "zh-Hans": {
+   "other": "已略过 %lld 个跨越午夜的日程。"
+  }
+ },
+ "import.calendar.notice.unreadable": {
+  "en": {
+   "one": "%lld event without a name, start or end was left out.",
+   "other": "%lld events without a name, start or end were left out."
+  },
+  "sk": {
+   "few": "%lld udalosti bez názvu, začiatku alebo konca boli vynechané.",
+   "many": "%lld udalosti bez názvu, začiatku alebo konca bolo vynechaných.",
+   "one": "%lld udalosť bez názvu, začiatku alebo konca bola vynechaná.",
+   "other": "%lld udalostí bez názvu, začiatku alebo konca bolo vynechaných."
+  },
+  "cs": {
+   "few": "%lld události bez názvu, začátku nebo konce byly vynechány.",
+   "many": "%lld události bez názvu, začátku nebo konce bylo vynecháno.",
+   "one": "%lld událost bez názvu, začátku nebo konce byla vynechána.",
+   "other": "%lld událostí bez názvu, začátku nebo konce bylo vynecháno."
+  },
+  "de": {
+   "one": "%lld Termin ohne Namen, Beginn oder Ende wurde ausgelassen.",
+   "other": "%lld Termine ohne Namen, Beginn oder Ende wurden ausgelassen."
+  },
+  "fr": {
+   "one": "%lld événement sans nom, début ou fin a été ignoré.",
+   "other": "%lld événements sans nom, début ou fin ont été ignorés."
+  },
+  "hu": {
+   "one": "%lld név, kezdés vagy befejezés nélküli esemény kimaradt.",
+   "other": "%lld név, kezdés vagy befejezés nélküli esemény kimaradt."
+  },
+  "ja": {
+   "other": "名前、開始、終了のいずれかがない予定%lld件を除外しました。"
+  },
+  "pl": {
+   "few": "Pominięto %lld wydarzenia bez nazwy, początku lub końca.",
+   "many": "Pominięto %lld wydarzeń bez nazwy, początku lub końca.",
+   "one": "Pominięto %lld wydarzenie bez nazwy, początku lub końca.",
+   "other": "Pominięto %lld wydarzenia bez nazwy, początku lub końca."
+  },
+  "ro": {
+   "few": "%lld evenimente fără nume, început sau sfârșit au fost omise.",
+   "one": "%lld eveniment fără nume, început sau sfârșit a fost omis.",
+   "other": "%lld de evenimente fără nume, început sau sfârșit au fost omise."
+  },
+  "sr": {
+   "few": "%lld догађаја без назива, почетка или краја су изостављена.",
+   "one": "%lld догађај без назива, почетка или краја је изостављен.",
+   "other": "%lld догађаја без назива, почетка или краја је изостављено."
+  },
+  "sr-Latn": {
+   "few": "%lld događaja bez naziva, početka ili kraja su izostavljena.",
+   "one": "%lld događaj bez naziva, početka ili kraja je izostavljen.",
+   "other": "%lld događaja bez naziva, početka ili kraja je izostavljeno."
+  },
+  "uk": {
+   "few": "Пропущено %lld події без назви, початку або кінця.",
+   "many": "Пропущено %lld подій без назви, початку або кінця.",
+   "one": "Пропущено %lld подію без назви, початку або кінця.",
+   "other": "Пропущено %lld події без назви, початку або кінця."
+  },
+  "zh-Hans": {
+   "other": "已略过 %lld 个缺少名称、开始或结束时间的日程。"
+  }
+ },
+ "import.calendar.notice.unsupportedRepeat": {
+  "en": {
+   "one": "%lld event repeats in a way that is not supported, for example monthly. Only its first date was imported.",
+   "other": "%lld events repeat in a way that is not supported, for example monthly. Only their first dates were imported."
+  },
+  "sk": {
+   "few": "%lld udalosti sa opakujú spôsobom, ktorý nie je podporovaný, napríklad mesačne. Importovali sa iba ich prvé termíny.",
+   "many": "%lld udalosti sa opakuje spôsobom, ktorý nie je podporovaný, napríklad mesačne. Importovali sa iba prvé termíny.",
+   "one": "%lld udalosť sa opakuje spôsobom, ktorý nie je podporovaný, napríklad mesačne. Importoval sa iba jej prvý termín.",
+   "other": "%lld udalostí sa opakuje spôsobom, ktorý nie je podporovaný, napríklad mesačne. Importovali sa iba ich prvé termíny."
+  },
+  "cs": {
+   "few": "%lld události se opakují nepodporovaným způsobem, například měsíčně. Importovaly se jen jejich první termíny.",
+   "many": "%lld události se opakuje nepodporovaným způsobem, například měsíčně. Importovaly se jen první termíny.",
+   "one": "%lld událost se opakuje nepodporovaným způsobem, například měsíčně. Importoval se jen její první termín.",
+   "other": "%lld událostí se opakuje nepodporovaným způsobem, například měsíčně. Importovaly se jen jejich první termíny."
+  },
+  "de": {
+   "one": "%lld Termin wiederholt sich auf eine nicht unterstützte Weise, zum Beispiel monatlich. Nur sein erstes Datum wurde importiert.",
+   "other": "%lld Termine wiederholen sich auf eine nicht unterstützte Weise, zum Beispiel monatlich. Nur ihre ersten Daten wurden importiert."
+  },
+  "fr": {
+   "one": "%lld événement se répète d’une façon non prise en charge, par exemple chaque mois. Seule sa première date a été importée.",
+   "other": "%lld événements se répètent d’une façon non prise en charge, par exemple chaque mois. Seules leurs premières dates ont été importées."
+  },
+  "hu": {
+   "one": "%lld esemény nem támogatott módon ismétlődik, például havonta. Csak az első időpontja lett importálva.",
+   "other": "%lld esemény nem támogatott módon ismétlődik, például havonta. Csak az első időpontjuk lett importálva."
+  },
+  "ja": {
+   "other": "%lld件の予定は、毎月など対応していない繰り返し方です。最初の日付だけを読み込みました。"
+  },
+  "pl": {
+   "few": "%lld wydarzenia powtarzają się w nieobsługiwany sposób, np. co miesiąc. Zaimportowano tylko ich pierwsze terminy.",
+   "many": "%lld wydarzeń powtarza się w nieobsługiwany sposób, np. co miesiąc. Zaimportowano tylko ich pierwsze terminy.",
+   "one": "%lld wydarzenie powtarza się w nieobsługiwany sposób, np. co miesiąc. Zaimportowano tylko jego pierwszy termin.",
+   "other": "%lld wydarzenia powtarza się w nieobsługiwany sposób, np. co miesiąc. Zaimportowano tylko pierwsze terminy."
+  },
+  "ro": {
+   "few": "%lld evenimente se repetă într-un mod neacceptat, de exemplu lunar. S-au importat doar primele lor date.",
+   "one": "%lld eveniment se repetă într-un mod neacceptat, de exemplu lunar. S-a importat doar prima lui dată.",
+   "other": "%lld de evenimente se repetă într-un mod neacceptat, de exemplu lunar. S-au importat doar primele lor date."
+  },
+  "sr": {
+   "few": "%lld догађаја се понављају на неподржан начин, на пример месечно. Увезени су само њихови први датуми.",
+   "one": "%lld догађај се понавља на неподржан начин, на пример месечно. Увезен је само његов први датум.",
+   "other": "%lld догађаја се понавља на неподржан начин, на пример месечно. Увезени су само њихови први датуми."
+  },
+  "sr-Latn": {
+   "few": "%lld događaja se ponavljaju na nepodržan način, na primer mesečno. Uvezeni su samo njihovi prvi datumi.",
+   "one": "%lld događaj se ponavlja na nepodržan način, na primer mesečno. Uvezen je samo njegov prvi datum.",
+   "other": "%lld događaja se ponavlja na nepodržan način, na primer mesečno. Uvezeni su samo njihovi prvi datumi."
+  },
+  "uk": {
+   "few": "%lld події повторюються непідтримуваним способом, наприклад щомісяця. Імпортовано лише їхні перші дати.",
+   "many": "%lld подій повторюються непідтримуваним способом, наприклад щомісяця. Імпортовано лише їхні перші дати.",
+   "one": "%lld подія повторюється непідтримуваним способом, наприклад щомісяця. Імпортовано лише її першу дату.",
+   "other": "%lld події повторюється непідтримуваним способом, наприклад щомісяця. Імпортовано лише перші дати."
+  },
+  "zh-Hans": {
+   "other": "%lld 个日程的重复方式不受支持（例如每月重复），仅导入了首次日期。"
+  }
+ },
+ "import.calendar.single.alreadyThere": {
+  "en": {
+   "one": "%lld exam is already there and is skipped.",
+   "other": "%lld exams are already there and are skipped."
+  },
+  "sk": {
+   "few": "%lld skúšky tam už sú a vynechajú sa.",
+   "many": "%lld skúšky tam už je a vynechá sa.",
+   "one": "%lld skúška tam už je a vynechá sa.",
+   "other": "%lld skúšok tam už je a vynechá sa."
+  },
+  "cs": {
+   "few": "%lld zkoušky tam už jsou a vynechají se.",
+   "many": "%lld zkoušky tam už je a vynechá se.",
+   "one": "%lld zkouška tam už je a vynechá se.",
+   "other": "%lld zkoušek tam už je a vynechá se."
+  },
+  "de": {
+   "one": "%lld Prüfung ist schon da und wird übersprungen.",
+   "other": "%lld Prüfungen sind schon da und werden übersprungen."
+  },
+  "fr": {
+   "one": "%lld examen y est déjà et est ignoré.",
+   "other": "%lld examens y sont déjà et sont ignorés."
+  },
+  "hu": {
+   "one": "%lld vizsga már szerepel benne, ezeket kihagyjuk.",
+   "other": "%lld vizsga már szerepel benne, ezeket kihagyjuk."
+  },
+  "ja": {
+   "other": "%lld件の試験はすでにあるため、スキップします。"
+  },
+  "pl": {
+   "few": "%lld egzaminy już tam są i zostaną pominięte.",
+   "many": "%lld egzaminów już tam jest i zostanie pominiętych.",
+   "one": "%lld egzamin już tam jest i zostanie pominięty.",
+   "other": "%lld egzaminu już tam jest i zostanie pominięte."
+  },
+  "ro": {
+   "few": "%lld examene există deja și sunt omise.",
+   "one": "%lld examen există deja și este omis.",
+   "other": "%lld de examene există deja și sunt omise."
+  },
+  "sr": {
+   "few": "%lld испита већ постоје и прескачу се.",
+   "one": "%lld испит већ постоји и прескаче се.",
+   "other": "%lld испита већ постоји и прескаче се."
+  },
+  "sr-Latn": {
+   "few": "%lld ispita već postoje i preskaču se.",
+   "one": "%lld ispit već postoji i preskače se.",
+   "other": "%lld ispita već postoji i preskače se."
+  },
+  "uk": {
+   "few": "%lld іспити вже є, їх пропущено.",
+   "many": "%lld іспитів уже є, їх пропущено.",
+   "one": "%lld іспит уже є, його пропущено.",
+   "other": "%lld іспиту вже є, їх пропущено."
+  },
+  "zh-Hans": {
+   "other": "已有 %lld 场考试，将跳过。"
+  }
+ },
+ "import.calendar.single.examCount": {
+  "en": {
+   "one": "%lld exam",
+   "other": "%lld exams"
+  },
+  "sk": {
+   "few": "%lld skúšky",
+   "many": "%lld skúšky",
+   "one": "%lld skúška",
+   "other": "%lld skúšok"
+  },
+  "cs": {
+   "few": "%lld zkoušky",
+   "many": "%lld zkoušky",
+   "one": "%lld zkouška",
+   "other": "%lld zkoušek"
+  },
+  "de": {
+   "one": "%lld Prüfung",
+   "other": "%lld Prüfungen"
+  },
+  "fr": {
+   "one": "%lld examen",
+   "other": "%lld examens"
+  },
+  "hu": {
+   "one": "%lld vizsga",
+   "other": "%lld vizsga"
+  },
+  "ja": {
+   "other": "試験%lld件"
+  },
+  "pl": {
+   "few": "%lld egzaminy",
+   "many": "%lld egzaminów",
+   "one": "%lld egzamin",
+   "other": "%lld egzaminu"
+  },
+  "ro": {
+   "few": "%lld examene",
+   "one": "%lld examen",
+   "other": "%lld de examene"
+  },
+  "sr": {
+   "few": "%lld испита",
+   "one": "%lld испит",
+   "other": "%lld испита"
+  },
+  "sr-Latn": {
+   "few": "%lld ispita",
+   "one": "%lld ispit",
+   "other": "%lld ispita"
+  },
+  "uk": {
+   "few": "%lld іспити",
+   "many": "%lld іспитів",
+   "one": "%lld іспит",
+   "other": "%lld іспиту"
+  },
+  "zh-Hans": {
+   "other": "%lld 场考试"
+  }
+ },
  "lesson.badge.absent": {
   "en": "Absent",
   "sk": "Absencia",
@@ -1381,6 +1789,132 @@
   "sr-Latn": "Nešto je pošlo naopako. Pokušajte ponovo.",
   "uk": "Щось пішло не так. Спробуйте ще раз.",
   "zh-Hans": "出了点问题。请重试。"
+ },
+ "share.preview.conflicts": {
+  "en": {
+   "one": "%lld lesson overlaps another lesson.",
+   "other": "%lld lessons overlap other lessons."
+  },
+  "sk": {
+   "few": "%lld hodiny sa prekrývajú s inými hodinami.",
+   "many": "%lld hodiny sa prekrýva s inými hodinami.",
+   "one": "%lld hodina sa prekrýva s inou hodinou.",
+   "other": "%lld hodín sa prekrýva s inými hodinami."
+  },
+  "cs": {
+   "few": "%lld hodiny se překrývají s jinými hodinami.",
+   "many": "%lld hodiny se překrývá s jinými hodinami.",
+   "one": "%lld hodina se překrývá s jinou hodinou.",
+   "other": "%lld hodin se překrývá s jinými hodinami."
+  },
+  "de": {
+   "one": "%lld Stunde überschneidet sich mit einer anderen.",
+   "other": "%lld Stunden überschneiden sich mit anderen."
+  },
+  "fr": {
+   "one": "%lld cours chevauche un autre cours.",
+   "other": "%lld cours chevauchent d’autres cours."
+  },
+  "hu": {
+   "one": "%lld óra ütközik egy másik órával.",
+   "other": "%lld óra ütközik más órákkal."
+  },
+  "ja": {
+   "other": "%lldコマがほかの授業と重なっています。"
+  },
+  "pl": {
+   "few": "%lld lekcje pokrywają się z innymi lekcjami.",
+   "many": "%lld lekcji pokrywa się z innymi lekcjami.",
+   "one": "%lld lekcja pokrywa się z inną lekcją.",
+   "other": "%lld lekcji pokrywa się z innymi lekcjami."
+  },
+  "ro": {
+   "few": "%lld ore se suprapun cu alte ore.",
+   "one": "%lld oră se suprapune cu altă oră.",
+   "other": "%lld de ore se suprapun cu alte ore."
+  },
+  "sr": {
+   "few": "%lld часа се преклапају са другим часовима.",
+   "one": "%lld час се преклапа са другим часом.",
+   "other": "%lld часова се преклапа са другим часовима."
+  },
+  "sr-Latn": {
+   "few": "%lld časa se preklapaju sa drugim časovima.",
+   "one": "%lld čas se preklapa sa drugim časom.",
+   "other": "%lld časova se preklapa sa drugim časovima."
+  },
+  "uk": {
+   "few": "%lld уроки накладаються на інші уроки.",
+   "many": "%lld уроків накладаються на інші уроки.",
+   "one": "%lld урок накладається на інший урок.",
+   "other": "%lld уроку накладаються на інші уроки."
+  },
+  "zh-Hans": {
+   "other": "有 %lld 节课与其他课程时间重叠。"
+  }
+ },
+ "share.preview.lessons": {
+  "en": {
+   "one": "%lld lesson",
+   "other": "%lld lessons"
+  },
+  "sk": {
+   "few": "%lld hodiny",
+   "many": "%lld hodiny",
+   "one": "%lld hodina",
+   "other": "%lld hodín"
+  },
+  "cs": {
+   "few": "%lld hodiny",
+   "many": "%lld hodiny",
+   "one": "%lld hodina",
+   "other": "%lld hodin"
+  },
+  "de": {
+   "one": "%lld Stunde",
+   "other": "%lld Stunden"
+  },
+  "fr": {
+   "one": "%lld cours",
+   "other": "%lld cours"
+  },
+  "hu": {
+   "one": "%lld óra",
+   "other": "%lld óra"
+  },
+  "ja": {
+   "other": "%lldコマ"
+  },
+  "pl": {
+   "few": "%lld lekcje",
+   "many": "%lld lekcji",
+   "one": "%lld lekcja",
+   "other": "%lld lekcji"
+  },
+  "ro": {
+   "few": "%lld ore",
+   "one": "%lld oră",
+   "other": "%lld de ore"
+  },
+  "sr": {
+   "few": "%lld часа",
+   "one": "%lld час",
+   "other": "%lld часова"
+  },
+  "sr-Latn": {
+   "few": "%lld časa",
+   "one": "%lld čas",
+   "other": "%lld časova"
+  },
+  "uk": {
+   "few": "%lld уроки",
+   "many": "%lld уроків",
+   "one": "%lld урок",
+   "other": "%lld уроку"
+  },
+  "zh-Hans": {
+   "other": "%lld 节课"
+  }
  },
  "shell.tab.timetable": {
   "en": "Timetable",

@@ -2,6 +2,7 @@
 //! What every command reads: the store of the profile, its records, the clock and the time zone. And the one way to change
 //! them, [`AppState::change`].
 
+pub mod calendar;
 pub mod files;
 pub mod notes;
 
@@ -77,6 +78,8 @@ pub struct Dev {
     /// `TABULA_DICTIONARY_SITE`: `http://127.0.0.1:<port>`, from where the packs in `catalogue.json` of that folder can be
     /// fetched. Without both nothing is offered.
     pub dictionary_site: Option<String>,
+    /// `TABULA_CALENDAR_FILE`: what the student chooses in the dialog for a calendar file, which then does not open.
+    pub calendar_file: Option<PathBuf>,
 }
 
 /// Where a test window opens.
@@ -129,6 +132,7 @@ impl Dev {
             update_fake: var("TABULA_UPDATE_FAKE"),
             dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
             dictionary_site: var("TABULA_DICTIONARY_SITE"),
+            calendar_file: var("TABULA_CALENDAR_FILE").map(PathBuf::from),
         }
     }
 }
@@ -251,6 +255,7 @@ pub struct AppState {
     updates: Updates,
     editors: notes::Editors,
     files: files::Files,
+    calendars: calendar::Calendars,
     printer: OnceLock<Printer>,
     spelling: Spelling,
     dictionaries: Option<PathBuf>,
@@ -305,6 +310,10 @@ impl AppState {
             updates: Updates::off(),
             editors: notes::Editors::default(),
             files: files::Files::default(),
+            calendars: calendar::Calendars {
+                chosen: dev.calendar_file,
+                ..calendar::Calendars::default()
+            },
             printer: OnceLock::new(),
             store: Mutex::new(store),
             records: Mutex::new(records),
@@ -476,6 +485,15 @@ impl AppState {
             self.replace(session);
         }
         Ok(changed)
+    }
+
+    /// Before the data of a file goes in (SECURITY §7). Without it nothing is imported.
+    pub fn back_up_before_import(&self) -> Result<(), CommandError> {
+        let store = self.store();
+        let closed = || CommandError::new(ErrorCode::StorageUnavailable, "The data is closed.");
+        let store = store.as_ref().ok_or_else(closed)?;
+        let backup = store.backup(Reason::Import, self.now());
+        backup.map(drop).map_err(store_error)
     }
 
     /// The store, if anything may be written now.

@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { SubjectInput } from "../bindings/SubjectInput";
   import { updateSubject } from "../commands";
-  import { langOf, t } from "../i18n/index.svelte";
+  import { langOf, region, t } from "../i18n/index.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import Field from "../ui/Field.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
+  import { decimalSign } from "./format";
   import { EditForm, orNone } from "./form.svelte";
 
   let { id, opened, onclose }: { id: string; opened: SubjectInput; onclose: () => void } = $props();
@@ -18,6 +19,10 @@
   const isOwn = $derived(!names.some((name) => palette[name] === values.color.toUpperCase()));
   const emoji = $derived(values.symbol?.kind === "emoji" ? values.symbol.value : "");
   const preview = $derived({ id, name: values.name, shortName: values.shortName, color: values.color, emoji: emoji || null, symbol: null });
+
+  // The form holds a point; the student sees and types the sign of the language.
+  const sign = $derived(decimalSign(region()));
+  const shown = (credits: string) => credits.replace(".", sign);
 
   function paint(color: string, name?: string) {
     values.color = color;
@@ -60,7 +65,7 @@
     <Field label="timetable.detail.field.room" error={form.error("defaultRoom")} now={form.now("defaultRoom") && (form.now("defaultRoom")!.value ?? "")}>{#snippet children(attributes)}<input {...attributes} value={values.defaultRoom ?? ""} oninput={(event) => (values.defaultRoom = orNone(event.currentTarget.value))} />{/snippet}</Field>
   </div>
   <div class="pair">
-    <Field label="editor.subject.credits" error={form.error("credits")} now={form.now("credits")?.value}>{#snippet children(attributes)}<input {...attributes} inputmode="decimal" autocomplete="off" bind:value={values.credits} />{/snippet}</Field>
+    <Field label="editor.subject.credits" error={form.error("credits")} now={form.now("credits") && shown(form.now("credits")!.value)}>{#snippet children(attributes)}<input {...attributes} inputmode="decimal" autocomplete="off" value={shown(values.credits)} oninput={(event) => (values.credits = event.currentTarget.value.replace(sign, "."))} />{/snippet}</Field>
     {#if values.credits.trim()}<label class="earned"><input type="checkbox" bind:checked={values.creditsEarned} />{t("editor.subject.credits.earned")}</label>{/if}
   </div>
   <p class="q">{t("editor.subject.credits.footer")}</p>
@@ -69,7 +74,7 @@
 <style>
   .name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: start; }
-  .earned { display: flex; gap: 8px; align-items: center; align-self: end; min-height: 36px; }
+  .earned { display: flex; gap: 8px; align-items: center; min-height: 36px; margin-top: calc(1lh + 6px); }
   p { font-size: 12px; }
   .colours { display: flex; flex-wrap: wrap; gap: 6px; }
   .colours > * { width: 24px; height: 24px; border-radius: 7px; background: var(--s); box-shadow: 0 0 0 1px var(--line2); }

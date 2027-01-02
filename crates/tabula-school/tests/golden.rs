@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use tabula_core::{Json, JsonCodec, Subject};
-use tabula_school::SchoolSnapshot;
+use tabula_school::{SchoolSnapshot, SchoolWeekCycle};
 
 const FILE: &str = include_str!("../../../tests/fixtures/school/scenarios.json");
 
@@ -151,4 +151,23 @@ fn credits_that_were_not_read_stay() {
     let mut other = previous.clone();
     other.scope.push('x');
     assert_eq!(read(unread).keeping_unread(Some(&other)), read(unread));
+}
+
+#[test]
+fn a_week_cycle_counts_from_its_date_or_by_the_printed_week() {
+    for (offset, anchor) in [
+        (
+            "",
+            r#"{"cycleWeek":2,"date":"2026-09-07","kind":"referenceWeek"}"#,
+        ),
+        (
+            r#","isoWeekParityOffset":1"#,
+            r#"{"kind":"isoWeekParity","offset":1,"policy":"strict"}"#,
+        ),
+    ] {
+        let text = format!(r#"{{"anchorDate":"2026-09-07","anchorWeek":2{offset},"length":2}}"#);
+        let json = Json::parse(text.as_bytes()).expect("JSON");
+        let cycle = SchoolWeekCycle::from_json(&json).expect("cycle");
+        assert_eq!(cycle.anchor().to_json().to_canonical(), anchor);
+    }
 }

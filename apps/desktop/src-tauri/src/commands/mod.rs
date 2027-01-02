@@ -4,6 +4,7 @@
 //! wrapper in `src/lib/commands.ts` (the tests fail until all four agree), then
 //! `UPDATE_BINDINGS=1 cargo test -p tabula-desktop`.
 
+mod calendar;
 mod edits;
 mod files;
 mod forms;
@@ -27,6 +28,7 @@ use crate::state::{AppState, Step};
 use crate::updates::{
     Channel, NotesEntry, PreparedResult, UpdateOptions, UpdatePage, UpdateStatus,
 };
+use calendar::{CalendarChoice, CalendarPreview, PickCalendarAnswer};
 use edits::{
     AbsenceList, BellsAnswer, DayChangeList, EditAnswer, StudyPlanAnswer, StudySessions,
     SubjectAllowances, UndoAnswer, UndoHistory,
@@ -116,6 +118,7 @@ macro_rules! commands {
             // No command answers with this one.
             NewTimetableInput::export_all(config).expect("NewTimetableInput");
             QuitAnswer::export_all(config).expect("QuitAnswer");
+            CalendarChoice::export_all(config).expect("CalendarChoice");
             // Arguments of the notes.
             PageScope::export_all(config).expect("PageScope");
             PageInput::export_all(config).expect("PageInput");
@@ -463,6 +466,17 @@ commands! {
     }
     spell_remove(state, language: String) -> Option<PackError> {
         Ok(state.spelling().remove(&language).err())
+    }
+
+    // A calendar file (SCHOOL_SYNC §3): chosen and read in Rust, looked at, then imported in one edit.
+    pick_calendar(state, name: String, no_school: String, language: String) -> PickCalendarAnswer {
+        calendar::pick_calendar(state, &name, &no_school, &language)
+    }
+    preview_calendar(state, id: String, choices: Vec<CalendarChoice>) -> CalendarPreview {
+        calendar::preview_calendar(state, &id, &choices)
+    }
+    import_calendar(state, id: String, choices: Vec<CalendarChoice>) -> EditAnswer {
+        calendar::import_calendar(state, &id, &choices)
     }
 
     // Files in pages (EDITOR §2.5). Bytes: `pick_files` or `begin_upload` with `upload_piece`, then `finish_upload`.

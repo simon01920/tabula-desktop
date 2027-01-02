@@ -255,7 +255,7 @@ impl From<CommandError> for Stop {
     }
 }
 
-type Answer = Result<EditAnswer, CommandError>;
+pub(super) type Answer = Result<EditAnswer, CommandError>;
 
 fn answer(done: Result<Saved, Stop>) -> Answer {
     match done {
@@ -474,6 +474,16 @@ fn run(
     change: &Change,
 ) -> Result<Saved, Stop> {
     run_step(state, Step::Edit(label, change), id, fields)
+}
+
+/// An edit that comes from a file and not from a form.
+pub(super) fn save_import(
+    state: &AppState,
+    label: &'static str,
+    id: Uuid,
+    change: &Change,
+) -> Answer {
+    answer(run(state, label, id, Fields::default(), change))
 }
 
 fn run_step(state: &AppState, step: Step<'_>, id: Uuid, fields: Fields) -> Result<Saved, Stop> {
@@ -1305,7 +1315,7 @@ fn refuse_foreign_bells(
 }
 
 /// IDs for the periods and the bell schedule that come with a timetable.
-fn ids(seed: Uuid) -> impl FnMut() -> Uuid {
+pub(super) fn ids(seed: Uuid) -> impl FnMut() -> Uuid {
     let count = Cell::new(0);
     move || {
         count.set(count.get() + 1);

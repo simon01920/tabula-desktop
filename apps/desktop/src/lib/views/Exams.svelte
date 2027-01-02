@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import type { CalendarImport } from "../bindings/CalendarImport";
   import type { CreditsView } from "../bindings/CreditsView";
   import type { ExamInput } from "../bindings/ExamInput";
   import type { ExamView } from "../bindings/ExamView";
@@ -28,6 +29,8 @@
   import SplitButton from "../ui/SplitButton.svelte";
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { gradedExams } from "./asks";
+  import { chooseCalendar } from "./calendar";
+  import CalendarDialog from "./CalendarDialog.svelte";
   import DateTile from "./DateTile.svelte";
   import ExamDialog from "./ExamDialog.svelte";
   import ExamPage from "./ExamPage.svelte";
@@ -50,6 +53,10 @@
   let creating = $state.raw<ExamInput>();
 
   let grading = $state.raw<{ id?: string; form: GradeInput; finishes?: boolean }>();
+  let importing = $state.raw<CalendarImport>();
+  const imported = (isNew: boolean, date?: string) => {
+    if (isNew) void goto(resolve(date ? `/timetable?date=${date}` : "/timetable"));
+  };
   let planning = $state.raw<{ exam: ExamView; first: StudyPlanAnswer; hasOpen: boolean }>();
 
   const answer = load(() => exams(period));
@@ -177,7 +184,7 @@
           {/snippet}
         </Popover>
         <SplitButton onclick={() => (creating = blank())}>
-          {#snippet menu(close)}{#each ["written", "oral", "test"] as kind (kind)}<MenuItem onpick={() => { close(); creating = { ...blank(), kind }; }}>{kindName("exams.kind", kind)}</MenuItem>{/each}{/snippet}
+          {#snippet menu(close)}{#each ["written", "oral", "test"] as kind (kind)}<MenuItem onpick={() => { close(); creating = { ...blank(), kind }; }}>{kindName("exams.kind", kind)}</MenuItem>{/each}<hr /><MenuItem icon="exams" lang={langOf("calendar.import")} onpick={() => { close(); chooseCalendar().then((found) => (importing = found)); }}>{t("calendar.import")}</MenuItem>{/snippet}
         </SplitButton>
       </div>
     </div>
@@ -291,12 +298,14 @@
   </Details>
 {/if}
 
+{#if importing}<CalendarDialog opened={importing} onclose={() => (importing = undefined)} ondone={imported} />{/if}
 {#if creating}<ExamDialog opened={creating} {subjects} {timetableId} onclose={() => (creating = undefined)} oncreated={(id) => goto(resolve(`/exams?exam=${id}`))} />{/if}
 {#if grading}<GradeDialog id={grading.id} opened={grading.form} finishes={grading.finishes} {subjects} onclose={() => (grading = undefined)} />{/if}
 {#if planning}<StudyPlanDialog exam={planning.exam} first={planning.first} hasOpen={planning.hasOpen} onclose={() => (planning = undefined)} />{/if}
 
 <style>
   .period { margin-right: 6px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 7px 10px; }
   .pad :global([data-next]) { border-radius: 22px; margin-bottom: 8px; }
   .next { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); overflow: hidden; border-radius: 22px; height: 230px; }
   .about { padding: 20px 24px; display: flex; flex-direction: column; min-width: 0; }

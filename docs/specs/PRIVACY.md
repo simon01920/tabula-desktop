@@ -15,6 +15,8 @@ Network traffic without an account: the automatic update check (at most once in 
 
 **School connections** ([SCHOOL_SYNC.md](SCHOOL_SYNC.md)): nothing built so far talks to a school. Signing in to one comes in a later step, and this document gets its data flow before that step is built.
 
+**Calendar files** (built 2027-01-02): a file that the student chooses is read on this computer only. It is not copied and not sent, its path and name are not stored, and its text stays in memory until it is imported or the app closes. Descriptions and attendees of events are not read.
+
 ## 2. Data map (PROPOSED)
 
 | Data | Stays on device only | Syncs to Supabase (signed in) | Leaves for server AI |

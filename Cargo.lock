@@ -3879,10 +3879,12 @@ dependencies = [
 name = "tabula-core"
 version = "0.1.0"
 dependencies = [
+ "icu_normalizer",
  "jiff",
  "peak_alloc",
  "proptest",
  "sha2",
+ "unicode-segmentation",
 ]
 
 [[package]]

@@ -291,9 +291,20 @@ import type { FileAnswer } from "./bindings/FileAnswer";
 import type { FileView } from "./bindings/FileView";
 import type { OpenFileAnswer } from "./bindings/OpenFileAnswer";
 import type { PickAnswer } from "./bindings/PickAnswer";
+import type { CalendarChoice } from "./bindings/CalendarChoice";
+import type { CalendarPreview } from "./bindings/CalendarPreview";
+import type { PickCalendarAnswer } from "./bindings/PickCalendarAnswer";
 import type { PieceAnswer } from "./bindings/PieceAnswer";
 
 // `/image` and `/file`: Rust shows the dialog. Then `finishUpload` for each file, one after the other, with `uploadProgress` beside it.
+/** A calendar file: Rust asks for it and keeps what it read. `choices`: one for each of its single events. */
+export const pickCalendar = (name: string, noSchool: string, language: string) =>
+  invoke<PickCalendarAnswer>("pick_calendar", { name, noSchool, language });
+export const previewCalendar = (id: string, choices: CalendarChoice[]) =>
+  invoke<CalendarPreview>("preview_calendar", { id, choices });
+export const importCalendar = (id: string, choices: CalendarChoice[]) =>
+  invoke<EditAnswer>("import_calendar", { id, choices });
+
 export const pickFiles = (pageId: string, onlyPictures: boolean) =>
   invoke<PickAnswer>("pick_files", { pageId, onlyPictures });
 // Dropped or pasted: `uploadPiece` with at most 4 MB each, in base64, `at` = the bytes before it; then `finishUpload`. Sixteen files at a

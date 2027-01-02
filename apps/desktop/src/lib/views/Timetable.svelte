@@ -1,5 +1,8 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import type { CalendarImport } from "../bindings/CalendarImport";
   import type { DayView } from "../bindings/DayView";
   import type { LessonView } from "../bindings/LessonView";
   import { lessonForm, library, timetableForm, timetableWeek } from "../commands";
@@ -13,6 +16,8 @@
   import PlusTile from "../ui/PlusTile.svelte";
   import Popover from "../ui/Popover.svelte";
   import Segmented from "../ui/Segmented.svelte";
+  import { chooseCalendar } from "./calendar";
+  import CalendarDialog from "./CalendarDialog.svelte";
   import Failure from "./Failure.svelte";
   import { daysBetween, formatDate, formatRange, formatTime, stepDate } from "./format";
   import LessonDetails from "./LessonDetails.svelte";
@@ -35,6 +40,7 @@
   let dayDate = $state<string>();
   let picked = $state(page.url.searchParams.get("lesson") ?? undefined);
   let adding = $state.raw<NewLesson>();
+  let importing = $state.raw<CalendarImport>();
   let width = $state(1000);
 
   const answer = load(() => timetableWeek(date, timetableId));
@@ -93,6 +99,11 @@
   function goTo(next: string) {
     date = next;
     dayDate = next;
+  }
+  const importCalendar = () => chooseCalendar().then((found) => (importing = found));
+  function imported(isNew: boolean, from?: string) {
+    if (!isNew) return void goto(resolve("/exams"));
+    [timetableId, date, dayDate] = [undefined, from, from];
   }
   const time = (value: string) => formatTime(region(), value);
   const current = (lesson: LessonView) => lesson.id === week?.currentLessonId;
@@ -184,6 +195,8 @@
             {#each ["day", "list"] as const as name (name)}
               <MenuItem checked={chosen === name} lang={langOf(`timetable.view.${name}`)} onpick={() => { close(); choose(name); }}>{t(`timetable.view.${name}`)}</MenuItem>
             {/each}
+            <hr />
+            <MenuItem icon="timetable" lang={langOf("calendar.import")} onpick={() => { close(); importCalendar(); }}>{t("calendar.import")}</MenuItem>
             {#if (all.data?.timetables.length ?? 0) > 1}
               <hr />
               {#each all.data!.timetables as item (item.id)}<MenuItem checked={item.id === week.timetable.id} onpick={() => { close(); timetableId = item.id; }}>{item.name}</MenuItem>{/each}
@@ -196,7 +209,7 @@
   {#if answer.error}<Failure error={answer.error} />{/if}
 
   {#if answer.data && !week}
-    <div class="blank"><span class="q"><Icon name="timetable" size={24} /></span><p class="q">{t("timetable.empty.noTimetable.message")}</p></div>
+    <div class="blank"><span class="q"><Icon name="timetable" size={24} /></span><p class="q">{t("timetable.empty.noTimetable.message")}</p><Button lang={langOf("calendar.import")} onclick={importCalendar}>{t("calendar.import")}</Button></div>
   {:else if week}
     {#if !lessons.length && !week.days.some((item) => item.holidayName)}<p class="q none">{t("timetable.empty.noLessons.title")}</p>{/if}
     <div class={["sheet", { grid: view === "grid", rows: view === "day" || view === "list" }]} style:--rows={week.days.length} style:--columns={cols.length}>
@@ -255,6 +268,7 @@
   {/if}
 </div>
 
+{#if importing}<CalendarDialog opened={importing} onclose={() => (importing = undefined)} ondone={imported} />{/if}
 {#if week}
   <Details>
     {#if selected}<LessonDetails lesson={selected} brief line={dayText(selected.date)} />

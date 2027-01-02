@@ -8,12 +8,14 @@
    * A short form. The browser's own modal dialog keeps Tab inside, makes the window behind inert, and gives Escape and
    * the focus back. `onsubmit` says whether it was saved: then the dialog closes itself.
    */
-  let { title, confirm, danger = false, problem, note, onsubmit, onclose, children, extra }: {
+  let { title, confirm, danger = false, wide = false, problem, note, onsubmit, onclose, children, extra }: {
     title: string;
     /** The key of the main button's text. Without it there is no such button. */
     confirm?: string;
     /** The action cannot be taken back (DESIGN_SYSTEM §8.5). */
     danger?: boolean;
+    /** For rows with their own controls. */
+    wide?: boolean;
     /** The key of what stands in the way, when it belongs to no field. */
     problem?: string;
     /** The key of a notice above the fields. */
@@ -50,7 +52,7 @@
   }
 </script>
 
-<dialog aria-labelledby={id} {onclose} {@attach open}>
+<dialog class={{ wide }} aria-labelledby={id} {onclose} {@attach open}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Ctrl+Enter sends the form from any of its fields) -->
   <form novalidate data-draft={isDraft ? "" : undefined} onsubmit={submit} onkeydown={(event) => event.key === "Enter" && (event.ctrlKey || event.metaKey) && submit(event)}>
     <h2 {id}>{title}</h2>
@@ -71,6 +73,7 @@
 
 <style>
   dialog { width: 440px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--float); backdrop-filter: var(--blur); border: 1px solid var(--glint); border-radius: 24px; box-shadow: 0 0 0 1px var(--line), var(--pop); }
+  .wide { width: 620px; }
   dialog::backdrop { background: var(--scrim); }
   /* The fields scroll, the buttons stay in view. */
   form { --side: 24px; display: flex; flex-direction: column; max-height: calc(100vh - 26px); padding: var(--side) 0; }
