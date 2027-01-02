@@ -1388,15 +1388,15 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await press("Tab");
   assert(!(await js(focused)), "Escape, then Tab leaves the text");
   // The page's menu and the palette have the note's commands.
-  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name === "Export as Markdown" || name === "Focus mode")`);
+  const named = (role) => js(`[...document.querySelectorAll("[role=${role}]")].map((item) => item.innerText.trim()).filter((name) => name.startsWith("Export as") || name === "Focus mode")`);
   await press("k", 2, "KeyK");
   await sleep(300);
-  assert.deepEqual(await named("option"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("option"), ["Export as Markdown", "Export as Word", "Export as Plain text", "Export as Web page", "Focus mode"]);
   await press("Escape");
   await sleep(300);
   await js(`document.querySelector("header [data-menu]").click()`);
   await sleep(300);
-  assert.deepEqual(await named("menuitem"), ["Export as Markdown", "Focus mode"]);
+  assert.deepEqual(await named("menuitem"), ["Export as…", "Focus mode"]);
   await js(`[...document.querySelectorAll("[role=menuitem]")].find((item) => item.innerText.trim() === "Focus mode").click()`);
   await sleep(500);
   assert(await js(`${focused} && !!document.documentElement.dataset.focus`), "focus mode from the page menu, with the keyboard in the text");
@@ -2208,6 +2208,82 @@ withApp(at("in-lesson"), async ({ js, size, send, sleep, press, visit }) => {
 }, true);
 
 withApp(at("in-lesson"), media, true);
+
+// Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
+// kept instead and written here; Rust's side of it is covered by its own tests.
+withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const id = await makeNote(js, "Export me", "");
+  const pictures = [];
+  for (const [fileName, bytes] of [
+    ["dot.png", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="],
+    ["box.svg", Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>').toString("base64")],
+  ]) {
+    const { upload } = await ask("begin_upload", { pageId: id, fileName });
+    await ask("upload_piece", { upload, at: 0, piece: bytes });
+    pictures.push((await ask("finish_upload", { upload })).file.id);
+  }
+  const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Tides rise." }] }, ...pictures.map((attachmentId) => ({ type: "image", attrs: { attachmentId } }))] };
+  const { session } = await ask("open_note", { id });
+  await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(doc)), isEdit: true }] });
+  await ask("close_note", { session });
+  const keep = () =>
+    js(`(() => {
+      window.sent = [];
+      window.long = [];
+      new PerformanceObserver((list) => long.push(...list.getEntries().map((entry) => Math.round(entry.duration)))).observe({ type: "longtask" });
+      const real = window.fetch;
+      window.fetch = (address, init) => {
+        if (!String(address).endsWith("/export_file")) return real(address, init);
+        sent.push(JSON.parse(init.body));
+        return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+      };
+    })()`);
+  const toast = () => js(`document.querySelector('[data-region="toast"]')?.innerText ?? ""`);
+  const until = async (count) => {
+    for (let i = 0; (await js("sent.length")) < count && i < 150; i++) await sleep(100);
+    await sleep(300);
+    assert.equal(await js("sent.length"), count, await toast());
+    return js("sent.at(-1)");
+  };
+  await visit(`/page/${id}`);
+  await keep();
+  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/]];
+  for (const [at, [name, extension, starts]] of kinds.entries()) {
+    await js(`document.querySelector("header [data-menu]").click()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll(":popover-open [role=menuitem]")].find((item) => item.innerText.trim() === "Export as…").click()`);
+    await sleep(200);
+    assert.deepEqual(await js(`[...document.querySelectorAll(":popover-open [data-format]")].map((item) => item.innerText.trim())`), kinds.map(([name]) => name));
+    if (!at) await shot("export-menu");
+    await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+    const sent = await until(at + 1);
+    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, extension === "docx", "Export me"]);
+    const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
+    writeFileSync(join(shots, `export.${extension}`), data);
+    assert.match(data.toString("utf8"), starts, extension);
+    assert.match(await toast(), new RegExp(`^Saved(\\.| as) ${name}`));
+  }
+  // The palette has the same list.
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
+  assert.equal((await until(5)).extension, "html");
+  // A very long note: how long the window stands still.
+  const long = await makeNote(js, "Long", update("long", 10_000));
+  await visit(`/page/${long}`);
+  await sleep(3000);
+  await keep();
+  let count = 0;
+  for (const name of ["Markdown", "Word", "Plain text", "Web page"]) {
+    await press("k", 2, "KeyK");
+    await sleep(500);
+    await js(`(long.length = 0, [...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === ${JSON.stringify(`Export as ${name}`)}).click())`);
+    await until(++count);
+    console.log(`${name} of 10,000 blocks: long tasks ${await js("long.join()")} ms`);
+  }
+  console.log("ok export");
+}, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */
 const only = process.argv[2];

@@ -6,13 +6,13 @@ import type * as Commands from "../commands";
 import { FIELD } from "../editor/session.ts";
 import { toBase64 } from "../editor/store.ts";
 import { MOST_BYTES } from "../editor/large.ts";
-import { toMarkdown, type Facts, type Lost } from "./export.ts";
+import type { Facts, Lost, Made, Picture } from "./export.ts";
 import { fromMarkdown, type Refused } from "./import.ts";
 import type { Parsed } from "./lex.ts";
 
 /** What one operation of a note may hold (session.ts): an import is one, so it is all there or not at all. */
 const LARGEST = 8_000_000;
-export type ExportStore = Pick<typeof Commands, "tasks" | "exams" | "page" | "pageFiles" | "timetableWeek" | "exportMarkdown">;
+export type ExportStore = Pick<typeof Commands, "tasks" | "exams" | "page" | "pageFiles" | "timetableWeek" | "pagePicture" | "exportFile">;
 export type ImportStore = Pick<typeof Commands, "createPage" | "openNote" | "writeNote" | "closeNote" | "deletePage" | "purgePage">;
 
 const ids = (doc: Node, type: string, attribute: string) => {
@@ -61,10 +61,39 @@ async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Fact
   };
 }
 
-export async function exportNote(doc: Node, pageId: string, title: string, store: ExportStore, word: Facts["word"]): Promise<{ status: "done"; lost: Lost[] } | { status: "cancelled" | "failed" }> {
+/** One way a note leaves the app (the list is in ui.ts). `pictures`: they go into the file, for Word as it can show them. */
+export type Format = { id: string; name: string; extension: string; pictures?: "any" | "word"; make: (doc: Node, facts: Facts) => Made | Promise<Made> };
+
+/** Word shows only some kinds and wants the size: the others are drawn again as PNG. */
+async function forWord(url: string): Promise<Picture> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const [width, height] = [image.naturalWidth || 600, image.naturalHeight || 400];
+  if (/^data:image\/(png|jpeg|gif|bmp);/.test(url)) return { url, width, height };
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  canvas.getContext("2d")!.drawImage(image, 0, 0, width, height);
+  return { url: canvas.toDataURL("image/png"), width, height };
+}
+async function picturesOf(doc: Node, pageId: string, store: ExportStore, prepare: (url: string) => Promise<Picture>) {
+  const found = new Map<string, Picture>();
+  // One after another: each is in memory as a whole.
+  for (const id of ids(doc, "image", "attachmentId")) {
+    const picture = await store.pagePicture(pageId, id).then((url) => (url ? prepare(url) : undefined)).catch(() => undefined);
+    if (picture) found.set(id, picture);
+  }
+  return found;
+}
+
+export async function exportNote(format: Format, doc: Node, page: { id: string; title: string; language?: string }, store: ExportStore, word: Facts["word"], draw = forWord): Promise<{ status: "done"; lost: Lost[] } | { status: "cancelled" | "failed" }> {
   const folder = crypto.randomUUID();
-  const { text, files, lost } = toMarkdown(doc, { ...(await factsOf(doc, pageId, store, word)), folder });
-  const answer = await store.exportMarkdown(pageId, title, text, folder, files.map((file) => file.id), files.map((file) => file.name));
+  const prepare = format.pictures === "word" ? draw : async (url: string) => ({ url });
+  const pictures = format.pictures ? await picturesOf(doc, page.id, store, prepare) : undefined;
+  const facts = { ...(await factsOf(doc, page.id, store, word)), folder, title: page.title, language: page.language, picture: (id: string) => pictures?.get(id) };
+  const { data, files = [], lost } = await format.make(doc, facts);
+  const isBinary = typeof data !== "string";
+  const sent = isBinary ? (data.toBase64?.() ?? toBase64(data)) : data;
+  const answer = await store.exportFile(page.id, page.title, format.extension, sent, isBinary, folder, files.map((file) => file.id), files.map((file) => file.name));
   return answer.status === "done" ? { status: "done", lost } : { status: answer.status === "cancelled" ? "cancelled" : "failed" };
 }
 

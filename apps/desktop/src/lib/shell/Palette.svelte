@@ -7,7 +7,7 @@
   import type { SubjectView } from "../bindings/SubjectView";
   import { pages } from "../commands";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
-  import { exportMarkdown } from "../formats/ui.ts";
+  import { exportAs, formatName, formats } from "../formats/ui.ts";
   import { langOf, t } from "../i18n/index.svelte";
   import Icon from "../ui/Icon.svelte";
   import type { IconName } from "../ui/icons";
@@ -39,7 +39,7 @@
     const note = focusMode.note;
     const commands: Option[] = [make];
     if (note) commands.push(
-      { key: "export", icon: "page", title: plain(t("formats.export")), isCommand: true, run: () => exportMarkdown(note) },
+      ...formats.map((format): Option => ({ key: `export-${format.id}`, icon: "page", title: plain(t("formats.export.as", formatName(format))), isCommand: true, run: () => exportAs(note, format) })),
       { key: "focus", icon: "sidebar", title: plain(t("editor.focus")), isCommand: true, run: () => { setFocusMode(!focusMode.isOn); note.editor?.commands.focus(); } },
     );
     const asked = query.trim();

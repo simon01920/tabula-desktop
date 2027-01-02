@@ -65,3 +65,5 @@ Rule: every file that is copied or adapted from another project is listed here *
 ## Design material
 
 Proprietary screenshots and captures are kept only in the git-ignored `design-refs/` folder and are never published. Inter and the Lucide icons are in the app and recorded above. JetBrains Mono (OFL 1.1), proposed for code blocks, will be recorded when added; Open Runde is no longer planned for the desktop.
+
+Word export (2027-01-02): written here (`apps/desktop/src/lib/formats/docx.ts`, `zip.ts`) from the published OOXML and ZIP formats, no code copied and no `docx` package: the platform deflates (`CompressionStream`), so the writer costs less than the dependency.

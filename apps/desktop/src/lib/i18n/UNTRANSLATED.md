@@ -1,22 +1,22 @@
 # Desktop-only interface texts
 
-930 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
+936 texts have no equivalent in the mobile string catalogue. Source of truth: `desktop.json` (`untranslated` and `review` list the languages).
 
 | Language | State |
 |---|---|
 | en | source |
 | sk | proposed, awaiting the owner's review |
-| cs | proposed, awaiting the owner's review; 520 texts of the note editor, the pages, media, Markdown, tables, formulas and embeds show the English text |
-| de | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| fr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| hu | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| ja | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| pl | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| ro | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| sr | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| uk | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
-| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 925 show the English text |
+| cs | proposed, awaiting the owner's review; 526 texts of the note editor, the pages, media, Markdown, tables, formulas and embeds show the English text |
+| de | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| fr | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| hu | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| ja | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| pl | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| ro | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| sr | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| sr-Latn | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| uk | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
+| zh-Hans | 2 proposed, awaiting review; **untranslated**: the other 931 show the English text |
 
 ## Taken from the mobile catalogue instead
 
@@ -897,8 +897,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. | Tu to nie je možné. |
 | `formats.export` | Export as Markdown | Exportovať ako Markdown |
 | `formats.import` | Import Markdown file | Importovať súbor Markdown |
-| `formats.saved` | Saved as Markdown. | Uložené ako Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. | Uložené. Markdown nezachoval: %@. |
+| `formats.saved` | Saved as %@. | Uložené ako %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. | Uložené. Formát %@ nezachoval: %@. |
 | `formats.lost.look` | colours and layout | farby a rozloženie |
 | `formats.lost.school` | links to homework, exams and pages | odkazy na úlohy, skúšky a stránky |
 | `formats.lost.blocks` | special blocks | špeciálne bloky |
@@ -917,6 +917,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. | Importované. Blok s nastaveniami na začiatku súboru sme vynechali. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. | Tento súbor je príliš zložitý na prečítanie. Nič sa nepridalo. |
 | `formats.reading` | Reading the file… | Číta sa súbor… |
+| `formats.exportAs` | Export as… | Exportovať ako… |
+| `formats.export.as` | Export as %@ | Exportovať ako %@ |
+| `formats.name.text` | Plain text | Čistý text |
+| `formats.name.web` | Web page | Webová stránka |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) | vzorce ako rovnice (sú zapísané v LaTeXe) |
+| `formats.lost.attached` | the content of files (only their names) | obsah súborov (len ich názvy) |
 | `pages.group.notes` | Notes | Poznámky |
 | `pages.group.commands` | Commands | Príkazy |
 | `pages.column.name` | Name | Názov |
@@ -2239,8 +2245,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -2259,6 +2265,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -3169,8 +3181,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -3189,6 +3201,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -4099,8 +4117,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -4119,6 +4137,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5029,8 +5053,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -5049,6 +5073,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -5959,8 +5989,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -5979,6 +6009,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -6889,8 +6925,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -6909,6 +6945,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -7819,8 +7861,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -7839,6 +7881,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -8749,8 +8797,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -8769,6 +8817,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -9679,8 +9733,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -9699,6 +9753,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -10609,8 +10669,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -10629,6 +10689,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |
@@ -11144,8 +11210,8 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `media.refused.notAvailable` | That is not possible here. |
 | `formats.export` | Export as Markdown |
 | `formats.import` | Import Markdown file |
-| `formats.saved` | Saved as Markdown. |
-| `formats.saved.lost` | Saved. Markdown could not keep: %@. |
+| `formats.saved` | Saved as %@. |
+| `formats.saved.lost` | Saved. %@ could not keep: %@. |
 | `formats.lost.look` | colours and layout |
 | `formats.lost.school` | links to homework, exams and pages |
 | `formats.lost.blocks` | special blocks |
@@ -11164,6 +11230,12 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | `formats.imported.frontMatter` | Imported. The settings block at the top of the file was left out. |
 | `formats.refused.slow` | This file is too complex to read. Nothing was added. |
 | `formats.reading` | Reading the file… |
+| `formats.exportAs` | Export as… |
+| `formats.export.as` | Export as %@ |
+| `formats.name.text` | Plain text |
+| `formats.name.web` | Web page |
+| `formats.lost.formulas` | formulas as equations (they are written as LaTeX) |
+| `formats.lost.attached` | the content of files (only their names) |
 | `pages.group.notes` | Notes |
 | `pages.group.commands` | Commands |
 | `pages.column.name` | Name |

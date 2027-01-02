@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::Seek;
+use std::io::{Read, Seek};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -25,8 +25,11 @@ use crate::files::{self, Show, clean_name};
 
 /// One piece of the page (EDITOR §2.5).
 pub const MAX_PIECE: usize = 4 * 1024 * 1024;
-/// The text of one note as Markdown; an imported file has at most 6 MB.
-const MAX_EXPORT: usize = 16 * 1024 * 1024;
+/// One exported note, its pictures inside.
+// shortcut: one call with base64 in JSON; take `tauri::ipc::Request` with raw bytes if notes full of photos are slow.
+const MAX_EXPORT: usize = 200 * 1024 * 1024;
+/// What an export may offer to save.
+const EXPORTED: [&str; 4] = ["md", "txt", "html", "docx"];
 /// A folder for the files of an export that was not there before: "Tides assets", else "Tides assets 2".
 fn new_folder(text: &Path) -> std::io::Result<(String, PathBuf)> {
     let stem = text.file_stem().unwrap_or_default().to_string_lossy();
@@ -573,19 +576,39 @@ impl AppState {
         Ok(true)
     }
 
-    /// Writes the Markdown of a note to a place that the student chooses, and the files that it links into a new folder
-    /// beside it, named after it: nothing that is there is ever replaced. The text names that folder `folder`, a random
-    /// word of the page. False: cancelled. The page gives the names, so each must be a plain name of a file.
-    pub fn export_markdown(
+    /// The type and bytes of a picture of the page, told by the bytes themselves.
+    pub fn picture(&self, page: Uuid, id: Uuid) -> Outcome<(&'static str, Vec<u8>)> {
+        let (_, original) = self.original_in(page, id)?;
+        let mut file = original.file;
+        let unreadable = |_| FileRefusal::NotOpenable;
+        let (mime, show) = files::look(&mut file).map_err(unreadable)?;
+        let mut bytes = Vec::new();
+        file.rewind().map_err(unreadable)?;
+        let mut most = file.take(files::MAX_PICTURE_BYTES + 1);
+        most.read_to_end(&mut bytes).map_err(unreadable)?;
+        if !matches!(show, Show::Picture) || bytes.len() as u64 > files::MAX_PICTURE_BYTES {
+            return Err(FileRefusal::NotOpenable.into());
+        }
+        Ok((mime, bytes))
+    }
+
+    /// Writes an exported note to a place that the student chooses, and the files that it links into a new folder beside
+    /// it, named after it: nothing that is there is ever replaced. A text names that folder `folder`, a random word of
+    /// the page. False: cancelled. The page gives the names, so each must be a plain name of a file.
+    pub fn export_file(
         &self,
         page: Uuid,
         name: &str,
-        text: &str,
+        extension: &str,
+        mut data: Vec<u8>,
         folder: Uuid,
         files: &[(Uuid, &str)],
     ) -> Outcome<bool> {
         let is_plain = |name: &str| clean_name(name, files::MAX_NAME + 16) == name;
-        if text.len() > MAX_EXPORT || !files.iter().all(|(_, name)| is_plain(name)) {
+        if data.len() > MAX_EXPORT
+            || !EXPORTED.contains(&extension)
+            || !files.iter().all(|(_, name)| is_plain(name))
+        {
             return Err(FileRefusal::Malformed.into());
         }
         let desktop = self.desktop()?;
@@ -600,13 +623,14 @@ impl AppState {
                 .dialog
                 .try_lock()
                 .map_err(|_| FileRefusal::Busy)?;
-            desktop.save_as(&format!("{}.md", clean_name(name, 100)))
+            desktop.save_as(&format!("{}.{extension}", clean_name(name, 100)))
         };
         let Some(to) = to else {
             return Ok(false);
         };
-        let mut text = text.to_owned();
         if !originals.is_empty() {
+            // Only a text can name the folder.
+            let mut text = String::from_utf8(data).map_err(|_| FileRefusal::Malformed)?;
             let (folder_name, made) = new_folder(&to)?;
             text = text.replace(&folder.to_string().to_lowercase(), &in_a_link(&folder_name));
             text = text.replace(&folder.to_string().to_uppercase(), &in_a_link(&folder_name));
@@ -618,9 +642,10 @@ impl AppState {
                     Ok(())
                 })?;
             }
+            data = text.into_bytes();
         }
         // Last: a text whose files are missing is not left behind.
-        working::save_text(&text, &to)?;
+        working::save_bytes(&data, &to)?;
         Ok(true)
     }
 

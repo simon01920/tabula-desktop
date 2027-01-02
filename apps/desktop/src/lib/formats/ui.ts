@@ -5,6 +5,7 @@ import * as commands from "../commands";
 import type { Note } from "../editor/note.svelte.ts";
 import { getLocale, langOf, region, t } from "../i18n/index.svelte";
 import { planner } from "../views/planner.svelte";
+import type { Format } from "./files.ts";
 
 // The subject's page starts an import: the editor and the parser are loaded only when one is wanted.
 
@@ -17,8 +18,25 @@ async function parse(text: string) {
 
 const say = (key: string, isProblem = false, ...args: string[]) => (planner.toast = { text: t(key, ...args), lang: langOf(key), isProblem, isLong: true });
 
+/** Every export the app offers; the page's menu and the palette read it. A name that is a key is translated. */
+export const formats: Format[] = [
+  {
+    id: "md",
+    name: "Markdown",
+    extension: "md",
+    make: async (doc, facts) => {
+      const { text, files, lost } = (await import("./export.ts")).toMarkdown(doc, facts);
+      return { data: text, files, lost };
+    },
+  },
+  { id: "docx", name: "Word", extension: "docx", pictures: "word", make: async (doc, facts) => (await import("./docx.ts")).toDocx(doc, facts) },
+  { id: "txt", name: "formats.name.text", extension: "txt", make: async (doc, facts) => (await import("./text.ts")).toText(doc, facts) },
+  { id: "html", name: "formats.name.web", extension: "html", pictures: "any", make: async (doc, facts) => (await import("./html.ts")).toHtml(doc, facts) },
+];
+export const formatName = (format: Format) => (format.name.startsWith("formats.") ? t(format.name) : format.name);
+
 let isBusy = false;
-export async function exportMarkdown(note: Note) {
+export async function exportAs(note: Note, format: Format) {
   const { editor } = note;
   // A note that is only shown has no editor; one that is pasting is not whole yet. Both say why.
   if (!editor || note.paste !== undefined) return void (note.locked && say(note.locked, true));
@@ -26,17 +44,20 @@ export async function exportMarkdown(note: Note) {
   isBusy = true;
   try {
     const { exportNote } = await import("./files.ts");
-    const answer = await exportNote(editor.state.doc, note.page.id, note.page.title.trim() || t("editor.untitled"), commands, t);
+    const page = { id: note.page.id, title: note.page.title.trim() || t("editor.untitled"), language: note.page.spellLanguage ?? getLocale() };
+    const answer = await exportNote(format, editor.state.doc, page, commands, t);
     if (answer.status === "failed") say("formats.export.failed", true);
     if (answer.status !== "done") return;
-    if (!answer.lost.length) return say("formats.saved");
-    say("formats.saved.lost", false, new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
+    if (!answer.lost.length) return say("formats.saved", false, formatName(format));
+    say("formats.saved.lost", false, formatName(format), new Intl.ListFormat(region(), { type: "unit" }).format(answer.lost.map((item) => t(`formats.lost.${item}`))));
   } catch {
     say("formats.export.failed", true);
   } finally {
     isBusy = false;
   }
 }
+/** The button of the note's panel and Ctrl+P. */
+export const exportMarkdown = (note: Note) => exportAs(note, formats[0]);
 
 /** The system's own dialog, through a file field: the page never learns a path. */
 export function importMarkdown(subjectId: string) {

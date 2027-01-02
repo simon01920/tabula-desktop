@@ -17,9 +17,17 @@ export type Facts = {
   file?: (id: string) => string | undefined;
   /** Where the files of the note go, beside it. */
   folder?: string;
+  /** For a file that holds the title and its pictures itself. */
+  title?: string;
+  language?: string;
+  /** As a data address; Word also needs the size in pixels. Undefined: cannot be put in. */
+  picture?: (id: string) => Picture | undefined;
 };
+export type Picture = { url: string; width?: number; height?: number };
+/** What a format makes of a note. `files` go into a folder beside it. */
+export type Made = { data: string | Uint8Array<ArrayBuffer>; files?: Exported["files"]; lost: Lost[] };
 /** `formats.lost.*` in the catalogue. */
-export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai";
+export type Lost = "look" | "school" | "blocks" | "files" | "empty" | "tables" | "ai" | "formulas" | "attached";
 export type Exported = { text: string; files: { id: string; name: string }[]; lost: Lost[] };
 
 /** Signs that would be read as Markdown, wherever they stand. */

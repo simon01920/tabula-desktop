@@ -1,0 +1,165 @@
+// Word, plain text and HTML out (docs/specs/EDITOR.md §7.4), each from the note with every block.
+import "./dom.ts";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { inflateRawSync } from "node:zlib";
+import type { Node } from "@tiptap/pm/model";
+
+const { toText } = await import("../src/lib/formats/text.ts");
+const { toHtml } = await import("../src/lib/formats/html.ts");
+const { toDocx } = await import("../src/lib/formats/docx.ts");
+const { exportNote } = await import("../src/lib/formats/files.ts");
+const { blocks, schemaOf } = await import("../src/lib/editor/schema.ts");
+const { everyBlock, longNote } = await import("./fixtures.ts");
+type Facts = Parameters<typeof toText>[1];
+
+const schema = schemaOf(blocks({ words: (key: string) => key }));
+const every = () => schema.nodeFromJSON(everyBlock());
+const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const facts: Facts = {
+  word: (key, ...args) => [key, ...args].join(" "),
+  file: (id) => (id ? "a (1).png" : undefined),
+  title: "Every <block>",
+  language: "sk",
+  picture: () => ({ url: PIXEL, width: 400, height: 200 }),
+};
+/** Every word of the note, and every formula. */
+const words = (doc: Node) => {
+  const all = new Set<string>();
+  doc.descendants((node) => void (node.isText ? node.text!.split(/\s+/).forEach((word) => word && all.add(word)) : node.attrs.latex && all.add(node.attrs.latex)));
+  return [...all];
+};
+const STAND_INS = ["flashcardBlock", "quizBlock", "mindMapBlock", "documentBlock", "inkBlock", "homeworkBlock", "examLink", "lessonChip", "pageChip"];
+
+test("plain text: every block leaves words or a named loss", async () => {
+  const doc = every();
+  const { data, lost } = await toText(doc, facts);
+  const text = data as string;
+  for (const word of words(doc)) assert.ok(text.includes(word), word);
+  for (const name of STAND_INS) assert.ok(text.includes(`editor.block.${name}`), name);
+  assert.match(text, /^Every <block>\n\nTidal Civics\n/);
+  assert.match(text, /^- one\n {2}- in one\n- two$/m);
+  assert.match(text, /^3\. third$/m);
+  assert.match(text, /^\[x\] done\n {4}\[ \] below\n\[ \] open$/m);
+  assert.match(text, /Name \| Readings \|$/m);
+  assert.match(text, /\(https:\/\/example\.org\/tides\)/);
+  assert.match(text, /def tide\(h\):\n {4}return h \* 2/);
+  assert.match(text, /a \(1\)\.png: A pier at low tide/);
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school", "tables"]);
+});
+
+test("HTML: one file, every block, no script and nothing from elsewhere", async () => {
+  const doc = every();
+  const { data, lost } = await toHtml(doc, facts);
+  const html = data as string;
+  const page = new DOMParser().parseFromString(html, "text/html");
+  for (const word of words(doc)) assert.ok(page.documentElement.textContent.includes(word), word);
+  for (const name of STAND_INS) assert.ok(html.includes(`editor.block.${name}`), name);
+  assert.doesNotMatch(html, /<script|<iframe|<link|@import|url\(/i);
+  assert.ok([...page.querySelectorAll("[src]")].every((item) => item.getAttribute("src")!.startsWith("data:")));
+  assert.equal(page.querySelector("title")!.textContent, "Every <block>");
+  assert.equal(page.querySelectorAll("img").length, 2);
+  assert.ok(page.querySelector('th[colspan="2"]') && page.querySelector('td[rowspan="2"]') && page.querySelector('td[data-color="plum-new"]') === null);
+  assert.ok(page.querySelectorAll("math").length >= 4 && page.querySelector("details summary"));
+  assert.ok(page.querySelector('a[href^="https://www.youtube.com/"]'));
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "look", "school"]);
+  // Hostile text stays text, and a link that is not safe is none.
+  const hostile = schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: '<script>x()</script>"', marks: [{ type: "link", attrs: { href: "javascript:x()" } }] }] }] });
+  assert.doesNotMatch((await toHtml(hostile, facts)).data as string, /<script|javascript:/);
+});
+
+/** What the ZIP holds, read from its directory as a program reading it would. */
+function unzip(bytes: Uint8Array): Map<string, Buffer> {
+  const data = Buffer.from(bytes);
+  const end = data.length - 22;
+  assert.equal(data.readUInt32LE(end), 0x06054b50);
+  const files = new Map<string, Buffer>();
+  for (let at = data.readUInt32LE(end + 16), i = 0; i < data.readUInt16LE(end + 10); i++) {
+    const [method, size, name, local] = [data.readUInt16LE(at + 10), data.readUInt32LE(at + 20), data.readUInt16LE(at + 28), data.readUInt32LE(at + 42)];
+    const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
+    const body = data.subarray(start, start + size);
+    files.set(data.toString("utf8", at + 46, at + 46 + name), method ? inflateRawSync(body) : body);
+    at += 46 + name;
+  }
+  return files;
+}
+function parts(bytes: Uint8Array) {
+  const files = unzip(bytes);
+  for (const [name, content] of files) {
+    if (!/\.(xml|rels)$/.test(name)) continue;
+    const parsed = new DOMParser().parseFromString(content.toString("utf8"), "application/xml");
+    assert.equal(parsed.getElementsByTagName("parsererror").length, 0, `${name} is not well-formed`);
+  }
+  return files;
+}
+
+test("Word: well-formed parts, heading styles, merged cells, pictures, formulas as text", async () => {
+  const doc = every();
+  const { data, lost } = await toDocx(doc, facts);
+  const files = parts(data as Uint8Array);
+  const body = files.get("word/document.xml")!.toString("utf8");
+  const read = new DOMParser().parseFromString(body, "application/xml").documentElement.textContent;
+  for (const word of words(doc)) assert.ok(read.includes(word) || body.includes(`descr="${word}`), word);
+  for (const name of STAND_INS) assert.ok(body.includes(`editor.block.${name}`), name);
+  for (const style of ["Title", "Heading1", "Heading2", "Heading3", "Heading4", "Code", "Caption"]) {
+    assert.ok(body.includes(`<w:pStyle w:val="${style}"/>`), style);
+    assert.ok(files.get("word/styles.xml")!.toString().includes(`w:styleId="${style}"`), style);
+  }
+  for (const part of ['<w:gridSpan w:val="2"/>', '<w:vMerge w:val="restart"/>', '<w:vMerge w:val="continue"/>', "<w:tblHeader/>", 'r:embed="image1"', "<w:numId w:val=", "☒", "☐", "\\frac{d}{t}"]) assert.ok(body.includes(part), part);
+  // The order of the schema: Word refuses another.
+  for (const [, properties] of body.matchAll(/<w:rPr>(.*?)<\/w:rPr>/g)) {
+    const order = [...properties.matchAll(/<w:(\w+)/g)].map(([, name]) => ["rStyle", "b", "i", "strike", "color", "u", "shd", "vertAlign"].indexOf(name));
+    assert.deepEqual(order, [...new Set(order)].sort((x, y) => x - y), properties);
+  }
+  const relations = files.get("word/_rels/document.xml.rels")!.toString();
+  assert.match(relations, /Id="image1"[^>]+Target="media\/image1\.png"/);
+  assert.match(relations, /Target="https:\/\/example\.org\/tides" TargetMode="External"/);
+  assert.ok(files.has("word/media/image1.png") && files.has("[Content_Types].xml"));
+  assert.deepEqual(lost.sort(), ["ai", "attached", "blocks", "formulas", "look", "school"]);
+});
+
+test("Word: characters that XML refuses are left out; a picture that cannot be put in is named", async () => {
+  const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "a\u0000\u000B<b>&\uD800\tc" }] }, { type: "image", attrs: { attachmentId: "x" } }] });
+  const { data } = await toDocx(doc, { ...facts, picture: () => undefined });
+  const body = parts(data as Uint8Array).get("word/document.xml")!.toString("utf8");
+  assert.match(body, /a&#60;b&#62;&#38;�/);
+  assert.match(body, /<w:tab\/>/);
+  assert.match(body, /a \(1\)\.png/);
+});
+
+test("pictures are asked for once each and sent as bytes", async () => {
+  const asked: string[] = [];
+  let sent: unknown[] = [];
+  const store = {
+    pageFiles: async () => [{ fileName: "a.png", isMissing: false }],
+    pagePicture: async (_: string, id: string) => (asked.push(id), PIXEL),
+    exportFile: async (...args: unknown[]) => ((sent = args), { status: "cancelled" }),
+  } as unknown as Parameters<typeof exportNote>[3];
+  const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "image", attrs: { attachmentId: "p" } }, { type: "image", attrs: { attachmentId: "p" } }] });
+  const format = { id: "docx", name: "Word", extension: "docx", pictures: "word" as const, make: toDocx };
+  const answer = await exportNote(format, doc, { id: "P", title: "T" }, store, (key) => key, async (url) => ({ url, width: 1, height: 1 }));
+  assert.deepEqual([answer.status, asked, sent[2], sent[4]], ["cancelled", ["p"], "docx", true]);
+  assert.ok(unzip(Buffer.from(sent[3] as string, "base64")).has("word/media/image2.png"));
+});
+
+test("a very long note does not hold up the window", async (context) => {
+  const doc = schema.nodeFromJSON(longNote(10_000));
+  for (const [name, make] of [["text", toText], ["html", toHtml], ["docx", toDocx]] as const) {
+    // The longest stretch in which nothing else could run.
+    let [last, longest] = [performance.now(), 0];
+    const from = last;
+    const beat = () => {
+      const now = performance.now();
+      longest = Math.max(longest, now - last);
+      last = now;
+    };
+    let isDone = false;
+    const tick = () => void (beat(), isDone || setTimeout(tick));
+    setTimeout(tick);
+    await make(doc, facts);
+    beat();
+    isDone = true;
+    context.diagnostic(`${name}: ${Math.round(longest)} ms longest block, ${Math.round(performance.now() - from)} ms in all`);
+    assert.ok(longest < 1_000, `${name} ${longest}`);
+  }
+});

@@ -322,12 +322,30 @@ pub fn save_file(state: &AppState, page: &str, id: &str) -> Result<FileAnswer, C
     })
 }
 
-/// The Markdown of a note, and the files that it links, by the names that the links use.
-pub fn export_markdown(
+/// A picture of a page as a data address. The page may show it by `tabula-file:`, but may not read it there.
+pub fn page_picture(
     state: &AppState,
     page: &str,
-    name: &str,
-    text: &str,
+    id: &str,
+) -> Result<Option<String>, CommandError> {
+    // A picture that cannot be given is named in the export instead.
+    let picture = state.picture(parse(page)?, parse(id)?).ok();
+    Ok(picture.map(|(mime, bytes)| format!("data:{mime};base64,{}", STANDARD.encode(bytes))))
+}
+
+/// What an export writes: a text, or the bytes of a base64.
+pub struct Export<'a> {
+    pub file_name: &'a str,
+    pub extension: &'a str,
+    pub data: String,
+    pub is_binary: bool,
+}
+
+/// An exported note, and the files that it links, by the names that the links use.
+pub fn export_file(
+    state: &AppState,
+    page: &str,
+    export: Export<'_>,
     folder: &str,
     ids: &[String],
     names: &[String],
@@ -340,7 +358,22 @@ pub fn export_markdown(
         .into_iter()
         .zip(names.iter().map(String::as_str))
         .collect();
-    let exported = state.export_markdown(parse(page)?, name, text, parse(folder)?, &files);
+    let data = if export.is_binary {
+        match STANDARD.decode(&export.data) {
+            Ok(bytes) => bytes,
+            Err(_) => return Ok(FileRefusal::Malformed.into()),
+        }
+    } else {
+        export.data.into_bytes()
+    };
+    let exported = state.export_file(
+        parse(page)?,
+        export.file_name,
+        export.extension,
+        data,
+        parse(folder)?,
+        &files,
+    );
     answer(exported, |is_saved| {
         if is_saved {
             FileAnswer::Done {}
