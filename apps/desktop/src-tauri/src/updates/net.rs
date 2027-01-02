@@ -208,7 +208,7 @@ pub async fn file(
         },
         || {},
     );
-    tokio::select! {
+    let found = tokio::select! {
         biased;
         Ok(()) = stopped => Err(UpdateError::Download),
         () = sleep(limit) => Err(UpdateError::Download),
@@ -219,5 +219,11 @@ pub async fn file(
             Err(Error::Reqwest(_) | Error::Network(_)) => Err(UpdateError::Download),
             Err(_) => Err(UpdateError::Verification),
         },
+    };
+    // A file of another size is a broken download, whatever its signature: it can be complete, and refused, before anybody
+    // saw its size, and not every answer announces one.
+    if stop.is_none() || (matches!(found, Err(UpdateError::Verification)) && done != bytes) {
+        return Err(UpdateError::Download);
     }
+    found
 }

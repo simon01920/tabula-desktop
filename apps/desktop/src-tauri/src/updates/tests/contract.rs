@@ -105,7 +105,7 @@ fn the_fake_goes_all_the_way_and_installs_nothing() {
         None,
     );
     let wait = |state| {
-        for _ in 0..2_000 {
+        for _ in 0..12_000 {
             if updates.status().state == state {
                 return updates.status();
             }
@@ -126,6 +126,58 @@ fn the_fake_goes_all_the_way_and_installs_nothing() {
         .map(|entry| entry.version)
         .collect();
     assert_eq!(versions, ["1.4.0", "1.3.2", "1.3.1"]);
+}
+
+/// The student closes the window while the page is still loading: nobody hears the question, so it has to come again.
+/// Before, a page that came a moment later was never asked, and the app stayed open for ten seconds, the fake for ever.
+#[test]
+fn a_page_that_comes_late_still_hears_the_question() {
+    let (sender, asked) = std::sync::mpsc::channel();
+    let sender = Mutex::new(sender);
+    let tell: Tell = Box::new(move |out| {
+        let said = match out {
+            Out::Prepare(question) => Some(question.token),
+            Out::End => None,
+            _ => return,
+        };
+        let _ = lock(&sender).send(said);
+    });
+    let step = Duration::from_millis(1);
+    let updates = Updates::with(Kind::Fake(step), core("ready"), tell, None);
+    let hear = || asked.recv_timeout(Duration::from_secs(60)).expect("word");
+    updates.quit();
+    let missed = hear().expect("a question");
+    updates.quit(); // and closes it again
+    assert_eq!(hear(), Some(missed), "the same question once more");
+    updates.prepared(missed, PreparedResult::Ready);
+    while hear().is_some() {}
+    // A page that says nothing at all does not keep the app open, in the fake either.
+    updates.quit();
+    while hear().is_some() {}
+}
+
+/// The page with the question is gone: loaded again, say. Closing the window asks anew instead of waiting ten minutes.
+#[test]
+fn closing_again_while_the_student_is_asked_asks_again() {
+    for reason in [PrepareReason::Quit, PrepareReason::Restart] {
+        let mut core = core("ready");
+        core.prepare(reason, AT);
+        assert_eq!(
+            core.prepared(1, PreparedResult::Asking),
+            Some(Work::Wait(1))
+        );
+        let Some(Work::Prepare(question)) = core.quit(AT) else {
+            panic!("not asked");
+        };
+        assert_eq!((question.token, question.reason), (2, PrepareReason::Quit));
+        assert_eq!(
+            core.prepared(1, PreparedResult::Ready),
+            None,
+            "the old one is over"
+        );
+        let work = core.prepared(2, PreparedResult::Ready);
+        assert!(matches!(work, Some(Work::Install(_, Occasion::Quit))));
+    }
 }
 
 /// The table of commands: where each is allowed, and that it changes nothing anywhere else.

@@ -366,7 +366,8 @@ fn read(directory: &Path) -> BTreeMap<String, String> {
 fn typescript_bindings_are_current() {
     let committed: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/bindings");
     let update = std::env::var_os("UPDATE_BINDINGS").is_some();
-    let temporary = std::env::temp_dir().join(format!("tabula-bindings-{}", std::process::id()));
+    let own = tempfile::tempdir().expect("folder");
+    let temporary = own.path().join("bindings");
     let target = if update { &committed } else { &temporary };
     if target.exists() {
         std::fs::remove_dir_all(target).expect("clear");
@@ -378,7 +379,6 @@ fn typescript_bindings_are_current() {
 
     if !update {
         let (expected, found) = (read(&temporary), read(&committed));
-        std::fs::remove_dir_all(&temporary).expect("clear");
         assert_eq!(
             found.keys().collect::<Vec<_>>(),
             expected.keys().collect::<Vec<_>>()

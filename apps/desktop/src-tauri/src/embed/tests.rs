@@ -677,6 +677,7 @@ fn a_framed_site_reaches_no_command_even_with_the_key() {
             source.display()
         );
     }
+    app.state::<AppState>().close();
 }
 
 fn crate_sources() -> Vec<std::path::PathBuf> {
