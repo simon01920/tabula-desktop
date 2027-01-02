@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { constants, crc32, deflateSync, inflateRawSync, inflateSync } from "node:zlib";
 import * as Y from "yjs";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
+import { backlinksReview } from "./backlinks-in-app.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
@@ -3098,6 +3099,41 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
   console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
   console.log("ok print");
 }, true);
+
+// "Linked from" in a note's Info tab: two notes link to a third, and one of them is deleted.
+withApp(at("in-lesson"), async ({ js, size, visit, send, press, sleep }) => {
+  const pictures = join(root, ".work/backlinks-shots");
+  mkdirSync(pictures, { recursive: true });
+  const target = await makeNote(js, "Vectors", "");
+  const linking = (title, text) => makeNote(js, title, update("json", JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }, { type: "pageChip", attrs: { pageId: target } }] }] })));
+  const [one, two] = [await linking("Dot product", "The angle needs "), await linking("Forces", "Add them as in ")];
+  const rows = `[...document.querySelectorAll("[data-backlink]")].map((row) => row.dataset.backlink).sort().join()`;
+  const until = async (wanted) => {
+    for (let i = 0; (await js(rows)) !== wanted && i < 200; i++) await sleep(100);
+    assert.equal(await js(rows), wanted);
+  };
+  await size(1440, 900);
+  await visit(`/page/${target}`);
+  await js(`[...document.querySelectorAll("[role=tab]")].find((tab) => tab.textContent === "Info").click()`);
+  await until([one, two].sort().join());
+  assert.match(await js(`document.querySelector('[data-backlink="${one}"]').innerText`), /Dot product[\s\S]*The angle needs/);
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await js(`document.querySelector("[data-backlink]").scrollIntoView({ block: "center" })`);
+    await sleep(500);
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(pictures, `${scheme}.png`), Buffer.from(data, "base64"));
+  }
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  await js(`window.__TAURI_INTERNALS__.invoke("delete_page", { id: "${two}" })`);
+  await until(one);
+  await js(`document.querySelector('[data-backlink="${one}"]').focus()`);
+  await press("Enter");
+  assert.equal(await js("location.pathname"), `/page/${one}`);
+  console.log("ok backlinks");
+}, true);
+
+withApp(at("in-lesson"), backlinksReview, true);
 
 // A link from one note to another: made by `[[`, shown by the page's title of now, opened, and honest once the page is gone.
 withApp(at("in-lesson"), async ({ js, size, click, send, sleep, press, visit }) => {

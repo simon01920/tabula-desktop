@@ -2,11 +2,12 @@
   import { resolve } from "$app/paths";
   import type { ExamView } from "../bindings/ExamView";
   import type { SubjectView } from "../bindings/SubjectView";
-  import { tasks } from "../commands";
+  import { library, pageBacklinks, tasks } from "../commands";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
   import { exportMarkdown, printNote } from "../formats/ui.ts";
   import { langOf, region, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
+  import Button from "../ui/Button.svelte";
   import Checkbox from "../ui/Checkbox.svelte";
   import Command from "../ui/Command.svelte";
   import Icon from "../ui/Icon.svelte";
@@ -15,6 +16,7 @@
   import SubjectTile from "../ui/SubjectTile.svelte";
   import { formatDays } from "../views/format";
   import { load } from "../views/load.svelte";
+  import { pageHref } from "../views/pageActions.svelte";
   import { planner } from "../views/planner.svelte";
   import { dayText } from "../views/texts";
   import { kindOf, turnInto, whyNot, type Kind } from "./actions.ts";
@@ -59,6 +61,12 @@
   }) ?? { headings: [], taskIds: [] }) : { headings: [], taskIds: [] });
   const all = load(() => tasks(), 60_000);
   const homework = $derived([...(all.data?.groups.flatMap((group) => group.tasks) ?? []), ...(all.data?.completed ?? [])].filter((task) => outline.taskIds.includes(task.id)));
+  // Only while it is looked at. Another note's links arrive a few seconds after it was stored.
+  const links = load(async () => (tab === "info" ? Promise.all([pageBacklinks(note.page.id), library()]) : undefined), 5_000);
+  const linked = $derived(links.data?.[0].pages);
+  const subjects = $derived(new Map(links.data?.[1].subjects.map(({ subject }) => [subject.id, subject])));
+  const FIRST = 20;
+  let isAll = $state(false);
   function go(pos: number) {
     const editor = note.editor!;
     editor.commands.setTextSelection(pos + 1);
@@ -119,7 +127,16 @@
     <SectionLabel kind="panel" lang={langOf("editor.info.outline")}>{t("editor.info.outline")}</SectionLabel>
     {#each outline.headings as heading (heading.pos)}<ListRow onclick={() => go(heading.pos)}><span class="cut" style:padding-left="{(heading.level - Math.min(...outline.headings.map((item) => item.level))) * 12}px">{heading.text}</span></ListRow>{:else}<p class="q" lang={langOf("editor.info.outline.none")}>{t("editor.info.outline.none")}</p>{/each}
     <SectionLabel kind="panel" lang={langOf("editor.info.linked")}>{t("editor.info.linked")}</SectionLabel>
-    <p class="q" lang={langOf("editor.soon")}>{t("editor.soon")}</p>
+    {#if linked}
+      {#each isAll ? linked : linked.slice(0, FIRST) as { page, count, excerpt } (page.id)}
+        {const from = $derived(page.subjectId ? subjects.get(page.subjectId) : undefined)}
+        <!-- The right-click menu of a page goes on this row (another step). -->
+        <ListRow href={pageHref(page.id)} data-backlink={page.id}>{#if from}<SubjectTile subject={from} size={32} />{:else}<Icon name="page" />{/if}<span class="grow from"><span class="cut">{page.title.trim() || t("editor.untitled")}</span>{#if from}<small class="cut">{from.name}</small>{/if}{#if excerpt}<small class="around">{excerpt}</small>{/if}</span>{#if count > 1}<small class="num">{count}×</small>{/if}</ListRow>
+      {:else}
+        <p class="q" lang={langOf("editor.info.linked.none")}>{t("editor.info.linked.none")}</p>
+      {/each}
+      {#if !isAll && linked.length > FIRST}<Button kind="quiet" lang={langOf("today.due.all")} onclick={() => (isAll = true)}>{t("today.due.all", linked.length)}</Button>{/if}
+    {/if}
     <SectionLabel kind="panel" lang={langOf("tasks.actions")}>{t("tasks.actions")}</SectionLabel>
     <Command icon="sidebar" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+Shift+F" : "Control+Shift+F"} aria-pressed={focusMode.isOn} lang={langOf("editor.focus")} onclick={() => setFocusMode(!focusMode.isOn)}>{t("editor.focus")}</Command>
     <Command icon="print" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+P" : "Control+P"} reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.print")} onclick={() => printNote(note)}>{t("formats.print")}</Command>
@@ -150,4 +167,8 @@
   .task { display: flex; gap: 10px; padding: 6px 0; overflow-wrap: anywhere; }
   .done { text-decoration: line-through; color: var(--pencil); }
   small { display: block; font-size: 12px; color: var(--pencil); }
+  .from { min-width: 0; }
+  .from > span { display: block; }
+  /* Two lines of the text around the link. */
+  .from .around { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 </style>

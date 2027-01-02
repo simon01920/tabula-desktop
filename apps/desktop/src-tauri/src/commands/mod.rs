@@ -43,7 +43,7 @@ use forms::{
     TimetableInput,
 };
 use notes::{
-    ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
+    Backlinks, ChangedFileView, DeletedPageList, DictionaryWords, NoteContent, NoteHistory,
     NoteOperationInput, NoteTaskAnswer, OpenedNote, PageAnswer, PageExcerpts, PageInput, PageList,
     PageScope, PurgeAnswer, RecoveredTexts, SinglePage, WriteAnswer,
 };
@@ -360,6 +360,9 @@ commands! {
     }
     page_excerpts(state) -> PageExcerpts {
         notes::page_excerpts(state)
+    }
+    page_backlinks(state, id: String) -> Backlinks {
+        notes::page_backlinks(state, &id)
     }
     deleted_pages(state) -> DeletedPageList {
         notes::deleted_pages(state)

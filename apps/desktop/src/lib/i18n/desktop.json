@@ -19865,6 +19865,37 @@
       "zh-Hans"
     ]
   },
+  "editor.info.linked.none": {
+    "en": "No page links here yet.",
+    "sk": "Zatiaľ sem neodkazuje žiadna stránka.",
+    "cs": "No page links here yet.",
+    "de": "No page links here yet.",
+    "fr": "No page links here yet.",
+    "hu": "No page links here yet.",
+    "ja": "No page links here yet.",
+    "pl": "No page links here yet.",
+    "ro": "No page links here yet.",
+    "sr": "No page links here yet.",
+    "sr-Latn": "No page links here yet.",
+    "uk": "No page links here yet.",
+    "zh-Hans": "No page links here yet.",
+    "review": [
+      "sk"
+    ],
+    "untranslated": [
+      "cs",
+      "de",
+      "fr",
+      "hu",
+      "ja",
+      "pl",
+      "ro",
+      "sr",
+      "sr-Latn",
+      "uk",
+      "zh-Hans"
+    ]
+  },
   "editor.focus": {
     "en": "Focus mode",
     "sk": "Režim sústredenia",

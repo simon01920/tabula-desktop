@@ -96,3 +96,7 @@ node scripts/perf.mjs --skip-build --only=idle
 ```
 
 Parts: `start`, `idle`, `blank`, `views`. Raw samples go to `.work/perf/raw.json` (not in git; each run of the script overwrites it). The 1,000-switch and 2,000-switch runs were one-offs (the second by the reviewer) and are not in the script.
+
+## Backlinks, 5,000 pages (2027-01-02)
+
+`page_backlinks` of one page among 5,000 (command with its answer as JSON, no bridge or drawing), median of 21 calls, worst in brackets: 200 pages linking to it **0.6 ms** (1.7), all 4,999 linking **18 ms** (24). Development PC, optimised build with debug assertions, link rows written straight into the table; reading the links out of 5,000 notes is not in this figure (KI-56). Repeat: `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true cargo test --release -p tabula-desktop backlinks_of_5000 -- --ignored --nocapture`.

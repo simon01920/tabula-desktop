@@ -648,7 +648,7 @@ fn a_purged_page_leaves_no_text_and_does_not_come_back() {
     book.edit(|edit| edit.rename_page(id(1), marks[0]));
     book.append(id(1), &[op(1, marks[1].as_bytes())]).unwrap();
     let stale = book.reader().stale_notes(9).unwrap();
-    book.store.put_note_text(&stale[0], marks[1]).unwrap();
+    book.store.put_note_text(&stale[0], marks[1], &[]).unwrap();
     let lost = [recovered(marks[2])];
     book.store.offer_recovered(id(1), MAIN, &lost, NOW).unwrap();
     let export = book.store.load().unwrap();
@@ -746,13 +746,13 @@ fn the_search_finds_notes_and_its_rebuild_leaves_their_bytes_alone() {
     book.append(id(1), &[op(3, b"three")]).unwrap();
     // Made from an older state: it is found, but still waits.
     book.store
-        .put_note_text(&old[0], "Šťastný skalárny súčin")
+        .put_note_text(&old[0], "Šťastný skalárny súčin", &[])
         .unwrap();
     assert_eq!(count(&book, "stastny sucin"), 1);
     let new = stale(&book);
     assert_eq!(new.len(), 1);
     book.store
-        .put_note_text(&new[0], "vektorový súčin")
+        .put_note_text(&new[0], "vektorový súčin", &[])
         .unwrap();
     assert!(stale(&book).is_empty() && book.store.search_is_complete().unwrap());
     assert_eq!(count(&book, "skalarny"), 0);
@@ -770,7 +770,7 @@ fn the_search_finds_notes_and_its_rebuild_leaves_their_bytes_alone() {
     assert_eq!((count(&book, "matika"), count(&book, "vektorovy")), (1, 0));
     let again = stale(&book);
     book.store
-        .put_note_text(&again[0], "vektorový súčin")
+        .put_note_text(&again[0], "vektorový súčin", &[])
         .unwrap();
     assert_eq!(count(&book, "vektorovy"), 1);
     assert!(book.store.search_is_complete().unwrap());
@@ -791,7 +791,7 @@ fn notes_of_a_restored_file_are_kept_but_not_given_out() {
         .put_note_snapshot(id(1), MAIN, NOTE_ENGINE, &covers, b"snapshot", NOW)
         .unwrap();
     let stale = book.reader().stale_notes(9).unwrap();
-    book.store.put_note_text(&stale[0], "obsah").unwrap();
+    book.store.put_note_text(&stale[0], "obsah", &[]).unwrap();
     assert_eq!(book.store.search("obsah", 5).unwrap().hits.len(), 1);
     let arrival = book.read(Bytes::None).operations[0].arrival;
     let backup = book.store.backup(Reason::Manual, NOW).unwrap();
@@ -1125,7 +1125,7 @@ fn a_newer_build_tries_a_damaged_operation_again() {
         .quarantine_operation(arrival, "unreadable by 1.0", NOW)
         .unwrap();
     let stale = book.reader().stale_notes(9).unwrap();
-    book.store.put_note_text(&stale[0], "a").unwrap();
+    book.store.put_note_text(&stale[0], "a", &[]).unwrap();
     let mut book = book.reopen();
     book.store.retry_quarantined("unreadable by 1.0").unwrap();
     let state = |book: &Book| book.read(Bytes::All).operations[1].state;
@@ -1219,4 +1219,26 @@ fn the_trash_never_takes_a_page_that_could_not_be_read() {
     }
     let day = NOW + 40 * DAY_MS;
     assert_eq!(book.store.expired_pages(day, day).unwrap(), []);
+}
+
+/// Added by the review of the backlinks: the text around a link goes with its page, in the trash and for good.
+#[test]
+fn review_a_purged_page_leaves_no_text_around_a_link() {
+    let mut book = Book::new();
+    book.edit(|edit| edit.create_page(&page(2, "b", None)));
+    book.append(id(1), &[op(1, b"x")]).unwrap();
+    let stale = book.reader().stale_notes(9).unwrap();
+    let links = [(id(2).to_string(), 1, "okoloodkazu".to_owned())];
+    book.store.put_note_text(&stale[0], "text", &links).unwrap();
+    assert_eq!(book.store.links_to(id(2)).unwrap().len(), 1);
+    book.edit(|edit| edit.delete_page(id(1)));
+    assert!(book.store.links_to(id(2)).unwrap().is_empty());
+    book.store.purge_page(&book.session, id(1), NOW).unwrap();
+    for name in ["tabula.db", "tabula.db-wal"] {
+        let bytes = fs::read(book.dir.path().join(name)).unwrap_or_default();
+        assert!(
+            !bytes.windows(11).any(|part| part == b"okoloodkazu"),
+            "{name}"
+        );
+    }
 }

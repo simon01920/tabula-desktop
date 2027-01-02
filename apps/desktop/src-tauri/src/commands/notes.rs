@@ -155,6 +155,17 @@ types! {
     /// How the text of each page begins. A page without text is not named.
     struct PageExcerpts { pages: Vec<PageExcerpt> }
 
+    struct Backlink {
+        page: PageView,
+        /// How often it links here.
+        count: u32,
+        /// The text around its first link.
+        excerpt: String,
+    }
+
+    /// The pages that link to one page, the last edited first.
+    struct Backlinks { pages: Vec<Backlink> }
+
     struct RecoveredText {
         number: i64,
         /// The kind of block it was in, for example `paragraph` or `homeworkBlock`.
@@ -470,6 +481,31 @@ pub fn page_excerpts(state: &AppState) -> Result<PageExcerpts, CommandError> {
     let pages = state.page_texts()?.into_iter();
     Ok(PageExcerpts {
         pages: pages.map(|(id, text)| PageExcerpt { id, text }).collect(),
+    })
+}
+
+/// Pages in "Recently deleted" are not named, also before the index has heard of it.
+pub fn page_backlinks(state: &AppState, id: &str) -> Result<Backlinks, CommandError> {
+    let links = state.links_to(parse(id)?)?;
+    let data = state.data()?;
+    let notebook = data.notebook();
+    let mut found: Vec<(&Page, u32, String)> = links
+        .into_iter()
+        .filter_map(|(source, count, excerpt)| {
+            let page = notebook.page(source.parse().ok()?)?;
+            (!page.is_deleted).then_some((page, count, excerpt))
+        })
+        .collect();
+    found.sort_by_key(|(page, ..)| (std::cmp::Reverse(page.touched_at()), page.id));
+    let pages = found.into_iter();
+    Ok(Backlinks {
+        pages: pages
+            .map(|(page, count, excerpt)| Backlink {
+                page: view(notebook, page, 0),
+                count,
+                excerpt,
+            })
+            .collect(),
     })
 }
 
