@@ -396,6 +396,8 @@ fn apply(editing: &mut Editing, op: &str, edit: &Edit, index: usize, names: &[&s
                     default_building: None,
                     default_teacher: None,
                     notes: None,
+                    credits: String::new(),
+                    credits_earned: false,
                 },
             };
             edit.set("title", &mut form.name);

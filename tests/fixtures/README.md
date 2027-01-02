@@ -5,6 +5,7 @@ All school content is synthetic. Fixtures are compared byte for byte (`.gitattri
 | Path | Content |
 |---|---|
 | `mobile-golden/` | golden files copied from the mobile repository (see `docs/PROVENANCE.md`); never edit |
+| `school/` | answers of invented schools with what the mobile core makes of them; see its README |
 | `merge-vectors/` | clock, stamper, merge and clean-up vectors generated from the mobile core; see its README |
 | `desktop/` | desktop-only schedule fixtures with results from the mobile core (below) |
 | `notes/` | notes written by the app's editor in random sessions: updates, and what the editor shows. Made and checked by `apps/desktop/tests/interop.test.ts`, read by `crates/tabula-notes/tests/editor.rs` |

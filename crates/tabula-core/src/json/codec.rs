@@ -28,12 +28,14 @@ pub trait JsonCodec: Sized {
 }
 
 /// Reads the member `key` of `json`.
-pub(crate) fn take<T: JsonCodec>(json: &Json, key: &str) -> Result<T, DecodeError> {
+#[doc(hidden)]
+pub fn take<T: JsonCodec>(json: &Json, key: &str) -> Result<T, DecodeError> {
     T::from_member(json.get(key)).map_err(|error| error.at(key))
 }
 
 /// Writes `value` as the member `key`; an absent value removes the key.
-pub(crate) fn put(object: &mut Object, key: &str, value: &impl JsonCodec) {
+#[doc(hidden)]
+pub fn put(object: &mut Object, key: &str, value: &impl JsonCodec) {
     match value.to_member() {
         Some(json) => object.insert(key.to_owned(), json),
         None => object.remove(key),
@@ -139,16 +141,21 @@ impl<T: JsonCodec> JsonCodec for BTreeMap<String, T> {
 }
 
 /// Reads one member, with or without a default for an absent one.
+#[doc(hidden)]
+#[macro_export]
 macro_rules! read_member {
     ($json:ident, $key:literal) => {
-        $crate::json::codec::take($json, $key)?
+        $crate::json::take($json, $key)?
     };
     ($json:ident, $key:literal, $default:expr) => {
-        $crate::json::codec::take::<Option<_>>($json, $key)?.unwrap_or_else(|| $default)
+        $crate::json::take::<Option<_>>($json, $key)?.unwrap_or_else(|| $default)
     };
 }
 
-/// A value object. Unknown keys inside it are dropped, as on mobile.
+/// A value object. Unknown keys inside it are dropped, as on mobile. Exported for `tabula-school`, whose types have the
+/// same coding.
+#[doc(hidden)]
+#[macro_export]
 macro_rules! value_object {
     ($(#[$meta:meta])* $name:ident {
         $($(#[$field_meta:meta])* $field:ident: $type:ty = $key:literal $(or $default:expr)?),* $(,)?
@@ -157,15 +164,15 @@ macro_rules! value_object {
         #[derive(Clone, Debug, PartialEq)]
         pub struct $name { $($(#[$field_meta])* pub $field: $type),* }
 
-        impl JsonCodec for $name {
-            fn to_json(&self) -> Json {
-                let mut object = Object::new();
-                $(put(&mut object, $key, &self.$field);)*
-                Json::Object(object)
+        impl $crate::json::JsonCodec for $name {
+            fn to_json(&self) -> $crate::json::Json {
+                let mut object = $crate::json::Object::new();
+                $($crate::json::put(&mut object, $key, &self.$field);)*
+                $crate::json::Json::Object(object)
             }
-            fn from_json(json: &Json) -> Result<Self, DecodeError> {
+            fn from_json(json: &$crate::json::Json) -> Result<Self, $crate::json::DecodeError> {
                 json.object()?;
-                Ok(Self { $($field: read_member!(json, $key $(, $default)?)),* })
+                Ok(Self { $($field: $crate::read_member!(json, $key $(, $default)?)),* })
             }
         }
     };

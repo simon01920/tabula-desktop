@@ -188,6 +188,8 @@ closed_vocabulary! {
         /// Not a grade from 0 to 1000 with at most two decimals.
         GradeInvalid = "gradeInvalid",
         /// Not a weight from 0.01 to 100 with at most two decimals.
+        /// Not a number from 0 to 60 with at most two decimals.
+        CreditsInvalid = "creditsInvalid",
         WeightInvalid = "weightInvalid",
         /// No period of the bell schedule is chosen.
         PeriodMissing = "periodMissing",

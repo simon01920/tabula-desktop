@@ -35,7 +35,7 @@
   title={t("subject.edit")}
   confirm="edit.save"
   note={form.theirs && "edit.overtaken"}
-  problem={form.problem("name", "shortName", "color", "symbol", "defaultTeacher", "defaultRoom")}
+  problem={form.problem("name", "shortName", "color", "symbol", "defaultTeacher", "defaultRoom", "credits")}
   onsubmit={() => form.save((before, after) => updateSubject(id, before, after))}
   {onclose}
 >
@@ -59,11 +59,18 @@
     <Field label="timetable.detail.field.teacher" error={form.error("defaultTeacher")} now={form.now("defaultTeacher") && (form.now("defaultTeacher")!.value ?? "")}>{#snippet children(attributes)}<input {...attributes} value={values.defaultTeacher ?? ""} oninput={(event) => (values.defaultTeacher = orNone(event.currentTarget.value))} />{/snippet}</Field>
     <Field label="timetable.detail.field.room" error={form.error("defaultRoom")} now={form.now("defaultRoom") && (form.now("defaultRoom")!.value ?? "")}>{#snippet children(attributes)}<input {...attributes} value={values.defaultRoom ?? ""} oninput={(event) => (values.defaultRoom = orNone(event.currentTarget.value))} />{/snippet}</Field>
   </div>
+  <div class="pair">
+    <Field label="editor.subject.credits" error={form.error("credits")} now={form.now("credits")?.value}>{#snippet children(attributes)}<input {...attributes} inputmode="decimal" autocomplete="off" bind:value={values.credits} />{/snippet}</Field>
+    {#if values.credits.trim()}<label class="earned"><input type="checkbox" bind:checked={values.creditsEarned} />{t("editor.subject.credits.earned")}</label>{/if}
+  </div>
+  <p class="q">{t("editor.subject.credits.footer")}</p>
 </Dialog>
 
 <style>
   .name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: start; }
+  .earned { display: flex; gap: 8px; align-items: center; align-self: end; min-height: 36px; }
+  p { font-size: 12px; }
   .colours { display: flex; flex-wrap: wrap; gap: 6px; }
   .colours > * { width: 24px; height: 24px; border-radius: 7px; background: var(--s); box-shadow: 0 0 0 1px var(--line2); }
   [aria-pressed="true"], .own { outline: 2px solid var(--ink); outline-offset: 2px; }

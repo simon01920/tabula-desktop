@@ -225,6 +225,32 @@ fn exams_count_down_and_grades_are_averaged() {
     let (data, calendar) = setup("university");
     let exams = exam_view_all(&data, &calendar, NOW, None).expect("exams");
     assert!(!exams.periods.is_empty());
+    assert!(exams.grades.credits.is_some());
+}
+
+#[test]
+fn credits_are_summed_and_weigh_the_average() {
+    let (mut data, calendar) = setup("university");
+    let grades = |data: &Database| {
+        let exams = exam_view_all(data, &calendar, NOW, Some("all")).expect("exams");
+        exams.grades
+    };
+    let shown = grades(&data);
+    let credits = shown.credits.expect("credits");
+    assert_eq!(
+        (credits.earned_hundredths, credits.total_hundredths),
+        (900, 2500)
+    );
+    // (6 × 78 + 5 × 91.5 + 6 × 92.67 + 5 × 84) / 22; statistics has a grade but no credits.
+    assert_eq!(credits.average_hundredths, Some(8643));
+    assert!(credits.leaves_out);
+    let without = |item: &&SubjectAverageView| item.credits.is_none();
+    assert_eq!(shown.subjects.iter().filter(without).count(), 1);
+
+    data.subjects
+        .iter_mut()
+        .for_each(|item| item.set_credits(None));
+    assert!(grades(&data).credits.is_none());
 }
 
 #[test]

@@ -37,6 +37,7 @@ Copied unchanged into `mobile.json` under the catalogue's key (marked "needs rev
 | error.storageUnavailable | `store.problem.other.title` |
 | error.storageDamaged | `store.problem.unrecoverable.title` |
 | error.invalidArgument | `share.error.failed` |
+| edit.problem.creditsInvalid | `editor.subject.issue.badCredits` |
 
 `today.timeRange` holds only two times and a dash (English: "to"), so it needs no translation and is in none of the lists.
 

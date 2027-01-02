@@ -23,6 +23,8 @@ Status: P1 proposal, nothing implemented. Related: [PRIVACY.md](PRIVACY.md), [SY
 - All networking and auth run in Rust ([../ARCHITECTURE.md](../ARCHITECTURE.md)): the app's own page never talks to Supabase or any network host (embedded websites do, in frames of their own: section 4.2), and tokens never enter it, so injected script cannot read the session.
 - Keychain unavailable or denied: stay signed out with a clear message; never fall back to plain storage.
 
+**School sessions** come in a later step of [SCHOOL_SYNC.md](SCHOOL_SYNC.md) §4; its security table is written before the first request exists. Until then the app holds no secret of a school.
+
 ## 3. Tauri capabilities per window (PROPOSED)
 
 All app commands are callable from every window unless listed in `AppManifest::commands`, so list them there and write one capability file per window label. No `remote` entries. Only Rust or `main` creates windows.

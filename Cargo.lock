@@ -3964,6 +3964,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "tabula-school"
+version = "0.1.0"
+dependencies = [
+ "tabula-core",
+]
+
+[[package]]
 name = "tabula-store"
 version = "0.1.0"
 dependencies = [

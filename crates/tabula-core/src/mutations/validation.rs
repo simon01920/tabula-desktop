@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+use crate::credits::SubjectCredits;
 use crate::json::{Json, JsonCodec, Object};
 use crate::model::{
     Absence, AbsencePeriod, BellSchedule, CalendarBreak, Database, DayKey, DeliveryTier, Entity,
@@ -210,6 +211,12 @@ impl<'a> Validator<'a> {
             self.timetable(owner(subject), subject.timetable_id);
             let allowances = subject.absence_allowances.iter().flatten();
             self.allowances(owner(subject), "absenceAllowances", allowances);
+            if let Some(credits) = subject.credits_hundredths
+                && !SubjectCredits::RANGE.contains(&credits)
+            {
+                let field = "creditsHundredths";
+                self.wrong(Severity::Error, owner(subject), field, credits);
+            }
         }
         for schedule in live(&database.bell_schedules) {
             self.check_bell_schedule(schedule);

@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import type { CreditsView } from "../bindings/CreditsView";
   import type { ExamInput } from "../bindings/ExamInput";
   import type { ExamView } from "../bindings/ExamView";
   import type { GradeInput } from "../bindings/GradeInput";
@@ -94,6 +95,8 @@
   const place = (exam: ExamView) => [exam.startTime && time(exam.startTime), exam.room && roomText(exam.room)].filter(Boolean);
   const link = (exam: ExamView) => `${resolve("/exams")}?exam=${exam.id}`;
   const open = (exam: ExamView) => goto(resolve(`/exams?exam=${exam.id}`));
+  const creditsText = ({ hundredths, earned }: CreditsView) =>
+    [hundredths % 100 ? t("grades.credits.decimal", formatHundredths(region(), hundredths)) : t("grades.credits", hundredths / 100), earned && t("grades.credits.earnedMark")].filter(Boolean).join(", ");
   const daysLeft = (exam: ExamView) => upperFirst(region(), formatDays(region(), exam.daysUntil));
   const blank = (date?: string): ExamInput => ({
     timetableId, subjectId: subject || null, title: "", kind: "written", date: date ?? (today && addDays(today, 7)),
@@ -234,7 +237,7 @@
           <details>
             <summary class="entry-row">
               <SubjectTile subject={average.subject} size={34} />
-              <span class="grow"><strong class="cut">{average.subject.name}</strong></span>
+              <span class="grow"><strong class="cut">{average.subject.name}</strong>{#if average.credits}<small class="num">{creditsText(average.credits)}</small>{/if}</span>
               <span class="chips num">{#each own.slice(0, own.length > 4 ? 3 : 4) as grade (grade.id)}<i>{formatHundredths(region(), grade.valueHundredths)}</i>{/each}{#if own.length > 4}<span class="q">+{own.length - 3}</span>{/if}</span>
               <b class="left num">{formatHundredths(region(), average.averageHundredths, 2)}</b>
             </summary>
@@ -274,6 +277,16 @@
       <h2 class="panel average" lang={langOf("grades.average")}>{t("grades.average")}</h2>
       <p class="mean num">{formatHundredths(region(), data.grades.overallHundredths, 2)}</p>
       <p class="q of" lang={langOf("grades.meanOf")}>{t("grades.meanOf", data.grades.subjects.length)}</p>
+    {/if}
+    {#if data?.grades.credits}
+      {const credits = $derived(data.grades.credits)}
+      {#if credits.averageHundredths !== null}
+        <h2 class="panel average">{t("grades.credits.average")}</h2>
+        <p class="mean num">{formatHundredths(region(), credits.averageHundredths, 2)}</p>
+        {#if credits.leavesOut}<p class="q of">{t("grades.credits.leftOut")}</p>{/if}
+      {/if}
+      <h2 class="panel average">{t("grades.credits.earned")}</h2>
+      <p class="mean num">{t("grades.credits.ofTotal", formatHundredths(region(), credits.earnedHundredths), formatHundredths(region(), credits.totalHundredths))}</p>
     {/if}
   </Details>
 {/if}

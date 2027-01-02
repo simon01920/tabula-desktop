@@ -278,6 +278,66 @@
   "uk": "%1$@ – %2$@",
   "zh-Hans": "%1$@ – %2$@"
  },
+ "editor.subject.credits": {
+  "en": "Credits",
+  "sk": "Kredity",
+  "cs": "Kredity",
+  "de": "ECTS-Punkte",
+  "fr": "Crédits",
+  "hu": "Kredit",
+  "ja": "単位",
+  "pl": "Punkty ECTS",
+  "ro": "Credite",
+  "sr": "ЕСПБ бодови",
+  "sr-Latn": "ESPB bodovi",
+  "uk": "Кредити",
+  "zh-Hans": "学分"
+ },
+ "editor.subject.credits.earned": {
+  "en": "Credits earned",
+  "sk": "Kredity získané",
+  "cs": "Kredity získány",
+  "de": "ECTS-Punkte erreicht",
+  "fr": "Crédits obtenus",
+  "hu": "Kredit megszerezve",
+  "ja": "単位取得済み",
+  "pl": "Punkty ECTS zdobyte",
+  "ro": "Credite obținute",
+  "sr": "ЕСПБ бодови освојени",
+  "sr-Latn": "ESPB bodovi osvojeni",
+  "uk": "Кредити отримано",
+  "zh-Hans": "已获得学分"
+ },
+ "editor.subject.credits.footer": {
+  "en": "For university courses. Leave empty otherwise.",
+  "sk": "Pre predmety na vysokej škole. Inak nechajte prázdne.",
+  "cs": "Pro vysokoškolské předměty. Jinak nechte prázdné.",
+  "de": "Für Studienfächer. Sonst leer lassen.",
+  "fr": "Pour les cours universitaires. Sinon, laissez vide.",
+  "hu": "Egyetemi tárgyakhoz. Egyébként hagyja üresen.",
+  "ja": "大学の科目用です。それ以外は空欄のままにしてください。",
+  "pl": "Dla przedmiotów na studiach. W innym przypadku zostaw puste.",
+  "ro": "Pentru cursurile universitare. Altfel lăsați gol.",
+  "sr": "За факултетске предмете. Иначе оставите празно.",
+  "sr-Latn": "Za fakultetske predmete. Inače ostavite prazno.",
+  "uk": "Для університетських курсів. Інакше залиште порожнім.",
+  "zh-Hans": "用于大学课程。否则请留空。"
+ },
+ "editor.subject.issue.badCredits": {
+  "en": "Credits must be a number from 0 to 60.",
+  "sk": "Kredity musia byť číslo od 0 do 60.",
+  "cs": "Kredity musí být číslo od 0 do 60.",
+  "de": "ECTS-Punkte müssen eine Zahl von 0 bis 60 sein.",
+  "fr": "Les crédits doivent être un nombre de 0 à 60.",
+  "hu": "A kredit 0 és 60 közötti szám lehet.",
+  "ja": "単位は0〜60の数字で入力してください。",
+  "pl": "Punkty ECTS muszą być liczbą od 0 do 60.",
+  "ro": "Creditele trebuie să fie un număr de la 0 la 60.",
+  "sr": "ЕСПБ бодови морају бити број од 0 до 60.",
+  "sr-Latn": "ESPB bodovi moraju biti broj od 0 do 60.",
+  "uk": "Кредити мають бути числом від 0 до 60.",
+  "zh-Hans": "学分必须是 0 到 60 之间的数字。"
+ },
  "exams.detail.topics": {
   "en": "Topics",
   "sk": "Témy",
@@ -610,6 +670,159 @@
   "zh-Hans": {
    "other": "%lld 个成绩"
   }
+ },
+ "grades.credits": {
+  "en": {
+   "one": "%lld credit",
+   "other": "%lld credits"
+  },
+  "sk": {
+   "few": "%lld kredity",
+   "many": "%lld kreditu",
+   "one": "%lld kredit",
+   "other": "%lld kreditov"
+  },
+  "cs": {
+   "few": "%lld kredity",
+   "many": "%lld kreditu",
+   "one": "%lld kredit",
+   "other": "%lld kreditů"
+  },
+  "de": {
+   "one": "%lld ECTS-Punkt",
+   "other": "%lld ECTS-Punkte"
+  },
+  "fr": {
+   "one": "%lld crédit",
+   "other": "%lld crédits"
+  },
+  "hu": {
+   "one": "%lld kredit",
+   "other": "%lld kredit"
+  },
+  "ja": {
+   "other": "%lld単位"
+  },
+  "pl": {
+   "few": "%lld punkty ECTS",
+   "many": "%lld punktów ECTS",
+   "one": "%lld punkt ECTS",
+   "other": "%lld punktu ECTS"
+  },
+  "ro": {
+   "few": "%lld credite",
+   "one": "%lld credit",
+   "other": "%lld de credite"
+  },
+  "sr": {
+   "few": "%lld ЕСПБ",
+   "one": "%lld ЕСПБ",
+   "other": "%lld ЕСПБ"
+  },
+  "sr-Latn": {
+   "few": "%lld ESPB",
+   "one": "%lld ESPB",
+   "other": "%lld ESPB"
+  },
+  "uk": {
+   "few": "%lld кредити",
+   "many": "%lld кредитів",
+   "one": "%lld кредит",
+   "other": "%lld кредиту"
+  },
+  "zh-Hans": {
+   "other": "%lld 学分"
+  }
+ },
+ "grades.credits.average": {
+  "en": "Credit-weighted average",
+  "sk": "Priemer vážený kreditmi",
+  "cs": "Průměr vážený kredity",
+  "de": "Nach ECTS gewichteter Schnitt",
+  "fr": "Moyenne pondérée par les crédits",
+  "hu": "Kreditekkel súlyozott átlag",
+  "ja": "単位加重平均",
+  "pl": "Średnia ważona punktami ECTS",
+  "ro": "Medie ponderată cu credite",
+  "sr": "Просек пондерисан ЕСПБ бодовима",
+  "sr-Latn": "Prosek ponderisan ESPB bodovima",
+  "uk": "Середній бал, зважений за кредитами",
+  "zh-Hans": "学分加权平均"
+ },
+ "grades.credits.decimal": {
+  "en": "%@ credits",
+  "sk": "%@ kreditu",
+  "cs": "%@ kreditu",
+  "de": "%@ ECTS-Punkte",
+  "fr": "%@ crédits",
+  "hu": "%@ kredit",
+  "ja": "%@単位",
+  "pl": "%@ punktu ECTS",
+  "ro": "%@ credite",
+  "sr": "%@ ЕСПБ",
+  "sr-Latn": "%@ ESPB",
+  "uk": "%@ кредиту",
+  "zh-Hans": "%@ 学分"
+ },
+ "grades.credits.earned": {
+  "en": "Credits earned",
+  "sk": "Získané kredity",
+  "cs": "Získané kredity",
+  "de": "Erreichte ECTS-Punkte",
+  "fr": "Crédits obtenus",
+  "hu": "Megszerzett kreditek",
+  "ja": "取得単位",
+  "pl": "Zdobyte punkty ECTS",
+  "ro": "Credite obținute",
+  "sr": "Освојени ЕСПБ бодови",
+  "sr-Latn": "Osvojeni ESPB bodovi",
+  "uk": "Отримані кредити",
+  "zh-Hans": "已获学分"
+ },
+ "grades.credits.earnedMark": {
+  "en": "Earned",
+  "sk": "Získané",
+  "cs": "Získáno",
+  "de": "Erreicht",
+  "fr": "Obtenus",
+  "hu": "Megszerezve",
+  "ja": "取得済み",
+  "pl": "Zdobyte",
+  "ro": "Obținute",
+  "sr": "Освојено",
+  "sr-Latn": "Osvojeno",
+  "uk": "Отримано",
+  "zh-Hans": "已获得"
+ },
+ "grades.credits.leftOut": {
+  "en": "Subjects without credits are left out.",
+  "sk": "Predmety bez kreditov sa nezapočítavajú.",
+  "cs": "Předměty bez kreditů se nezapočítávají.",
+  "de": "Fächer ohne ECTS-Punkte werden nicht gezählt.",
+  "fr": "Les matières sans crédits ne sont pas comptées.",
+  "hu": "A kredit nélküli tárgyak nem számítanak bele.",
+  "ja": "単位のない科目は含まれません。",
+  "pl": "Przedmioty bez punktów ECTS są pomijane.",
+  "ro": "Materiile fără credite nu sunt luate în calcul.",
+  "sr": "Предмети без ЕСПБ бодова се не рачунају.",
+  "sr-Latn": "Predmeti bez ESPB bodova se ne računaju.",
+  "uk": "Предмети без кредитів не враховуються.",
+  "zh-Hans": "没有学分的科目不计入。"
+ },
+ "grades.credits.ofTotal": {
+  "en": "%1$@ of %2$@",
+  "sk": "%1$@ z %2$@",
+  "cs": "%1$@ z %2$@",
+  "de": "%1$@ von %2$@",
+  "fr": "%1$@ sur %2$@",
+  "hu": "%1$@ / %2$@",
+  "ja": "%2$@中%1$@",
+  "pl": "%1$@ z %2$@",
+  "ro": "%1$@ din %2$@",
+  "sr": "%1$@ од %2$@",
+  "sr-Latn": "%1$@ od %2$@",
+  "uk": "%1$@ з %2$@",
+  "zh-Hans": "%1$@ / %2$@"
  },
  "grades.empty.message": {
   "en": "Add your grades to see the average of each subject.",

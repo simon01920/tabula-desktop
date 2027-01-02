@@ -249,6 +249,11 @@ record! {
         sort_index: Option<i64> = "sortIndex",
         /// By lesson type; the empty key is "no type".
         absence_allowances: Option<BTreeMap<String, i64>> = "absenceAllowances",
+        /// A course's credits in hundredths. Read both through [`Subject::credits`](crate::credits), which leaves damaged
+        /// values out.
+        credits_hundredths: Option<i64> = "creditsHundredths",
+        /// `true` or absent.
+        credits_earned: Option<bool> = "creditsEarned",
         /// Desktop: the subject of an earlier year that this one continues.
         continues_subject_id: Option<Id<Subject>> = "continuesSubjectID",
     }

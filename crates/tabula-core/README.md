@@ -57,6 +57,7 @@ Instants are `i64` milliseconds; `now` is always passed in. Results own their da
 | "Due next lesson" | `tasks::due_next_lesson(&resolver, &calendar, subject_id, now)`: a fixed date and the link |
 | Exams | `exams::exam_list(&database, &calendar, today)`: next, periods, weeks, history; `ExamRow::new` for one countdown |
 | Grades | `grades::grade_summary(&database, timetable_id, period, today)`; label the view with the `period` and `range` of the result: without a term today the school year is counted |
+| Credits | `subject.credits()`, `set_credits`; `credits::credit_totals(&database, timetable_id)`; `credits::weighted_average(grades, &database.subjects)` with the grades of a summary |
 | Absences | `absences::absence_summary(&database, timetable_id, &calendar, today)`, `AbsenceSettings::of(&settings)` |
 | Reminders | `reminders::plan(&database, &calendar, now, &options)`, then `ReminderDiff::between(old, new)` or `from_pending(ids, new)` |
 

@@ -1498,6 +1498,8 @@ fn subjects_keep_their_order() {
         default_building: None,
         default_teacher: None,
         notes: None,
+        credits: String::new(),
+        credits_earned: false,
     };
     let own = |database: &Database| {
         let subjects = database.subjects.iter();
@@ -2540,4 +2542,77 @@ proptest! {
             }
         }
     }
+}
+
+#[test]
+fn a_subject_form_saves_credits() {
+    let mut device = Device::secondary();
+    let id = device.database.subjects[0].id;
+    let timetable = device.database.subjects[0].timetable_id;
+    let form_of = |device: &Device| SubjectForm::of(get(&device.database.subjects, id));
+    let save = |device: &mut Device, opened: &SubjectForm, credits: &str, earned: bool| {
+        let form = SubjectForm {
+            credits: credits.to_owned(),
+            credits_earned: earned,
+            ..opened.clone()
+        };
+        device.try_edit(|edit| save_subject(edit, id, timetable, &[], Some(opened), &form))
+    };
+    let stored = |device: &Device| {
+        let subject = get(&device.database.subjects, id);
+        (subject.credits_hundredths, subject.credits_earned)
+    };
+    let empty = form_of(&device);
+    assert_eq!((&*empty.credits, empty.credits_earned), ("", false));
+    for wrong in ["60.01", "61", "-1", "6.005", "x"] {
+        let error = save(&mut device, &empty, wrong, true).unwrap_err();
+        assert_eq!(
+            error,
+            EditError::Invalid(vec![Problem::CreditsInvalid]),
+            "{wrong}"
+        );
+    }
+    // "Earned" without a number is nothing.
+    assert!(
+        save(&mut device, &empty, " ", true)
+            .unwrap()
+            .changes
+            .is_empty()
+    );
+    save(&mut device, &empty, "7,5", true).unwrap();
+    assert_eq!(stored(&device), (Some(750), Some(true)));
+
+    // Two forms opened at the same time, each with another change: both stay.
+    let opened = form_of(&device);
+    assert_eq!((&*opened.credits, opened.credits_earned), ("7.5", true));
+    save(&mut device, &opened, "60", true).unwrap();
+    save(&mut device, &opened, "7.5", false).unwrap();
+    assert_eq!(stored(&device), (Some(6000), None));
+
+    // The copy for another year has them too.
+    device.edit(|edit| duplicate_timetable(edit, timetable, "Copy", ids(500)).map(|_| ()));
+    let same = device.database.subjects.iter();
+    assert_eq!(
+        same.filter(|item| item.credits_hundredths == Some(6000))
+            .count(),
+        2
+    );
+
+    // Emptying the number takes the mark with it.
+    let opened = form_of(&device);
+    save(&mut device, &opened, "60", true).unwrap();
+    let opened = form_of(&device);
+    save(&mut device, &opened, "", true).unwrap();
+    assert_eq!(stored(&device), (None, None));
+
+    // Damaged foreign credits look like none and do not stand in the way of another edit.
+    get_mut(&mut device.database.subjects, id).credits_hundredths = Some(7000);
+    let opened = form_of(&device);
+    assert_eq!(opened.credits, "");
+    let form = SubjectForm {
+        name: "Renamed".to_owned(),
+        ..opened.clone()
+    };
+    device.edit(|edit| save_subject(edit, id, timetable, &[], Some(&opened), &form));
+    assert_eq!(stored(&device), (Some(7000), None));
 }

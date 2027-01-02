@@ -6,6 +6,7 @@ use std::ops::Range;
 
 use tabula_core::absences::{AbsenceSettings, AbsenceState, absence_summary};
 use tabula_core::calendar::Calendar;
+use tabula_core::credits::{credit_totals, weighted_average};
 use tabula_core::exams::{ExamRow, ExamUrgency, exam_list};
 use tabula_core::grades::{GradePeriod, grade_summary};
 use tabula_core::lesson_work::{LessonBadge, LessonWork, lesson_badges, lesson_work};
@@ -471,6 +472,15 @@ pub fn task_list(
     Ok(TaskList { groups, completed })
 }
 
+fn credits_of(data: &Database, id: Id<Subject>) -> Option<CreditsView> {
+    let subject = data.subjects.iter().find(|subject| subject.id == id)?;
+    let credits = subject.credits()?;
+    Some(CreditsView {
+        hundredths: credits.hundredths,
+        earned: credits.earned,
+    })
+}
+
 pub fn exam_view_all(
     data: &Database,
     calendar: &Calendar,
@@ -490,6 +500,7 @@ pub fn exam_view_all(
         overall_hundredths: None,
         subjects: Vec::new(),
         grades: Vec::new(),
+        credits: None,
     };
     if let Some(timetable) = data.active_timetable() {
         let summary = grade_summary(data, timetable.id, period, today);
@@ -502,9 +513,19 @@ pub fn exam_view_all(
                     subject: subject_of(data, Some(average.subject_id))?,
                     average_hundredths: average.average,
                     count: count(average.count),
+                    credits: credits_of(data, average.subject_id),
                 })
             })
             .collect();
+        grades.credits = credit_totals(data, timetable.id).map(|totals| {
+            let weighted = weighted_average(summary.grades.iter().copied(), &data.subjects);
+            CreditTotalsView {
+                earned_hundredths: totals.earned_hundredths,
+                total_hundredths: totals.total_hundredths,
+                average_hundredths: weighted.average,
+                leaves_out: weighted.left_out > 0,
+            }
+        });
         grades.grades = summary
             .grades
             .iter()

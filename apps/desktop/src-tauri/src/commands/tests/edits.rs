@@ -191,6 +191,8 @@ fn subject(name: &str) -> SubjectInput {
         default_building: None,
         default_teacher: None,
         notes: None,
+        credits: String::new(),
+        credits_earned: false,
     }
 }
 
@@ -682,6 +684,30 @@ fn an_exam_is_finished_with_its_result_and_opened_again() {
     run.saved(|state| complete_exam_command(state, &made, None));
     run.saved(|state| reopen_exam_command(state, &made));
     assert!(!is_done());
+}
+
+#[test]
+fn a_subject_keeps_its_credits() {
+    let run = Run::new();
+    let id = library_view(&run.data().expect("data")).subjects[0]
+        .subject
+        .id
+        .clone();
+    let opened = subject_form(&run, &id).expect("form");
+    assert_eq!((&*opened.credits, opened.credits_earned), ("", false));
+    let with = |credits: &str| SubjectInput {
+        credits: credits.to_owned(),
+        credits_earned: true,
+        ..opened.clone()
+    };
+    for wrong in ["60,5", "six"] {
+        let problems = run.problems(|state| update_subject(state, &id, &opened, &with(wrong)));
+        assert_eq!(problems, at("credits", FieldProblem::CreditsInvalid));
+    }
+    run.saved(|state| update_subject(state, &id, &opened, &with("7,5")));
+    assert_eq!(subject_form(&run, &id).expect("form"), with("7.5"));
+    take_back(&run, Step::Undo).expect("undone");
+    assert_eq!(subject_form(&run, &id).expect("form"), opened);
 }
 
 #[test]
@@ -2120,6 +2146,8 @@ fn step(run: &Run, mirror: &mut Mirror, dice: &mut Dice) -> &'static str {
                 default_building: None,
                 default_teacher: None,
                 notes: None,
+                credits: String::new(),
+                credits_earned: false,
             };
             let id = Id::new(answer.1);
             let same = mirror.edit(|edit| save_subject(edit, id, active, &shown, None, &form));

@@ -3,6 +3,7 @@
 pub mod absences;
 pub mod backup;
 pub mod calendar;
+pub mod credits;
 pub mod exams;
 pub mod grades;
 pub mod json;

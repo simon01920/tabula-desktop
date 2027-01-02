@@ -14,8 +14,8 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::json::codec::{put, read_member, value_object};
-use crate::json::{DecodeError, Json, JsonCodec, MAX_VALUES, Object};
+use crate::json::codec::value_object;
+use crate::json::{DecodeError, Json, JsonCodec, MAX_VALUES};
 use crate::model::{Database, Entity, EntityType, Millis, OpenError, with_collections};
 
 /// Larger files are refused. Check the size of a file against this before reading it into memory.

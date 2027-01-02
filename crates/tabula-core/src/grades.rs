@@ -38,6 +38,26 @@ pub struct GradeSummary<'a> {
     pub grades: Vec<&'a Grade>,
 }
 
+/// Foreign data can hold anything.
+fn is_valid(grade: &Grade) -> bool {
+    (0..=100_000).contains(&grade.value_hundredths)
+        && (1..=10_000).contains(&grade.weight_hundredths)
+}
+
+/// Points, weight and number of the valid grades of each subject, in the order of the IDs.
+pub(crate) fn sums<'a>(
+    grades: impl IntoIterator<Item = &'a Grade>,
+) -> BTreeMap<Id<Subject>, (i64, i64, usize)> {
+    let mut sums: BTreeMap<_, (i64, i64, usize)> = BTreeMap::new();
+    for grade in grades.into_iter().filter(|grade| is_valid(grade)) {
+        let (points, weight, count) = sums.entry(grade.subject_id).or_default();
+        *points += grade.value_hundredths * grade.weight_hundredths;
+        *weight += grade.weight_hundredths;
+        *count += 1;
+    }
+    sums
+}
+
 /// The grades of a timetable and their averages, rounded half up. Grades of deleted subjects and grades outside the
 /// valid range (0 to 1000, weight 0.01 to 100) are left out.
 pub fn grade_summary(
@@ -62,8 +82,7 @@ pub fn grade_summary(
         !grade.is_deleted()
             && grade.timetable_id == timetable_id
             && subjects.contains(&grade.subject_id)
-            && (0..=100_000).contains(&grade.value_hundredths)
-            && (1..=10_000).contains(&grade.weight_hundredths)
+            && is_valid(grade)
             && range
                 .as_ref()
                 .is_none_or(|range| range.contains(grade.date))
@@ -71,13 +90,7 @@ pub fn grade_summary(
     let mut grades: Vec<_> = database.grades.iter().filter(counts).collect();
     grades.sort_by_key(|grade| (Reverse(grade.date), grade.id));
 
-    let mut sums: BTreeMap<Id<Subject>, (i64, i64, usize)> = BTreeMap::new();
-    for grade in &grades {
-        let (points, weight, count) = sums.entry(grade.subject_id).or_default();
-        *points += grade.value_hundredths * grade.weight_hundredths;
-        *weight += grade.weight_hundredths;
-        *count += 1;
-    }
+    let sums = sums(grades.iter().copied());
     // In the order of the IDs: the mobile apps add the same doubles in the same order.
     let means: f64 = sums
         .values()

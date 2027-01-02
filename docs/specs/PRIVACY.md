@@ -13,6 +13,8 @@ Labels: **VERIFIED** (source and date given), **PROPOSED** (our design choice), 
 
 Network traffic without an account: the automatic update check (at most once in 24 hours, and once more before a waiting update is installed; the host sees the IP address; can be switched off), and, only when the student starts them, share-code upload or lookup, holiday lookup, calendar-link import, an embedded website or video in a note (asked for once when it is made, then loaded by its site each time the note shows it) and one-time downloads: a voice pack for read-aloud and a dictionary pack for spell-check (per language), and the speech-recognition pack for dictation and lesson recording. All are in the tables below; state all in the privacy notice.
 
+**School connections** ([SCHOOL_SYNC.md](SCHOOL_SYNC.md)): nothing built so far talks to a school. Signing in to one comes in a later step, and this document gets its data flow before that step is built.
+
 ## 2. Data map (PROPOSED)
 
 | Data | Stays on device only | Syncs to Supabase (signed in) | Leaves for server AI |

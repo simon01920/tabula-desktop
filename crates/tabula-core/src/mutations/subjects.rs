@@ -3,8 +3,10 @@
 
 use std::collections::HashSet;
 
+use super::exams::{hundredths_text, parse_hundredths};
 use super::lessons::{delete_lessons, names_lesson};
 use super::{EditError, Editing, Problem, clean, clean_option, no_meta, take_changes};
+use crate::credits::SubjectCredits;
 use crate::model::{
     Color, Exam, Grade, Id, Lesson, OverrideChange, ScheduleOverride, Subject, SubjectSymbol,
     TextValue, Timetable,
@@ -24,10 +26,16 @@ pub struct SubjectForm {
     pub default_building: Option<String>,
     pub default_teacher: Option<String>,
     pub notes: Option<String>,
+    /// The text that the user typed; empty = none.
+    pub credits: String,
+    /// Counts only with credits.
+    pub credits_earned: bool,
 }
 
 impl SubjectForm {
+    /// Credits with a decimal point; damaged ones are shown as none and stay until they are edited.
     pub fn of(subject: &Subject) -> Self {
+        let credits = subject.credits();
         SubjectForm {
             name: subject.name.clone(),
             short_name: subject.short_name.clone(),
@@ -38,6 +46,10 @@ impl SubjectForm {
             default_building: subject.default_building.clone(),
             default_teacher: subject.default_teacher.clone(),
             notes: subject.notes.clone(),
+            credits: credits
+                .as_ref()
+                .map_or_else(String::new, |credits| hundredths_text(credits.hundredths)),
+            credits_earned: credits.is_some_and(|credits| credits.earned),
         }
     }
 }
@@ -58,7 +70,24 @@ pub fn save_subject(
         if opened.is_none() {
             edit.get(timetable_id)?;
         }
-        let name = clean(&form.name).ok_or(EditError::invalid(Problem::NameMissing))?;
+        let name = clean(&form.name);
+        let has_new_credits = opened.is_none_or(|opened| opened.credits != form.credits);
+        let credits = clean(&form.credits).map(|text| {
+            parse_hundredths(&text).filter(|credits| SubjectCredits::RANGE.contains(credits))
+        });
+        let problems: Vec<_> = [
+            (name.is_none(), Problem::NameMissing),
+            (
+                has_new_credits && credits == Some(None),
+                Problem::CreditsInvalid,
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(is_wrong, problem)| is_wrong.then_some(problem))
+        .collect();
+        let (Some(name), true) = (name, problems.is_empty()) else {
+            return Err(EditError::Invalid(problems));
+        };
         let new = Subject {
             id,
             meta: no_meta(),
@@ -74,6 +103,8 @@ pub fn save_subject(
             notes: None,
             sort_index: None,
             absence_allowances: None,
+            credits_hundredths: None,
+            credits_earned: None,
             continues_subject_id: None,
             extra: Default::default(),
         };
@@ -106,6 +137,19 @@ pub fn save_subject(
                 }
                 None => None,
             };
+        }
+        let has_new_mark = opened.is_none_or(|opened| opened.credits_earned != form.credits_earned);
+        if has_new_credits || has_new_mark {
+            let stored = subject.credits();
+            let hundredths = match has_new_credits {
+                true => credits.flatten(),
+                false => stored.as_ref().map(|credits| credits.hundredths),
+            };
+            let earned = match has_new_mark {
+                true => form.credits_earned,
+                false => stored.is_some_and(|credits| credits.earned),
+            };
+            subject.set_credits(hundredths.map(|hundredths| SubjectCredits { hundredths, earned }));
         }
         if !is_stored {
             let current = in_order(edit, timetable_id);
