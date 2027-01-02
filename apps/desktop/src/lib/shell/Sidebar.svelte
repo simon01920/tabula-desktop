@@ -16,6 +16,8 @@
   import { load } from "../views/load.svelte";
   import { arrows } from "../views/nav";
   import { asked, newPage, pageHref, trashPage } from "../views/pageActions.svelte";
+  import { command, newPageCommand, pageItems, subjectCommands } from "../views/menus";
+  import { named, offer } from "../ui/offers";
   import PageMenu from "../views/PageMenu.svelte";
   import { treeRows, type TreeRow } from "../views/pages.ts";
   import { workspaceMark } from "../views/logic";
@@ -108,13 +110,6 @@
     else return;
     event.preventDefault();
   }
-  /** The menu key, Shift+F10 and the right button open the row's own menu. */
-  function onmenu(event: MouseEvent) {
-    const menu = (event.currentTarget as HTMLElement).parentElement!.querySelector<HTMLElement>("[data-menu]");
-    if (!menu) return;
-    event.preventDefault();
-    menu.click();
-  }
   async function unfold() {
     const at = shown.length;
     shell.unfolded = true;
@@ -130,7 +125,7 @@
   </ListRow>
 {/snippet}
 
-<nav class={{ floats: shell.sidebarFloats }} aria-label={t("nav.workspace")} data-region="sidebar" data-sveltekit-reset="false" onpointerenter={() => (busy = true)} onpointerleave={() => (busy = false)} onfocusin={() => (busy = true)} onfocusout={() => (busy = false)}>
+<nav {@attach offer(() => [newPageCommand()])} class={{ floats: shell.sidebarFloats }} aria-label={t("nav.workspace")} data-region="sidebar" data-sveltekit-reset="false" onpointerenter={() => (busy = true)} onpointerleave={() => (busy = false)} onfocusin={() => (busy = true)} onfocusout={() => (busy = false)}>
   <Popover label={t("nav.workspace")} role="menu" width={240}>
     {#snippet trigger(attributes)}
       <button type="button" class="workspace" {...attributes}>
@@ -157,8 +152,8 @@
       <div role="tree" aria-label={t("nav.subjects")} {@attach arrows}>
         {#each rows as row, index (row.id)}
           {const href = $derived(row.subject ? resolve("/subject/[id]", { id: row.id }) : pageHref(row.id))}
-          <div class={["node", { sub: row.page }]} role="none">
-            <ListRow kind="nav" {href} selected={here(href)} aria-current={here(href) ? "page" : undefined} role="treeitem" aria-level={row.level} aria-expanded={row.hasChildren ? row.isOpen : undefined} data-row={row.id} data-cell="{index},0,1,1" onkeydown={(event: KeyboardEvent) => ontreekey(event, row)} oncontextmenu={onmenu}>
+          <div class={["node", { sub: row.page }]} role="none" {@attach offer(() => (row.page ? pageItems(row.page, notes) : subjectCommands(row.subject!)))}>
+            <ListRow kind="nav" {href} selected={here(href)} aria-current={here(href) ? "page" : undefined} role="treeitem" aria-level={row.level} aria-expanded={row.hasChildren ? row.isOpen : undefined} data-row={row.id} data-cell="{index},0,1,1" onkeydown={(event: KeyboardEvent) => ontreekey(event, row)}>
               {#if row.subject}<SubjectTile subject={row.subject} size={18} /><span class="cut grow">{row.subject.name}</span>
               {:else}<span class="indent" style:width="{(row.level - 2) * 14 + 18}px"></span><span class="cut grow">{title(row.page.title)}</span>{/if}
             </ListRow>
@@ -179,7 +174,7 @@
         <h2 lang={langOf("nav.starred")}>{t("nav.starred")}</h2>
         {#each starred as item (item.id)}
           {const subject = $derived(subjects.find((other) => other.id === item.subjectId))}
-          <ListRow kind="nav" href={pageHref(item.id)}>
+          <ListRow kind="nav" href={pageHref(item.id)} {@attach offer(() => pageItems(item, notes))}>
             {#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name="page" />{/if}<span class="cut grow">{title(item.title)}</span>
           </ListRow>
         {/each}
@@ -187,7 +182,7 @@
 
       <h2 lang={langOf("nav.years")}>{t("nav.years")}</h2>
       {#each others as item (item.id)}
-        <ListRow kind="nav" href={soon("years")}><span class="year" aria-hidden="true">{workspaceMark(item).slice(0, 1)}</span><span class="cut grow">{item.name}</span></ListRow>
+        <ListRow kind="nav" href={soon("years")} {@attach offer(() => named(item.name, [command("media.open", "clock", () => goto(resolve("/soon/[what]", { what: "years" })))]))}><span class="year" aria-hidden="true">{workspaceMark(item).slice(0, 1)}</span><span class="cut grow">{item.name}</span></ListRow>
       {:else}
         {@render link(soon("years"), "clock", "nav.years.none")}
       {/each}

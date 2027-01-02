@@ -28,13 +28,14 @@ export const filesOf = (name: Name): string[] => {
   return [name, ...Array.from({ length: loop ? drawings[loop] - 1 : 0 }, (_, i) => `${name}-${i + 2}`)];
 };
 
+/** The one table: the fox wherever a drawing of it fits; to switch a state back, change its line. */
 export const states = {
   tasksNothing: { character: "tile", pose: "joy" },
-  tasksNotFound: { character: "tile", pose: "search" },
-  todayNoLessons: { character: "tile", pose: "asleep" },
+  tasksNotFound: { character: "fox", pose: "search" },
+  todayNoLessons: { character: "fox", pose: "yawn" },
   firstStart: { character: "fox", pose: "hello" },
   examsNone: { character: "tile", pose: "reading" },
-  absencesNone: { character: "tile", pose: "hello" },
+  absencesNone: { character: "fox", pose: "hello" },
   // static/launch.js and app.html show these two by their file names: they are there before any module.
   launchSlow: { character: "tile", pose: "waiting" },
   launchOffline: { character: "tile", pose: "offline" },
@@ -45,4 +46,8 @@ export const states = {
   trashEmpty: { character: "fox", pose: "bin" },
   notesNotFound: { character: "fox", pose: "search" },
   pageFound: { character: "fox", pose: "found" },
+  pageMissing: { character: "fox", pose: "search" },
+  // Beside the header of Today, as still pictures (by day, and from 20:00).
+  greetingDay: { character: "fox", pose: "hello" },
+  greetingEvening: { character: "fox", pose: "yawn" },
 } satisfies Record<string, Shown>;

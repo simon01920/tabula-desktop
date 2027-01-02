@@ -9,6 +9,8 @@
   import Failure from "./Failure.svelte";
   import Marked from "./Marked.svelte";
   import { arrows } from "./nav";
+  import { hitCommands } from "./menus";
+  import { offer } from "../ui/offers";
   import { finding, groupKeys, hitHref, kinds, places } from "./finding.svelte";
   import { groupHits } from "./pages.ts";
   import SubjectTile from "../ui/SubjectTile.svelte";
@@ -50,7 +52,7 @@
         <ul>
           {#each group.hits as hit (hit.id)}
             {const subject = $derived(where.emblem(hit))}
-            <li><a data-cell="{order.indexOf(hit)},0,1,1" href={hitHref(hit)} data-hit={hit.kind}>
+            <li {@attach offer(() => hitCommands(hit))}><a data-cell="{order.indexOf(hit)},0,1,1" href={hitHref(hit)} data-hit={hit.kind}>
               {#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name={kinds[hit.kind]} size={18} />{/if}
               <span class="grow">
                 <strong class="cut">{#if hit.title.length}<Marked parts={hit.title} />{:else}{t("editor.untitled")}{/if}</strong>

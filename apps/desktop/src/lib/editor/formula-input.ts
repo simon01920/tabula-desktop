@@ -19,9 +19,9 @@ export const structures = [
   { name: "sum", icon: "\\Sigma", tex: "\\sum_{#}^{#} {#}", into: 2 },
   { name: "integral", icon: "\\int", tex: "\\int_{#}^{#} # \\, dx", into: 2 },
   { name: "limit", icon: "\\lim", tex: "\\lim_{x \\to {#}} {#}", into: 1 },
-  // Not \vec: KaTeX draws that arrow with a style attribute, which the content security policy refuses.
+  // Not \vec: its short arrow does not reach over two letters, as in the vector from A to B.
   { name: "vector", icon: "\\overrightarrow{v}", tex: "\\overrightarrow{#}" },
-  { name: "matrix", icon: "\\begin{bmatrix}\\cdot&\\cdot\\\\\\cdot&\\cdot\\end{bmatrix}", tex: "\\begin{pmatrix} {#} & {#} \\\\ {#} & {#} \\end{pmatrix}" },
+  { name: "matrix", icon: "\\left[\\begin{smallmatrix}\\cdot&\\cdot\\\\\\cdot&\\cdot\\end{smallmatrix}\\right]", tex: "\\begin{pmatrix} {#} & {#} \\\\ {#} & {#} \\end{pmatrix}" },
   { name: "chemistry", icon: "\\ce{H2O}", tex: "\\ce{#}" },
 ] satisfies (Piece & { name: string; icon: string })[];
 

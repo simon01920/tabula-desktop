@@ -4,7 +4,7 @@
   import Dialog from "../ui/Dialog.svelte";
   import Field from "../ui/Field.svelte";
   import { rescueFocus } from "./nav";
-  import { asked, settled } from "./pageActions.svelte";
+  import { asked, opened, settled } from "./pageActions.svelte";
   import { family, sortPages } from "./pages.ts";
   import { planner } from "./planner.svelte";
 
@@ -37,6 +37,10 @@
   }
   const close = () => (asked.value = undefined);
 </script>
+
+{#if opened.value}
+  {#key opened.value}<opened.value.is {...opened.value.props} onclose={() => (opened.value = undefined)} />{/key}
+{/if}
 
 {#if value?.kind === "rename"}
   <Dialog title={t("pages.rename")} confirm="edit.save" onsubmit={submit} onclose={close}>

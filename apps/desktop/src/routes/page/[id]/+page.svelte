@@ -1,11 +1,15 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { CommandError } from "../../../lib/bindings/CommandError";
   import { Note, putBack, takeLeft } from "../../../lib/editor/note.svelte";
   import type { OpenedNote } from "../../../lib/editor/store";
   import { appStore as store } from "../../../lib/editor/appStore";
+  import { langOf, t } from "../../../lib/i18n/index.svelte";
+  import Button from "../../../lib/ui/Button.svelte";
   import Failure from "../../../lib/views/Failure.svelte";
   import NotePage from "../../../lib/views/NotePage.svelte";
+  import NotFound from "../../../lib/views/NotFound.svelte";
 
   let found = $state.raw<{ note: Note; opened?: Exclude<OpenedNote, { status: "notFound" }> }>();
   let error = $state.raw<CommandError>();
@@ -41,6 +45,8 @@
 {#each found ? [found] : [] as { note, opened } (note)}
   <NotePage {note} {opened} onreopen={() => round++} />
 {/each}
-{#if error}
-  <div class="pad"><Failure {error} /></div>
+{#if error?.code === "notFound"}
+  <NotFound />
+{:else if error}
+  <div class="pad"><Failure {error} /><Button lang={langOf("nav.allNotes")} href={resolve("/notes")}>{t("nav.allNotes")}</Button></div>
 {/if}

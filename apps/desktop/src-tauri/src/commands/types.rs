@@ -121,6 +121,8 @@ answer! {
     struct Today {
         now: i64,
         date: String,
+        /// From 20:00 on the same clock as `date`: the app's zone, not the window's.
+        is_evening: bool,
         state: TodayState,
         holiday_name: Option<String>,
         rotation: Option<RotationView>,
