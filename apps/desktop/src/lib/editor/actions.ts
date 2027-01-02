@@ -95,7 +95,7 @@ export function run(editor: Editor, command: (chain: ChainedCommands) => Chained
   manager?.stopCapturing();
   return isDone;
 }
-type Change = (state: EditorState, tr: Transaction) => boolean;
+export type Change = (state: EditorState, tr: Transaction) => boolean;
 /** `before`: a step of its own ahead of it, which undo leaves alone. It also lets the shared document catch up with what is on the screen. */
 export function apply(editor: Editor, change: Change & { before?: Change }): boolean {
   if (change.before) prepare(editor.view, change.before);

@@ -4,6 +4,7 @@ mod files;
 mod links;
 mod once;
 mod packs;
+mod print;
 mod quit;
 mod reminders;
 mod spell;
@@ -168,6 +169,10 @@ pub fn run() {
             match window.build() {
                 Ok(window) => {
                     watch::window_is_there();
+                    app.state::<AppState>().set_printer(print::Printer {
+                        window: window.clone(),
+                        may_ask: position.is_none(),
+                    });
                     if position.is_none() {
                         // A test run must not open a dialog or another program.
                         let desktop = files::system::System(window.clone());

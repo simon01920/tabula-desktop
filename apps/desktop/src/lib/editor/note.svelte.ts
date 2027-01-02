@@ -7,10 +7,12 @@ import { apply, newId, place, placeOver, turnInto } from "./actions.ts";
 import type { Line } from "./blocks/embed/change.ts";
 import type { Embeds } from "./blocks/embed/embeds.svelte.ts";
 import { endComposition, freeze, history, isOrphan, linkStep, lock, takeOut } from "./editor.ts";
+import type { SpellState } from "../bindings/SpellState";
 import type { Uploads } from "./blocks/media/uploads.svelte.ts";
 import type { Item } from "./insert.ts";
 import { selectedText } from "./keys.ts";
 import { guard } from "./leaving.ts";
+import { misspeltAt, type Speller, type Word } from "./spell.ts";
 import type { NoteSession, SaveState, Stop } from "./session.ts";
 import type { NoteStore, Page, RecoveredText } from "./store.ts";
 import { withColumns } from "./table/columns.ts";
@@ -19,13 +21,14 @@ import type { Axis, Lines } from "./table/grid.ts";
 export type Box = { left: number; right: number; top: number; bottom: number };
 /** A small form or menu beside its place in the text. */
 export type Ask =
+  /** `word`: a misspelt one that the menu is about as well. */
   /** `isStart`: the menu begins there, as after a right click; else it ends with the place. */
-  | { kind: "block"; pos: number; box: Box; isStart?: boolean }
+  | { kind: "block"; pos: number; box: Box; isStart?: boolean; word?: Word }
   | { kind: "embed"; box: Box }
   /** An address that was just pasted. */
   | { kind: "address"; line: Line; box: Box }
   /** `lines`: the rows or columns that the grip was for. `cells`: those that are selected. */
-  | { kind: "table"; axis: Axis | "cells"; lines: Lines; box: Box }
+  | { kind: "table"; axis: Axis | "cells"; lines: Lines; box: Box; word?: Word }
   | { kind: "link"; href: string; box: Box }
   /** `at`: the formula to change; without it a new one. */
   | { kind: "formula"; latex: string; inline: boolean; at?: number; box: Box }
@@ -42,7 +45,8 @@ export function takeLeft(id: string): Note | undefined {
 }
 /** Taken, but its page was left before it was shown. */
 export const putBack = (note: Note) => void left.set(note.page.id, note);
-type Fact = "title" | "paper" | "isStarred";
+/** `spellLanguage` stands for both languages: they are stored in one call. */
+type Fact = "title" | "paper" | "isStarred" | "spellLanguage";
 
 export class Note {
   editor = $state.raw<Editor>();
@@ -78,6 +82,11 @@ export class Note {
   session?: NoteSession;
   /** Set by NoteEditor.svelte, for as long as the page is there. */
   embeds!: Embeds;
+  /** The same: the checker, and how the visible text is checked again. */
+  speller?: Speller;
+  respell = () => {};
+  /** Why words may be unmarked although they are wrong: the first language that could not be asked. */
+  unspelt = $state.raw<{ state: SpellState; language: string }>();
   #isDue = false;
   #changes = 0;
   #title?: ReturnType<typeof setTimeout>;
@@ -172,21 +181,21 @@ export class Note {
   }
 
   /** Shown at once. What could not be stored stays on the screen, marked as not saved. */
-  change(change: Partial<Pick<Page, Fact>>) {
+  change(change: Partial<Pick<Page, Exclude<Fact, "spellLanguage">>> | Pick<Page, "spellLanguage" | "spellLanguage2">) {
     this.page = { ...this.page, ...change };
-    for (const key of Object.keys(change) as Fact[]) this.#owed.add(key);
+    for (const key of Object.keys(change)) if (key !== "spellLanguage2") this.#owed.add(key as Fact);
     return this.#send();
   }
   /** Also what has failed before. */
   async #send() {
     this.record = "saving";
     const mine = ++this.#changes;
-    const { id, title, icon, paper, isStarred } = this.page;
-    const ways = { title: () => this.store.renamePage(id, title), paper: () => this.store.decoratePage(id, icon ?? undefined, paper ?? undefined), isStarred: () => this.store.starPage(id, isStarred) };
+    const { id, title, icon, paper, isStarred, spellLanguage, spellLanguage2 } = this.page;
+    const ways = { title: () => this.store.renamePage(id, title), paper: () => this.store.decoratePage(id, icon ?? undefined, paper ?? undefined), isStarred: () => this.store.starPage(id, isStarred), spellLanguage: () => this.store.setPageLanguages(id, spellLanguage!, spellLanguage2 ?? undefined) };
     const sent = this.page;
     for (const key of [...this.#owed]) {
       const answer = await ways[key]().catch(() => undefined);
-      if (answer?.status === "saved" && this.page[key] === sent[key]) this.#owed.delete(key);
+      if (answer?.status === "saved" && this.page[key] === sent[key] && (key !== "spellLanguage" || this.page.spellLanguage2 === sent.spellLanguage2)) this.#owed.delete(key);
     }
     if (mine === this.#changes) this.record = this.#title ? "saving" : this.#owed.size ? "failed" : "saved";
   }
@@ -241,6 +250,14 @@ export class Note {
     const { view, state } = this.editor!;
     const { left, top, bottom } = view.coordsAtPos(pos ?? state.selection.to);
     return { left, right: left, top, bottom };
+  }
+  /** The marked word there: what a menu needs to know of it. */
+  misspelt(pos: number): { word: Word; box: Box } | undefined {
+    const { view, state } = this.editor!;
+    const word = misspeltAt(state, pos);
+    if (!word) return;
+    const end = view.coordsAtPos(word.to, -1);
+    return { word, box: { ...this.box(word.from), right: end.right, bottom: end.bottom } };
   }
   link = () => {
     if (!this.editor) return;

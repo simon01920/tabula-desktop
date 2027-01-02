@@ -6,6 +6,8 @@
   import { exams, library, page as pageOfId, pages, timetableWeek } from "../commands";
   import type { Note } from "../editor/note.svelte.ts";
   import NoteEditor from "../editor/NoteEditor.svelte";
+  import { languagesOf } from "../editor/spell.ts";
+  import SpellLine from "../editor/SpellLine.svelte";
   import NotePanel from "../editor/NotePanel.svelte";
   import { embedCard } from "../editor/blocks/embed/view.svelte.ts";
   import { contentOf } from "../editor/editor.ts";
@@ -17,8 +19,10 @@
   import "../formats/focus.css";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
   import { chromeKey } from "../formats/keys.ts";
-  import { exportMarkdown } from "../formats/ui.ts";
-  import { langOf, t } from "../i18n/index.svelte";
+  import PaperDialog from "../formats/PaperDialog.svelte";
+  import { paper as sheet } from "../formats/paper.svelte.ts";
+  import { printNote } from "../formats/ui.ts";
+  import { getLocale, langOf, t } from "../i18n/index.svelte";
   import Details from "../shell/Details.svelte";
   import PageBar from "../shell/PageBar.svelte";
   import { because } from "../ui/because";
@@ -60,7 +64,7 @@
     if (action !== "leave") event.preventDefault();
     if (action === "leave") setFocusMode(false);
     else if (action === "toggle") setFocusMode(!focusMode.isOn);
-    else if (action === "export") void exportMarkdown(note);
+    else if (action === "print") void printNote(note);
   }
   // It belongs to the open note: leaving the page ends it.
   $effect(() => {
@@ -130,7 +134,7 @@
     pageOfId(note.page.id).then(({ page, isDeleted }) => {
       // Undone or deleted under the open page: it takes nothing more, so it is left at once.
       if (isDeleted && !note.reason) return void leavePage(page.subjectId);
-      if (note.saved === "saved") note.page = { ...note.page, title: page.title, isStarred: page.isStarred, subjectId: page.subjectId };
+      if (note.saved === "saved") note.page = { ...note.page, title: page.title, isStarred: page.isStarred, subjectId: page.subjectId, spellLanguage: page.spellLanguage, spellLanguage2: page.spellLanguage2 };
     }, () => {});
   });
   // And the lists and the sidebar hear of what was changed here, once it is stored.
@@ -174,6 +178,7 @@
   const told = $derived(shown === "failed" && note.session?.isOver && note.stopped ? "editor.save.over" : `editor.save.${shown}`);
   const paper = $derived(["cream", "tint", "dark"].includes(note.page.paper ?? "") ? note.page.paper! : "plain");
   const read = (holder: HTMLElement) => void (content && holder.append(render(content, { words: t, embed: embedCard, known: (name) => name in nodes })));
+  const lang = $derived(languagesOf(note.page, getLocale())[0]);
   const title = $derived(note.page.title.trim() || t("editor.untitled"));
 </script>
 
@@ -202,7 +207,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions (only keeps keys of the fields inside) -->
     <article class={{ wide }} onkeydown={keepUndo}>
       <!-- svelte-ignore a11y_missing_content (the field in it is the heading's text) -->
-      <h1 lang={note.page.spellLanguage ?? undefined}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" {@attach fresh} readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
+      <h1 {lang}><textarea rows="1" value={note.page.title} placeholder={t("editor.untitled")} aria-label={t("editor.title")} spellcheck="false" maxlength="300" {@attach fresh} readonly={!!locked} oninput={rename} onblur={note.keepTitle} onkeydown={fromTitle}></textarea></h1>
       <div class="chips">
         <button type="button" class={{ none: !subject }} aria-haspopup="dialog" aria-label="{t('pages.move')}: {subject?.name ?? t('today.noSubject')}" onclick={move}>{#if subject}<SubjectTile {subject} size={18} />{:else}<Icon name="notes" />{/if}<span class="cut">{subject?.name ?? t("today.noSubject")}</span><Icon name="down" size={14} /></button>
         {#if note.page.lesson}<a href="{resolve('/timetable')}?date={note.page.lesson.date}{lesson ? `&lesson=${encodeURIComponent(lesson.id)}` : ''}"><Icon name="clock" /><span class="cut">{[dayText(note.page.lesson.date, undefined, { weekday: "short", day: "numeric", month: "short" }), lesson && periodText(lesson)].filter(Boolean).join(", ")}</span></a>{/if}
@@ -232,12 +237,14 @@
           </div>
         </section>
       {/if}
-      {#if session}<NoteEditor {note} {session} />{:else}<div class="note-text read" lang={note.page.spellLanguage ?? undefined} {@attach read}></div>{/if}
+      {#if session}<NoteEditor {note} {session} />{:else}<div class="note-text read" {lang} {@attach read}></div>{/if}
     </article>
   </div>
+  {#if note.unspelt && !locked}<SpellLine {note} unspelt={note.unspelt} />{/if}
 </div>
 
 <Details><NotePanel {note} {subject} {exam} {wide} onwide={widen} {locked} /></Details>
+{#if sheet.isAsked}<PaperDialog />{/if}
 
 <style>
   .crumbs { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; width: 100%; }
@@ -250,12 +257,12 @@
   @media (max-width: 599px) { .crumbs a span, .slash { display: none; } }
 
   /* The frame's own scroller keeps 8 px free at the right. */
-  .paper { height: calc(100% - 12px); margin: 0 6px 12px 4px; border-radius: 26px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), var(--panel); overflow: hidden; color: var(--text); }
+  .paper { display: flex; flex-direction: column; height: calc(100% - 12px); margin: 0 6px 12px 4px; border-radius: 26px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), var(--panel); overflow: hidden; color: var(--text); }
   .cream { background: var(--cream); }
   .tint { background: color-mix(in srgb, var(--s) 17%, var(--card)); }
   .dark { background: color-mix(in srgb, var(--s) 26%, #0c0c10); }
   /* As much at the left as the scrollbar takes at the right. */
-  .scroll { height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding-left: 8px; scroll-padding: 64px 0 24px; }
+  .scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; padding-left: 8px; scroll-padding: 64px 0 24px; }
   .scroll::-webkit-scrollbar { width: 8px; }
   .scroll::-webkit-scrollbar-thumb { border-radius: 4px; background: transparent; }
   .scroll:hover::-webkit-scrollbar-thumb { background: var(--line2); }

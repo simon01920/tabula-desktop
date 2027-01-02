@@ -323,19 +323,26 @@ Colour is never the only sign: selected has weight or outline, error and overdue
 
 A **fox** folded from squared notebook paper is the main character and the face for marketing. It belongs to notes and greets at the first start. A blue **tile** come alive (a tile of the logo) is the planner's helper. Pictures: `static/characters/`, made by `tools/characters/cut.mjs`; component `ui/Character.svelte`; which state shows which pose: `ui/characters.ts`.
 
+The fox wherever a drawing of it fits (owner, 2027-01-02); the tile keeps the states that only it has a drawing for. To switch a state back, change its line in `characters.ts`.
+
 | State | Character, pose |
 |---|---|
 | First start (Today without a timetable) | fox, hello |
-| Tasks: nothing to do · a search or filter with no match | tile, joy · tile, search |
-| Today with no lessons (day off, holiday) | tile, asleep |
+| Tasks: nothing to do · a search or filter with no match | tile, joy · fox, search |
+| Today with no lessons (day off, holiday) | fox, yawn |
 | Exams: none ahead | tile, reading |
-| Absences: none | tile, hello |
+| Absences: none | fox, hello |
 | Launch screen: takes long · failed or network silent | tile, waiting · tile, offline |
 | Notes: All notes empty · trash empty · a search that finds nothing | fox: hello · bin · search |
-| Notes (not wired yet): empty note · subject without pages · page found or restored | fox: writing · hello · found |
+| Empty note (one empty line) · subject without pages | fox: writing · hello |
+| A page, subject or address that is not there | fox, search |
+| **Greeting on Today**, by day · from 20:00 | fox: hello · yawn, both still |
+| Page found or restored (not wired) | fox, found |
 
-- **Only** in empty and waiting states. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast.
-- It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side, never more than 160.
+- **Only** in empty and waiting states, and the greeting on Today. Never over work, and not in a narrow sidebar, a menu, a dialog or a toast. One character on a screen.
+- **The greeting** stands at the end of Today's header row every day: 64 px, the first drawing alone, never a loop or any movement. It reaches into the row's margins, so the lessons do not move down. It is decoration: not focusable, not clickable. It is not shown when Today shows an empty state with a character, and not when the header's column is narrower than 800 px (side panels open on a smaller window): beside a long date the facts would break into more lines.
+- **The empty note's fox** lies under the first line, outside the document: not selected, copied, exported or printed, and clicks go through it. It goes with the first character or block and comes back when the note is emptied.
+- It takes the place of the 24 px icon of §7 "Empty", above the sentence. 120 px on the longer side (the greeting 64), never more than 160.
 - It carries no information: its text alternative is empty, and the sentence says what is so.
 - Movement: **drawn frames**, as in classic 2D animation (approved by the owner on 2027-01-01): further drawings in which one small part changes, stacked and shown in turn with hard changes (opacity only; rhythm in `static/launch.css`). Only that part's box comes from the edited sheet; the rest is the first drawing.
   - **Fox hello:** tail middle, up, middle, down, 0.4 s each, then 1.6 s rest in the middle.
@@ -483,6 +490,7 @@ Track `sel`, radius 17, padding 3; segments 26 high, at least 32 wide, padding 0
 | Slash menu, filtering | group labels hide, best match first; no match: "No block called …"; typing goes on | P |
 | Slash menu, height | at most 400 and never past the window; opens upwards when there is more room | P |
 | **Block menu** | 262 wide, submenu 196 wide beside it, 8 apart; opened from the handle, the "⋯" button at the block's end, or the context-menu key. Turn into, Colour, Make homework, Make flashcard, insert above and below, Copy link, Duplicate, Move to another page, Delete | V |
+| Block or table menu at a misspelt word | opens at the word instead of the block's end, and beside it where it would cover it; on top the suggestions in weight 600 without an icon, then Add to dictionary and Ignore for now, a hairline, and the usual rows. While they are looked for: one unavailable row "Looking for suggestions…" | P |
 | **Table menu** | 236 wide, from the row or column grip (18 × 26, radius 7, `btn`, dots in white); the row is marked with `ink-soft` and a 2 px `ink` outline. Header row, colour, insert, duplicate, clear, delete | V |
 | Table menu, rest | the other commands of [EDITOR §3](specs/EDITOR.md#3-toolbar) (merge, split, widths) go in the same menu; the floating table bar of that section is replaced by the grips and this menu | P |
 | Date picker (`shell/date/`) | month grid as in the inspector: 7 columns, rows 25, weekday initials 11 px, today filled, the shown week on `sel`; above it "Next lesson" and "Tomorrow" as rows | month V, shortcuts P |
@@ -505,6 +513,9 @@ Keyboard: ↑ ↓ with wrap, → opens a submenu, ← leaves it, Enter chooses, 
 | Selected cells | `ink-soft` and a 2 px `ink` outline | V |
 | Callout | `nested`, radius 14, padding 12 15, icon 20 in `ink` | V |
 | Homework block | `card`, 1 px `line2`, `lift`, radius 14, padding 11 15: round checkbox, title, "Homework, due tomorrow, 2nd period", **Open task** | V |
+| Misspelt word | wavy line 1 px in `red`, 3 below the letters, in every paper, callout, highlight and coloured cell at least 3:1 (`contrast.test.ts`). No motion | P |
+| Language of the note | inspector, tab Info, above the outline: two selects 32 high, 8 apart, as wide as the panel; the second is gone with "No spell-check" | P |
+| Line under the page | why words are not marked: 13 px, `pencil`, above it a hairline, icon 15, link in `ink`, "×". It takes its height from the bottom of the sheet, so the text does not move | P |
 | Papers | Plain, Cream, Subject tint, Dark (§4). In a dark paper all tokens inside the sheet switch to the dark values | choice V, on the sheet P |
 | Link bar ("Link this page to today's lesson") | a notice under the chips, one line, dismissible | P |
 
@@ -1054,7 +1065,7 @@ An implementer who reaches one of these **stops and asks for a specification**. 
 | **Forms** | editing a lesson, a change on one day, a task, an exam, an absence, a grade, a subject; select, time field, radio choice, colour choice, validation and unsaved changes. The text field in §8.15 is a proposal only | inspector actions such as "Edit the change" |
 | **Find in page** and replace; the search results page | the bar, its place, match marks, counts; result rows and filters | [DESIGN_PROPOSAL §5](DESIGN_PROPOSAL.md#5-finding-things) |
 | **Reminders** | what the bell in the title bar opens; list, empty state, permission request | every screen |
-| **Settings** | page layout, sections, rows; the settings named in this document have no place yet | §2.4, §8.3, §8.18, §8.20 |
+| **Settings** (Updates and Spell-check are built in the look of the first settings page: cards with rows, one 15 px title above each card) | page layout, sections, rows; the settings named in this document have no place yet | §2.4, §8.3, §8.18, §8.20 |
 | Recently deleted; "Earlier year" and sample-data banners | rows, restore, look of a banner | DESIGN_PROPOSAL §2, §4.10, §4.11 |
 | Title bar of an inactive window | colours of text, buttons and window controls | custom decorations |
 

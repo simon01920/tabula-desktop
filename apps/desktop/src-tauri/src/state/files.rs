@@ -29,7 +29,7 @@ pub const MAX_PIECE: usize = 4 * 1024 * 1024;
 // shortcut: one call with base64 in JSON; take `tauri::ipc::Request` with raw bytes if notes full of photos are slow.
 pub(crate) const MAX_EXPORT: usize = 200 * 1024 * 1024;
 /// What an export may offer to save.
-const EXPORTED: [&str; 4] = ["md", "txt", "html", "docx"];
+const EXPORTED: [&str; 5] = ["md", "txt", "html", "docx", "pdf"];
 /// Why an export is not on the disk: another program holds the file that it would replace, or the disk refuses.
 fn not_written(error: &std::io::Error, to: &Path) -> FileRefusal {
     // Windows: "access denied" for an open file, 32 for one that is shared with nobody.

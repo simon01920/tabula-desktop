@@ -258,7 +258,7 @@ test("Escape leaves focus mode from the text, after what is open; Ctrl+P never r
   assert.equal(chromeKey(key("Escape"), state(true)), undefined);
   assert.equal(chromeKey(key("Escape"), state(false, false)), undefined);
   assert.equal(chromeKey(key("p", { ctrlKey: true }), state(true)), "swallow");
-  assert.equal(chromeKey(key("p", { ctrlKey: true }), state()), "export");
+  assert.equal(chromeKey(key("p", { ctrlKey: true }), state()), "print");
   assert.equal(chromeKey(key("F", { ctrlKey: true, shiftKey: true }), state()), "toggle");
 });
 

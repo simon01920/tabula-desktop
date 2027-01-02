@@ -94,7 +94,7 @@ In both paths editable chips (title, subject, due = next lesson, type) show **be
 
 ### 2.2 Spellcheck and text direction
 
-**Requirement** (owner, 2026-12-30: spell-check "for at least all supported languages"; M1). **The Rust side is built (2027-01-01)**: worker, commands, packs and the tool that makes them (`spell/`, `packs/`, `crates/tabula-helper`, `tools/dictionaries`). Nothing of the interface is, and no pack is published. The trial: [spikes/spell/REPORT.md](../../spikes/spell/REPORT.md).
+**Requirement** (owner, 2026-12-30: spell-check "for at least all supported languages"; M1). **The Rust side is built (2027-01-01)**: worker, commands, packs and the tool that makes them (`spell/`, `packs/`, `crates/tabula-helper`, `tools/dictionaries`). **The interface is built (2027-01-02)**: marks, menu and Settings, see "Built in the editor" below. No pack is published. The trial: [spikes/spell/REPORT.md](../../spikes/spell/REPORT.md).
 
 | Requirement | Rule |
 |---|---|
@@ -180,6 +180,27 @@ Speed, MEASURED by that review (single runs, development PC, older dictionary fi
 | Accessibility | wavy underline (shape, not colour alone), 3:1 contrast in both themes; `aria-invalid="spelling"` on the mark (screen-reader support UNVERIFIED); menu from the context-menu key, plus "next misspelling" (keys go into [SHORTCUTS.md](SHORTCUTS.md)); menu items are words with accessible names, focus returns to the text |
 
 **The spike falls back to C++ Hunspell** (same worker process) if, on the fixtures, any of these holds (PROPOSED): a listed right word is refused; the intended word is among the first five suggestions for under 90 % of the typos; a dictionary loads in over 600 ms; 10,000 words take over 500 ms; the 95th percentile of suggestions is over 2 s; an ordinary word hits a limit.
+
+#### Built in the editor (2027-01-02)
+
+Code: `lib/editor/spell.ts`, `SpellRows.svelte`, `SpellLine.svelte`, `lib/views/SpellSettings.svelte`. Tests: `tests/spell.test.ts`, `tests/spell-in-app.mjs`.
+
+| Topic | Rule |
+|---|---|
+| When | 1 s after the last change or move of the caret, 0.4 s after scrolling; never on the way of a key. Drawing the marks is one update of the view, which in a note of 10,000 blocks takes about 55 ms; that is why it waits for a real pause. Undo and changes from other devices replace the text in the editor, so their marks are drawn again at once |
+| What is asked | only the blocks in the window, and of them only words that have no answer yet; each word once for the note; at most 2,000 at a time, one question at a time. A paragraph over 100,000 characters is left out |
+| Left out | code, linked text, addresses (also "sme.sk"), words with a digit or "_", what a school block shows |
+| Late answers | an answer belongs to a word, not to a place, and the marks are made from the text as it is when they are drawn. So an answer about text that is gone marks nothing. After Add, Ignore, Remove or Undo of these, an answer from before is thrown away |
+| `unchecked` | no mark; asked once more, at most 200 at a time; then not again until the note is opened anew |
+| The word at the caret | gets no new mark while the caret is in or at it, the text has the focus and the last change was the student's own writing (not Undo, not the opening of the note). A mark that is there stays until the word is changed |
+| While a word is composed | nothing is drawn |
+| A language that cannot judge | no marks where it might have known the word, and one line under the text says which language and why, with a link to Settings. Its "×" hides it for good for this reason and language; Settings still says it. A note with "No spell-check" has no line, and "not available yet" is said only by a version that can fetch dictionaries at all |
+| Menu | the menu of the block, or of the table, at the word, with its own rows unchanged and above them: up to five suggestions, Add to dictionary (in the note's **first** language), Ignore for now. By right click, the menu key and F7. Until the suggestions come, one row says so and has the focus; then the first suggestion gets it. The place of five rows is kept from the start, so the rows below never move. A longer word is cut, with its whole text in the tooltip |
+| A suggestion | keeps the formatting; one step of undo of its own; does nothing if the word has changed meanwhile |
+| Screen readers | `aria-invalid="spelling"` on the mark: ARIA has the value for exactly this, and it needs no text of ours in the note. **Checked** in Edge, which has the web view's engine: its accessibility tree (`edge://accessibility`) then carries the same "spelling" marker on the words as the browser's own checker sets, without a role or a name of ours. **Not checked:** what a screen reader says. Live messages for each wrong word were rejected: they would speak into the typing |
+| Settings → Spell-check | the switch; a row for each language with a dictionary: size, licence, source, and one button that follows the state (Download, Cancel, Remove, Try again, Update), so that the focus stays on it; the languages without one in one sentence; own words by language. The state is asked every half second only during a download |
+| The language of a note | panel, tab Info, "Language": a first one (the 13 and "No spell-check") and an optional second one; each says if it has no dictionary here. Stored by `set_page_languages` like every change of the page's record, one step of Undo ("Language of the note changed"). Marks and the `lang` of the text follow at once. A new note has the app's language. An own word is stored for the first language at that moment |
+| **Not built** | the choice of the language in the palette. "Next misspelling". The offer of a pack at the first note (the line leads to Settings instead) |
 
 #### Dictionary packs
 
@@ -542,16 +563,28 @@ Evidence: `apps/desktop/tests/tables.test.ts` and `tables-review.test.ts`, read 
 | Headers and footers, page numbers | `@page` margin boxes: Chrome 131+, **Safari none** (O: formats) | macOS needs native print work | PROPOSED defer — **owner selects** | cannot be identical on both OSes with CSS | — | — |
 | Repeating table header rows | `<thead>` | export markup | PROPOSED include | A: test on each OS; multi-row headers not supported | print a 3-page table | n/a |
 
+**Built: print and PDF** (2027-01-02, `formats/print.ts`, `crates/tabula-print`). Ctrl+P, "Print…" in the page's menu, the note's panel and the palette open the system's print dialog; "PDF" in "Export as…" writes a file without it. Both print the same pages. "Paper and margins…" chooses A4 or Letter (first by the system's region) and the margins (normal 20 mm, narrow 12.7 mm, wide 30 mm); the choice is kept on this computer. No sheet comes up before each export.
+
+- **How the page is made.** The HTML export (§7.4) of the note is put into the window's own page, in a shadow root, so neither the app's styles nor those of the export reach each other. It is never on the screen; with `print` media it is all there is. It is a copy: the student can go on writing while a PDF is made (a note of 10,000 blocks, 458 pages: 6 s, of which the window stands still for 2.5 s). It goes when it was printed. On macOS it stays, hidden, until the next one: nobody has seen yet when `afterprint` comes there.
+- **Layout.** White paper and black text in every theme; the title first; toggles open, hidden cue answers shown; addresses after the words of a link; a website as title and address; a file as its name. Cell colours and highlights are printed.
+- **Breaks.** A header row (or header rows that merged cells join) is repeated on every page; rows that a merged cell joins stay together; headings stay with what follows; pictures, formulas, code and callouts are not cut. What is taller than a page is cut all the same, except pictures: they are made smaller, and leave room for a heading before them.
+- **Long formulas** (`formats/fit.ts`) cannot be scrolled on paper. One that is wider than its place is broken before its signs and after commas; what has no such place (a fraction, a matrix) is made smaller. Below half its size the closing message names it.
+- **Direction** of a paragraph, heading or toggle follows its text, as in the editor.
+- **Size.** The PDF goes from the web view through the page to `export_file` as base64 and is not unpacked on the way (tried to 188 MB). Pictures of over 200 MB together, or a PDF over it, are refused with the message of every export; printing has no such limit.
+- **While the print dialog may be open** no other export or print starts, for at most two minutes.
+- **Not built:** headers, footers and page numbers; a preview of our own.
+- **macOS:** the code is written and type-checked, **never run**. WebKit makes no paged PDF without its print operation, so "PDF" opens the print dialog there and says to choose "Save as PDF".
+
 ## 7. Document formats
 
-**Committed scope: Markdown import and export, and export as Word (DOCX), plain text and HTML (owner, 2027-01-02; §7.4). PDF export and printing are a step of their own. DOCX import stays a recommendation.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
+**Committed scope: Markdown import and export, and export as Word (DOCX), plain text and HTML (owner, 2027-01-02; §7.4). PDF and printing: §6. DOCX import stays a recommendation.** Native database + lossless `.json` export is the backup format; Markdown and DOCX are interchange.
 
 ### 7.1 Recommendations
 
 | Format | Recommend | Effort | Libraries (licence) | Fidelity limit |
 |---|---|---|---|---|
 | Markdown import/export | **Committed (v1)** | M | `@tiptap/markdown` (MIT, tagged Beta) with custom serialisers; fallback `prosemirror-markdown` (MIT) (O: formats) | table below |
-| PDF export | **IN v1** — owner selects | S via print dialog ("Save as PDF"); M later for one-click native | platform WebView print; alternative Typst (Apache-2.0), L | pagination differs per OS |
+| PDF export | **Committed** (owner, 2027-01-02), built on Windows; macOS through the print dialog | S | the system's web view (§6); alternative Typst (Apache-2.0), L | pagination differs per OS |
 | DOCX export | **Committed** (owner, 2027-01-02) | M; L with native equations | own writer (`formats/docx.ts`, `zip.ts`); no package | equations are LaTeX text; Word equations come later |
 | HTML export | **Committed** | S | own writer; KaTeX writes MathML | folding kept; attached files by name |
 | Plain text export | **Committed** | S | own writer | words and structure only |
@@ -604,7 +637,7 @@ Export warns once, listing what this page will lose.
 | To-do | ☐/☒ characters, plain list | survives | kept visually |
 | Homework block | static text; task link lost | static text; task link lost | static text |
 
-### 7.4 Word, plain text and HTML out
+### 7.4 Word, plain text, HTML and PDF out
 
 One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palette; Rust's `export_file` writes every kind. The title of the note is the first line. The message afterwards names every loss. A long export says that it runs; a failure says its cause (file open elsewhere, over 200 MB, disk). In Word a turned phone photo is drawn upright, no picture is narrower than its room allows, and the finished document is checked (sizes above zero, every relation there) before it is written. Word and HTML keep only `https:` and `mailto:` addresses and name the others.
 
@@ -621,6 +654,8 @@ One list (`formats/ui.ts`) feeds "Export as…" in the page's menu and the palet
 | Website, video | a link | a link and the address | title and address |
 | Attached files, recordings | name (named) | name (named) | name (named) |
 | Homework, exam, chips, other blocks | readable text (named) | readable text (named) | readable text (named) |
+
+PDF is the HTML column on paper (§6), with the address of each link in the text. Lost and named: folding, live websites and videos, the content of files. It is made first, then the save dialog asks where, as for every format.
 
 ## 8. Hazards and rules
 

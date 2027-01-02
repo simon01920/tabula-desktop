@@ -3912,6 +3912,7 @@ dependencies = [
  "tabula-dictionaries",
  "tabula-helper",
  "tabula-notes",
+ "tabula-print",
  "tabula-store",
  "tabula-update-server",
  "tauri",
@@ -3948,6 +3949,18 @@ dependencies = [
  "cap",
  "serde_json",
  "yrs",
+]
+
+[[package]]
+name = "tabula-print"
+version = "0.1.0"
+dependencies = [
+ "objc2-app-kit",
+ "objc2-foundation",
+ "objc2-web-kit",
+ "tauri",
+ "webview2-com",
+ "windows",
 ]
 
 [[package]]

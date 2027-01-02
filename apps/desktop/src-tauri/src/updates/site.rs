@@ -39,7 +39,7 @@ pub struct Site {
     pub tick: Duration,
     pub resting: Duration,
     /// `http://127.0.0.1` is allowed too.
-    #[cfg(any(test, feature = "dev-switches"))]
+    #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
     pub is_local: bool,
     /// Whether administrator rights stand in the way. Always, except for a test that asks otherwise.
     pub minds_rights: bool,
@@ -67,7 +67,7 @@ impl Site {
             beta: addresses("beta"),
             tick: TICK,
             resting: RESTING,
-            #[cfg(any(test, feature = "dev-switches"))]
+            #[cfg(any(test, debug_assertions, feature = "dev-switches"))]
             is_local: false,
             minds_rights: true,
         })

@@ -4,7 +4,7 @@
   import type { SubjectView } from "../bindings/SubjectView";
   import { tasks } from "../commands";
   import { focusMode, setFocusMode } from "../formats/focus.svelte";
-  import { exportMarkdown } from "../formats/ui.ts";
+  import { exportMarkdown, printNote } from "../formats/ui.ts";
   import { langOf, region, t } from "../i18n/index.svelte";
   import { shell } from "../shell/shell.svelte";
   import Checkbox from "../ui/Checkbox.svelte";
@@ -19,6 +19,7 @@
   import { dayText } from "../views/texts";
   import { kindOf, turnInto, whyNot, type Kind } from "./actions.ts";
   import { panelGroups, whyNotHere, type Item } from "./insert.ts";
+  import LanguageRow from "./LanguageRow.svelte";
   import type { Note } from "./note.svelte.ts";
   import { because } from "../ui/because";
 
@@ -113,13 +114,16 @@
       <SectionLabel kind="panel">{t("lesson.badge.exam")}</SectionLabel>
       <ListRow href="{resolve('/exams')}?exam={exam.id}"><Icon name="exams" /><span class="grow">{exam.title}<small>{dayText(exam.date)}</small></span><strong class="num">{formatDays(region(), exam.daysUntil)}</strong></ListRow>
     {/if}
+    <SectionLabel kind="panel" lang={langOf("spell.language")}>{t("spell.language")}</SectionLabel>
+    <LanguageRow {note} {locked} />
     <SectionLabel kind="panel" lang={langOf("editor.info.outline")}>{t("editor.info.outline")}</SectionLabel>
     {#each outline.headings as heading (heading.pos)}<ListRow onclick={() => go(heading.pos)}><span class="cut" style:padding-left="{(heading.level - Math.min(...outline.headings.map((item) => item.level))) * 12}px">{heading.text}</span></ListRow>{:else}<p class="q" lang={langOf("editor.info.outline.none")}>{t("editor.info.outline.none")}</p>{/each}
     <SectionLabel kind="panel" lang={langOf("editor.info.linked")}>{t("editor.info.linked")}</SectionLabel>
     <p class="q" lang={langOf("editor.soon")}>{t("editor.soon")}</p>
     <SectionLabel kind="panel" lang={langOf("tasks.actions")}>{t("tasks.actions")}</SectionLabel>
     <Command icon="sidebar" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+Shift+F" : "Control+Shift+F"} aria-pressed={focusMode.isOn} lang={langOf("editor.focus")} onclick={() => setFocusMode(!focusMode.isOn)}>{t("editor.focus")}</Command>
-    <Command icon="page" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+P" : "Control+P"} reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.export")} onclick={() => exportMarkdown(note)}>{t("formats.export")}</Command>
+    <Command icon="print" aria-keyshortcuts={/Mac/.test(navigator.userAgent) ? "Meta+P" : "Control+P"} reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.print")} onclick={() => printNote(note)}>{t("formats.print")}</Command>
+    <Command icon="page" reason={note.editor ? undefined : locked && t(locked)} lang={langOf("formats.export")} onclick={() => exportMarkdown(note)}>{t("formats.export")}</Command>
   {/if}
 </div>
 

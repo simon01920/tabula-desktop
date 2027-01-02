@@ -2,11 +2,13 @@
   import "katex/dist/katex.min.css";
   import { Extension } from "@tiptap/core";
   import Suggestion, { exitSuggestion } from "@tiptap/suggestion";
-  import { NodeSelection } from "@tiptap/pm/state";
+  import { NodeSelection, TextSelection } from "@tiptap/pm/state";
   import { tick, untrack } from "svelte";
-  import { langOf, t } from "../i18n/index.svelte";
+  import { getLocale, langOf, t } from "../i18n/index.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import { planner } from "../views/planner.svelte";
-  import { deleteTask } from "../commands";
+  import { deleteTask, spellCheck } from "../commands";
   import { clickedAddress } from "./embed.ts";
   import { openAddress } from "./open.ts";
   import { whyNot } from "./actions.ts";
@@ -28,6 +30,7 @@
   import type { Note } from "./note.svelte.ts";
   import type { NoteSession } from "./session.ts";
   import SlashMenu, { type Slash } from "./SlashMenu.svelte";
+  import { languagesOf, Speller, spelling } from "./spell.ts";
   import Grips from "./table/Grips.svelte";
   import "./table/table.css";
   import TableMenu from "./table/TableMenu.svelte";
@@ -41,6 +44,9 @@
   let grips = $state<Grips>();
   let slash = $state.raw<Slash>();
   let menu = $state<SlashMenu>();
+
+  /** Nothing at all in the note: one empty line. */
+  const blank = $derived(note.read(({ state: { doc } }) => doc.childCount === 1 && doc.firstChild!.type.name === "paragraph" && !doc.firstChild!.content.size));
 
   const ROOM = { top: 64, bottom: 24, left: 0, right: 0 };
   /** The task goes and comes with its block. It comes back by taking back the deletion, as long as that was the planner's last edit. */
@@ -84,6 +90,14 @@
       uploads.onrefused = (reason) => say(`media.refused.${reason}`);
       uploads.onlost = (names) => (planner.toast = { text: t("media.lost", names.join(", ")), lang: langOf("media.lost"), isLong: true });
     }
+    const speller = (note.speller = new Speller(languagesOf(note.page, getLocale()), spellCheck));
+    speller.onstates = () => {
+      const at = speller.states.findIndex((state) => state !== "checked");
+      const found = at < 0 ? undefined : { state: speller.states[at], language: speller.languages[at] };
+      if (found?.state !== note.unspelt?.state || found?.language !== note.unspelt?.language) note.unspelt = found;
+    };
+    const marks = spelling(speller, { onkey: () => openAt(note.editor!.state.selection.from, true) });
+    note.respell = marks.again;
     const editor = createEditor(
       session.doc,
       {
@@ -104,9 +118,9 @@
       },
       {
         element,
-        extensions: [slashes, note.embeds.extension(), ...(uploads ? [mediaExtension(uploads, note)] : [])],
+        extensions: [slashes, marks.extension, note.embeds.extension(), ...(uploads ? [mediaExtension(uploads, note)] : [])],
         // The toolbar floats over the first 50 px: the line with the caret stays below it.
-        editorProps: { scrollMargin: ROOM, scrollThreshold: ROOM, attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", ...(note.page.spellLanguage && note.page.spellLanguage !== "none" ? { lang: note.page.spellLanguage } : {}) } },
+        editorProps: { scrollMargin: ROOM, scrollThreshold: ROOM, attributes: { class: "note-text", role: "textbox", "aria-multiline": "true", "aria-label": t("editor.text"), spellcheck: "false", lang: speller.languages[0] ?? "" } },
         onTransaction: note.touch,
         onFocus: note.touch,
         onBlur: () => void session.flush(),
@@ -125,13 +139,43 @@
     return () => {
       uploads?.close();
       note.editor = undefined;
-      note.ask = undefined;
+      note.ask = note.unspelt = undefined;
+      note.respell = () => {};
       void note.rest.then(() => {
         uploads?.settle();
         editor.destroy();
       });
     };
   });
+  // Own words, also when one is taken back. Asked again, and cheaply: only what is seen.
+  let seen = planner.version;
+  $effect(() => {
+    if (planner.version === seen) return;
+    seen = planner.version;
+    note.respell();
+  });
+  // Chosen in the panel, taken back by Undo, or changed elsewhere.
+  $effect(() => {
+    const languages = languagesOf(note.page, getLocale());
+    const { speller, editor } = note;
+    if (!speller || !editor || languages.join() === speller.languages.join()) return;
+    speller.speak(languages);
+    editor.view.dom.lang = languages[0] ?? "";
+    untrack(() => note.respell());
+  });
+  /** The menu for what is at a place, at the misspelt word if there is one. `onlyWord`: else none. */
+  function openAt(pos: number, onlyWord = false) {
+    const { editor } = note;
+    if (!editor || note.locked) return;
+    const found = note.misspelt(pos);
+    if (!found) return onlyWord || grips?.open(pos) || handle?.open(pos);
+    const { selection, doc, tr } = editor.state;
+    // The other rows are about the block or the cells around the word, or about what is selected, if the word is in it.
+    if (selection.from > found.word.to || selection.to < found.word.from) editor.view.dispatch(tr.setSelection(TextSelection.create(doc, found.word.to)));
+    if (!grips?.open(pos)) handle?.open(pos);
+    if (note.ask?.kind === "block") note.ask = { ...note.ask, ...found, isStart: true };
+    else if (note.ask?.kind === "table") note.ask = { ...note.ask, ...found };
+  }
   function contextMenu(event: MouseEvent) {
     const { editor } = note;
     if (!editor || note.locked || (event.target as Element).closest("input, textarea")) return;
@@ -143,7 +187,8 @@
       const { left, right, top } = (editor.view.nodeDOM(selection.from) as HTMLElement).getBoundingClientRect();
       return void (note.ask = { kind: "block", pos: selection.from, box: { left, right, top, bottom: top + 32 } });
     }
-    if (!grips?.open(at?.pos)) handle?.open(at?.pos ?? editor.state.selection.from);
+    if (at || note.misspelt(selection.from)) openAt(at?.pos ?? selection.from);
+    else if (!grips?.open()) handle?.open(selection.from);
   }
   /** A link is opened by a command of the app; the web view must not go there itself. */
   function guard(event: MouseEvent) {
@@ -156,6 +201,8 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (the text inside has the keys) -->
 <div class="host" bind:this={host} oncontextmenu={contextMenu} onclick={guard} onauxclick={guard}>
   <div {@attach mount}></div>
+  <!-- Beside the document, never in it: nothing selects, copies, exports or prints it with the note. -->
+  {#if blank && !note.locked}<div class="blank"><Character {...states.noteEmpty} /></div>{/if}
   {#if host && note.editor}<Drop {note} {host} />{/if}
   {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} /><Grips bind:this={grips} {note} {host} />{/if}
 </div>
@@ -174,4 +221,7 @@
 
 <style>
   .host { position: relative; }
+  /* Under the first line and its hint; clicks go through to the text. */
+  .blank { position: absolute; top: 56px; inset-inline: 0; display: grid; justify-items: center; pointer-events: none; user-select: none; }
+  @media print { .blank { display: none; } }
 </style>

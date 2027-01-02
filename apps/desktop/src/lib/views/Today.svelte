@@ -46,6 +46,9 @@
     data ? ([data.current, data.next, ...data.restOfToday, ...earlier].find((lesson) => lesson?.id === picked) ?? data.next ?? data.current) : null,
   );
   const time = (value: string) => formatTime(region(), value);
+  // One character on a screen: none beside the header where the day itself shows one.
+  const greets = $derived(data && data.state !== "noTimetable" && !((data.state === "dayOff" || data.state === "holiday") && !data.restOfToday.length));
+  const greeting = $derived(data?.isEvening ? states.greetingEvening : states.greetingDay);
   const longDate = (date: string) => upperFirst(region(), formatDate(region(), date, { weekday: "long", day: "numeric", month: "long" }));
   const lasting = (ms: number) => formatDuration(region(), ms);
   const headers = {
@@ -97,6 +100,7 @@
     <PlusTile onclick={() => newPage()} label={t("nav.newPage")} lang={langOf("nav.newPage")} />
     <h1>{data ? longDate(data.date) : t("shell.tab.today")}</h1>
     {#if meta}<p class="meta num" lang={langOf("today.lessons")}>{meta}</p>{/if}
+    {#if greets}<span class={["greeting", { alone: !meta }]}><Character {...greeting} size={64} still /></span>{/if}
   </div>
   {#if view.error}<Failure error={view.error} />{/if}
 
@@ -222,10 +226,15 @@
 
 <style>
   .free { display: grid; justify-items: center; gap: 10px; padding: 16px; text-align: center; }
-  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
+  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; container: today-head / inline-size; }
   h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
   .meta { color: var(--pencil); margin-left: auto; align-self: flex-end; padding-bottom: 4px; text-align: right; }
 
+  /* 64 px counted as 36, less than the row: it reaches into the row's margins, so that the lessons stay where they are. */
+  .greeting { display: grid; margin-block: -14px; }
+  .alone { margin-left: auto; }
+  /* Narrower, and a long date beside the fox would break the facts into more lines than without it. */
+  @container today-head (max-width: 799px) { .greeting { display: none; } }
   .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); overflow: hidden; height: 262px; border-radius: 22px; }
   .plain { grid-template-columns: 1fr; height: auto; }
   .pad > :global([data-state]) { border-radius: 22px; }

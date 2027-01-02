@@ -3,15 +3,19 @@
 // Windows only. First: pnpm tauri build --debug --no-bundle. Then: node tests/render-check.mjs [embeds|media]
 // No website is ever asked: every name leads to the one on this computer (hostile-site.mjs), or nowhere.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { constants, crc32, deflateSync, inflateSync } from "node:zlib";
 import { alone, end, start as startCopy } from "../../../scripts/test-copy.mjs";
 import { embeds } from "./embeds-in-app.mjs";
 import { startSite } from "./hostile-site.mjs";
 import { media } from "./media-in-app.mjs";
 import { answerWith, makeNote, update } from "./notes-in-app.mjs";
+import { dictionaries, spell } from "./spell-in-app.mjs";
 
 const root = join(import.meta.dirname, "../../..");
 const shots = join(root, ".work/shell-shots/check");
@@ -1360,7 +1364,7 @@ withApp(at("in-lesson"), async ({ js, send, size, shot, visit, press, click, sta
   await sleep(300);
   await size(1024, 640);
   await chord("p", 2);
-  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /could not be exported/);
+  assert.match(await js(`document.querySelector('[data-region="toast"]').innerText`), /print window could not be opened/);
   await visit(`/subject/${subjectId}`);
   await js(`HTMLInputElement.prototype.click = function () { const files = new DataTransfer(); files.items.add(new File(["# Imported\\n\\n- [x] done <script>x()</script>"], "Imported tides.md")); this.files = files.files; this.onchange(); }`);
   await click("main .split .more");
@@ -1926,7 +1930,7 @@ withApp(at("in-lesson"), async (app) => {
   await size(1440, 900);
   // The subject's page, and a new page from it with the keyboard.
   await visit(`/subject/${biology.id}`);
-  await until(`!!document.querySelector("main .add, main .cover")`, "the subject offers a new page");
+  await until(`!!document.querySelector("main .add, main .empty")`, "the subject offers a new page");
   await shot("pages-subject-none");
   await press("n", 2, "KeyN");
   await until(`location.pathname.startsWith("/page/") && document.activeElement?.matches("h1 textarea")`, "Ctrl+N: a new page with its title focused");
@@ -2115,6 +2119,140 @@ withApp({ TABULA_FIXTURE: "empty" }, async ({ js, shot, click, send, sleep, visi
   })()`), true, "no frame with the words alone");
   console.log("ok characters");
 });
+
+// The fox in more places, and the greeting on Today (DESIGN_SYSTEM §7.1). Pictures for the owner: .work/fox-shots.
+const foxShots = join(root, ".work/fox-shots");
+function foxKit({ js, send, sleep }) {
+  mkdirSync(foxShots, { recursive: true });
+  const theme = (scheme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  /** Of the one character in the content: its file, loaded, its box, its alt. */
+  const drawn = () => js(`(() => { const all = document.querySelectorAll("main .character"), i = all[0]?.querySelector("img"); return i ? [all.length, i.getAttribute("src"), i.complete && i.naturalWidth > 0, i.width, i.height, i.alt] : null; })()`);
+  const picture = async (name) => {
+    for (const scheme of ["light", "dark"]) {
+      await theme(scheme);
+      await sleep(300);
+      writeFileSync(join(foxShots, `${name}-${scheme}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    }
+  };
+  /** Clicks a link as the student does, and says whether the first frame with the words has the loaded picture too. */
+  const firstFrame = (link, words) => js(`(async () => {
+    ${link}.click();
+    do await new Promise((done) => requestAnimationFrame(done)); while (!document.querySelector(${JSON.stringify(words)}));
+    const i = document.querySelector("main .character img");
+    return !!i && i.complete && i.naturalWidth > 0 && document.querySelector("main .character").getAnimations({ subtree: true }).length;
+  })()`);
+  return { drawn, picture, firstFrame };
+}
+
+withApp(at("in-lesson"), async (app) => {
+  const { js, size, click, visit, send, sleep, press } = app;
+  const { drawn, picture, firstFrame } = foxKit(app);
+  const greeting = [1, "/characters/fox-hello.webp", true, 64, 64, ""];
+  await size(1440, 900);
+  await visit("/");
+  assert.deepEqual(await drawn(), greeting, "the greeting by day");
+  assert.deepEqual(await js(`[document.querySelectorAll("main .character img").length, document.querySelector("main .character").getAnimations({ subtree: true }).length, !!document.querySelector("main .character").closest("a, button")]`), [1, 0, false], "one still drawing, not a control");
+  const top = `document.querySelector("main [data-state]").getBoundingClientRect().top`;
+  const withIt = await js(top);
+  await js(`document.querySelector("main .greeting").style.display = "none"`);
+  assert.equal(await js(top), withIt, "the greeting pushes nothing");
+  await js(`document.querySelector("main .greeting").style.display = ""`);
+  await picture("today-1440");
+  await size(600, 800);
+  await picture("today-600");
+  // A long date, with the side panels as they open: never more lines of facts, nor a lower card, than without the fox.
+  const head = `(() => {
+    const meta = document.querySelector("main .meta"), fox = document.querySelector("main .greeting");
+    return [Math.round((meta.offsetHeight - 4) / parseFloat(getComputedStyle(meta).lineHeight)), document.querySelector("main [data-state]").getBoundingClientRect().top, fox.checkVisibility()];
+  })()`;
+  for (const [locale, date] of [["sk", "Streda 23. septembra"], ["de", "Donnerstag, 24. September"]]) {
+    await size(1440, 900);
+    await app.start(locale);
+    for (const [width, isShown] of [[1440, true], [1200, false], [600, false]]) {
+      await size(width, 900);
+      if (width === 1200) assert.equal(await js(`document.querySelectorAll("nav, aside").length`), 2, "both panels are open");
+      await js(`document.querySelector("main h1").textContent = ${JSON.stringify(date)}`);
+      const [lines, cardTop, shown] = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = "none"`);
+      const without = await js(head);
+      await js(`document.querySelector("main .greeting").style.display = ""`);
+      assert.equal(shown, isShown, `${locale} at ${width}: the greeting`);
+      assert(lines <= without[0] && Math.abs(cardTop - without[1]) < 1, `${locale} at ${width}: ${lines} lines, card at ${cardTop}; without the fox ${without}`);
+    }
+  }
+  await app.start("en");
+  await size(1440, 900);
+
+  // Tasks: a search that matches nothing.
+  await click(nav("/tasks"));
+  await click('main [aria-label="Search tasks"]');
+  await js(`(() => { const field = document.querySelector(':popover-open input[type="search"]'); field.value = "zzzzqq"; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await sleep(500);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "tasks not found");
+
+  // An empty note: the fox under the first line, outside the document.
+  const id = await makeNote(js, "Fox", "");
+  await visit(`/page/${id}`);
+  assert.deepEqual(await drawn(), [1, "/characters/fox-writing.webp", true, 120, 115, ""], "empty note");
+  assert.equal(await js(`!!document.querySelector(".ProseMirror .character")`), false, "not in the document");
+  await picture("note-empty");
+  await js(`(() => {
+    window.sent = [];
+    const real = window.fetch;
+    window.fetch = (address, init) => {
+      if (!String(address).endsWith("/export_file")) return real(address, init);
+      sent.push(JSON.parse(init.body));
+      return Promise.resolve(new Response('{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+    };
+    document.querySelector(".ProseMirror").focus();
+  })()`);
+  await send("Input.insertText", { text: "abc" });
+  await sleep(300);
+  assert.equal(await drawn(), null, "gone after typing");
+  await press("k", 2, "KeyK");
+  await sleep(300);
+  await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Plain text").click()`);
+  for (let i = 0; !(await js("sent.length")) && i < 100; i++) await sleep(100);
+  assert.equal((await js("sent[0].data")).trim(), "Fox\n\nabc", "the export has the words only");
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await press("a", 2, "KeyA");
+  await press("Delete");
+  await sleep(300);
+  assert.equal((await drawn())?.[1], "/characters/fox-writing.webp", "back when emptied");
+
+  // A subject without pages and an address that is not there: in the first frame, and still with Animations None.
+  await js(`localStorage.setItem("shell.motion", "none")`);
+  await visit("/");
+  assert.equal(await firstFrame(`document.querySelector('nav a[href^="/subject/"]')`, "main .empty p"), 0, "subject without pages");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-hello.webp", true, 120, 120, ""], "subject without pages");
+  await picture("subject-no-pages");
+  const gone = `Object.assign(document.querySelector("main").appendChild(document.createElement("a")), { href: "/page/00000000-0000-4000-8000-000000000000" })`;
+  assert.equal(await firstFrame(gone, "main .missing h1"), 0, "page not found");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-search.webp", true, 120, 99, ""], "page not found");
+  assert(await js(`document.querySelector("main .missing a").getAttribute("href").endsWith("/notes")`), "the way back");
+  await picture("page-not-found");
+  await visit("/no-such-route");
+  assert.equal((await drawn())?.[1], "/characters/fox-search.webp", "a route that is not there");
+  console.log("ok characters");
+}, true);
+
+// 21:30 of the same day in the app's zone, whatever the system's clock says.
+withApp({ ...at("in-lesson"), TABULA_TZ: "Asia/Tokyo", TABULA_NOW: "1791894600000" }, async (app) => {
+  const { drawn, picture } = foxKit(app);
+  await app.size(1440, 900);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 57, 64, ""], "the greeting after 20:00 in the app's zone");
+  assert.equal(await app.js(`document.querySelector("main .character").getAnimations({ subtree: true }).length`), 0, "still");
+  await picture("today-evening");
+  console.log("ok characters");
+}, true);
+
+withApp(at("holiday"), async (app) => {
+  const { drawn } = foxKit(app);
+  await app.visit("/");
+  assert.deepEqual(await drawn(), [1, "/characters/fox-yawn.webp", true, 107, 120, ""], "a holiday: one fox, no second greeting");
+  console.log("ok characters");
+}, true);
 
 // The formula box. Visual: the formula is edited as it looks, with the buttons and by keys alone. LaTeX: buttons that write
 // it, Tab between the braces, the rows by keyboard. Between the two nothing is lost.
@@ -2573,6 +2711,9 @@ withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep, problems 
 
 withApp(at("in-lesson"), media, true);
 
+// Spell-check, with dictionaries from this computer.
+const packs = await dictionaries();
+withApp({ ...at("in-lesson"), ...packs.env }, spell(packs), true);
 // Every export from the page's menu and the palette. A test run has no save dialog, so what the page would hand to Rust is
 // kept instead and written here; Rust's side of it is covered by its own tests.
 withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
@@ -2612,7 +2753,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   };
   await visit(`/page/${id}`);
   await keep();
-  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/]];
+  const kinds = [["Markdown", "md", /^Tides rise\./], ["Word", "docx", /^PK[\s\S]*word\/media\/image2\.png/], ["Plain text", "txt", /^Export me\n\nTides rise\./], ["Web page", "html", /^<!doctype html>[\s\S]*data:image\/png;base64,[\s\S]*data:image\/svg\+xml;base64,/], ["PDF", "pdf", /^%PDF/]];
   for (const [at, [name, extension, starts]] of kinds.entries()) {
     await js(`document.querySelector("header [data-menu]").click()`);
     await sleep(300);
@@ -2622,7 +2763,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     if (!at) await shot("export-menu");
     await js(`[...document.querySelectorAll(":popover-open [data-format] button")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
     const sent = await until(at + 1);
-    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, extension === "docx", "Export me"]);
+    assert.deepEqual([sent.extension, sent.isBinary, sent.fileName], [extension, ["docx", "pdf"].includes(extension), "Export me"]);
     const data = Buffer.from(sent.data, sent.isBinary ? "base64" : "utf8");
     writeFileSync(join(shots, `export.${extension}`), data);
     assert.match(data.toString("utf8"), starts, extension);
@@ -2632,7 +2773,7 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
   await press("k", 2, "KeyK");
   await sleep(300);
   await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === "Export as Web page").click()`);
-  assert.equal((await until(5)).extension, "html");
+  assert.equal((await until(kinds.length + 1)).extension, "html");
   // Phone photos: stored lying, turned by their EXIF note. Word gets them upright, all eight ways.
   const lying = await js(`(() => {
     const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 32 }), draw = canvas.getContext("2d");
@@ -2692,6 +2833,230 @@ withApp(at("in-lesson"), async ({ js, visit, shot, press, sleep }) => {
     console.log(`${name} of 10,000 blocks: long tasks ${await js("long.join()")} ms`);
   }
   console.log("ok export");
+}, true);
+
+/** A picture that no packing makes smaller, as PNG: three bytes for each of its dots. */
+function noise(side) {
+  const chunk = (name, data) => {
+    const whole = Buffer.concat([Buffer.from(name), data]);
+    const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    length.writeUInt32BE(data.length);
+    sum.writeUInt32BE(crc32(whole));
+    return Buffer.concat([length, whole, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(side, 0);
+  head.writeUInt32BE(side, 4);
+  head.set([8, 2], 8);
+  const dots = randomBytes((side * 3 + 1) * side);
+  for (let row = 0; row < side; row++) dots[row * (side * 3 + 1)] = 0;
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", deflateSync(dots, { level: 0 })), chunk("IEND", Buffer.alloc(0))]);
+}
+
+// Paper. The print dialog cannot be driven, and a test run opens none: what it would print is asked of the debug protocol, by the same
+// rules of the page. The PDF is the real one of the app; only the save dialog is answered here.
+withApp(at("in-lesson"), async ({ js, send, size, visit, press, sleep }) => {
+  const pictures = join(root, ".work/print-shots");
+  mkdirSync(pictures, { recursive: true });
+  const ask = (command, args = {}) => js(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})`);
+  const text = (words, ...marks) => ({ type: "text", text: words, marks: marks.map((mark) => (typeof mark === "string" ? { type: mark } : mark)) });
+  const node = (type, attrs, ...content) => ({ type, attrs, ...(content.length && { content }) });
+  const p = (...content) => node("paragraph", {}, ...content.map((item) => (typeof item === "string" ? text(item) : item)));
+  const cell = (type, words, attrs = {}) => node(type, attrs, p(words));
+  const filler = "The Moon pulls the water on the near side more than the middle of the Earth. ".repeat(4).trim();
+  const id = await makeNote(js, "Príliv a odliv", "");
+  const { upload } = await ask("begin_upload", { pageId: id, fileName: "pier.svg" });
+  await ask("upload_piece", { upload, at: 0, piece: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1400"><rect width="600" height="1400" fill="#cfe3f7"/><circle cx="300" cy="700" r="290" fill="#3b6ef0"/></svg>').toString("base64") });
+  const attachmentId = (await ask("finish_upload", { upload })).file.id;
+  const doc = node("doc", {},
+    p("Water ", text("rises", "bold"), " and ", text("falls", { type: "highlight", attrs: { color: "yellow" } }), ", see ", text("the tables", { type: "link", attrs: { href: "https://example.org/tides?year=2026" } }), ": ", node("inlineMath", { latex: "F = G\\frac{m_1 m_2}{r^2}" })),
+    node("blockMath", { latex: "\\int_0^1 x\\,dx = \\frac{1}{2}" }),
+    node("details", {}, node("detailsSummary", {}, text("What is a tide?")), node("detailsContent", {}, p("Togglebody is printed."))),
+    node("cueBlock", {}, node("cuePrompt", {}, text("Why two tides?")), node("cueNotes", {}, p("Hiddenanswer is printed."))),
+    node("callout", { kind: "exam-tip" }, p("Springs come with the new and the full Moon.")),
+    node("taskList", {}, node("taskItem", { checked: true }, p("read")), node("taskItem", {}, p("learn"))),
+    node("embedBlock", { url: "https://www.youtube.com/watch?v=abcdefghijk", title: "Tides in one minute" }),
+    node("codeBlock", { language: "python" }, text("def tide(h):\n    return h * 2")),
+    node("table", {},
+      node("tableRow", {}, cell("tableHeader", "Harbour", { rowspan: 2 }), cell("tableHeader", "Readings", { colspan: 2, background: "blue" })),
+      node("tableRow", {}, cell("tableHeader", "high"), cell("tableHeader", "low")),
+      ...Array.from({ length: 70 }, (_, row) => node("tableRow", {}, ...(row % 7 === 1 ? [] : [cell("tableCell", row % 7 ? `Port ${row}` : `Joined ${row}`, row % 7 ? {} : { rowspan: 2, background: "green" })]), cell("tableCell", `${row}.1 m`), cell("tableCell", `${row}.2 m`)))),
+    node("image", { attachmentId, caption: "The pier" }),
+    ...Array.from({ length: 14 }, (_, at) => [node("heading", { level: 2 }, text(`Heading${at} of a part`)), p(filler), p(`${filler} End${at}.`)]).flat(),
+    node("codeBlock", {}, text(Array.from({ length: 30 }, (_, line) => `line ${line}`).join("\n"))),
+    node("blockMath", { latex: Array.from({ length: 60 }, (_, at) => `a_{${at}}`).join("+") + "=Z" }),
+    p("In line ", node("inlineMath", { latex: Array.from({ length: 60 }, (_, at) => `b_{${at}}`).join("+") + "=Y" })),
+    node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `c_{${at}}`).join("+")}}{2}=X` }),
+    node("table", {}, node("tableRow", {}, cell("tableHeader", "one"), cell("tableHeader", "two")), node("tableRow", {}, cell("tableCell", "words"), node("tableCell", {}, node("blockMath", { latex: `\\frac{${Array.from({ length: 40 }, (_, at) => `d_{${at}}`).join("+")}}{2}=W` })))),
+    p("שלום עולם."),
+    p("Lastword."),
+  );
+  const file = join(pictures, "note.json"); // too long for a command line
+  writeFileSync(file, JSON.stringify(doc));
+  const { session } = await ask("open_note", { id });
+  await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("file", file), isEdit: true }] });
+  await ask("close_note", { session });
+  const every = await makeNote(js, "Every block", update("every"));
+  const toast = () => js(`document.querySelector('[data-region="toast"]')?.innerText ?? ""`);
+  const until = async (what) => {
+    for (let i = 0; !(await js(what)) && i < 200; i++) await sleep(100);
+    assert(await js(what), `${what}: ${await toast()}`);
+  };
+  const keep = () =>
+    js(`(() => {
+      window.sent = [];
+      const real = window.fetch;
+      window.fetch = (address, init) => {
+        const command = String(address).split("/").at(-1);
+        if (!["export_file", "print_page"].includes(command)) return real(address, init);
+        sent.push({ command, ...JSON.parse(init.body) });
+        return Promise.resolve(new Response(command === "print_page" ? "true" : '{"status":"done"}', { headers: { "content-type": "application/json", "Tauri-Response": "ok" } }));
+      };
+    })()`);
+  const choose = async (name) => {
+    await press("k", 2, "KeyK");
+    await sleep(400);
+    await js(`[...document.querySelectorAll("[role=option]")].find((item) => item.innerText.trim() === ${JSON.stringify(name)}).click()`);
+  };
+  const inPdf = (file) => execFileSync("pdftotext", ["-layout", "-enc", "UTF-8", file, "-"], { encoding: "utf8" }).split("\f").slice(0, -1);
+  /** What every page is filled with first: the whole sheet, margins too. */
+  const ground = (file) => {
+    const bytes = readFileSync(file);
+    return [...bytes.toString("latin1").matchAll(/[^d]stream\r?\n/g)].flatMap(({ 0: start, index }) => {
+      try {
+        return inflateSync(bytes.subarray(index + start.length), { finishFlush: constants.Z_SYNC_FLUSH }).toString("latin1").match(/^[\s\S]{0,90}?(\S+ \S+ \S+) rg\n/)?.[1] ?? [];
+      } catch {
+        return []; // not packed, or a picture
+      }
+    });
+  };
+  const pdf = async (name) => {
+    await js("sent.length = 0");
+    await choose("Export as PDF");
+    await until("sent.length");
+    assert.equal(await js(`document.activeElement.classList.contains("ProseMirror")`), true, "the focus is back in the note");
+    const sent = await js("sent[0]");
+    assert.deepEqual([sent.extension, sent.isBinary], ["pdf", true]);
+    const file = join(pictures, `${name}.pdf`);
+    writeFileSync(file, Buffer.from(sent.data, "base64"));
+    assert.equal(readFileSync(file).subarray(0, 4).toString(), "%PDF");
+    assert.deepEqual([...new Set(ground(file))], ["1 1 1"], "white paper, also in a dark theme");
+    await sleep(200);
+    assert.equal(await js(`!!document.getElementById("on-paper") || document.adoptedStyleSheets.length > 0`), false, "the page is as it was");
+    return inPdf(file);
+  };
+  await size(1440, 900);
+  await visit(`/page/${id}`);
+  // Rust opens no dialog in a test run: the student is told, and nothing stays behind.
+  await press("p", 2, "KeyP");
+  await until(`document.querySelector('[data-region="toast"]')?.innerText.includes("print window could not be opened")`);
+  assert.equal(await js(`!!document.getElementById("on-paper") || document.adoptedStyleSheets.length > 0`), false);
+  await keep();
+  await js(`[...document.querySelectorAll(".cue-bar button")].find((item) => /Hide/.test(item.ariaLabel + item.innerText)).click()`);
+  await sleep(300);
+  assert.equal(await js(`document.querySelector(".ProseMirror .cue-notes").checkVisibility()`), false, "the answer is hidden on the screen");
+  const pages = await pdf("long");
+  assert.match(await toast(), /^Saved\. PDF could not keep: folding .*live websites and videos.*full-size formulas/);
+  const title = /\/Title ?(\([^)]*\)|<[^>]*>)/.exec(readFileSync(join(pictures, "long.pdf"), "latin1"))?.[1] ?? "";
+  assert(title && !/Tabula|0054006100620075006c0061/i.test(title.replaceAll("\0", "")), `the title is the note's: ${title}`);
+  const all = pages.join("\n");
+  assert(pages.length > 4, `${pages.length} pages`);
+  for (const words of ["Príliv a odliv", "Togglebody", "Hiddenanswer", "Why two tides?", "(https://example.org/tides?year=2026)", "https://www.youtube.com/watch?v=abcdefghijk", "The pier", "Lastword"]) assert(all.includes(words), words);
+  for (const words of ["Saved", "Show all", "Export", "Today", "tauri.localhost"]) assert(!all.includes(words), `${words} is not the note's`);
+  for (const last of ["𝑍", "𝑌", "𝑋", "𝑊"]) assert(all.includes(last), `the end of the formula ${last}`);
+  const withRows = pages.filter((page) => /\d+\.1 m/.test(page));
+  assert(withRows.length > 1 && withRows.every((page) => /Harbour/.test(page) && /Readings/.test(page) && /high/.test(page)), "the header rows are on every page of the table");
+  for (const page of withRows) for (const [, row] of page.matchAll(/Joined (\d+)/g)) assert(page.includes(`${row}.1 m`) && page.includes(`${Number(row) + 1}.1 m`), `the merged cell of row ${row} is whole`);
+  for (const page of pages) assert.doesNotMatch(page.trim(), /Heading\d+ of a part$/, "no heading is alone at the end of a page");
+  // Print: the same page is there until it has been printed.
+  await press("p", 2, "KeyP");
+  await until("sent.at(-1).command === 'print_page'");
+  assert.deepEqual(await js("[sent.at(-1).width, sent.at(-1).height, sent.at(-1).margin]"), await js("/US|CA/.test(navigator.language)") ? [215.9, 279.4, 20] : [210, 297, 20]);
+  assert.equal(await js(`document.getElementById("on-paper").checkVisibility()`), false, "not on the screen");
+  // While the dialog may be open, its page is not replaced.
+  await js(`document.querySelector(".ProseMirror").focus()`);
+  await press("p", 2, "KeyP");
+  await sleep(300);
+  assert.match(await toast(), /^Preparing the pages…/);
+  assert.equal(await js("sent.filter((item) => item.command === 'print_page').length"), 1);
+  await size(Math.round((170 / 25.4) * 96) + 15, 1123); // and the scroll bar
+  // The same on the way to the printer.
+  for (const scheme of ["light", "dark"]) {
+    await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await sleep(300);
+    assert.deepEqual(await js(`[...document.body.children].filter((part) => part.checkVisibility()).map((part) => part.id)`), ["on-paper"]);
+    const edges = await js(`(() => {
+      const main = document.getElementById("on-paper").shadowRoot.querySelector("main"), { left, right } = main.getBoundingClientRect();
+      const hebrew = document.createRange();
+      hebrew.selectNodeContents([...main.querySelectorAll("p")].find((line) => /[א-ת]/.test(line.textContent)));
+      const maths = [...main.querySelectorAll("math *:not(annotation)")].map((sign) => sign.getBoundingClientRect());
+      return { formulas: main.querySelectorAll("math").length, cut: maths.filter((box) => box.left < left - 1 || box.right > right + 1).length, sideways: main.scrollWidth - main.clientWidth, over: [...main.querySelectorAll("*")].filter((part) => part.getBoundingClientRect().right > right + 1).map((part) => part.tagName + " " + Math.round(part.getBoundingClientRect().right - right) + " " + part.textContent.slice(0, 20)).slice(0, 9), hebrew: right - hebrew.getBoundingClientRect().right };
+    })()`);
+    assert(edges.formulas > 120, "the long ones are broken");
+    assert(edges.cut === 0 && edges.sideways <= 0 && edges.hebrew < 2, JSON.stringify(edges));
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(pictures, `layout-${scheme}.png`), Buffer.from(data, "base64"));
+  }
+  await send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  const asked = await send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true });
+  writeFileSync(join(pictures, "as-printed.pdf"), Buffer.from(asked.data, "base64"));
+  assert.equal(inPdf(join(pictures, "as-printed.pdf")).join("\f"), pages.join("\f"), "print and PDF are the same pages");
+  await sleep(300);
+  assert.equal(await js(`!!document.getElementById("on-paper")`), false, "it goes when it was printed");
+  // Another sheet, by its form.
+  await size(1440, 900);
+  await choose("Paper and margins…");
+  await sleep(300);
+  const form = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "form.png"), Buffer.from(form.data, "base64"));
+  for (const name of ["Letter", "Wide"]) await js(`[...document.querySelectorAll("dialog[open] [role=radio]")].find((item) => item.innerText.startsWith("${name}")).click()`);
+  await js(`document.querySelector("dialog[open] [type=submit]").click()`);
+  await sleep(300);
+  const wide = await pdf("letter-wide");
+  assert(wide.length > pages.length, `${wide.length} pages`);
+  assert.match(readFileSync(join(pictures, "letter-wide.pdf"), "latin1"), /MediaBox ?\[0 0 612(\.\d+)? 79[12](\.\d+)?\]/);
+  await js(`document.querySelector("header [data-menu]").click()`);
+  await sleep(400);
+  const menu = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(pictures, "menu.png"), Buffer.from(menu.data, "base64"));
+  await visit(`/page/${every}`);
+  await keep();
+  assert((await pdf("every")).join("\n").includes("The Moon pulls."));
+  const beat = () => js(`(window.gap = 0, window.beating ??= (function beat(last) { const now = performance.now(); gap = Math.max(gap, now - last); setTimeout(beat, 16, now); return true; })(performance.now()))`);
+  // Notes full of photos: 150 MB used to end the window, and 200 MB is the most. The whole way to Rust and back; it stops at the save dialog,
+  // which a test run has not. More is refused before any work.
+  for (const [count, wanted] of [[8, /could not be exported/], [10, /could not be exported/], [12, /200 MB|too large/]]) {
+    const photos = await makeNote(js, "Photos", "");
+    const images = [];
+    for (let at = 0; at < count; at++) {
+      const { upload } = await ask("begin_upload", { pageId: photos, fileName: `${at}.png` });
+      const bytes = noise(2500);
+      for (let from = 0; from < bytes.length; from += 3_000_000) await ask("upload_piece", { upload, at: from, piece: bytes.subarray(from, from + 3_000_000).toString("base64") });
+      images.push(node("image", { attachmentId: (await ask("finish_upload", { upload })).file.id }));
+    }
+    const { session } = await ask("open_note", { id: photos });
+    await ask("write_note", { session, first: 0, operations: [{ id: crypto.randomUUID(), update: update("json", JSON.stringify(node("doc", {}, ...images))), isEdit: true }] });
+    await ask("close_note", { session });
+    await visit(`/page/${photos}`);
+    await js(`(() => { window.lengths = []; const real = window.fetch; window.fetch = (address, init) => (String(address).endsWith("/export_file") && lengths.push(init.body.length), real(address, init)); })()`);
+    await beat();
+    const begun = Date.now();
+    await choose("Export as PDF");
+    for (let i = 0; !wanted.test(await toast()) && i < 900; i++) await sleep(100);
+    assert.match(await toast(), wanted);
+    const [size] = await js("lengths");
+    assert.equal(size > 0, count < 12);
+    console.log(`PDF of ${count} pictures: ${size ? `${Math.round((size * 0.75) / 1e6)} MB` : "refused"} in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
+  }
+  // A very long note: how long it takes, and how long the window stands still.
+  await visit(`/page/${await makeNote(js, "Long", update("long", 10_000))}`);
+  await sleep(3000);
+  await keep();
+  await beat();
+  const begun = Date.now();
+  const sheets = await pdf("10000");
+  console.log(`PDF of 10,000 blocks: ${sheets.length} pages in ${Date.now() - begun} ms; the window stood still for at most ${Math.round(await js("gap"))} ms`);
+  console.log("ok print");
 }, true);
 
 /** `node tests/render-check.mjs media`: only the checks of that function, in their own start. `-media,recovery`: all but those (`recovery`: the last block). */

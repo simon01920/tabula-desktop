@@ -9,7 +9,7 @@ use std::io::Write;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -25,6 +25,8 @@ use tabula_store::{
 
 use crate::commands::{CommandError, ErrorCode};
 use crate::once::Once;
+use crate::packs::Site;
+use crate::print::Printer;
 use crate::quit::Quit;
 use crate::reminders::Scheduler;
 use crate::spell::{Accepted, SpellStatus, Spelling};
@@ -72,6 +74,9 @@ pub struct Dev {
     pub update_fake: Option<String>,
     /// `TABULA_DICTIONARIES`: a folder with dictionary packs, as `tools/dictionaries` makes it, in place of the app's own.
     pub dictionaries: Option<PathBuf>,
+    /// `TABULA_DICTIONARY_SITE`: `http://127.0.0.1:<port>`, from where the packs in `catalogue.json` of that folder can be
+    /// fetched. Without both nothing is offered.
+    pub dictionary_site: Option<String>,
 }
 
 /// Where a test window opens.
@@ -98,6 +103,12 @@ impl WindowAt {
 }
 
 impl Dev {
+    fn dictionary_site(&self) -> Option<(String, String)> {
+        let catalogue = self.dictionaries.as_ref()?.join("catalogue.json");
+        let base = self.dictionary_site.clone()?;
+        Some((base, std::fs::read_to_string(catalogue).ok()?))
+    }
+
     pub fn from_env() -> Self {
         if !DEV {
             return Dev::default();
@@ -117,6 +128,7 @@ impl Dev {
             window_at: var("TABULA_WINDOW_AT"),
             update_fake: var("TABULA_UPDATE_FAKE"),
             dictionaries: var("TABULA_DICTIONARIES").map(PathBuf::from),
+            dictionary_site: var("TABULA_DICTIONARY_SITE"),
         }
     }
 }
@@ -239,6 +251,7 @@ pub struct AppState {
     updates: Updates,
     editors: notes::Editors,
     files: files::Files,
+    printer: OnceLock<Printer>,
     spelling: Spelling,
     dictionaries: Option<PathBuf>,
     once: Once,
@@ -276,7 +289,11 @@ impl AppState {
         // Until `with_dictionaries`, and always in a fixture run: a folder that goes with it.
         let dictionaries = dev.dictionaries.clone();
         let packs = dictionaries.clone().unwrap_or(folder.join(DICTIONARIES));
-        let spelling = Spelling::open(packs, !folder.join(UNCHECKED).exists());
+        let spelling = Spelling::open(
+            packs,
+            !folder.join(UNCHECKED).exists(),
+            Site::of_this_build(dev.dictionary_site()),
+        );
         AppState {
             spelling,
             dictionaries,
@@ -288,6 +305,7 @@ impl AppState {
             updates: Updates::off(),
             editors: notes::Editors::default(),
             files: files::Files::default(),
+            printer: OnceLock::new(),
             store: Mutex::new(store),
             records: Mutex::new(records),
             fixed_now: dev.now,
@@ -306,6 +324,14 @@ impl AppState {
         }
     }
 
+    pub fn set_printer(&self, printer: Printer) {
+        let _ = self.printer.set(printer);
+    }
+
+    pub fn printer(&self) -> Option<&Printer> {
+        self.printer.get()
+    }
+
     /// Without this, updates are off.
     pub fn with_updates(self, updates: Updates) -> Self {
         AppState { updates, ..self }
@@ -317,7 +343,11 @@ impl AppState {
             return self;
         }
         let is_on = self.spelling.status().is_on;
-        let spelling = Spelling::open(directory.join(DICTIONARIES), is_on);
+        let spelling = Spelling::open(
+            directory.join(DICTIONARIES),
+            is_on,
+            Site::of_this_build(None),
+        );
         AppState { spelling, ..self }
     }
 
