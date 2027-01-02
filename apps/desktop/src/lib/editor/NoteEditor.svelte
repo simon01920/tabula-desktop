@@ -5,6 +5,8 @@
   import { NodeSelection, TextSelection } from "@tiptap/pm/state";
   import { tick, untrack } from "svelte";
   import { getLocale, langOf, t } from "../i18n/index.svelte";
+  import Character from "../ui/Character.svelte";
+  import { states } from "../ui/characters";
   import { planner } from "../views/planner.svelte";
   import { deleteTask, spellCheck } from "../commands";
   import { clickedAddress } from "./embed.ts";
@@ -42,6 +44,9 @@
   let grips = $state<Grips>();
   let slash = $state.raw<Slash>();
   let menu = $state<SlashMenu>();
+
+  /** Nothing at all in the note: one empty line. */
+  const blank = $derived(note.read(({ state: { doc } }) => doc.childCount === 1 && doc.firstChild!.type.name === "paragraph" && !doc.firstChild!.content.size));
 
   const ROOM = { top: 64, bottom: 24, left: 0, right: 0 };
   /** The task goes and comes with its block. It comes back by taking back the deletion, as long as that was the planner's last edit. */
@@ -196,6 +201,8 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (the text inside has the keys) -->
 <div class="host" bind:this={host} oncontextmenu={contextMenu} onclick={guard} onauxclick={guard}>
   <div {@attach mount}></div>
+  <!-- Beside the document, never in it: nothing selects, copies, exports or prints it with the note. -->
+  {#if blank && !note.locked}<div class="blank"><Character {...states.noteEmpty} /></div>{/if}
   {#if host && note.editor}<Drop {note} {host} />{/if}
   {#if host && note.editor && !note.locked}<Handle bind:this={handle} {note} {host} /><Grips bind:this={grips} {note} {host} />{/if}
 </div>
@@ -214,4 +221,7 @@
 
 <style>
   .host { position: relative; }
+  /* Under the first line and its hint; clicks go through to the text. */
+  .blank { position: absolute; top: 56px; inset-inline: 0; display: grid; justify-items: center; pointer-events: none; user-select: none; }
+  @media print { .blank { display: none; } }
 </style>

@@ -39,6 +39,17 @@ test("every picture has its stated size and stays small, and every state has its
   }
 });
 
+test("the fox wherever it has a drawing, and the greeting is a still fox", () => {
+  const who = (state: keyof typeof states) => `${states[state].character}-${states[state].pose}`;
+  assert.deepEqual(
+    (["tasksNotFound", "todayNoLessons", "absencesNone", "noteEmpty", "subjectNoPages", "pageMissing", "greetingDay", "greetingEvening"] as const).map(who),
+    ["fox-search", "fox-yawn", "fox-hello", "fox-writing", "fox-hello", "fox-search", "fox-hello", "fox-yawn"],
+  );
+  assert.match(file("src/lib/views/Today.svelte"), /<Character \{\.\.\.greeting\} size=\{64\} still \/>/);
+  assert.match(file("src/lib/views/Today.svelte"), /data\?\.isEvening \? states\.greetingEvening/);
+  assert.match(file("src/lib/ui/Character.svelte"), /files = \$derived\(still \? \[name\] : filesOf\(name\)\)/);
+});
+
 test("a character moves with Default and Faster; with None and the system's wish only its first drawing shows", () => {
   const css = file("static/launch.css");
   const component = compile(file("src/lib/ui/Character.svelte"), { filename: "Character.svelte", css: "external" }).css!.code;
