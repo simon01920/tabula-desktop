@@ -64,8 +64,8 @@ async function factsOf(doc: Node, pageId: string, store: ExportStore, word: Fact
   };
 }
 
-/** One way a note leaves the app (the list is in ui.ts). `pictures`: they go into the file, for Word as it can show them. */
-export type Format = { id: string; name: string; extension: string; pictures?: "any" | "word"; make: (doc: Node, facts: Facts) => Made | Promise<Made> };
+/** One way a note leaves the app (the list is in ui.ts). `pictures`: they go into the file, for Word as it can show them. "paper": onto the print page. */
+export type Format = { id: string; name: string; extension: string; pictures?: "any" | "word" | "paper"; make: (doc: Node, facts: Facts) => Made | Promise<Made> };
 
 /** What Rust takes (state/files.rs). */
 export const MOST_EXPORT = 200 * 1024 * 1024;
@@ -124,7 +124,7 @@ export type Outcome = { status: "done"; lost: Lost[] } | { status: "cancelled" }
 export async function exportNote(format: Format, doc: Node, page: { id: string; title: string; language?: string }, store: ExportStore, word: Facts["word"], draw = forWord): Promise<Outcome> {
   const folder = crypto.randomUUID();
   const own = await factsOf(doc, page.id, store, word);
-  if (format.pictures) {
+  if (format.pictures && format.id !== "print") {
     // Before any picture is read: each use of one is in the file, and HTML writes it in base64.
     let size = 0;
     doc.descendants((node) => void (node.type.name === "image" && (size += own.bytes(node.attrs.attachmentId))));
@@ -133,10 +133,10 @@ export async function exportNote(format: Format, doc: Node, page: { id: string; 
   const prepare = format.pictures === "word" ? draw : async (url: string) => ({ url });
   const pictures = format.pictures ? await picturesOf(doc, page.id, store, prepare) : undefined;
   const facts = { ...own, folder, title: page.title, language: page.language, picture: (id: string) => pictures?.get(id) };
-  const { data, files = [], lost } = await format.make(doc, facts);
-  const isBinary = typeof data !== "string";
-  if (data.length > MOST_EXPORT) return { status: "failed", reason: "tooLarge" };
-  const sent = isBinary ? (data.toBase64?.() ?? toBase64(data)) : data;
+  const { data, isBase64 = false, files = [], lost } = await format.make(doc, facts);
+  const isBinary = isBase64 || typeof data !== "string";
+  if (data.length * (isBase64 ? 0.75 : 1) > MOST_EXPORT + 2) return { status: "failed", reason: "tooLarge" };
+  const sent = typeof data !== "string" ? (data.toBase64?.() ?? toBase64(data)) : data;
   const answer = await store.exportFile(page.id, page.title, format.extension, sent, isBinary, folder, files.map((file) => file.id), files.map((file) => file.name));
   if (answer.status === "done") return { status: "done", lost };
   return answer.status === "cancelled" ? { status: "cancelled" } : { status: "failed", reason: answer.reason };

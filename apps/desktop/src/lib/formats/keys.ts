@@ -1,7 +1,7 @@
 // The keys of the open note that are the page's and not the editor's (docs/specs/SHORTCUTS.md §2). Read when the key goes down,
 // before anything has seen it: the editor prevents the default of every Escape, so that says nothing about whose it was.
 
-export type Chrome = "leave" | "toggle" | "export" | "swallow";
+export type Chrome = "leave" | "toggle" | "print" | "swallow";
 export type State = {
   isFocusMode: boolean;
   isMac: boolean;
@@ -17,7 +17,7 @@ export function chromeKey(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKe
   const key = event.key.toLowerCase();
   if (key === "escape") return isFocusMode && !isOpen() && !inToolbar?.() ? "leave" : undefined;
   if (!main || event.altKey) return;
-  // Never the web view's own print window, also when nothing can be exported right now.
-  if (key === "p" && !event.shiftKey) return isOpen() ? "swallow" : "export";
+  // Never the web view's own print window, also when nothing can be printed right now.
+  if (key === "p" && !event.shiftKey) return isOpen() ? "swallow" : "print";
   if (key === "f" && event.shiftKey) return isOpen() ? undefined : "toggle";
 }

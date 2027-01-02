@@ -34,7 +34,7 @@ Part of the application keys is built (sidebar, inspector, regions, back and for
 | Replace in page | Ctrl+H | Option+Cmd+F |
 | Focus mode | Ctrl+Shift+F | Cmd+Shift+F |
 | Read aloud: start or pause (the note or the selection); Esc stops | Ctrl+Shift+U | Cmd+Shift+U |
-| Export the open note as Markdown. Printing and PDF are not built yet: with no note open the keys do nothing | Ctrl+P | Cmd+P |
+| Print the open note, with the system's print dialog. With no note open the keys do nothing. Every export, PDF and Markdown too, is in the page's menu and the palette, without keys | Ctrl+P | Cmd+P |
 | Settings | Ctrl+, | Cmd+, |
 | Zoom in, out, reset. **Built:** the web view's own zoom, tried with real keys on Windows; macOS not checked | Ctrl+= or Ctrl++, Ctrl+−, Ctrl+0 | Cmd+= or Cmd++, Cmd+−, Cmd+0 |
 | Undo, redo the last change to the planner, when the focus is **not** in a text field (a text field keeps its own undo). In progress | Ctrl+Z; Ctrl+Shift+Z or Ctrl+Y | Cmd+Z; Cmd+Shift+Z |
